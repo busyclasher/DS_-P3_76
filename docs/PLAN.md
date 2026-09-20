@@ -1,0 +1,14 @@
+# Baseline implementation plan — completed
+
+1. [x] Define the carpark, operator, vehicle category and rate schedule relational model, plus timestamped MongoDB readings keyed by carpark number and lot type.
+2. [x] Implement destination lookup, radius filtering, latest availability, configurable cost estimation, historical weekday/hour averages and weighted ranking.
+3. [x] Build a responsive browser interface with meaningful empty/error states, data freshness and estimate provenance.
+4. [x] Provide official HDB reference import, coordinate conversion and idempotent availability polling, with backoff on upstream errors.
+5. [x] Package a zero-configuration synthetic demo and a PostgreSQL/MongoDB Docker deployment.
+6. [x] Validate calculations, ingestion, API responses and browser interactions; document setup and boundaries.
+
+## Baseline scope
+Car lots only. Search known destination presets, imported addresses/carpark IDs or explicit Singapore coordinates. Distances are straight-line, not walking routes. Forecasts use observed weekday/hour availability fractions, with fresh latest-reading fallback. Configured tariff schedules support central peak windows, overnight caps and Sunday daytime exemptions. Public-holiday calendars and carpark-specific verified tariffs must be configured before relying on live cost estimates.
+
+## Later work
+Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; saved locations/accounts; forecast backtesting and optional TinyTimeMixer. No neural model dependency in this baseline.

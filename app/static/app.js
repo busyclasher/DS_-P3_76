@@ -1,0 +1,84 @@
+const $ = id => document.getElementById(id);
+const money = value => new Intl.NumberFormat('en-SG', {style:'currency', currency:'SGD'}).format(value);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let searchId = 0, historyId = 0, selectedPark = null, suggestId = 0;
+function sgInput(date) { return new Date(date.getTime()+8*3600000).toISOString().slice(0,16); }
+$('arrival').value = sgInput(new Date(Date.now()+30*60000));
+$('arrival').min = sgInput(new Date());
+$('arrival').max = sgInput(new Date(Date.now()+7*86400000));
+async function request(url) {
+  const response = await fetch(url);
+  const data = await response.json();
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check your search details.');
+  return data;
+}
+function showMode(mode) {
+  $('mode').textContent = mode === 'demo' ? 'DEMO EXPERIENCE' : 'LIVE DATA';
+  $('notice').hidden = false;
+  $('notice').textContent = mode === 'demo' ? 'You’re exploring the demo. Car parks, availability, history and prices are synthetic examples — not live parking advice.' : 'Live HDB availability · Cost estimates use unverified default tariffs until car park-specific rates are configured. Distances are straight-line, not walking routes.';
+}
+async function suggestions() {
+  const id = ++suggestId;
+  try {
+    const items = await request('/api/destinations?q='+encodeURIComponent($('destination').value));
+    if (id === suggestId) $('places').innerHTML = items.map(d=>`<option value="${esc(d.name)}"></option>`).join('');
+  } catch (_) { /* Search displays actionable service errors. */ }
+}
+$('destination').addEventListener('input', suggestions);
+async function search(event) {
+  if (event) event.preventDefault();
+  if (!$('search-form').reportValidity()) return;
+  const id = ++searchId;
+  $('submit').disabled = true;
+  $('status').textContent = 'Finding nearby options…';
+  $('results').replaceChildren();
+  const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value});
+  try {
+    const data = await request('/api/search?'+params);
+    if (id !== searchId) return;
+    showMode(data.mode);
+    $('results-title').textContent = `Parking near ${data.destination.name}`;
+    $('results-subtitle').textContent = `${data.results.length} options · ${data.duration/60} hour${data.duration===60?'':'s'} · Straight-line distance`;
+    $('status').textContent = data.results.length ? '' : 'No eligible car parks in this area at this time. Try a larger radius or another destination.';
+    $('results').innerHTML = data.results.map((p,i)=> {
+      const a=p.availability, f=p.prediction, percent=a.total ? a.available/a.total*100 : 0;
+      const age = a.age_seconds === null ? 'No current reading' : a.stale ? 'Stale reading · '+Math.floor(a.age_seconds/60)+' min ago' : 'Updated '+Math.floor(a.age_seconds/60)+' min ago';
+      const direction = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`;
+      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}</p><div class="metrics"><div class="metric"><strong>${money(p.cost.amount)}</strong><small>estimated total</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>estimated at arrival</small></div></div><div class="availability"><span>${a.available===null?'Availability unknown':a.available+' of '+a.total+' lots available'}</span><span>${a.stale?'Unconfirmed':'Latest'}</span></div><div class="meter"><span style="width:${percent}%"></span></div><p class="freshness">${esc(age)}<br>${esc(f.method)} · ${f.sample_days} sample days</p><div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div><p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p></article>`;
+    }).join('');
+  } catch (error) {
+    if (id !== searchId) return;
+    $('status').textContent = error.message;
+    $('results-title').textContent = 'Let’s try that again.';
+    $('results-subtitle').textContent = 'Adjust your search or retry when the service is available.';
+  } finally { if (id === searchId) $('submit').disabled = false; }
+}
+$('search-form').addEventListener('submit', search);
+$('preference').addEventListener('change', search);
+$('radius').addEventListener('change', search);
+$('results').addEventListener('click', event=>{
+  const button = event.target.closest('[data-park]');
+  if (!button) return;
+  selectedPark=button.dataset.park;
+  $('history-title').textContent = 'Typical availability · '+selectedPark;
+  // Use the selected calendar day directly, independent of browser timezone.
+  $('weekday').value = (new Date($('arrival').value.slice(0,10)+'T12:00:00Z').getUTCDay()+6)%7;
+  $('history-dialog').showModal();
+  loadHistory();
+});
+$('close-dialog').addEventListener('click',()=>$('history-dialog').close());
+$('weekday').addEventListener('change',loadHistory);
+async function loadHistory() {
+  const id=++historyId;
+  $('chart').replaceChildren();
+  $('chart-status').textContent='Loading historical pattern…';
+  try {
+    const data=await request(`/api/carparks/${encodeURIComponent(selectedPark)}/history?weekday=${$('weekday').value}`);
+    if (id !== historyId) return;
+    const hasData=data.points.some(p=>p.available_percent!==null);
+    $('chart-status').textContent=hasData ? (data.mode==='demo'?'Synthetic demo history':'Observed history from the last 56 days') : 'Not enough history yet. Keep the importer running to build a pattern.';
+    $('chart').innerHTML=data.points.map(p=>`<div class="bar-col" title="${p.hour}:00 — ${p.available_percent===null?'No data':p.available_percent+'% available; '+p.sample_days+' days'}"><div class="bar" role="img" aria-label="${p.hour}:00, ${p.available_percent===null?'no data':p.available_percent+' percent available'}" style="height:${p.available_percent??0}%;${p.available_percent===null?'background:#ddd':''}"></div><small>${p.hour%3===0?String(p.hour).padStart(2,'0'):'·'}</small></div>`).join('');
+  } catch(error) { if(id===historyId)$('chart-status').textContent=error.message; }
+}
+suggestions();
+search();

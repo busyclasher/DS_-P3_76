@@ -1,0 +1,48 @@
+name: parksmart-baseline
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: parksmart
+      POSTGRES_PASSWORD: local-dev-only
+      POSTGRES_DB: parksmart
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parksmart"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  mongo:
+    image: mongo:7
+    volumes: ["mongo-data:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  api:
+    build: .
+    ports: ["127.0.0.1:8765:8000"]
+    environment: &environment
+      PARKSMART_MODE: live
+      DATABASE_URL: postgresql://parksmart:local-dev-only@postgres:5432/parksmart
+      MONGO_URL: mongodb://mongo:27017/
+      DATA_GOV_API_KEY: ${DATA_GOV_API_KEY:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+  ingestor:
+    build: .
+    command: ["python", "-m", "app.ingest", "poll"]
+    environment: *environment
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  postgres-data:
+  mongo-data:

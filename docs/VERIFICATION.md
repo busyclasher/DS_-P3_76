@@ -1,0 +1,28 @@
+# Baseline verification — 20 September 2026
+
+## Completed
+
+- 18 unit/API tests passed on Python 3.14.4. Two dependency deprecation warnings are emitted by Starlette's test client; no test failures.
+- JavaScript syntax check passed.
+- Docker application image built successfully on Python 3.12.
+- PostgreSQL 16 and MongoDB 7 running with healthy service checks.
+- Real database integration check passed: reference upserts, duplicate-snapshot idempotency, latest reading, hourly history and health.
+- Official automatic reference import completed: 2,272 carparks with coordinate conversion and validated Singapore bounds.
+- Live feed normalization returned 2,001 valid car-lot records in the tested snapshot; two invalid records were skipped.
+- Imported four historical snapshots: 6 and 13 September 2026, at 18:00 and 18:30 Singapore time. These are sparse demonstration samples, not a complete historical dataset.
+- Live search around Tiong Bahru Market returned 70 eligible results in approximately 0.078 seconds in a single local check. This is a smoke measurement, not a benchmark.
+- Real forecast displayed matching weekday/hour averages with two sample dates. Missing history remained explicitly unknown.
+- Browser checks: initial search, preference changes, empty results, history dialog, and live-data rendering succeeded.
+- Responsive check at 390 px: document width equalled viewport width, with no horizontal overflow.
+
+## Running state
+
+Live app: http://localhost:8765
+
+Compose project: `parksmart-baseline`. API, ingestor, PostgreSQL and MongoDB are running. The importer collects new readings every 60 seconds; older readings may still be stale because source update times differ per carpark. Databases persist in named Docker volumes.
+
+All code is saved in `/Users/tanyilin/Downloads/DS_-P3_76`. Changes are uncommitted and have not been pushed or published.
+
+## Deliberate limitations
+
+Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, authentication, production deployment or load testing in this baseline.
