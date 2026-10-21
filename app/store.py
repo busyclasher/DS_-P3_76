@@ -1,8 +1,9 @@
 """PostgreSQL reference data + MongoDB history, or an explicit synthetic demo."""
 import math
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from .domain import SG
+from .history import forecast_pipeline, forecast_summary, history_profile, profile_pipeline, profile_points
 
 DEFAULT_RATE = {"label": "Unverified standard assumption · S$0.02/min", "cents_per_minute": 2,
                 "peak_cents_per_minute": 4, "night_cap_cents": 500, "central": False,
@@ -36,10 +37,15 @@ class DemoStore:
                     fraction = max(.03, min(.92, .42+n*.08 + .20*math.cos((stamp.hour+n)*math.pi/12) - (.1 if stamp.weekday()<5 else 0)))
                     self.readings.append({"carpark_id": ident, "timestamp": stamp, "available": round(total*fraction), "total": total, "lot_type": "C"})
     def carparks(self): return self.parks
-    def history(self, ids): return [r for r in self.readings if r["carpark_id"] in ids]
-    def latest(self, ids):
+    def has_carpark(self, ident): return any(p["id"] == ident for p in self.parks)
+    def forecast_summary(self, ids, arrival, start, end):
+        return forecast_summary(self.readings, ids, arrival, start, end)
+    def history_profile(self, ident, weekday, start, end):
+        return history_profile(self.readings, ident, weekday, start, end)
+    def latest(self, ids, now):
         result = {}
-        for r in self.history(ids):
+        for r in self.readings:
+            if r["carpark_id"] not in ids or r["timestamp"] > now: continue
             if r["carpark_id"] not in result or r["timestamp"] > result[r["carpark_id"]]["timestamp"]:
                 result[r["carpark_id"]] = r
         return result
@@ -75,24 +81,31 @@ class LiveStore:
         with self.connect() as conn:
             conn.execute(SCHEMA)
             conn.execute("INSERT INTO rate_schedule VALUES ('standard','C',%s) ON CONFLICT DO NOTHING", (Jsonb(DEFAULT_RATE),))
+        # Existing live volumes need a verified backup and an approved TTL migration.
+        # Never recreate the old deletion rule or silently serve incomplete 365-day history.
+        if any("expireAfterSeconds" in index for index in self.collection.list_indexes()):
+            raise RuntimeError("Availability TTL index is active; preserve and migrate the live volume before starting")
         self.collection.create_index([("carpark_id", 1), ("lot_type", 1), ("timestamp", -1)], unique=True)
-        self.collection.create_index("timestamp", expireAfterSeconds=90*86400)
     def carparks(self):
         from psycopg.rows import dict_row
         with self.connect() as conn:
             with conn.cursor(row_factory=dict_row) as cur:
                 cur.execute("SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,r.rules AS rate FROM carpark c JOIN operator o ON o.id=c.operator_id JOIN rate_schedule r ON r.id=c.rate_id")
                 return cur.fetchall()
-    def history(self, ids):
-        # Hourly buckets keep web responses bounded even with minute-level polling.
+    def has_carpark(self, ident):
+        with self.connect() as conn:
+            return conn.execute("SELECT EXISTS (SELECT 1 FROM carpark WHERE id=%s)", (ident,)).fetchone()[0]
+    def forecast_summary(self, ids, arrival, start, end):
+        if not ids: return {}
+        rows = self.collection.aggregate(forecast_pipeline(ids, arrival, start, end), maxTimeMS=15000)
+        return {row["_id"]: {"fraction": row["fraction"], "sample_days": row["sample_days"]} for row in rows}
+    def history_profile(self, ident, weekday, start, end):
+        rows = self.collection.aggregate(profile_pipeline(ident, weekday, start, end), maxTimeMS=15000)
+        return profile_points(rows)
+    def latest(self, ids, now):
+        if not ids: return {}
         rows = self.collection.aggregate([
-            {"$match": {"carpark_id": {"$in": list(ids)}, "lot_type": "C", "timestamp": {"$gte": datetime.now(timezone.utc)-timedelta(days=56), "$lte": datetime.now(timezone.utc)}}},
-            {"$group": {"_id": {"carpark_id": "$carpark_id", "hour": {"$dateTrunc": {"date": "$timestamp", "unit": "hour"}}}, "available": {"$avg": "$available"}, "total": {"$avg": "$total"}}},
-        ], maxTimeMS=15000)
-        return [{"carpark_id": r["_id"]["carpark_id"], "timestamp": r["_id"]["hour"], "available": r["available"], "total": r["total"]} for r in rows]
-    def latest(self, ids):
-        rows = self.collection.aggregate([
-            {"$match": {"carpark_id": {"$in": list(ids)}, "lot_type": "C", "timestamp": {"$lte": datetime.now(timezone.utc)}}},
+            {"$match": {"carpark_id": {"$in": sorted(ids)}, "lot_type": "C", "timestamp": {"$lte": now}}},
             {"$sort": {"carpark_id": 1, "lot_type": 1, "timestamp": -1}},
             {"$group": {"_id": "$carpark_id", "row": {"$first": "$$ROOT"}}}
         ], maxTimeMS=15000)

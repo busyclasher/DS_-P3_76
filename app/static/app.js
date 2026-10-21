@@ -32,13 +32,13 @@ async function search(event) {
   $('submit').disabled = true;
   $('status').textContent = 'Finding nearby options…';
   $('results').replaceChildren();
-  const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value});
+  const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value,history_days:$('history-days').value});
   try {
     const data = await request('/api/search?'+params);
     if (id !== searchId) return;
     showMode(data.mode);
     $('results-title').textContent = `Parking near ${data.destination.name}`;
-    $('results-subtitle').textContent = `${data.results.length} options · ${data.duration/60} hour${data.duration===60?'':'s'} · Straight-line distance`;
+    $('results-subtitle').textContent = `${data.results.length} options · ${data.duration/60} hour${data.duration===60?'':'s'} · ${data.history_days}-day history window · Straight-line distance`;
     $('status').textContent = data.results.length ? '' : 'No eligible car parks in this area at this time. Try a larger radius or another destination.';
     $('results').innerHTML = data.results.map((p,i)=> {
       const a=p.availability, f=p.prediction, percent=a.total ? a.available/a.total*100 : 0;
@@ -56,6 +56,7 @@ async function search(event) {
 $('search-form').addEventListener('submit', search);
 $('preference').addEventListener('change', search);
 $('radius').addEventListener('change', search);
+$('history-days').addEventListener('change', () => { search(); if ($('history-dialog').open) loadHistory(); });
 $('results').addEventListener('click', event=>{
   const button = event.target.closest('[data-park]');
   if (!button) return;
@@ -73,10 +74,10 @@ async function loadHistory() {
   $('chart').replaceChildren();
   $('chart-status').textContent='Loading historical pattern…';
   try {
-    const data=await request(`/api/carparks/${encodeURIComponent(selectedPark)}/history?weekday=${$('weekday').value}`);
+    const data=await request(`/api/carparks/${encodeURIComponent(selectedPark)}/history?weekday=${$('weekday').value}&history_days=${$('history-days').value}`);
     if (id !== historyId) return;
     const hasData=data.points.some(p=>p.available_percent!==null);
-    $('chart-status').textContent=hasData ? (data.mode==='demo'?'Synthetic demo history':'Observed history from the last 56 days') : 'Not enough history yet. Keep the importer running to build a pattern.';
+    $('chart-status').textContent=hasData ? (data.mode==='demo'?'Synthetic demo history':'Observed history')+` within the last ${data.history_days} days · each bar shows its sample-day count` : `No matching history in the last ${data.history_days} days. Keep the importer running to build a pattern.`;
     $('chart').innerHTML=data.points.map(p=>`<div class="bar-col" title="${p.hour}:00 — ${p.available_percent===null?'No data':p.available_percent+'% available; '+p.sample_days+' days'}"><div class="bar" role="img" aria-label="${p.hour}:00, ${p.available_percent===null?'no data':p.available_percent+' percent available'}" style="height:${p.available_percent??0}%;${p.available_percent===null?'background:#ddd':''}"></div><small>${p.hour%3===0?String(p.hour).padStart(2,'0'):'·'}</small></div>`).join('');
   } catch(error) { if(id===historyId)$('chart-status').textContent=error.message; }
 }

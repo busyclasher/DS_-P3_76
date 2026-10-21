@@ -1,13 +1,13 @@
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import logging
 import re
-from statistics import mean
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from .domain import SG, distance_m, estimate_cost, forecast, parse_time, rank
+from .domain import SG, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
+from .history import WINDOWS, bounds
 from .store import DESTINATIONS, get_store
 
 log = logging.getLogger(__name__)
@@ -44,7 +44,7 @@ def destinations(request: Request, q: str = Query("", max_length=150)):
         values += [{"name": p["address"], "lat": p["lat"], "lon": p["lon"]} for p in request.app.state.store.carparks() if query in p["address"].lower() or query == p["id"].lower()]
     return values[:15]
 
-def resolve_destination(store, destination, lat, lon):
+def resolve_destination(parks, destination, lat, lon):
     if lat is not None and lon is not None:
         return {"name": destination or "Selected coordinates", "lat": lat, "lon": lon}
     if lat is not None or lon is not None: raise HTTPException(422, "Both latitude and longitude are required")
@@ -57,7 +57,7 @@ def resolve_destination(store, destination, lat, lon):
     except ValueError: pass
     matches = [d for d in DESTINATIONS if d["name"].lower() == query]
     if not matches:
-        matches = [{"name": p["address"], "lat": p["lat"], "lon": p["lon"]} for p in store.carparks() if query == p["id"].lower() or query == p["address"].lower()]
+        matches = [{"name": p["address"], "lat": p["lat"], "lon": p["lon"]} for p in parks if query == p["id"].lower() or query == p["address"].lower()]
     if not matches: raise HTTPException(404, "Destination not found. Choose a suggestion or enter latitude, longitude.")
     return matches[0]
 
@@ -83,50 +83,46 @@ def permits(park, arrival, minutes):
 def search(request: Request, destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
            duration: int = Query(120, ge=1, le=1440), radius: int = Query(1500, ge=100, le=5000),
            preference: str = Query("balanced", pattern="^(balanced|availability|cost|distance)$"),
+           history_days: int = Query(30),
            lat: float | None = Query(None, ge=1.15, le=1.5), lon: float | None = Query(None, ge=103.55, le=104.15)):
+    if history_days not in WINDOWS: raise HTTPException(422, "Choose a 7, 30, 90 or 365-day history window")
     try: when = parse_time(arrival)
     except (ValueError, TypeError): raise HTTPException(422, "Use a valid ISO arrival date and time")
     now = datetime.now(SG)
     if not now-timedelta(minutes=5) <= when <= now+timedelta(days=7):
         raise HTTPException(422, "Arrival must be between now and seven days ahead")
     store = request.app.state.store
-    target = resolve_destination(store, destination, lat, lon)
+    parks = store.carparks()
+    target = resolve_destination(parks, destination, lat, lon)
     nearby = []
-    for park in store.carparks():
+    for park in parks:
         distance = distance_m(target["lat"], target["lon"], park["lat"], park["lon"])
         if distance <= radius and permits(park, when, duration): nearby.append(dict(park, distance_m=round(distance)))
     ids = {p["id"] for p in nearby}
-    history = store.history(ids) if ids else []
-    latest = store.latest(ids) if ids else {}
-    grouped = {ident: [] for ident in ids}
-    for row in history: grouped[row["carpark_id"]].append(row)
+    start, end = bounds(now.astimezone(timezone.utc), history_days)
+    summaries = store.forecast_summary(ids, when, start, end) if ids else {}
+    latest = store.latest(ids, end) if ids else {}
     results = []
     for park in nearby:
         reading = latest.get(park["id"])
-        rows = grouped[park["id"]]
-        # Append exact reading so freshness/capacity uses the actual update time.
-        prediction = forecast(rows + ([reading] if reading else []), when, now)
+        prediction = prediction_from_summary(summaries.get(park["id"]), reading, now)
         age = max(0, int((now-parse_time(reading["timestamp"])).total_seconds())) if reading else None
         results.append({k:v for k,v in park.items() if k != "rate"} | {
             "cost": estimate_cost(park["rate"], when, duration), "prediction": prediction,
             "availability": {"available": reading["available"] if reading else None, "total": reading["total"] if reading else None,
                              "updated_at": reading["timestamp"] if reading else None, "age_seconds": age, "stale": age is None or age > 600}})
     return {"mode": store.mode, "destination": target, "arrival": when, "duration": duration,
+            "history_days": history_days,
             "distance_basis": "Straight-line distance; not a walking route", "results": rank(results, preference),
             "ranking": "Availability fraction, relative cost and relative distance; missing availability scores zero.",
             "generated_at": now}
 
 @app.get("/api/carparks/{ident}/history")
-def history(request: Request, ident: str, weekday: int = Query(0, ge=0, le=6)):
+def history(request: Request, ident: str, weekday: int = Query(0, ge=0, le=6), history_days: int = Query(30)):
+    if history_days not in WINDOWS: raise HTTPException(422, "Choose a 7, 30, 90 or 365-day history window")
     store = request.app.state.store
-    if not any(p["id"] == ident for p in store.carparks()): raise HTTPException(404, "Car park not found")
-    buckets = {}
-    for row in store.history({ident}):
-        stamp = parse_time(row["timestamp"])
-        if stamp.weekday() == weekday and row["total"] > 0:
-            buckets.setdefault((stamp.hour, stamp.date().isoformat()), []).append(row["available"]/row["total"])
-    points = []
-    for hour in range(24):
-        values = [mean(v) for (h,d),v in buckets.items() if h == hour]
-        points.append({"hour": hour, "available_percent": round(mean(values)*100, 1) if values else None, "sample_days": len(values)})
-    return {"carpark_id": ident, "mode": store.mode, "weekday": weekday, "points": points}
+    if not store.has_carpark(ident): raise HTTPException(404, "Car park not found")
+    start, end = bounds(datetime.now(timezone.utc), history_days)
+    points = store.history_profile(ident, weekday, start, end)
+    return {"carpark_id": ident, "mode": store.mode, "weekday": weekday,
+            "history_days": history_days, "points": points}

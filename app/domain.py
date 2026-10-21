@@ -68,6 +68,21 @@ def forecast(readings, arrival, now=None):
                 "method": "latest-reading fallback", "sample_days": len(buckets), "confidence": "low"}
     return {"available": None, "fraction": None, "method": "insufficient history", "sample_days": len(buckets), "confidence": "unknown"}
 
+def prediction_from_summary(summary, latest, now):
+    """Turn day-weighted historical fractions and the latest capacity into a forecast."""
+    sample_days = summary["sample_days"] if summary else 0
+    if latest and sample_days >= 2 and latest["total"] > 0:
+        fraction = summary["fraction"]
+        return {"available": round(fraction * latest["total"]), "fraction": fraction,
+                "method": "weekday-hour average", "sample_days": sample_days, "confidence": "baseline"}
+    if latest and latest["total"] > 0 and 0 <= latest["available"] <= latest["total"]:
+        age = parse_time(now) - parse_time(latest["timestamp"])
+        if timedelta(0) <= age <= timedelta(minutes=10):
+            return {"available": latest["available"], "fraction": latest["available"] / latest["total"],
+                    "method": "latest-reading fallback", "sample_days": sample_days, "confidence": "low"}
+    return {"available": None, "fraction": None, "method": "insufficient history",
+            "sample_days": sample_days, "confidence": "unknown"}
+
 def rank(options, preference="balanced"):
     weights = {"balanced": (.45, .30, .25), "availability": (.7, .15, .15), "cost": (.2, .65, .15), "distance": (.2, .15, .65)}
     if preference not in weights:

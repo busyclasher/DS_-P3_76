@@ -15,7 +15,7 @@ Open http://localhost:8000. The demo starts immediately with **synthetic** car p
 
 ## Run PostgreSQL + MongoDB + live ingestion
 
-Requires Docker Desktop/Engine with Compose. Start Docker first. From this repository:
+Requires Docker Desktop/Engine with Compose. **For an existing MongoDB volume, preserve and migrate the legacy 90-day TTL index first** as described in `docs/ARCHITECTURE.md`. Starting the updated Compose stack disables TTL monitoring locally, and the API refuses to run until the old index is removed. For a fresh volume, start Docker and run:
 
 ```sh
 docker compose up -d --build
@@ -49,9 +49,9 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 - Haversine distance filtering up to 5 km; these are straight-line distances, not pedestrian routes.
 - Short-term and night-parking eligibility across the requested interval; unknown schedule strings are conservatively excluded.
 - Configurable minute-based pricing, central peak intervals, overnight caps and Sunday daytime exemptions.
-- Latest availability and 56-day historical weekday/hour averages. Forecasts need at least two matching dates; otherwise a reading no older than 10 minutes is a low-confidence fallback. Otherwise availability remains unknown.
+- Latest availability and selectable 7, 30, 90 or 365-day historical weekday/hour averages (30 days by default). Forecasts need at least two matching dates; otherwise a reading no older than 10 minutes is a low-confidence fallback. Otherwise availability remains unknown. A selected window may contain fewer observed days than its length.
 - Each historical day contributes equally. Rankings use available-capacity fraction (45%), relative cost (30%) and relative distance (25%), with alternative weights for each preference. Missing availability scores zero. Scores are comparative, not probabilities.
-- Idempotent MongoDB upserts, car-only filtering, invalid-row rejection, unique compound index and 90-day retention. Hourly aggregation bounds query output.
+- Idempotent MongoDB upserts, car-only filtering, invalid-row rejection, and a unique compound index. Raw readings are retained without automatic expiry; bounded MongoDB aggregations return only forecast summaries and 24-point history profiles.
 - PostgreSQL tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`. Reference imports preserve any custom rate assignments.
 - FastAPI validation and interactive API documentation at `/docs`.
 
@@ -61,13 +61,13 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 
 Rate rules are JSON in `rate_schedule.rules`: `cents_per_minute`, `peak_cents_per_minute`, `central`, `night_cap_cents`, `free_sunday`, `verified`, `label`. Supported central peak hours are Monday–Saturday 07:00–17:00. Sunday exemptions are optional and must be enabled only for eligible sites. Grace periods, public holidays, daily caps and special tariffs are not implemented. Arrival minutes are charged starting at the selected minute. No prediction guarantees a space, and the baseline has not been accuracy-backtested.
 
-Live history starts empty. To add an individual historical snapshot (official API coverage permitting):
+Live history starts empty. The selected window does not imply that all its days are populated. To add an individual historical snapshot (official API coverage permitting):
 
 ```sh
 docker compose exec api python -m app.ingest once --at 2026-09-13T18:00:00
 ```
 
-Do not perform uncontrolled bulk backfills. The default retention is 90 days; old snapshots beyond retention will expire. TinyTimeMixer is explicitly deferred and is not required to run the application.
+Do not perform uncontrolled bulk backfills. Existing installations may still have the former 90-day MongoDB TTL index. **Before starting an existing MongoDB volume**, follow the preservation and migration runbook in `docs/ARCHITECTURE.md`; the API refuses to start while an availability TTL index exists. TinyTimeMixer is explicitly deferred and is not required to run the application.
 
 ## Tests
 
@@ -83,6 +83,15 @@ docker compose exec -e PYTHONPATH=/app api python /tmp/integration_check.py
 ```
 
 This creates and removes only uniquely named integration fixtures. See `docs/VERIFICATION.md` for the checks performed during implementation and `docs/PLAN.md` for scope and next steps.
+
+To compare raw retrieval, hourly aggregation and final server-side aggregation on a preserved test copy or a migrated live database, run the read-only harness from a container with database access:
+
+```sh
+docker compose cp scripts/benchmark_history.py api:/tmp/benchmark_history.py
+docker compose exec -e PYTHONPATH=/app api python /tmp/benchmark_history.py --api-base http://localhost:8000
+```
+
+It uses five warmups and 30 timed runs per case. The default Compose databases are not published to the host. No one-second performance target has been verified yet.
 
 ## Project layout
 

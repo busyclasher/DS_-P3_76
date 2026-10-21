@@ -15,13 +15,17 @@
 - Browser checks: initial search, preference changes, empty results, history dialog, and live-data rendering succeeded.
 - Responsive check at 390 px: document width equalled viewport width, with no horizontal overflow.
 
-## Running state
+## Running state at the time of this 20 September check
 
-Live app: http://localhost:8765
+Live app at the time: http://localhost:8765
 
-Compose project: `parksmart-baseline`. API, ingestor, PostgreSQL and MongoDB are running. The importer collects new readings every 60 seconds; older readings may still be stale because source update times differ per carpark. Databases persist in named Docker volumes.
+Compose project: `parksmart-baseline`. At the time, API, ingestor, PostgreSQL and MongoDB were running. This does not verify their current state. Databases persist in named Docker volumes.
 
 All code is saved in `/Users/tanyilin/Downloads/DS_-P3_76`. Changes are uncommitted and have not been pushed or published.
+
+## Historical-window implementation — 21 October 2026
+
+The 7/30/90/365-day API and demo UI changes pass the local unit/API suite. JavaScript syntax, Python compilation and Compose configuration checks pass. These checks do not verify live MongoDB execution or the one-second p95 target. The Docker daemon was unavailable during implementation, so actual document counts, `executionStats`, backup restoration, index removal and live integration remain pending. The earlier 0.078-second smoke result does not apply to the new history queries.
 
 ## Deliberate limitations
 

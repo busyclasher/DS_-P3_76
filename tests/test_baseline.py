@@ -1,10 +1,12 @@
 from datetime import datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
-from app.domain import SG, distance_m, estimate_cost, forecast, rank
+from app.domain import SG, distance_m, estimate_cost, forecast, prediction_from_summary, rank
 from app.ingest import normalize, load_reference
+from app.history import (bounds, forecast_pipeline, forecast_summary, history_profile,
+                         profile_pipeline, profile_points, summary_from_hourly, profile_from_hourly)
 from app.main import app, permits
-from app.store import DEFAULT_RATE
+from app.store import DEFAULT_RATE, LiveStore
 
 @pytest.fixture
 def client(monkeypatch):
@@ -96,3 +98,88 @@ def test_empty_results_and_coordinate_search(client):
     assert client.get('/api/destinations',params={'q':'Tiong'}).json()
     assert client.get('/api/carparks/missing/history').status_code==404
     assert client.get('/api/carparks/DEMO-11/history?weekday=9').status_code==422
+
+@pytest.mark.parametrize('days', [7, 30, 90, 365])
+def test_history_window_api_and_batching(client, days):
+    store = client.app.state.store
+    calls = {'carparks': 0, 'forecast': 0, 'latest': 0}
+    for name, key in [('carparks', 'carparks'), ('forecast_summary', 'forecast'), ('latest', 'latest')]:
+        original = getattr(store, name)
+        def counted(*args, _original=original, _key=key, **kwargs):
+            calls[_key] += 1
+            return _original(*args, **kwargs)
+        setattr(store, name, counted)
+    result = client.get('/api/search', params=params(history_days=days)).json()
+    assert result['history_days'] == days
+    assert len(result['results']) >= 5
+    assert calls == {'carparks': 1, 'forecast': 1, 'latest': 1}
+    ident = result['results'][0]['id']
+    chart = client.get(f'/api/carparks/{ident}/history', params={'history_days': days}).json()
+    assert chart['history_days'] == days and len(chart['points']) == 24
+    assert not any(p['sample_days'] > days for p in chart['points'])
+
+def test_invalid_history_windows(client):
+    for days in (0, 8, 366):
+        assert client.get('/api/search', params=params(history_days=days)).status_code == 422
+        assert client.get('/api/carparks/DEMO-11/history', params={'history_days': days}).status_code == 422
+
+def test_history_boundaries_timezone_and_equal_days():
+    end = datetime(2026, 10, 21, 12, tzinfo=SG)
+    start, end = bounds(end, 30)
+    arrival = datetime(2026, 10, 2, 0, tzinfo=SG)
+    rows = [
+        {'carpark_id': 'A', 'lot_type': 'C', 'timestamp': start, 'available': 20, 'total': 100},
+        {'carpark_id': 'A', 'lot_type': 'C', 'timestamp': end, 'available': 100, 'total': 100},
+        {'carpark_id': 'A', 'lot_type': 'C', 'timestamp': '2026-10-01T16:10:00Z', 'available': 10, 'total': 100},
+        {'carpark_id': 'A', 'lot_type': 'C', 'timestamp': '2026-10-01T16:20:00Z', 'available': 30, 'total': 100},
+        {'carpark_id': 'A', 'lot_type': 'C', 'timestamp': '2026-10-08T16:10:00Z', 'available': 80, 'total': 100},
+        {'carpark_id': 'A', 'lot_type': 'C', 'timestamp': '2026-10-08T16:10:00Z', 'available': 90, 'total': 0},
+        {'carpark_id': 'A', 'lot_type': 'M', 'timestamp': '2026-10-08T16:10:00Z', 'available': 90, 'total': 100},
+    ]
+    summary = forecast_summary(rows, {'A'}, arrival, start, end)['A']
+    assert summary['sample_days'] == 2
+    assert summary['fraction'] == pytest.approx(.5)
+    profile = history_profile(rows, 'A', 4, start, end)
+    assert profile[0] == {'hour': 0, 'available_percent': 50.0, 'sample_days': 2}
+    assert profile[1]['available_percent'] is None
+
+def test_mongo_pipelines_use_bounded_compound_key_and_local_time():
+    end = datetime(2026, 10, 21, 12, tzinfo=SG)
+    start, end = bounds(end, 365)
+    forecast_query = forecast_pipeline({'B', 'A'}, end, start, end)
+    chart_query = profile_pipeline('A', 2, start, end)
+    assert forecast_query[0]['$match']['carpark_id'] == {'$in': ['A', 'B']}
+    assert forecast_query[0]['$match']['timestamp'] == {'$gte': start, '$lt': end}
+    assert chart_query[0]['$match']['lot_type'] == 'C'
+    assert chart_query[2]['$group']['_id']['day']['$dateTrunc']['timezone'] == 'Asia/Singapore'
+    assert profile_points([{'_id': 0, 'fraction': .5, 'sample_days': 2}])[0]['available_percent'] == 50.0
+
+def test_hourly_candidate_parity_and_sparse_fallback():
+    rows = [
+        {'_id': {'carpark_id': 'A', 'day': datetime(2026, 10, 2, 0, tzinfo=SG), 'hour': 0}, 'fraction': .2},
+        {'_id': {'carpark_id': 'A', 'day': datetime(2026, 10, 9, 0, tzinfo=SG), 'hour': 0}, 'fraction': .8},
+    ]
+    arrival = datetime(2026, 10, 2, 0, tzinfo=SG)
+    summary = summary_from_hourly(rows, arrival)['A']
+    assert summary['fraction'] == .5 and summary['sample_days'] == 2
+    assert profile_from_hourly(rows, 4)[0]['available_percent'] == 50.0
+    latest = reading(arrival, 20, 100)
+    assert prediction_from_summary(summary, latest, arrival)['available'] == 50
+    assert prediction_from_summary(None, latest, arrival)['method'] == 'latest-reading fallback'
+    assert prediction_from_summary(None, latest, arrival + timedelta(hours=1))['available'] is None
+
+def test_live_store_refuses_legacy_ttl_without_recreating_it():
+    class Connection:
+        def __enter__(self): return self
+        def __exit__(self, *_): pass
+        def execute(self, *_): pass
+    class Collection:
+        created = []
+        def list_indexes(self): return [{'name': 'timestamp_1', 'expireAfterSeconds': 7776000}]
+        def create_index(self, *args, **kwargs): self.created.append((args, kwargs))
+    store = object.__new__(LiveStore)
+    store.connect = Connection
+    store.collection = Collection()
+    with pytest.raises(RuntimeError, match='TTL index'):
+        store.initialize()
+    assert store.collection.created == []

@@ -1,8 +1,9 @@
 """Real database smoke test. Removes only its own unique fixture records."""
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.store import LiveStore
 from app.domain import SG
+from app.history import bounds
 
 store = LiveStore()
 ident = 'TEST-' + uuid.uuid4().hex
@@ -17,10 +18,15 @@ try:
     store.write_readings(rows)
     store.write_readings(rows)
     assert store.collection.count_documents({'carpark_id':ident}) == 3
-    assert store.latest({ident})[ident]['available'] == 10
-    assert len(store.history({ident})) == 3
+    assert store.latest({ident}, datetime.now(timezone.utc))[ident]['available'] == 10
+    start, end = bounds(datetime.now(timezone.utc), 30)
+    summary = store.forecast_summary({ident}, now, start, end)[ident]
+    assert summary['sample_days'] == 3
+    points = store.history_profile(ident, now.weekday(), start, end)
+    assert len(points) == 24 and points[now.hour]['sample_days'] == 3
+    assert store.has_carpark(ident)
     assert store.health()['history'] == 'MongoDB'
-    print('PASS: PostgreSQL upsert; MongoDB idempotency, latest lookup, hourly history and health checks')
+    print('PASS: PostgreSQL upsert; MongoDB idempotency, latest lookup, forecast summary, history profile and health checks')
 finally:
     with store.connect() as conn: conn.execute('DELETE FROM carpark WHERE id=%s',(ident,))
     store.collection.delete_many({'carpark_id':ident})
