@@ -31,6 +31,10 @@ The 7/30/90/365-day API and demo UI changes pass the local unit/API suite. JavaS
 
 The local suite now passes 31 tests, including password verification, account lockout and mocked API cookie/CSRF flow. JavaScript syntax and `git diff --check` pass. The account schema is not installed automatically. Docker access is unavailable, so PostgreSQL migration, actual registration persistence, browser interaction and backup restoration are **not yet verified**. The account UI appears only when live health reports account tables ready.
 
+## Dataset sufficiency audit NFR-04 — 22 October 2026
+
+A read-only audit script now reports PostgreSQL row/join counts, MongoDB document sizes and date coverage for all four history windows, ID overlap, five destination samples, per-car-park day coverage and actual read-query result counts. Synthetic tests exercise empty windows and Singapore date boundaries. The local suite passes 33 tests. No live dataset report has been produced, so present-day cardinality and coverage remain **UNKNOWN**. The audit does not install indexes or change stored data.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

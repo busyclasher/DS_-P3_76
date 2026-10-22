@@ -95,6 +95,15 @@ docker compose exec -e PYTHONPATH=/app api python /tmp/integration_check.py
 
 This creates and removes only uniquely named integration fixtures. See `docs/VERIFICATION.md` for the checks performed during implementation and `docs/PLAN.md` for scope and next steps.
 
+To assess whether the live datasets are sufficient for a realistic demonstration, first follow the MongoDB volume-preservation procedure in `docs/ARCHITECTURE.md`. On a running, preserved stack, run the **read-only** NFR-04 audit:
+
+```sh
+docker compose cp scripts/audit_dataset.py api:/tmp/audit_dataset.py
+docker compose exec -T -e PYTHONPATH=/app api python /tmp/audit_dataset.py > dataset-audit.json
+```
+
+The JSON records PostgreSQL car-park/rate counts, MongoDB document sizes and date span, car-lot readings and matched IDs for each 7/30/90/365-day window, observed/missing Singapore dates, five destination coverage checks, per-car-park day coverage for a nearby sample and a small read-only query demonstration. It also flags an active TTL index. Counts are not an atomic snapshot if ingestion continues. The official brief sets no minimum record count, so the report is evidence for review, **not an automatic pass**. Do not start an old MongoDB volume solely to run this audit before taking the offline backup.
+
 To compare raw retrieval, hourly aggregation and final server-side aggregation on a preserved test copy or a migrated live database, run the read-only harness from a container with database access:
 
 ```sh

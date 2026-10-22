@@ -51,6 +51,8 @@ The exact volume contents and current counts are **unknown** until this procedur
 
 ## Query measurement
 
+`scripts/audit_dataset.py` provides read-only NFR-04 evidence before performance benchmarking: relational row and join coverage, MongoDB document size and timestamp span, per-window count and local-date coverage, cross-database ID overlap, destination distribution and representative query outputs. The audit can scan the collection to determine its full timestamp span; this is an explicit offline inventory operation, not an application query. It makes no sufficiency claim from record count alone. It must not be used as a reason to start an unpreserved legacy MongoDB volume.
+
 `scripts/benchmark_history.py` performs a read-only comparison of raw record streaming, server-side hourly aggregation, and final server-side summaries using the same selected carpark IDs and time windows. It samples 1, 20 and 70 nearby IDs, uses five warmups and 30 timed runs in rotating order, checks result parity, and records returned rows/bytes, Python peak memory on a separate run and MongoDB `executionStats`. `--api-base` additionally measures search and chart response times. Capture collection/index sizes, server CPU and disk spill from the same run's MongoDB diagnostics; explain results and API times are separate measurements. The one-second p95 goal is unverified until representative 365-day data and live services are available. If the final aggregation misses it, evaluate an idempotent hourly summary collection without deleting raw readings, then repeat the same benchmark before selecting a strategy.
 
 ## Data quality and forecast interpretation
