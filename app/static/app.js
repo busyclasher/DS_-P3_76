@@ -16,7 +16,66 @@ function showMode(mode) {
   $('mode').textContent = mode === 'demo' ? 'DEMO EXPERIENCE' : 'LIVE DATA';
   $('notice').hidden = false;
   $('notice').textContent = mode === 'demo' ? 'You’re exploring the demo. Car parks, availability, history and prices are synthetic examples — not live parking advice.' : 'Live HDB availability · Cost estimates use unverified default tariffs until car park-specific rates are configured. Distances are straight-line, not walking routes.';
+  $('account-open').hidden = mode !== 'live' || !accountReady;
 }
+let accountUser = null, registering = false, accountReady = false;
+function csrfToken() {
+  return decodeURIComponent(document.cookie.split('; ').find(part=>part.startsWith('parksmart_csrf='))?.slice(15) ?? '');
+}
+async function accountRequest(url, method='GET', body=null) {
+  const headers = {'Accept':'application/json'};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (method !== 'GET') headers['X-CSRF-Token'] = csrfToken();
+  const response = await fetch(url, {method, headers, credentials:'same-origin', body:body ? JSON.stringify(body) : undefined});
+  if (response.status === 204) return null;
+  const data = await response.json();
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check your account details.');
+  return data;
+}
+function renderAccount() {
+  $('account-guest').hidden = !!accountUser;
+  $('account-profile').hidden = !accountUser;
+  $('account-open').textContent = accountUser ? accountUser.display_name : 'Sign in';
+  $('account-title').textContent = accountUser ? 'Your profile' : registering ? 'Create an account' : 'Sign in';
+  $('account-submit').textContent = registering ? 'Create account' : 'Sign in';
+  $('account-switch').textContent = registering ? 'Already have an account? Sign in' : 'Create an account';
+  $('account-name').hidden = $('account-name-label').hidden = !registering;
+  $('account-name').required = registering;
+  $('account-password').autocomplete = registering ? 'new-password' : 'current-password';
+  if (accountUser) {
+    $('account-identity').textContent = `Signed in as ${accountUser.username}`;
+    $('profile-name').value = accountUser.display_name;
+  }
+}
+async function refreshAccount() {
+  try { accountUser = await accountRequest('/api/account/me'); }
+  catch (_) { accountUser = null; }
+  renderAccount();
+}
+$('account-open').addEventListener('click', () => { $('account-status').textContent=''; renderAccount(); $('account-dialog').showModal(); });
+$('account-close').addEventListener('click', () => $('account-dialog').close());
+$('account-switch').addEventListener('click', () => { registering=!registering; $('account-status').textContent=''; renderAccount(); });
+$('account-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('account-submit'); button.disabled = true; $('account-status').textContent='';
+  try {
+    const payload = {username:$('account-username').value, password:$('account-password').value};
+    if (registering) payload.display_name = $('account-name').value;
+    accountUser = await accountRequest(registering ? '/api/account/register' : '/api/account/login', 'POST', payload);
+    $('account-password').value=''; renderAccount(); $('account-status').textContent='Account ready.';
+  } catch(error) { $('account-status').textContent=error.message; }
+  finally { button.disabled=false; }
+});
+$('profile-form').addEventListener('submit', async event => {
+  event.preventDefault(); $('account-status').textContent='';
+  try { accountUser = await accountRequest('/api/account/me', 'PATCH', {display_name:$('profile-name').value}); renderAccount(); $('account-status').textContent='Profile saved.'; }
+  catch(error) { $('account-status').textContent=error.message; }
+});
+$('account-logout').addEventListener('click', async () => {
+  $('account-status').textContent='';
+  try { await accountRequest('/api/account/logout', 'POST'); accountUser=null; registering=false; renderAccount(); $('account-status').textContent='Signed out.'; }
+  catch(error) { $('account-status').textContent=error.message; }
+});
 async function suggestions() {
   const id = ++suggestId;
   try {
@@ -82,4 +141,5 @@ async function loadHistory() {
   } catch(error) { if(id===historyId)$('chart-status').textContent=error.message; }
 }
 suggestions();
+request('/api/health').then(data => { accountReady = data.databases.accounts === 'ready'; showMode(data.mode); if (accountReady) refreshAccount(); }).catch(()=>{});
 search();

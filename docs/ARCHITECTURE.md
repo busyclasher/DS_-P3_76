@@ -21,8 +21,16 @@ The API serves its own static frontend, avoiding a separate frontend toolchain a
 - `vehicle_category(id, name)` → `rate_schedule.vehicle_category_id`
 - `rate_schedule(id, rules JSONB)` → `carpark.rate_id`
 - `carpark(id, address, lat, lon, operator_id, rate_id, type, night_parking, short_term)`
+- `app_user(id, username, password_hash, display_name, role, created_at, updated_at, failed_logins, locked_until)`
+- `auth_session(token_hash, csrf_hash, user_id, created_at, expires_at)` → `app_user.id`
 
-The HDB carpark number is `carpark.id`, also stored as `carpark_id` in MongoDB. The tariff JSON supports extensibility without copying rules into every carpark. Structured coordinates, operators and carpark attributes remain relational. Saved locations and planning areas are deferred because they are not required for the baseline flow.
+The HDB carpark number is `carpark.id`, also stored as `carpark_id` in MongoDB. The tariff JSON supports extensibility without copying rules into every carpark. Structured coordinates, operators and carpark attributes remain relational. Account tables are additive and installed by an explicit command after backup. They are absent in demo mode. Saved locations and planning areas remain deferred.
+
+## Accounts (PG-01)
+
+Live-mode users can register, sign in, read and update their own display name, and sign out. Passwords are stored as per-user salted scrypt hashes; only SHA-256 token digests are stored for sessions. Sessions expire after 12 hours. Five incorrect passwords lock a known account for 15 minutes. Registration always creates a `user`; no public endpoint grants `admin`. The browser uses HTTP-only, SameSite=Strict session cookies and a separate CSRF cookie plus request header for authenticated writes. The API checks Origin on account mutations. HTTPS sets Secure cookies; local HTTP is intended only for localhost development. Expired session rows are ignored but not automatically deleted. Account deletion, password reset, email verification, public deployment and multi-instance rate limiting are deferred.
+
+Take a PostgreSQL backup and run `docker compose exec api python -m app.accounts` to install the schema. This creates only `app_user`, `auth_session` and their session index if absent; it does not rewrite carpark data. Check `databases.accounts` in `/api/health` afterward. If setup fails, preserve the original database and restore the backup to an isolated database before switching. Do not drop tables after users have registered. Migration and live persistence remain unverified until executed against a running PostgreSQL instance.
 
 ## MongoDB model
 
@@ -53,4 +61,4 @@ Historical availability is not a probability of obtaining a space. The baseline 
 
 ## Baseline operating envelope
 
-Single API instance, small assignment-scale dataset, local trusted users. No user accounts, write endpoints or public deployment are included. PostgreSQL and MongoDB use local-development credentials inside the Docker network. Production deployment would require credential management, authentication where appropriate, HTTPS, backup/restore, monitoring, migrations and load testing.
+Single API instance and small assignment-scale dataset. Account writes are local-only and require explicit PostgreSQL schema setup. PostgreSQL and MongoDB use local-development credentials inside the Docker network. Production deployment would require credential management, HTTPS, backup/restore, monitoring, migration management, shared rate limiting and load testing.

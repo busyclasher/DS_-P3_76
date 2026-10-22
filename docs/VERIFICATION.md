@@ -27,6 +27,10 @@ All code is saved in `/Users/tanyilin/Downloads/DS_-P3_76`. Changes are uncommit
 
 The 7/30/90/365-day API and demo UI changes pass the local unit/API suite. JavaScript syntax, Python compilation and Compose configuration checks pass. These checks do not verify live MongoDB execution or the one-second p95 target. The Docker daemon was unavailable during implementation, so actual document counts, `executionStats`, backup restoration, index removal and live integration remain pending. The earlier 0.078-second smoke result does not apply to the new history queries.
 
+## Account requirement PG-01 — 21 October 2026
+
+The local suite now passes 31 tests, including password verification, account lockout and mocked API cookie/CSRF flow. JavaScript syntax and `git diff --check` pass. The account schema is not installed automatically. Docker access is unavailable, so PostgreSQL migration, actual registration persistence, browser interaction and backup restoration are **not yet verified**. The account UI appears only when live health reports account tables ready.
+
 ## Deliberate limitations
 
-Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, authentication, production deployment or load testing in this baseline.
+Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

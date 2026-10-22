@@ -7,6 +7,7 @@ from app.history import (bounds, forecast_pipeline, forecast_summary, history_pr
                          profile_pipeline, profile_points, summary_from_hourly, profile_from_hourly)
 from app.main import app, permits
 from app.store import DEFAULT_RATE, LiveStore
+from app.accounts import ACCOUNT_SCHEMA, hash_password, verify_password, normalize_username, login as account_login
 
 @pytest.fixture
 def client(monkeypatch):
@@ -183,3 +184,67 @@ def test_live_store_refuses_legacy_ttl_without_recreating_it():
     with pytest.raises(RuntimeError, match='TTL index'):
         store.initialize()
     assert store.collection.created == []
+
+def test_account_password_and_schema_invariants():
+    encoded = hash_password('some-long-password')
+    assert 'some-long-password' not in encoded
+    assert verify_password('some-long-password', encoded)
+    assert not verify_password('wrong-password', encoded)
+    assert normalize_username(' Alice_7 ') == 'alice_7'
+    assert 'UNIQUE' in ACCOUNT_SCHEMA and 'ON DELETE CASCADE' in ACCOUNT_SCHEMA
+    assert 'DROP ' not in ACCOUNT_SCHEMA and 'DELETE FROM' not in ACCOUNT_SCHEMA
+
+def test_account_login_locks_after_five_failures():
+    class Connection:
+        def __init__(self):
+            self.password_hash = hash_password('correct-password')
+            self.failures = 0
+            self.locked_until = None
+            self.result = None
+        def __enter__(self): return self
+        def __exit__(self, *_): pass
+        def execute(self, sql, params):
+            if sql.startswith('SELECT'):
+                self.result = ('user-id','alice','Alice','user',self.password_hash,self.failures,self.locked_until)
+            elif sql.startswith('UPDATE'):
+                self.failures, self.locked_until = params[:2]
+            else:
+                raise AssertionError('A session should not be created after invalid credentials')
+            return self
+        def fetchone(self): return self.result
+    conn = Connection()
+    for _ in range(5):
+        assert account_login(lambda: conn, 'alice', 'wrong-password') is None
+    assert conn.locked_until is not None
+    assert account_login(lambda: conn, 'alice', 'correct-password') is None
+
+def test_account_api_cookie_csrf_and_ownership(client, monkeypatch):
+    from app import accounts
+    class FakeLive:
+        mode = 'live'
+        connect = object()
+        def close(self): pass
+    client.app.state.store = FakeLive()
+    user = {'id': 'user-1', 'username': 'alice', 'display_name': 'Alice', 'role': 'user'}
+    active = {'value': False}
+    monkeypatch.setattr(accounts, 'register', lambda *_: (user, 'session-token', 'csrf-token'))
+    monkeypatch.setattr(accounts, 'current_user', lambda _connect, token: user if active['value'] and token == 'session-token' else None)
+    monkeypatch.setattr(accounts, 'valid_csrf', lambda _connect, token, csrf: token == 'session-token' and csrf == 'csrf-token')
+    monkeypatch.setattr(accounts, 'update_profile', lambda _connect, ident, name: dict(user, display_name=name) if ident == user['id'] else None)
+    monkeypatch.setattr(accounts, 'logout', lambda _connect, token: active.update(value=False))
+    assert client.get('/api/account/me').status_code == 401
+    payload = {'username':'alice', 'password':'some-long-password', 'display_name':'Alice'}
+    assert client.post('/api/account/register', json=payload, headers={'Origin':'https://attacker.example'}).status_code == 403
+    registered = client.post('/api/account/register', json=payload, headers={'Origin':'http://testserver'})
+    assert registered.status_code == 201
+    assert 'httponly' in registered.headers['set-cookie'].lower()
+    active['value'] = True
+    assert client.get('/api/account/me').json() == user
+    assert client.patch('/api/account/me', json={'display_name':'New name'}).status_code == 403
+    assert client.patch('/api/account/me', json={'display_name':'New name'}, headers={'x-csrf-token':'csrf-token'}).json()['display_name'] == 'New name'
+    assert client.post('/api/account/logout', headers={'x-csrf-token':'csrf-token'}).status_code == 204
+    assert 'parksmart_session' not in client.cookies
+    assert client.get('/api/account/me').status_code == 401
+
+def test_accounts_disabled_in_demo(client):
+    assert client.get('/api/account/me').status_code == 503

@@ -122,9 +122,10 @@ class LiveStore:
         if rows:
             self.collection.bulk_write([UpdateOne({"carpark_id": r["carpark_id"], "lot_type": r["lot_type"], "timestamp": r["timestamp"]}, {"$set": r}, upsert=True) for r in rows], ordered=False)
     def health(self):
-        with self.connect() as conn: conn.execute("SELECT 1")
+        with self.connect() as conn:
+            accounts_ready = conn.execute("SELECT to_regclass('public.app_user') IS NOT NULL AND to_regclass('public.auth_session') IS NOT NULL").fetchone()[0]
         self.db.command("ping")
-        return {"reference": "PostgreSQL", "history": "MongoDB"}
+        return {"reference": "PostgreSQL", "history": "MongoDB", "accounts": "ready" if accounts_ready else "setup required"}
     def close(self): self.mongo.close()
 
 def get_store():

@@ -3,9 +3,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import logging
 import re
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from psycopg.errors import UndefinedTable
+from . import accounts
 from .domain import SG, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, bounds
 from .store import DESTINATIONS, get_store
@@ -28,6 +31,12 @@ async def unavailable(request, exc):
     log.error("Request failed", exc_info=exc)
     return JSONResponse(status_code=503, content={"detail": "Data service is unavailable. Check database connections and try again."})
 
+@app.exception_handler(UndefinedTable)
+async def missing_table(request, exc):
+    if request.url.path.startswith("/api/account/"):
+        return JSONResponse(status_code=503, content={"detail": "Account tables require setup; run python -m app.accounts after a PostgreSQL backup"})
+    return JSONResponse(status_code=503, content={"detail": "Data service is unavailable. Check database setup."})
+
 @app.get("/")
 def index(): return FileResponse(STATIC / "index.html")
 
@@ -35,6 +44,97 @@ def index(): return FileResponse(STATIC / "index.html")
 def health(request: Request):
     store = request.app.state.store
     return {"status": "ok", "mode": store.mode, "databases": store.health()}
+
+class Registration(BaseModel):
+    username: str = Field(min_length=3, max_length=32)
+    password: str = Field(min_length=12, max_length=128)
+    display_name: str = Field(min_length=1, max_length=60)
+
+class Credentials(BaseModel):
+    username: str = Field(max_length=32)
+    password: str = Field(max_length=128)
+
+class ProfileUpdate(BaseModel):
+    display_name: str = Field(min_length=1, max_length=60)
+
+def account_store(request):
+    store = request.app.state.store
+    if store.mode != "live":
+        raise HTTPException(503, "Accounts require the live PostgreSQL mode")
+    return store
+
+def same_origin(request):
+    origin = request.headers.get("origin")
+    if origin and origin != str(request.base_url).rstrip("/"):
+        raise HTTPException(403, "Cross-origin account changes are not allowed")
+
+def session_token(request):
+    return request.cookies.get("parksmart_session")
+
+def require_user(request):
+    store = account_store(request)
+    user = accounts.current_user(store.connect, session_token(request))
+    if user is None:
+        raise HTTPException(401, "Sign in to continue")
+    return user
+
+def require_csrf(request):
+    same_origin(request)
+    supplied = request.headers.get("x-csrf-token")
+    if not supplied or supplied != request.cookies.get("parksmart_csrf"):
+        raise HTTPException(403, "Invalid CSRF token")
+    if not accounts.valid_csrf(account_store(request).connect, session_token(request), supplied):
+        raise HTTPException(403, "Invalid CSRF token")
+
+def set_session(response, request, token, csrf):
+    secure = request.url.scheme == "https"
+    response.set_cookie("parksmart_session", token, max_age=accounts.SESSION_SECONDS,
+                        httponly=True, secure=secure, samesite="strict", path="/")
+    response.set_cookie("parksmart_csrf", csrf, max_age=accounts.SESSION_SECONDS,
+                        httponly=False, secure=secure, samesite="strict", path="/")
+
+@app.post("/api/account/register", status_code=201)
+def register(request: Request, response: Response, payload: Registration):
+    same_origin(request)
+    store = account_store(request)
+    try:
+        user, token, csrf = accounts.register(store.connect, payload.username, payload.password, payload.display_name)
+    except ValueError as exc:
+        raise HTTPException(409 if "taken" in str(exc) else 422, str(exc)) from exc
+    set_session(response, request, token, csrf)
+    return user
+
+@app.post("/api/account/login")
+def login(request: Request, response: Response, payload: Credentials):
+    same_origin(request)
+    store = account_store(request)
+    result = accounts.login(store.connect, payload.username, payload.password)
+    if result is None:
+        raise HTTPException(401, "Invalid username or password")
+    user, token, csrf = result
+    set_session(response, request, token, csrf)
+    return user
+
+@app.get("/api/account/me")
+def me(request: Request):
+    return require_user(request)
+
+@app.patch("/api/account/me")
+def edit_profile(request: Request, payload: ProfileUpdate):
+    user = require_user(request)
+    require_csrf(request)
+    try:
+        return accounts.update_profile(account_store(request).connect, user["id"], payload.display_name)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+@app.post("/api/account/logout", status_code=204)
+def logout(request: Request, response: Response):
+    require_user(request)
+    require_csrf(request)
+    accounts.logout(account_store(request).connect, session_token(request))
+    response.delete_cookie("parksmart_session", path="/")
+    response.delete_cookie("parksmart_csrf", path="/")
 
 @app.get("/api/destinations")
 def destinations(request: Request, q: str = Query("", max_length=150)):

@@ -11,7 +11,7 @@ uv sync --frozen
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://localhost:8000. The demo starts immediately with **synthetic** car parks, 35 days of hourly availability and illustrative tariffs. No accounts or database services are required. The UI explicitly labels demo data. It does not silently switch a failed live connection to demo data.
+Open http://localhost:8000. The demo starts immediately with **synthetic** car parks, 35 days of hourly availability and illustrative tariffs. Accounts require live PostgreSQL mode. The UI explicitly labels demo data. It does not silently switch a failed live connection to demo data.
 
 ## Run PostgreSQL + MongoDB + live ingestion
 
@@ -24,6 +24,16 @@ docker compose exec api python -m app.ingest once
 ```
 
 Open http://localhost:8765. Live mode uses a separate port from the demo. The app binds only to localhost. Databases are isolated on the Compose network and use named persistent volumes; they are not published to the host. The included credentials are local-development defaults. `docker compose down` stops the services without deleting stored data.
+
+To enable live registration and sign-in, take a PostgreSQL backup, then install the additive account tables explicitly:
+
+```sh
+docker compose exec -T postgres pg_dump -U parksmart -d parksmart -Fc > parksmart-before-accounts.dump
+docker compose exec api python -m app.accounts
+curl http://localhost:8765/api/health
+```
+
+The health response reports `databases.accounts: ready` once the tables exist. Keep the backup until the account flow is verified. If setup fails, restore that backup to an isolated PostgreSQL database, validate it, then switch the app to that database. Do not drop account tables after users have registered.
 
 The reference command downloads the official HDB CSV, converts SVY21 / EPSG:3414 to WGS84 / EPSG:4326, and upserts 2,000+ reference carparks. If the download service is unavailable, download the CSV from the official dataset page, then:
 
@@ -52,7 +62,8 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 - Latest availability and selectable 7, 30, 90 or 365-day historical weekday/hour averages (30 days by default). Forecasts need at least two matching dates; otherwise a reading no older than 10 minutes is a low-confidence fallback. Otherwise availability remains unknown. A selected window may contain fewer observed days than its length.
 - Each historical day contributes equally. Rankings use available-capacity fraction (45%), relative cost (30%) and relative distance (25%), with alternative weights for each preference. Missing availability scores zero. Scores are comparative, not probabilities.
 - Idempotent MongoDB upserts, car-only filtering, invalid-row rejection, and a unique compound index. Raw readings are retained without automatic expiry; bounded MongoDB aggregations return only forecast summaries and 24-point history profiles.
-- PostgreSQL tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`. Reference imports preserve any custom rate assignments.
+- PostgreSQL reference tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`. Reference imports preserve any custom rate assignments.
+- Optional live-mode PostgreSQL accounts: registration, sign-in, profile name update and sign-out. Hashed passwords and session tokens, account lockout, same-site cookies and CSRF checks protect the local flow. Registration grants only the `user` role. Account tables require the explicit setup above.
 - FastAPI validation and interactive API documentation at `/docs`.
 
 ## Pricing and forecast limits
@@ -98,6 +109,7 @@ It uses five warmups and 30 timed runs per case. The default Compose databases a
 ```text
 app/domain.py       Pricing, distance, forecasts and ranking
 app/store.py        PostgreSQL / MongoDB and synthetic demo adapters
+app/accounts.py     PostgreSQL accounts, password and session operations
 app/ingest.py       Reference import and availability polling
 app/main.py         REST API and eligibility checks
 app/static/         Browser interface
