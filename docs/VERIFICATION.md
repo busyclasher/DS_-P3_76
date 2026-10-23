@@ -39,6 +39,46 @@ A read-only audit script now reports PostgreSQL row/join counts, MongoDB documen
 
 `scripts/verify_core_live.py` is a read-only API evidence check for nearby search, current availability, cost, historical analysis, arrival forecast and ranking. It rejects demo mode and reports gaps separately from successful observations. No live run has been completed because the Docker daemon is unavailable. The script does not establish prediction accuracy, complete history or latency performance.
 
+## One-year backfill loader — 23 October 2026
+
+Verified against local MongoDB 8 and PostgreSQL 16 (not the Docker images, which could not be downloaded in the test environment), using synthetic snapshot files in the backfill's format and size. The real backfill files were not available in that environment.
+
+- The full local suite passes 50 tests, including stale-sensor rejection and re-run safety.
+- Starting on a database with the legacy TTL index failed with the expected `RuntimeError`; after removing the index, initialization succeeded.
+- 1,995 files loaded 3,788,505 readings in 2 minutes 8 seconds; 201,495 planted stale, zero-capacity and motorcycle rows were rejected. A second run inserted nothing and reported every reading as already stored.
+- `tests/integration_check.py` passed, including the insert-only check.
+
+Query timing on the same machine, with 2.8 million synthetic readings (80 car parks within 1.3 km of Tiong Bahru Market, every 15 minutes for 365 days), three runs each:
+
+| Window | `/api/search` | `/api/carparks/{id}/history` |
+|---|---|---|
+| 30 days | 0.65–0.79 s | 0.09 s |
+| 90 days | 1.66–1.82 s | 0.22 s |
+| 365 days | 6.80–7.16 s | 0.74 s |
+
+All windows returned correct sample-day counts (4, 13 and 52). The 365-day search misses the one-second goal, and search time grows with the number of car parks in the radius against a 15-second `maxTimeMS`. This is a single-machine measurement on synthetic data, not the benchmark harness.
+
+## Real one-year load and hourly summaries — 23 October 2026
+
+Run by a team member on Docker Desktop for Windows: 34,861 snapshot files loaded in about 50 minutes, inserting 66,880,898 readings, skipping 525,122 already stored and rejecting 2,138,150 (stale sensors, zero capacity, impossible counts). Six files had no usable readings. A 365-day search near Tiong Bahru Market then failed with `MaxTimeMSExpired` (HTTP 503), confirming the measurement above.
+
+Hourly summaries were then added and verified on the test machine (two CPU cores) against the database above, which holds 6.6 million readings:
+
+- Building summaries for 1,979 car parks took 2 minutes 27 seconds and produced 1,657,896 documents.
+- Summary results matched the raw pipelines exactly in 1,944 comparisons with hour-aligned 7/30/90/365-day windows (forecasts and charts, zero difference) and in all 1,600 car-park forecasts using the app's minute-precise windows.
+- A live write of 1,979 readings, including the summary refresh, took 0.48 seconds.
+- The full local suite passes 54 tests, and `tests/integration_check.py` passes, including summary refresh and rebuild.
+
+Response times, five runs each, same data as the table above:
+
+| Window | `/api/search` before | after | `/api/carparks/{id}/history` before | after |
+|---|---|---|---|---|
+| 30 days | 0.65–0.79 s | 0.07–0.29 s | 0.09 s | 0.02–0.03 s |
+| 90 days | 1.66–1.82 s | 0.09–0.11 s | 0.22 s | 0.03 s |
+| 365 days | 6.80–7.16 s | 0.13–0.18 s | 0.74 s | 0.04–0.05 s |
+
+The first search after startup is slower (0.29 s) while MongoDB loads its cache. The real one-year database has not yet been timed with summaries, and the benchmark harness has not been re-run.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

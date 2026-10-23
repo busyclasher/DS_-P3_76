@@ -1,9 +1,14 @@
 """PostgreSQL reference data + MongoDB history, or an explicit synthetic demo."""
+import logging
 import math
 import os
-from datetime import datetime, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from .domain import SG
-from .history import forecast_pipeline, forecast_summary, history_profile, profile_pipeline, profile_points
+from .history import (SUMMARY_COLLECTION, forecast_summary, history_profile, hour_start, profile_points,
+                      summary_build_pipeline, summary_forecast_pipeline, summary_profile_pipeline)
+
+log = logging.getLogger(__name__)
 
 DEFAULT_RATE = {"label": "Unverified standard assumption · S$0.02/min", "cents_per_minute": 2,
                 "peak_cents_per_minute": 4, "night_cap_cents": 500, "central": False,
@@ -75,6 +80,7 @@ class LiveStore:
         self.mongo = MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"), serverSelectionTimeoutMS=5000, tz_aware=True)
         self.db = self.mongo[os.environ.get("MONGO_DATABASE", "parksmart")]
         self.collection = self.db.availability_readings
+        self.summaries = self.db[SUMMARY_COLLECTION]
         self.connect = lambda: psycopg.connect(self.pg_url, connect_timeout=5)
     def initialize(self):
         from psycopg.types.json import Jsonb
@@ -86,6 +92,12 @@ class LiveStore:
         if any("expireAfterSeconds" in index for index in self.collection.list_indexes()):
             raise RuntimeError("Availability TTL index is active; preserve and migrate the live volume before starting")
         self.collection.create_index([("carpark_id", 1), ("lot_type", 1), ("timestamp", -1)], unique=True)
+        # One summary per car park and hour; the second index serves searches and charts.
+        self.summaries.create_index([("carpark_id", 1), ("hour_start", 1)], unique=True)
+        self.summaries.create_index([("carpark_id", 1), ("weekday", 1), ("hour", 1), ("hour_start", 1)])
+        if self.summaries.estimated_document_count() == 0 and self.collection.estimated_document_count() > 0:
+            log.warning("Hourly summaries are empty; forecasts and charts show no history until "
+                        "'python -m app.ingest summaries' has been run")
     def carparks(self):
         from psycopg.rows import dict_row
         with self.connect() as conn:
@@ -97,11 +109,32 @@ class LiveStore:
             return conn.execute("SELECT EXISTS (SELECT 1 FROM carpark WHERE id=%s)", (ident,)).fetchone()[0]
     def forecast_summary(self, ids, arrival, start, end):
         if not ids: return {}
-        rows = self.collection.aggregate(forecast_pipeline(ids, arrival, start, end), maxTimeMS=15000)
+        rows = self.summaries.aggregate(summary_forecast_pipeline(ids, arrival, start, end), maxTimeMS=15000)
         return {row["_id"]: {"fraction": row["fraction"], "sample_days": row["sample_days"]} for row in rows}
     def history_profile(self, ident, weekday, start, end):
-        rows = self.collection.aggregate(profile_pipeline(ident, weekday, start, end), maxTimeMS=15000)
+        rows = self.summaries.aggregate(summary_profile_pipeline(ident, weekday, start, end), maxTimeMS=15000)
         return profile_points(rows)
+    def refresh_summaries(self, rows):
+        """Recompute the summaries for every car park and hour these readings fall in."""
+        hours = {}
+        for row in rows:
+            hours.setdefault(hour_start(row["timestamp"]), set()).add(row["carpark_id"])
+        for start, ids in hours.items():
+            self.collection.aggregate(summary_build_pipeline(ids, start, start + timedelta(hours=1)))
+    def rebuild_summaries(self, ids=None, workers=4, progress=None):
+        """Rebuild all summaries from raw readings, one car park at a time.
+
+        Each car park is a separate aggregation that uses the readings index, so
+        memory stays small and several run in parallel. Existing summaries for a
+        car park are replaced; summaries for car parks no longer present are kept."""
+        ids = sorted(ids) if ids is not None else sorted(self.collection.distinct("carpark_id", {"lot_type": "C"}))
+        start, end = datetime(2000, 1, 1, tzinfo=timezone.utc), datetime.now(timezone.utc) + timedelta(days=1)
+        def build(ident):
+            self.collection.aggregate(summary_build_pipeline({ident}, start, end), allowDiskUse=True)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for n, _ in enumerate(pool.map(build, ids), 1):
+                if progress: progress(n, len(ids))
+        return len(ids)
     def latest(self, ids, now):
         if not ids: return {}
         rows = self.collection.aggregate([
@@ -117,15 +150,31 @@ class LiveStore:
                     VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'HDB','standard',%(type)s,%(night_parking)s,%(short_term)s)
                     ON CONFLICT (id) DO UPDATE SET address=EXCLUDED.address,lat=EXCLUDED.lat,lon=EXCLUDED.lon,
                     type=EXCLUDED.type,night_parking=EXCLUDED.night_parking,short_term=EXCLUDED.short_term""", parks)
+    def insert_readings(self, rows):
+        """Bulk insert for the backfill. Returns (inserted, duplicates skipped).
+
+        Unlike write_readings, existing readings are never overwritten."""
+        from pymongo.errors import BulkWriteError
+        if not rows: return 0, 0
+        try:
+            return len(self.collection.insert_many(rows, ordered=False).inserted_ids), 0
+        except BulkWriteError as error:
+            details = error.details
+            if any(e["code"] != 11000 for e in details["writeErrors"]): raise
+            return details["nInserted"], len(details["writeErrors"])
     def write_readings(self, rows):
         from pymongo import UpdateOne
         if rows:
             self.collection.bulk_write([UpdateOne({"carpark_id": r["carpark_id"], "lot_type": r["lot_type"], "timestamp": r["timestamp"]}, {"$set": r}, upsert=True) for r in rows], ordered=False)
+            # Keep the affected hourly summaries current, so live readings reach forecasts.
+            self.refresh_summaries([r for r in rows if r["lot_type"] == "C"])
     def health(self):
         with self.connect() as conn:
             accounts_ready = conn.execute("SELECT to_regclass('public.app_user') IS NOT NULL AND to_regclass('public.auth_session') IS NOT NULL").fetchone()[0]
         self.db.command("ping")
-        return {"reference": "PostgreSQL", "history": "MongoDB", "accounts": "ready" if accounts_ready else "setup required"}
+        summaries_ready = self.summaries.estimated_document_count() > 0 or self.collection.estimated_document_count() == 0
+        return {"reference": "PostgreSQL", "history": "MongoDB", "accounts": "ready" if accounts_ready else "setup required",
+                "summaries": "ready" if summaries_ready else "build required"}
     def close(self): self.mongo.close()
 
 def get_store():

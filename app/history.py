@@ -124,3 +124,64 @@ def profile_from_hourly(rows, weekday):
             hours[row["_id"]["hour"]].append(row["fraction"])
     return [{"hour": hour, "available_percent": round(mean(hours[hour]) * 100, 1) if hours[hour] else None,
              "sample_days": len(hours[hour])} for hour in range(24)]
+
+
+# ---------------------------------------------------------------------------
+# Stored hourly summaries (collection: hourly_summaries)
+#
+# One document per car park and Singapore day/hour, holding the average
+# availability fraction of the valid car-lot readings in that hour. Searches
+# and charts average these instead of raw readings, so a 365-day request reads
+# about 52 documents per car park instead of tens of thousands. Results equal
+# the raw pipelines above: both average within each Singapore day first, then
+# across days. The one difference is the window's first partial hour, which
+# summaries exclude because a summary is selected by its hour's start time.
+# Raw readings remain the source of truth; summaries can be rebuilt any time.
+# ---------------------------------------------------------------------------
+
+SUMMARY_COLLECTION = "hourly_summaries"
+
+
+def hour_start(stamp):
+    """Start of the hour containing stamp (Singapore offsets are whole hours)."""
+    return parse_time(stamp).replace(minute=0, second=0, microsecond=0)
+
+
+def summary_build_pipeline(ids, start, end, into=SUMMARY_COLLECTION):
+    """Recompute summaries for these car parks and [start, end) from raw readings.
+
+    Whole hours should be passed so every summary is rebuilt from all of its
+    readings. The result is merged into the summary collection, replacing any
+    existing document for the same car park, day and hour."""
+    return reading_match(ids, start, end) + [
+        {"$group": {"_id": {"carpark_id": "$carpark_id",
+                            "hour_start": {"$dateTrunc": {"date": "$timestamp", "unit": "hour",
+                                                          "timezone": SG_TIMEZONE}}},
+                    "fraction": {"$avg": {"$divide": ["$available", "$total"]}},
+                    "readings": {"$sum": 1}}},
+        {"$project": {"_id": 0, "carpark_id": "$_id.carpark_id", "hour_start": "$_id.hour_start",
+                      "day": {"$dateTrunc": {"date": "$_id.hour_start", "unit": "day", "timezone": SG_TIMEZONE}},
+                      "weekday": {"$isoDayOfWeek": {"date": "$_id.hour_start", "timezone": SG_TIMEZONE}},
+                      "hour": {"$hour": {"date": "$_id.hour_start", "timezone": SG_TIMEZONE}},
+                      "fraction": 1, "readings": 1}},
+        {"$merge": {"into": into, "on": ["carpark_id", "hour_start"],
+                    "whenMatched": "replace", "whenNotMatched": "insert"}},
+    ]
+
+
+def summary_forecast_pipeline(ids, arrival, start, end):
+    arrival = parse_time(arrival)
+    return [
+        {"$match": {"carpark_id": {"$in": sorted(ids)}, "weekday": arrival.isoweekday(),
+                    "hour": arrival.hour, "hour_start": {"$gte": start, "$lt": end}}},
+        {"$group": {"_id": "$carpark_id", "fraction": {"$avg": "$fraction"}, "sample_days": {"$sum": 1}}},
+    ]
+
+
+def summary_profile_pipeline(ident, weekday, start, end):
+    return [
+        {"$match": {"carpark_id": ident, "weekday": weekday + 1,
+                    "hour_start": {"$gte": start, "$lt": end}}},
+        {"$group": {"_id": "$hour", "fraction": {"$avg": "$fraction"}, "sample_days": {"$sum": 1}}},
+        {"$sort": {"_id": 1}},
+    ]
