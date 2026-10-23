@@ -39,26 +39,43 @@ def estimate_cost(rate, arrival, minutes):
     if not 1 <= minutes <= 1440:
         raise ValueError("Duration must be between 1 and 1440 minutes")
     arrival = parse_time(arrival).replace(second=0, microsecond=0)
-    days, nights = {}, {}
+    periods = {}
     for i in range(minutes):
         moment = arrival + timedelta(minutes=i)
         clock = moment.time()
         night = clock >= time(22, 30) or clock < time(7)
-        if rate.get("free_sunday") and moment.weekday() == 6 and not night:
-            continue
+        free = rate.get("free_sunday") and moment.weekday() == 6 and not night
         cents = rate["cents_per_minute"]
-        if rate.get("central") and moment.weekday() < 6 and time(7) <= clock < time(17):
+        peak = rate.get("central") and moment.weekday() < 6 and time(7) <= clock < time(17)
+        if peak:
             cents = rate.get("peak_cents_per_minute", cents)
-        if night:
-            key = (moment.date() if clock >= time(22, 30) else moment.date()-timedelta(days=1)).isoformat()
-            nights[key] = nights.get(key, 0) + cents
-        else:
-            key = moment.date().isoformat()
-            days[key] = days.get(key, 0) + cents
+        date = moment.date() if not night or clock >= time(22, 30) else moment.date()-timedelta(days=1)
+        key = ("overnight" if night else "daytime", date.isoformat())
+        period = periods.setdefault(key, {"period": key[0], "start": moment,
+            "end": moment, "minutes": 0, "standard_minutes": 0,
+            "peak_minutes": 0, "free_minutes": 0, "subtotal_cents": 0})
+        period["end"] = moment + timedelta(minutes=1)
+        period["minutes"] += 1
+        period["free_minutes" if free else "peak_minutes" if peak else "standard_minutes"] += 1
+        period["subtotal_cents"] += 0 if free else cents
     cap = rate.get("night_cap_cents")
-    total = sum(days.values()) + sum(min(v, cap) if cap is not None else v for v in nights.values())
+    total, breakdown = 0, []
+    for period in periods.values():
+        subtotal = period.pop("subtotal_cents")
+        applicable_cap = cap if period["period"] == "overnight" else None
+        charged = min(subtotal, applicable_cap) if applicable_cap is not None else subtotal
+        total += charged
+        breakdown.append(period | {"amount_before_cap": subtotal / 100, "amount": charged / 100,
+            "cap_amount": applicable_cap / 100 if applicable_cap is not None else None,
+            "cap_applied": charged < subtotal, "cap_savings": (subtotal - charged) / 100})
     return {"amount": round(total/100, 2), "currency": "SGD", "verified": bool(rate.get("verified")),
             "basis": rate.get("label", "Configured minute-based tariff"),
+            "arrival": arrival, "departure": arrival + timedelta(minutes=minutes),
+            "duration_minutes": minutes, "breakdown": breakdown,
+            "tariff": {"standard_cents_per_minute": rate["cents_per_minute"],
+                       "peak_cents_per_minute": rate.get("peak_cents_per_minute", rate["cents_per_minute"]) if rate.get("central") else None,
+                       "night_cap_amount": cap / 100 if cap is not None else None,
+                       "free_sunday_daytime": bool(rate.get("free_sunday"))},
             "caveat": "Estimate only; excludes grace periods and unconfigured holiday or special tariffs."}
 
 def forecast(readings, arrival, now=None):

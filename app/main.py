@@ -194,6 +194,28 @@ def permits(park, arrival, minutes):
             if not (start <= minute < end if start <= end else minute >= start or minute < end): return False
     return True
 
+def arrival_time(value):
+    try:
+        when = parse_time(value)
+    except (ValueError, TypeError, OverflowError):
+        raise HTTPException(422, "Use a valid ISO arrival date and time")
+    now = datetime.now(SG)
+    if not now-timedelta(minutes=5) <= when <= now+timedelta(days=7):
+        raise HTTPException(422, "Arrival must be between now and seven days ahead")
+    return when
+
+@app.get("/api/carparks/{ident}/cost")
+def cost(request: Request, ident: str, arrival: str = Query(..., max_length=40),
+         duration: int = Query(120, ge=1, le=1440)):
+    when = arrival_time(arrival)
+    store = request.app.state.store
+    park = next((park for park in store.carparks() if park["id"] == ident), None)
+    if park is None:
+        raise HTTPException(404, "Car park not found")
+    if not permits(park, when, duration):
+        raise HTTPException(422, "Car park does not permit parking for the requested interval")
+    return {"carpark_id": ident, "mode": store.mode, "cost": estimate_cost(park["rate"], when, duration)}
+
 @app.get("/api/search")
 def search(request: Request, destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
            duration: int = Query(120, ge=1, le=1440), radius: int = Query(1500, ge=100, le=5000),
@@ -201,11 +223,8 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
            history_days: int = Query(30),
            lat: float | None = Query(None, ge=1.15, le=1.5), lon: float | None = Query(None, ge=103.55, le=104.15)):
     if history_days not in WINDOWS: raise HTTPException(422, "Choose a 7, 30, 90 or 365-day history window")
-    try: when = parse_time(arrival)
-    except (ValueError, TypeError): raise HTTPException(422, "Use a valid ISO arrival date and time")
+    when = arrival_time(arrival)
     now = datetime.now(SG)
-    if not now-timedelta(minutes=5) <= when <= now+timedelta(days=7):
-        raise HTTPException(422, "Arrival must be between now and seven days ahead")
     store = request.app.state.store
     parks = store.carparks()
     target = resolve_destination(parks, destination, lat, lon)

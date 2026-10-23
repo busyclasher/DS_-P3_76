@@ -82,6 +82,18 @@ Unknown IDs return 404. Known car parks without a valid reading return Unknown.
 
 ## Pricing and forecast limits
 
+FR-04 cost estimates update when the arrival time or parking duration changes.
+Expand **Cost breakdown** on a result to see the selected interval in Singapore
+time, configured per-minute rates, standard/peak/free minutes, each daytime or
+overnight charge, and any overnight-cap savings. Line items sum to the displayed
+total. An overnight cap spans midnight and applies separately to each night.
+
+`GET /api/carparks/{id}/cost?arrival=2026-10-23T12:00:00%2B08:00&duration=120`
+returns the same detailed estimate as search, plus the car park ID and data mode.
+Use an arrival between now and seven days ahead and a duration of 1–1440 minutes.
+Unknown car parks return 404; invalid inputs or a stay outside permitted parking
+hours return 422. Estimates charge from the selected minute, ignoring seconds.
+
 **All imported carparks start with an unverified standard tariff assumption**: S$0.02/minute and a S$5 overnight cap (22:30–07:00). This is not a verified per-carpark quotation. Rates differ for central areas, special facilities and payment systems. Configure the appropriate rate record and assign it to the relevant carparks before using prices for real travel decisions. The `verified` field is never automatically set by an import.
 
 Rate rules are JSON in `rate_schedule.rules`: `cents_per_minute`, `peak_cents_per_minute`, `central`, `night_cap_cents`, `free_sunday`, `verified`, `label`. Supported central peak hours are Monday–Saturday 07:00–17:00. Sunday exemptions are optional and must be enabled only for eligible sites. Grace periods, public holidays, daily caps and special tariffs are not implemented. Arrival minutes are charged starting at the selected minute. No prediction guarantees a space, and the baseline has not been accuracy-backtested.

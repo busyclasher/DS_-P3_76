@@ -27,6 +27,29 @@ function renderAvailability(a, failed = false) {
     ${unknown ? '' : `<div class="meter ${state}" role="meter" aria-label="Available car lots${stale ? ' (stale reading)' : ''}" aria-valuemin="0" aria-valuemax="${a.total}" aria-valuenow="${a.available}"><span style="width:${percent}%"></span></div>`}
     <p class="freshness">${failed ? 'Refresh unavailable · ' : ''}${esc(timestamp)}${state === 'stale' ? '<br>Current availability is unconfirmed.' : ''}</p>`;
 }
+function costTime(value) {
+  return new Intl.DateTimeFormat('en-SG', {timeZone:'Asia/Singapore', day:'2-digit',
+    month:'short', hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date(value));
+}
+function renderCost(cost) {
+  const tariff = cost.tariff;
+  const rules = [`Standard: ${money(tariff.standard_cents_per_minute/100)} per minute`];
+  if (tariff.peak_cents_per_minute !== null) rules.push(`Peak: ${money(tariff.peak_cents_per_minute/100)} per minute, Mon–Sat 07:00–17:00`);
+  if (tariff.night_cap_amount !== null) rules.push(`Overnight cap: ${money(tariff.night_cap_amount)}, 22:30–07:00 each night`);
+  if (tariff.free_sunday_daytime) rules.push('Sunday daytime free: 07:00–22:30');
+  return `<details class="cost-details"><summary>Cost breakdown · ${money(cost.amount)}</summary>
+    <p>${esc(cost.basis)} · ${cost.verified ? 'Verified configured tariff' : 'Unverified estimate'}</p>
+    <p>${esc(costTime(cost.arrival))} – ${esc(costTime(cost.departure))} SGT · ${cost.duration_minutes} minutes</p>
+    <ul class="tariff-rules">${rules.map(rule=>`<li>${esc(rule)}</li>`).join('')}</ul>
+    <table><caption class="sr-only">Parking cost by charging period</caption><thead><tr><th scope="col">Period</th><th scope="col">Minutes</th><th scope="col">Cost</th></tr></thead><tbody>${cost.breakdown.map(period=> {
+      const minutes = [];
+      if (period.standard_minutes) minutes.push(`${period.standard_minutes} standard`);
+      if (period.peak_minutes) minutes.push(`${period.peak_minutes} peak`);
+      if (period.free_minutes) minutes.push(`${period.free_minutes} free`);
+      return `<tr><th scope="row">${period.period === 'overnight' ? 'Overnight' : 'Daytime'}<small>${esc(costTime(period.start))}<br>– ${esc(costTime(period.end))}</small></th><td>${period.minutes}<small>${esc(minutes.join(' · '))}</small></td><td>${money(period.amount)}${period.cap_applied ? `<small>Cap applied<br>Saved ${money(period.cap_savings)}</small>` : ''}</td></tr>`;
+    }).join('')}</tbody><tfoot><tr><th scope="row" colspan="2">Estimated total</th><td>${money(cost.amount)}</td></tr></tfoot></table>
+    <p class="fine">${esc(cost.caveat)} Starts at the selected minute.</p></details>`;
+}
 function updateAvailabilityDisplays(failed = false) {
   document.querySelectorAll('[data-availability]').forEach(element => {
     const reading = currentReadings.get(element.dataset.availability);
@@ -153,7 +176,7 @@ async function search(event) {
     $('results').innerHTML = data.results.map((p,i)=> {
       const a=p.availability, f=p.prediction;
       const direction = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`;
-      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}</p><div class="metrics"><div class="metric"><strong>${money(p.cost.amount)}</strong><small>estimated total</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>estimated at arrival</small></div></div><div data-availability="${esc(p.id)}">${renderAvailability(a)}</div><p class="freshness">${esc(f.method)} · ${f.sample_days} sample days</p><div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div><p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p></article>`;
+      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}</p><div class="metrics"><div class="metric"><strong>${money(p.cost.amount)}</strong><small>estimated total</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>estimated at arrival</small></div></div><div data-availability="${esc(p.id)}">${renderAvailability(a)}</div><p class="freshness">${esc(f.method)} · ${f.sample_days} sample days</p><div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div>${renderCost(p.cost)}<p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p></article>`;
     }).join('');
   } catch (error) {
     if (id !== searchId) return;
@@ -164,6 +187,8 @@ async function search(event) {
 }
 $('search-form').addEventListener('submit', search);
 $('preference').addEventListener('change', search);
+$('arrival').addEventListener('change', search);
+$('duration').addEventListener('change', search);
 $('radius').addEventListener('change', search);
 $('history-days').addEventListener('change', () => { search(); if ($('history-dialog').open) loadHistory(); });
 $('results').addEventListener('click', event=>{
