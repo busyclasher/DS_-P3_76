@@ -26,6 +26,9 @@ services:
   api:
     build: .
     ports: ["127.0.0.1:8765:8000"]
+    # Saved API snapshots for the one-year backfill, read-only. Set RAW_DATA_DIR
+    # in .env to their folder; defaults to ./raw (an empty folder is created if missing).
+    volumes: ["${RAW_DATA_DIR:-./raw}:/data/raw:ro"]
     environment: &environment
       PARKSMART_MODE: live
       DATABASE_URL: postgresql://parksmart:local-dev-only@postgres:5432/parksmart

@@ -61,7 +61,7 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 - Configurable minute-based pricing, central peak intervals, overnight caps and Sunday daytime exemptions.
 - Latest availability and selectable 7, 30, 90 or 365-day historical weekday/hour averages (30 days by default). Forecasts need at least two matching dates; otherwise a reading no older than 10 minutes is a low-confidence fallback. Otherwise availability remains unknown. A selected window may contain fewer observed days than its length.
 - Each historical day contributes equally. Rankings use available-capacity fraction (45%), relative cost (30%) and relative distance (25%), with alternative weights for each preference. Missing availability scores zero. Scores are comparative, not probabilities.
-- Idempotent MongoDB upserts, car-only filtering, invalid-row rejection, and a unique compound index. Raw readings are retained without automatic expiry; bounded MongoDB aggregations return only forecast summaries and 24-point history profiles.
+- Idempotent MongoDB upserts, car-only filtering, invalid-row rejection, and a unique compound index. Raw readings are retained without automatic expiry. Searches and charts read the `hourly_summaries` collection (one average per car park and hour), which live polling keeps current; see **Hourly summaries** below.
 - PostgreSQL reference tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`. Reference imports preserve any custom rate assignments.
 - Optional live-mode PostgreSQL accounts: registration, sign-in, profile name update and sign-out. Hashed passwords and session tokens, account lockout, same-site cookies and CSRF checks protect the local flow. Registration grants only the `user` role. Account tables require the explicit setup above.
 - FastAPI validation and interactive API documentation at `/docs`.
@@ -104,7 +104,45 @@ Live history starts empty. The selected window does not imply that all its days 
 docker compose exec api python -m app.ingest once --at 2026-09-13T18:00:00
 ```
 
-Do not perform uncontrolled bulk backfills. Existing installations may still have the former 90-day MongoDB TTL index. **Before starting an existing MongoDB volume**, follow the preservation and migration runbook in `docs/ARCHITECTURE.md`; the API refuses to start while an availability TTL index exists. TinyTimeMixer is explicitly deferred and is not required to run the application.
+Do not bulk-fetch history from the official API without rate limiting; to load the team's saved one-year snapshots, see **Load the one-year history** below. Existing installations may still have the former 90-day MongoDB TTL index. **Before starting an existing MongoDB volume**, follow the preservation and migration runbook in `docs/ARCHITECTURE.md`; the API refuses to start while an availability TTL index exists. TinyTimeMixer is explicitly deferred and is not required to run the application.
+
+## Load the one-year history
+
+The team's backfill is a folder of saved API snapshots (`raw/YYYY-MM-DD/HH/snapshot-*.json.gz`): 34,671 snapshots at 15-minute intervals from 15 Sep 2025 to 14 Sep 2026, about 870 MB. It is not in Git because of its size. Loading reads only these local files; it makes no API requests.
+
+1. The API refuses to start while the legacy TTL index exists, so remove it first on an existing volume (see `docs/ARCHITECTURE.md`).
+2. Tell Docker where the folder is by adding a line like this to `.env` in the project folder, then recreate the containers:
+
+   ```sh
+   RAW_DATA_DIR=C:\Users\USER\carpark-project\raw
+   docker compose up -d --build
+   ```
+
+3. Load a single day first to check the setup, then the full year:
+
+   ```sh
+   docker compose exec api python -m app.ingest backfill /data/raw/2026-09-07
+   docker compose exec api python -m app.ingest backfill
+   ```
+
+Every snapshot passes through the same validation as live polling, plus stale-sensor rejection (no update for over 30 minutes before the snapshot, which removes sensors that have been frozen since as early as 2018). Loading inserts only; it never overwrites a stored reading, and re-running skips readings already loaded. A test at the same scale loaded three weeks (1,995 files, 3.8 million readings) in about two minutes, so a full year should take roughly 30 to 40 minutes. Budget several GB of disk for MongoDB.
+
+The backfill ends on 14 Sep 2026, so the default 30-day window will not include it. Choose the 90 or 365-day window to use it.
+
+The backfill command rebuilds the hourly summaries when it finishes (skip with `--no-summaries`).
+
+## Hourly summaries
+
+Forecasts and the typical-day chart average stored hourly summaries rather than raw readings. With a year of history, averaging raw readings needed about two million documents per search and exceeded the 15-second query limit; summaries reduce that to about 52 documents per car park.
+
+- **Live polling** refreshes the summaries for every hour it writes to, so new readings appear in forecasts straight away.
+- **Existing databases** need a one-off build after updating to this version. `/api/health` reports `databases.summaries: build required` until then, and forecasts show no history:
+
+  ```sh
+  docker compose exec api python -m app.ingest summaries
+  ```
+
+  This reads all raw readings and takes a while on a full year (about 2.5 minutes per 6.6 million readings on a two-core test machine). It only writes to `hourly_summaries` and can be re-run at any time. Re-run it after deleting or editing raw readings by hand.
 
 ## Tests
 
@@ -153,7 +191,8 @@ It uses five warmups and 30 timed runs per case. The default Compose databases a
 app/domain.py       Pricing, distance, forecasts and ranking
 app/store.py        PostgreSQL / MongoDB and synthetic demo adapters
 app/accounts.py     PostgreSQL accounts, password and session operations
-app/ingest.py       Reference import and availability polling
+app/ingest.py       Reference import, availability polling, backfill loading and summary rebuilds
+app/history.py      History windows, raw reference pipelines and hourly summary pipelines
 app/main.py         REST API and eligibility checks
 app/static/         Browser interface
 compose.yaml        Local two-database deployment

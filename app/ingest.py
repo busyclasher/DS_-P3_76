@@ -1,7 +1,8 @@
-"""Run with python -m app.ingest init|reference FILE|once|poll."""
+"""Run with python -m app.ingest init|reference FILE|reference-auto|once|poll|backfill [DIR]|summaries."""
 import argparse
 import io
 import csv
+import gzip
 import json
 import logging
 import os
@@ -9,12 +10,17 @@ import time
 import ssl
 import certifi
 from datetime import datetime, timedelta
+from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode, urlparse
 from .domain import SG, parse_time
 from .store import LiveStore
 
 API = "https://api.data.gov.sg/v1/transport/carpark-availability"
+# A sensor whose last update is this much older than the snapshot has stopped
+# reporting; the feed keeps repeating its last value (some date back to 2018).
+STALE_MINUTES = 30
+BATCH_ROWS = 20000
 log = logging.getLogger(__name__)
 
 def fetch_availability(at=None):
@@ -28,6 +34,7 @@ def normalize(payload):
         raise ValueError("Availability response contains no items")
     rows, rejected = [], 0
     for item in payload["items"]:
+        snapshot = parse_time(item["timestamp"]) if item.get("timestamp") else None
         for park in item.get("carpark_data", []):
             for info in park.get("carpark_info", []):
                 if info.get("lot_type") != "C": continue
@@ -37,6 +44,8 @@ def normalize(payload):
                     ident = park["carpark_number"]
                     if not ident or not 0 <= available <= total or total <= 0 or stamp > datetime.now(SG)+timedelta(minutes=5):
                         raise ValueError("Invalid availability record")
+                    if snapshot and snapshot - stamp > timedelta(minutes=STALE_MINUTES):
+                        raise ValueError("Stale sensor reading")
                     rows.append({"carpark_id": ident, "timestamp": stamp, "available": available, "total": total, "lot_type": "C", "source": "data.gov.sg"})
                 except (KeyError, TypeError, ValueError): rejected += 1
     if not rows: raise ValueError("No valid car availability records")
@@ -78,11 +87,56 @@ def load_reference(path=None, text=None):
     if not parks: raise ValueError("Reference CSV is empty")
     return parks
 
+def load_backfill(store, root):
+    """Load saved API snapshots (*.json.gz, as written by backfill.py) into MongoDB.
+
+    Reads local files only; it makes no API requests. Each snapshot goes through
+    normalize(), so the same validation applies as for live polling. Safe to
+    re-run: readings already stored are skipped by the unique index.
+    """
+    files = sorted(Path(root).rglob("*.json.gz"))
+    if not files: raise ValueError(f"No *.json.gz snapshot files found under {root}")
+    log.info("Loading %s snapshot files from %s", len(files), root)
+    totals = {"inserted": 0, "duplicates": 0, "rejected": 0, "unreadable_files": 0}
+    batch, started = [], time.time()
+    def flush():
+        inserted, duplicates = store.insert_readings(batch)
+        totals["inserted"] += inserted
+        totals["duplicates"] += duplicates
+        batch.clear()
+    for n, path in enumerate(files, 1):
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") as source:
+                rows, rejected = normalize(json.load(source))
+            batch.extend(rows)
+            totals["rejected"] += rejected
+        except (ValueError, OSError, EOFError) as error:
+            totals["unreadable_files"] += 1
+            log.debug("Skipped %s: %s", path, error)
+        if len(batch) >= BATCH_ROWS: flush()
+        if n % 500 == 0 or n == len(files):
+            elapsed = time.time() - started
+            log.info("%5.1f%% | %s/%s files | %s inserted, %s already stored, %s rejected | about %.0f min left",
+                     100*n/len(files), n, len(files), totals["inserted"], totals["duplicates"], totals["rejected"],
+                     elapsed/n*(len(files)-n)/60)
+    flush()
+    return totals
+
+def rebuild_summaries(store):
+    started = time.time()
+    def progress(n, total):
+        if n % 100 == 0 or n == total:
+            elapsed = time.time() - started
+            log.info("Summaries: %s/%s car parks | about %.0f min left", n, total, elapsed/n*(total-n)/60)
+    parks = store.rebuild_summaries(progress=progress)
+    log.info("Rebuilt hourly summaries for %s car parks in %.0f min", parks, (time.time()-started)/60)
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["init", "reference", "reference-auto", "once", "poll"])
-    parser.add_argument("file", nargs="?")
+    parser.add_argument("command", choices=["init", "reference", "reference-auto", "once", "poll", "backfill", "summaries"])
+    parser.add_argument("file", nargs="?", help="reference: HDB CSV path; backfill: folder of snapshots (default /data/raw)")
+    parser.add_argument("--no-summaries", action="store_true", help="backfill: skip rebuilding hourly summaries afterwards")
     parser.add_argument("--at", help="Historical Singapore ISO timestamp; only with once")
     args = parser.parse_args()
     if args.at and args.command != "once": parser.error("--at requires once")
@@ -93,6 +147,15 @@ def main():
     try:
         store.initialize()
         if args.command == "init": return
+        if args.command == "backfill":
+            totals = load_backfill(store, args.file or "/data/raw")
+            log.info("Backfill done: %s inserted, %s already stored, %s rejected rows, %s unreadable files",
+                     totals["inserted"], totals["duplicates"], totals["rejected"], totals["unreadable_files"])
+            if not args.no_summaries: rebuild_summaries(store)
+            return
+        if args.command == "summaries":
+            rebuild_summaries(store)
+            return
         if args.command in {"reference", "reference-auto"}:
             if args.command == "reference" and not args.file: parser.error("reference requires the official HDB CSV path")
             rows = load_reference(text=download_reference()) if args.command == "reference-auto" else load_reference(args.file)
