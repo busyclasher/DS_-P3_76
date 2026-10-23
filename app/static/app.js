@@ -190,7 +190,7 @@ $('preference').addEventListener('change', search);
 $('arrival').addEventListener('change', search);
 $('duration').addEventListener('change', search);
 $('radius').addEventListener('change', search);
-$('history-days').addEventListener('change', () => { search(); if ($('history-dialog').open) loadHistory(); });
+$('history-days').addEventListener('change', () => { search(); if ($('history-dialog').open) { $('history-window').value = $('history-days').value; loadHistory(); } });
 $('results').addEventListener('click', event=>{
   const button = event.target.closest('[data-park]');
   if (!button) return;
@@ -198,23 +198,61 @@ $('results').addEventListener('click', event=>{
   $('history-title').textContent = 'Typical availability · '+selectedPark;
   // Use the selected calendar day directly, independent of browser timezone.
   $('weekday').value = (new Date($('arrival').value.slice(0,10)+'T12:00:00Z').getUTCDay()+6)%7;
+  $('history-window').value = $('history-days').value;
   $('history-dialog').showModal();
   loadHistory();
 });
 $('close-dialog').addEventListener('click',()=>$('history-dialog').close());
 $('weekday').addEventListener('change',loadHistory);
+$('history-window').addEventListener('change',loadHistory);
+$('history-reload').addEventListener('click',loadHistory);
+$('history-dialog').addEventListener('close', () => { ++historyId; });
+function hourLabel(hour) { return String(hour).padStart(2,'0')+':00'; }
+function historyTime(value) {
+  return new Intl.DateTimeFormat('en-SG', {timeZone:'Asia/Singapore', year:'numeric', month:'short',
+    day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date(value));
+}
+function renderHistorySummary(data) {
+  const summary = data.summary;
+  function insight(hours, percent) {
+    if (percent === null) return 'Needs at least two matching dates';
+    const labels = hours.slice(0, 3).map(hourLabel).join(', ');
+    return `${percent}% available · ${labels}${hours.length > 3 ? ` +${hours.length-3} more` : ''}`;
+  }
+  return `<div><strong>${summary.hours_with_observations}/24 hours</strong><span>with observations</span></div>
+    <div><strong>${summary.hours_with_two_or_more_days}/24 hours</strong><span>with at least two sample dates</span></div>
+    <div><strong>Highest availability</strong><span>${insight(summary.most_available_hours, summary.most_available_percent)}</span></div>
+    <div><strong>Lowest availability</strong><span>${insight(summary.least_available_hours, summary.least_available_percent)}</span></div>`;
+}
+function renderHistoryChart(points) {
+  return points.map(point=> {
+    const missing = point.available_percent === null;
+    const description = `${hourLabel(point.hour)} — ${missing ? 'No data' : point.available_percent+'% available'}; ${point.sample_days} of ${point.expected_sample_days} possible sample dates`;
+    return `<div class="bar-col" tabindex="0" title="${description}" aria-label="${description}"><div class="bar-slot"><div class="bar ${missing ? 'no-data' : ''}" style="height:${missing ? 100 : point.available_percent}%"></div></div><small>${missing ? '—' : point.available_percent+'%'}</small><small>${String(point.hour).padStart(2,'0')}</small><small>${point.sample_days}d</small></div>`;
+  }).join('');
+}
 async function loadHistory() {
   const id=++historyId;
   $('chart').replaceChildren();
+  $('history-summary').replaceChildren();
+  $('history-coverage').textContent='';
+  $('history-rows').replaceChildren();
+  $('history-data').hidden=true;
   $('chart-status').textContent='Loading historical pattern…';
   try {
-    const data=await request(`/api/carparks/${encodeURIComponent(selectedPark)}/history?weekday=${$('weekday').value}&history_days=${$('history-days').value}`);
+    const data=await request(`/api/carparks/${encodeURIComponent(selectedPark)}/history?weekday=${$('weekday').value}&history_days=${$('history-window').value}`);
     if (id !== historyId) return;
-    const hasData=data.points.some(p=>p.available_percent!==null);
-    $('chart-status').textContent=hasData ? (data.mode==='demo'?'Synthetic demo history':'Observed history')+` within the last ${data.history_days} days · each bar shows its sample-day count` : `No matching history in the last ${data.history_days} days. Keep the importer running to build a pattern.`;
-    $('chart').innerHTML=data.points.map(p=>`<div class="bar-col" title="${p.hour}:00 — ${p.available_percent===null?'No data':p.available_percent+'% available; '+p.sample_days+' days'}"><div class="bar" role="img" aria-label="${p.hour}:00, ${p.available_percent===null?'no data':p.available_percent+' percent available'}" style="height:${p.available_percent??0}%;${p.available_percent===null?'background:#ddd':''}"></div><small>${p.hour%3===0?String(p.hour).padStart(2,'0'):'·'}</small></div>`).join('');
-  } catch(error) { if(id===historyId)$('chart-status').textContent=error.message; }
+    const summary = data.summary;
+    $('chart-status').textContent=summary.status === 'no_data' ? `No matching history in the last ${data.history_days} days. Keep the importer running to build a pattern.` :
+      (data.mode==='demo'?'Synthetic demo history':'Observed history')+` within the last ${data.history_days} days`+(summary.status === 'limited' ? ' · Limited samples: some hours have fewer than two matching dates.' : ' · Historical patterns, not a forecast.');
+    $('history-summary').innerHTML=renderHistorySummary(data);
+    $('history-coverage').textContent=`${historyTime(data.window_start)} – ${historyTime(data.window_end)} SGT. ${summary.observed_day_hour_buckets}/${summary.expected_day_hour_buckets} date/hour buckets observed (${summary.coverage_percent ?? '—'}%). ${summary.coverage_basis} ${data.method}`;
+    $('chart').innerHTML=renderHistoryChart(data.points);
+    $('history-rows').innerHTML=data.points.map(point=>`<tr><th scope="row">${hourLabel(point.hour)}</th><td>${point.available_percent === null ? 'No data' : point.available_percent+'%'}</td><td>${point.sample_days}</td><td>${point.expected_sample_days}</td></tr>`).join('');
+    $('history-data').hidden=false;
+  } catch(error) { if(id===historyId)$('chart-status').textContent=error.message+' Use Reload history to retry.'; }
 }
+
 suggestions();
 request('/api/health').then(data => { accountReady = data.databases.accounts === 'ready'; showMode(data.mode); if (accountReady) refreshAccount(); }).catch(()=>{});
 search();

@@ -49,6 +49,52 @@ def history_profile(readings, ident, weekday, start, end):
              "sample_days": len(hours[hour])} for hour in range(24)]
 
 
+def analyze_profile(points, weekday, start, end, hour_start_window=False):
+    """Describe hourly coverage without claiming continuous readings or distinct-date totals.
+
+    Coverage counts Singapore date/hour buckets with at least one observation.
+    Raw profiles count overlapping hours. Stored summaries select hours by their
+    start timestamp and exclude the first partial hour, matching the live query.
+    """
+    start, end = parse_time(start), parse_time(end)
+    expected = [0] * 24
+    day = start.replace(hour=0, minute=0, second=0, microsecond=0)
+    while day < end:
+        if day.weekday() == weekday:
+            for hour in range(24):
+                slot = day + timedelta(hours=hour)
+                included = slot >= start if hour_start_window else slot + timedelta(hours=1) > start
+                if slot < end and included:
+                    expected[hour] += 1
+        day += timedelta(days=1)
+    enriched = [point | {"expected_sample_days": expected[point["hour"]]} for point in points]
+    observed = [point for point in enriched if point["available_percent"] is not None]
+    supported = [point for point in observed if point["sample_days"] >= 2]
+    possible_buckets = sum(expected)
+    observed_buckets = sum(point["sample_days"] for point in observed)
+    highest = max((point["available_percent"] for point in supported), default=None)
+    lowest = min((point["available_percent"] for point in supported), default=None)
+    return {"points": enriched, "window_start": start, "window_end": end,
+            "timezone": SG_TIMEZONE,
+            "window_basis": "hour_start" if hour_start_window else "reading_timestamp",
+            "method": "Average within each Singapore date/hour, then weight matching dates equally.",
+            "summary": {
+                "status": "no_data" if not observed else "observed" if len(supported) == 24 else "limited",
+                "hours_with_observations": len(observed),
+                "hours_with_two_or_more_days": len(supported),
+                "observed_day_hour_buckets": observed_buckets,
+                "expected_day_hour_buckets": possible_buckets,
+                "coverage_percent": round(100 * observed_buckets / possible_buckets, 1) if possible_buckets else None,
+                "most_available_hours": [point["hour"] for point in supported if point["available_percent"] == highest],
+                "most_available_percent": highest,
+                "least_available_hours": [point["hour"] for point in supported if point["available_percent"] == lowest],
+                "least_available_percent": lowest,
+                "coverage_basis": "Date/hour buckets with at least one valid car-lot reading; not continuous data coverage. " +
+                    ("Stored summaries exclude the window's first partial hour." if hour_start_window else
+                     "Raw readings include hours partially overlapping the window."),
+                "insight_minimum_sample_days": 2}}
+
+
 def reading_match(ids, start, end):
     return [
         {"$match": {"carpark_id": {"$in": sorted(ids)}, "lot_type": "C",

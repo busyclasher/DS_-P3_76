@@ -79,6 +79,19 @@ Response times, five runs each, same data as the table above:
 
 The first search after startup is slower (0.29 s) while MongoDB loads its cache. The real one-year database has not yet been timed with summaries, and the benchmark harness has not been re-run.
 
+## Historical availability analysis FR-05 — 23 October 2026
+
+The combined local suite passes 71 tests, including Singapore window boundaries, partial
+hour/date coverage, day weighting, zero versus missing availability, tied insights,
+minimum sample counts and all four history-window API responses. JavaScript
+syntax and isolated rendering/request checks pass, including cross-year window
+labels, keyboard-focusable chart columns, error retry messaging and stale-response
+protection. Live coverage excludes the first partial hour to match stored-summary
+selection; demo coverage retains the raw-reading window semantics.
+`git diff --check` passes. No browser is connected in this session, so
+visual layout and interactive browser verification remain pending. These checks
+do not verify live MongoDB execution, continuous data coverage or forecast accuracy.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

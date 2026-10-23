@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from psycopg.errors import UndefinedTable
 from . import accounts
 from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
-from .history import WINDOWS, bounds
+from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
 
 log = logging.getLogger(__name__)
@@ -257,4 +257,5 @@ def history(request: Request, ident: str, weekday: int = Query(0, ge=0, le=6), h
     start, end = bounds(datetime.now(timezone.utc), history_days)
     points = store.history_profile(ident, weekday, start, end)
     return {"carpark_id": ident, "mode": store.mode, "weekday": weekday,
-            "history_days": history_days, "points": points}
+            "history_days": history_days,
+            **analyze_profile(points, weekday, start, end, hour_start_window=store.mode == "live")}

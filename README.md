@@ -80,6 +80,33 @@ Demo readings remain synthetic and do not receive new observations automatically
 distinct car park IDs in one batch, plus the data mode and response timestamp.
 Unknown IDs return 404. Known car parks without a valid reading return Unknown.
 
+## Historical availability analysis (FR-05)
+
+Choose **View typical day** on a result. Inside the dialog, select a weekday and
+a rolling 7, 30, 90 or 365-day window. The chart uses Singapore time and a fixed
+0–100% available-capacity scale, with visible sample-date counts. Striped columns
+mean no data; 0% means observed zero available capacity. Expand **View hourly
+data** for a keyboard-accessible table or use **Reload history** to retry a failed
+request.
+
+Highest/lowest hourly summaries compare only hours with at least two matching
+sample dates; ties are preserved in the API. Sparse and empty history are labeled.
+Coverage counts matching Singapore date/hour buckets with at least one valid
+car-lot reading. Live coverage uses stored summaries selected by hour start,
+excluding the first partial hour of the window. Demo coverage uses raw readings
+and includes partially overlapping hours.
+It does not establish continuous collection or forecast accuracy. A 365-day
+selection does not imply 365 days of stored data.
+
+`GET /api/carparks/{id}/history?weekday=4&history_days=30` returns the 24 hourly
+points, sample dates and possible dates per hour, exact window boundaries,
+timezone, aggregation method and coverage/insight summary. Weekdays are 0–6
+(Monday–Sunday). Each matching date contributes equally within an hour; live
+processing uses bounded MongoDB aggregations over stored hourly summaries and
+returns only the hourly profile, without loading raw historical readings into the API.
+The response reports `window_basis` as `hour_start` in live mode and
+`reading_timestamp` in demo mode.
+
 ## Pricing and forecast limits
 
 FR-04 cost estimates update when the arrival time or parking duration changes.
