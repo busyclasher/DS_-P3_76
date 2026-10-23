@@ -12,6 +12,52 @@ async function request(url) {
   if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check your search details.');
   return data;
 }
+let currentReadings = new Map(), refreshingAvailability = false;
+function renderAvailability(a, failed = false) {
+  const age = a.updated_at ? Math.max(0, Math.floor((Date.now()-Date.parse(a.updated_at))/1000)) : null;
+  const unknown = a.available === null || age === null;
+  const stale = unknown || a.stale || age > 600;
+  const state = unknown ? 'unknown' : stale ? 'stale' : a.available === 0 ? 'full' : 'available';
+  const label = {unknown:'Unknown', stale:'Stale reading', full:'Full', available:'Available'}[state];
+  const timestamp = unknown ? 'No current reading' : 'Updated ' + new Intl.DateTimeFormat('en-SG', {
+    timeZone:'Asia/Singapore', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false
+  }).format(new Date(a.updated_at)) + ` SGT · ${Math.floor(age/60)} min ago`;
+  const percent = unknown ? null : Math.max(0, Math.min(100, a.available/a.total*100));
+  return `<div class="availability"><span>${unknown ? 'Availability unknown' : `${a.available} of ${a.total} car lots available`}</span><span class="availability-state ${state}">${label}</span></div>
+    ${unknown ? '' : `<div class="meter ${state}" role="meter" aria-label="Available car lots${stale ? ' (stale reading)' : ''}" aria-valuemin="0" aria-valuemax="${a.total}" aria-valuenow="${a.available}"><span style="width:${percent}%"></span></div>`}
+    <p class="freshness">${failed ? 'Refresh unavailable · ' : ''}${esc(timestamp)}${state === 'stale' ? '<br>Current availability is unconfirmed.' : ''}</p>`;
+}
+function updateAvailabilityDisplays(failed = false) {
+  document.querySelectorAll('[data-availability]').forEach(element => {
+    const reading = currentReadings.get(element.dataset.availability);
+    if (reading) element.innerHTML = renderAvailability(reading, failed);
+  });
+}
+async function refreshAvailability() {
+  if (refreshingAvailability || !currentReadings.size || document.hidden) return;
+  refreshingAvailability = true;
+  const generation = searchId, ids = [...currentReadings.keys()];
+  $('availability-refresh').disabled = true;
+  try {
+    for (let offset=0; offset<ids.length; offset+=100) {
+      const data = await request('/api/availability?' + new URLSearchParams({ids:ids.slice(offset, offset+100).join(',')}));
+      if (generation !== searchId) return;
+      for (const [ident, reading] of Object.entries(data.availability)) currentReadings.set(ident, reading);
+    }
+    updateAvailabilityDisplays();
+    $('availability-status').textContent = 'Current availability refreshes every 60 seconds.';
+  } catch (_) {
+    if (generation !== searchId) return;
+    updateAvailabilityDisplays(true);
+    $('availability-status').textContent = 'Availability refresh failed. Showing last readings; retrying in 60 seconds.';
+  } finally {
+    refreshingAvailability = false;
+    $('availability-refresh').disabled = false;
+  }
+}
+$('availability-refresh').addEventListener('click', refreshAvailability);
+setInterval(refreshAvailability, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAvailability(); });
 function showMode(mode) {
   $('mode').textContent = mode === 'demo' ? 'DEMO EXPERIENCE' : 'LIVE DATA';
   $('notice').hidden = false;
@@ -91,6 +137,8 @@ async function search(event) {
   $('submit').disabled = true;
   $('status').textContent = 'Finding nearby options…';
   $('results').replaceChildren();
+  currentReadings.clear();
+  $('availability-controls').hidden = true;
   const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value,history_days:$('history-days').value});
   try {
     const data = await request('/api/search?'+params);
@@ -99,11 +147,13 @@ async function search(event) {
     $('results-title').textContent = `Parking near ${data.destination.name}`;
     $('results-subtitle').textContent = `${data.results.length} options · ${data.duration/60} hour${data.duration===60?'':'s'} · ${data.history_days}-day history window · Straight-line distance`;
     $('status').textContent = data.results.length ? '' : 'No eligible car parks in this area at this time. Try a larger radius or another destination.';
+    currentReadings = new Map(data.results.map(p => [p.id, p.availability]));
+    $('availability-controls').hidden = !data.results.length;
+    $('availability-status').textContent = 'Current availability refreshes every 60 seconds.';
     $('results').innerHTML = data.results.map((p,i)=> {
-      const a=p.availability, f=p.prediction, percent=a.total ? a.available/a.total*100 : 0;
-      const age = a.age_seconds === null ? 'No current reading' : a.stale ? 'Stale reading · '+Math.floor(a.age_seconds/60)+' min ago' : 'Updated '+Math.floor(a.age_seconds/60)+' min ago';
+      const a=p.availability, f=p.prediction;
       const direction = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`;
-      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}</p><div class="metrics"><div class="metric"><strong>${money(p.cost.amount)}</strong><small>estimated total</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>estimated at arrival</small></div></div><div class="availability"><span>${a.available===null?'Availability unknown':a.available+' of '+a.total+' lots available'}</span><span>${a.stale?'Unconfirmed':'Latest'}</span></div><div class="meter"><span style="width:${percent}%"></span></div><p class="freshness">${esc(age)}<br>${esc(f.method)} · ${f.sample_days} sample days</p><div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div><p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p></article>`;
+      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}</p><div class="metrics"><div class="metric"><strong>${money(p.cost.amount)}</strong><small>estimated total</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>estimated at arrival</small></div></div><div data-availability="${esc(p.id)}">${renderAvailability(a)}</div><p class="freshness">${esc(f.method)} · ${f.sample_days} sample days</p><div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div><p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p></article>`;
     }).join('');
   } catch (error) {
     if (id !== searchId) return;

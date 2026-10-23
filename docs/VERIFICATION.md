@@ -35,6 +35,10 @@ The local suite now passes 31 tests, including password verification, account lo
 
 A read-only audit script now reports PostgreSQL row/join counts, MongoDB document sizes and date coverage for all four history windows, ID overlap, five destination samples, per-car-park day coverage and actual read-query result counts. Synthetic tests exercise empty windows and Singapore date boundaries. The local suite passes 33 tests. No live dataset report has been produced, so present-day cardinality and coverage remain **UNKNOWN**. The audit does not install indexes or change stored data.
 
+## Six core functions — 22 October 2026
+
+`scripts/verify_core_live.py` is a read-only API evidence check for nearby search, current availability, cost, historical analysis, arrival forecast and ranking. It rejects demo mode and reports gaps separately from successful observations. No live run has been completed because the Docker daemon is unavailable. The script does not establish prediction accuracy, complete history or latency performance.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

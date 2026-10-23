@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from psycopg.errors import UndefinedTable
 from . import accounts
-from .domain import SG, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
+from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, bounds
 from .store import DESTINATIONS, get_store
 
@@ -144,6 +144,21 @@ def destinations(request: Request, q: str = Query("", max_length=150)):
         values += [{"name": p["address"], "lat": p["lat"], "lon": p["lon"]} for p in request.app.state.store.carparks() if query in p["address"].lower() or query == p["id"].lower()]
     return values[:15]
 
+@app.get("/api/availability")
+def availability(request: Request, ids: str = Query(..., min_length=1, max_length=10000)):
+    identifiers = {ident.strip() for ident in ids.split(",") if ident.strip()}
+    if not 1 <= len(identifiers) <= 100:
+        raise HTTPException(422, "Request between 1 and 100 car park IDs")
+    store = request.app.state.store
+    known = {park["id"] for park in store.carparks()}
+    if identifiers - known:
+        raise HTTPException(404, "Car park not found")
+    now = datetime.now(SG)
+    readings = store.latest(identifiers, now)
+    return {"mode": store.mode, "generated_at": now,
+            "availability": {ident: current_availability(readings.get(ident), now)
+                             for ident in sorted(identifiers)}}
+
 def resolve_destination(parks, destination, lat, lon):
     if lat is not None and lon is not None:
         return {"name": destination or "Selected coordinates", "lat": lat, "lon": lon}
@@ -206,11 +221,9 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
     for park in nearby:
         reading = latest.get(park["id"])
         prediction = prediction_from_summary(summaries.get(park["id"]), reading, now)
-        age = max(0, int((now-parse_time(reading["timestamp"])).total_seconds())) if reading else None
         results.append({k:v for k,v in park.items() if k != "rate"} | {
             "cost": estimate_cost(park["rate"], when, duration), "prediction": prediction,
-            "availability": {"available": reading["available"] if reading else None, "total": reading["total"] if reading else None,
-                             "updated_at": reading["timestamp"] if reading else None, "age_seconds": age, "stale": age is None or age > 600}})
+            "availability": current_availability(reading, now)})
     return {"mode": store.mode, "destination": target, "arrival": when, "duration": duration,
             "history_days": history_days,
             "distance_basis": "Straight-line distance; not a walking route", "results": rank(results, preference),

@@ -6,6 +6,19 @@ from zoneinfo import ZoneInfo
 
 SG = ZoneInfo("Asia/Singapore")
 
+def current_availability(reading, now):
+    """Describe a current reading without treating missing data as a full car park."""
+    valid = reading and reading["total"] > 0 and 0 <= reading["available"] <= reading["total"]
+    age = (parse_time(now) - parse_time(reading["timestamp"])).total_seconds() if valid else -1
+    if age < 0:
+        return {"available": None, "total": None, "updated_at": None,
+                "age_seconds": None, "stale": True, "status": "unknown", "available_percent": None}
+    stale = age > 600
+    return {"available": reading["available"], "total": reading["total"],
+            "updated_at": reading["timestamp"], "age_seconds": int(age), "stale": stale,
+            "status": "stale" if stale else "full" if reading["available"] == 0 else "available",
+            "available_percent": round(100 * reading["available"] / reading["total"], 1)}
+
 def parse_time(value):
     value = datetime.fromisoformat(value.replace("Z", "+00:00")) if isinstance(value, str) else value
     if value.tzinfo is None:

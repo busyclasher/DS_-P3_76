@@ -66,6 +66,20 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 - Optional live-mode PostgreSQL accounts: registration, sign-in, profile name update and sign-out. Hashed passwords and session tokens, account lockout, same-site cookies and CSRF checks protect the local flow. Registration grants only the `user` role. Account tables require the explicit setup above.
 - FastAPI validation and interactive API documentation at `/docs`.
 
+## Current availability (FR-03)
+
+Search results show available car lots and total capacity, with Available, Full,
+Stale reading or Unknown status and the reading timestamp in Singapore time.
+Readings older than 10 minutes are unconfirmed; missing data is never shown as
+zero available lots. The page refreshes current counts every 60 seconds while
+visible and provides a **Refresh availability** button. Failed refreshes retain
+the last reading with a warning. Arrival forecasts and ranking update on search.
+Demo readings remain synthetic and do not receive new observations automatically.
+
+`GET /api/availability?ids=A1,A2` returns the latest availability for up to 100
+distinct car park IDs in one batch, plus the data mode and response timestamp.
+Unknown IDs return 404. Known car parks without a valid reading return Unknown.
+
 ## Pricing and forecast limits
 
 **All imported carparks start with an unverified standard tariff assumption**: S$0.02/minute and a S$5 overnight cap (22:30–07:00). This is not a verified per-carpark quotation. Rates differ for central areas, special facilities and payment systems. Configure the appropriate rate record and assign it to the relevant carparks before using prices for real travel decisions. The `verified` field is never automatically set by an import.
@@ -103,6 +117,14 @@ docker compose exec -T -e PYTHONPATH=/app api python /tmp/audit_dataset.py > dat
 ```
 
 The JSON records PostgreSQL car-park/rate counts, MongoDB document sizes and date span, car-lot readings and matched IDs for each 7/30/90/365-day window, observed/missing Singapore dates, five destination coverage checks, per-car-park day coverage for a nearby sample and a small read-only query demonstration. It also flags an active TTL index. Counts are not an atomic snapshot if ingestion continues. The official brief sets no minimum record count, so the report is evidence for review, **not an automatic pass**. Do not start an old MongoDB volume solely to run this audit before taking the offline backup.
+
+Once the preserved live stack is running, check the six core parking functions through read-only API calls:
+
+```sh
+python -m scripts.verify_core_live --api-base http://localhost:8765 > core-live-check.json
+```
+
+This checks nearby search, a fresh availability reading, a cost estimate, nonempty history, a forecast with at least two sample days, and ranking across five destinations; it also checks all four history-window responses for one car park. `ALL SIX OBSERVED` is a functional smoke result, not evidence of forecast accuracy, complete historical coverage or the one-second p95 target. An `EVIDENCE GAPS` or `UNVERIFIED` result must be investigated before a live-demo claim.
 
 To compare raw retrieval, hourly aggregation and final server-side aggregation on a preserved test copy or a migrated live database, run the read-only harness from a container with database access:
 
