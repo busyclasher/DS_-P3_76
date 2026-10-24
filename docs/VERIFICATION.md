@@ -166,6 +166,23 @@ been executed against a database in this session. Real PostgreSQL persistence,
 schema rollout and visual browser verification remain pending. Running a plan
 does not save draft edits or reserve a parking space.
 
+## Ingestion monitoring FR-15 — 24 October 2026
+
+The Python suite passes 217 tests and the frontend suite passes 22 tests. New
+checks cover successful collection, rejected-row counts, failure/recovery metadata,
+summary-write failures, checkpoint outages without interrupted ingestion, exact
+staleness boundaries, unknown/empty states, independent component failures,
+admin-only access and private/no-store responses. CLI tests verify historical
+one-off ingestion does not replace live collector status. Frontend checks cover
+escaped diagnostics, estimates, missing timestamps, retained-value warnings,
+clearing private results after access denial and hidden-page refresh suppression.
+JavaScript syntax, Python compilation and `git diff --check` pass.
+
+Docker is installed but its daemon is not running. Real PostgreSQL/MongoDB
+persistence, collector restart behavior and visual browser verification remain
+pending. No application database records or schema were changed in this session.
+Deploy both API and ingestor to begin recording the durable live checkpoint.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

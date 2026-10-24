@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode, urlparse
 from .domain import SG, parse_time
 from .store import LiveStore
+from .monitoring import collect_once
 
 API = "https://api.data.gov.sg/v1/transport/carpark-availability"
 # A sensor whose last update is this much older than the snapshot has stopped
@@ -166,8 +167,11 @@ def main():
         failures = 0
         while True:
             try:
-                rows, rejected = normalize(fetch_availability(args.at))
-                store.write_readings(rows)
+                if args.at:
+                    rows, rejected = normalize(fetch_availability(args.at))
+                    store.write_readings(rows)
+                else:
+                    rows, rejected = collect_once(store, fetch_availability, normalize)
                 log.info("Upserted %s readings; skipped %s invalid rows", len(rows), rejected)
                 failures = 0
             except Exception:

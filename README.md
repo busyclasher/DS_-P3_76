@@ -13,6 +13,32 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Open http://localhost:8000. The demo starts immediately with **synthetic** car parks, 35 days of hourly availability and illustrative tariffs. Accounts require live PostgreSQL mode. The UI explicitly labels demo data. It does not silently switch a failed live connection to demo data.
 
+## Ingestion monitoring (FR-15)
+
+Administrators can open **Data monitoring** at `/admin/monitoring` after signing
+in through parking search. It shows PostgreSQL reference counts, estimated MongoDB
+reading/summary counts, summary-build readiness, and the live collector's last
+attempt, successful update, accepted/rejected row counts and consecutive failures.
+It refreshes every 60 seconds while visible and supports manual refresh. Failed
+refreshes label retained values as belonging to the previous check.
+
+Deploy both the updated API and ingestor with `docker compose up -d --build`.
+The next live polling cycle creates/updates one MongoDB `ingestion_status` document;
+no SQL migration is needed. Before that, collector status is **unknown**. An update
+older than 10 minutes is **stale**; a failed attempt remains visible even if a
+previous success was recent. Checkpoints survive collector restarts. A checkpoint
+write failure is logged and does not stop ingestion. Historical `once --at`,
+backfills, reference imports and standalone summary rebuilds do not update the live
+checkpoint. Accepted counts describe validated/upserted rows, not new insertions.
+
+The admin API is `GET /api/admin/monitoring`, with private/no-store responses.
+Diagnostics are read-only: they do not start imports, rebuild summaries or delete
+data. Empty summaries with stored readings indicate **build required**; nonempty
+summaries alone do not prove complete coverage or freshness. Collector timestamps
+show ingestion progress; per-carpark sensor freshness remains in parking results.
+Current scope assumes one live collector; full job history and restart controls
+remain deferred. Existing live-volume preservation rules still apply.
+
 ## Run PostgreSQL + MongoDB + live ingestion
 
 Requires Docker Desktop/Engine with Compose. **For an existing MongoDB volume, preserve and migrate the legacy 90-day TTL index first** as described in `docs/ARCHITECTURE.md`. Starting the updated Compose stack disables TTL monitoring locally, and the API refuses to run until the old index is removed. For a fresh volume, start Docker and run:

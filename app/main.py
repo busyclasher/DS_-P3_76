@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, carparks, locations, plans, tariffs
+from . import accounts, carparks, locations, monitoring, plans, tariffs
 from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -47,6 +47,9 @@ def index(): return FileResponse(STATIC / "index.html")
 
 @app.get("/admin/tariffs")
 def tariff_page(): return FileResponse(STATIC / "tariffs.html")
+
+@app.get('/admin/monitoring')
+def monitoring_page(): return FileResponse(STATIC / 'monitoring.html')
 
 @app.get('/admin/carparks')
 def carpark_page(): return FileResponse(STATIC / 'carparks.html')
@@ -112,6 +115,12 @@ def require_admin(request, write=False):
     if write:
         require_csrf(request)
     return user
+
+@app.get('/api/admin/monitoring')
+def ingestion_monitoring(request: Request, response: Response):
+    require_admin(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    return monitoring.snapshot(account_store(request))
 
 @app.get('/api/admin/tariffs')
 def tariff_list(request: Request):

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Data monitoring — ParkSmart SG</title><link rel="stylesheet" href="/static/style.css"><script src="/static/monitoring.js" defer></script></head>
+<body class="tariff-page">
+<header><a class="brand" href="/">ParkSmart SG</a><span class="header-note">Data monitoring</span><a href="/admin/carparks">Manage car parks</a><a href="/admin/tariffs">Manage tariffs</a><a href="/">Parking search</a></header>
+<main>
+<section class="admin-intro"><p class="eyebrow">ADMINISTRATION</p><h1>Ingestion monitoring</h1><p>Check reference data, stored history and the live availability collector.</p><p id="monitor-status" role="status" aria-live="polite">Checking administrator access…</p></section>
+<section id="monitor-workspace" hidden>
+<div class="admin-toolbar"><button id="monitor-refresh" type="button">Refresh status</button><span id="monitor-checked"></span></div>
+<div id="monitor-results" class="admin-grid"></div>
+<p class="fine">Refreshes every 60 seconds while this page is visible. Counts are estimates for stored MongoDB documents, not a measure of historical coverage. Collector success means readings and their hourly summaries finished writing; it does not guarantee every sensor is current. Times use Asia/Singapore.</p>
+<p class="fine">Unknown collector status means no checkpoint has been recorded yet. Deploy the updated collector and allow one polling cycle. A successful update older than 10 minutes is stale. Backfills and historical one-off requests do not update the live checkpoint.</p>
+</section>
+</main></body></html>

@@ -20,7 +20,10 @@ FR-13 car-park CRUD is integrated with the administrator UI, including protected
 reference edits, active tariff selection, deactivation/reactivation and public
 search filtering. Additive metadata setup and live database/browser verification
 remain pending. FR-11 saved-plan CRUD and review/re-run integration are implemented,
-pending additive plan-table setup and live verification. Full administrative
-change history and an ingestion-monitoring dashboard remain proposed scope.
+pending additive plan-table setup and live verification. FR-15's read-only ingestion
+monitoring dashboard is implemented, with database checks, estimated history
+counts and durable live-collector checkpoints. Live database/browser verification
+remains pending. Full administrative change history (FR-16), full ingestion job
+history and job controls remain proposed scope.
 
 Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; forecast backtesting and optional TinyTimeMixer. Live-mode account registration, sign-in, profile update and sign-out are implemented as PG-01, pending database rollout and live verification. No neural model dependency in this baseline.

@@ -188,3 +188,30 @@ Historical availability is not a probability of obtaining a space. The baseline 
 ## Baseline operating envelope
 
 Single API instance and small assignment-scale dataset. Account writes are local-only and require explicit PostgreSQL schema setup. PostgreSQL and MongoDB use local-development credentials inside the Docker network. Production deployment would require credential management, HTTPS, backup/restore, monitoring, migration management, shared rate limiting and load testing.
+
+## Ingestion monitoring (FR-15)
+
+The administrator-only `GET /api/admin/monitoring` reports independent bounded
+PostgreSQL and MongoDB checks, without calling upstream services. PostgreSQL count
+queries use a five-second local statement timeout. MongoDB uses metadata document
+estimates and a single `_id` checkpoint lookup with five-second operation limits,
+plus the existing connection/server-selection limits. Responses whitelist fields,
+omit database credentials/exception text and use private/no-store caching.
+
+`app.monitoring.collect_once` wraps live fetching, normalization and
+`write_readings`, including hourly-summary writes. It updates one MongoDB
+`ingestion_status` document with `_id=live_collector`: attempt/result/finish,
+last success, consecutive failures, accepted/rejected counts and newest batch
+observation. Starting or failing a new attempt preserves the previous successful
+batch metadata. Historical one-off requests bypass this checkpoint. No raw readings
+or summaries are removed; no SQL schema or extra indexes are required. Checkpoint
+writes are best effort and cannot turn otherwise successful ingestion into failure.
+The checkpoint assumes a single live writer; it is not a complete job audit log.
+
+A missing checkpoint is unknown, a failed latest attempt is failed, and successful
+collection older than ten minutes is stale. A partial history service failure
+retains independent reference and checkpoint diagnostics. An unavailable PostgreSQL
+authentication service can prevent access to the endpoint altogether. Browser
+refreshes preserve and label earlier values after transient errors, clear them on
+access denial and pause automatic refresh while the page is hidden. Summary count
+readiness does not verify complete historical coverage or up-to-date summaries.
