@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const money = value => new Intl.NumberFormat('en-SG', {style:'currency', currency:'SGD'}).format(value);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let searchId = 0, historyId = 0, selectedPark = null, suggestId = 0;
+let searchId = 0, historyId = 0, selectedPark = null, suggestId = 0, latestDestination = null;
 function sgInput(date) { return new Date(date.getTime()+8*3600000).toISOString().slice(0,16); }
 $('arrival').value = sgInput(new Date(Date.now()+30*60000));
 $('arrival').min = sgInput(new Date());
@@ -95,13 +95,14 @@ async function accountRequest(url, method='GET', body=null) {
   const headers = {'Accept':'application/json'};
   if (body) headers['Content-Type'] = 'application/json';
   if (method !== 'GET') headers['X-CSRF-Token'] = csrfToken();
-  const response = await fetch(url, {method, headers, credentials:'same-origin', body:body ? JSON.stringify(body) : undefined});
+  const response = await fetch(url, {method, headers, credentials:'same-origin', cache:'no-store', body:body ? JSON.stringify(body) : undefined});
   if (response.status === 204) return null;
   const data = await response.json();
-  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check your account details.');
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check the submitted details.');
   return data;
 }
 function renderAccount() {
+  window.savedLocations?.accountChanged(accountUser);
   $('tariff-admin-link').hidden = accountUser?.role !== 'admin';
   $('account-guest').hidden = !!accountUser;
   $('account-profile').hidden = !accountUser;
@@ -158,16 +159,22 @@ async function search(event) {
   if (event) event.preventDefault();
   if (!$('search-form').reportValidity()) return;
   const id = ++searchId;
+  latestDestination = null;
+  window.savedLocations?.searchStarted();
   $('submit').disabled = true;
   $('status').textContent = 'Finding nearby options…';
   $('results').replaceChildren();
   currentReadings.clear();
   $('availability-controls').hidden = true;
   const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value,history_days:$('history-days').value});
+  const savedCoordinates = window.savedLocations?.coordinates($('destination').value);
+  if (savedCoordinates) { params.set('lat',savedCoordinates.lat); params.set('lon',savedCoordinates.lon); }
   try {
     const data = await request('/api/search?'+params);
     if (id !== searchId) return;
     showMode(data.mode);
+    latestDestination = data.destination;
+    window.savedLocations?.searchCompleted(data.destination);
     $('results-title').textContent = `Parking near ${data.destination.name}`;
     $('results-subtitle').textContent = `${data.results.length} options · ${data.duration/60} hour${data.duration===60?'':'s'} · ${data.history_days}-day history window · Straight-line distance`;
     $('status').textContent = data.results.length ? '' : 'No eligible car parks in this area at this time. Try a larger radius or another destination.';

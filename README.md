@@ -107,6 +107,54 @@ returns only the hourly profile, without loading raw historical readings into th
 The response reports `window_basis` as `hour_start` in live mode and
 `reading_timestamp` in demo mode.
 
+## Saved locations (FR-10)
+
+Signed-in users can open **Saved locations** to create, view, edit and delete their
+own destinations. Use **Save this destination** after a successful search to fill
+in its coordinates, or enter a name and Singapore coordinates manually. Choose
+**Find parking** on a saved location to reuse its coordinates with the current
+arrival time, duration and preferences. Saved aliases do not require geocoding.
+
+Names are required, limited to 60 characters and unique per account without case
+distinction. Coordinates must be within the same Singapore bounds as parking
+search. Other users' records return 404. Writes require the existing session,
+CSRF token and origin checks. Revision checks reject outdated edits/deletes with
+409; reload locations before retrying. Deletion requires confirmation in the UI.
+Personal lists and pending private-search responses are cleared on account changes.
+
+Saved locations require live PostgreSQL mode and a separate additive setup after
+the account tables exist. On a preserved running stack, take a backup, then run:
+
+```sh
+docker compose exec -T postgres pg_dump -U parksmart -d parksmart -Fc > parksmart-before-locations.dump
+docker compose exec api python -m app.locations
+curl http://localhost:8765/api/health
+```
+
+Health reports `databases.locations: ready` when the table exists. The setup is
+idempotent and does not replace existing locations. Retain the backup until live
+CRUD is verified. Demo mode does not enable personal saved locations.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET / POST | `/api/locations` | List personal locations / create one |
+| GET / PUT | `/api/locations/{id}` | View / update an owned location |
+| DELETE | `/api/locations/{id}?revision=1` | Delete an owned location at its current revision |
+
+Create payloads contain `name`, `lat` and `lon`; updates also require `revision`.
+The server derives ownership from the session and generates the UUID. Run
+`node --test tests/locations_ui.test.cjs` for isolated frontend workflow checks.
+To check actual PostgreSQL CRUD and isolation without touching application records:
+
+```sh
+docker compose cp scripts/verify_locations.py api:/tmp/verify_locations.py
+docker compose exec -e PYTHONPATH=/app api python /tmp/verify_locations.py
+```
+
+The smoke check creates and removes only a unique temporary schema, testing
+persistence, ownership isolation, duplicate-name races, revision conflicts,
+repeat setup and cascading cleanup of its synthetic accounts.
+
 ## Tariff management (FR-14)
 
 In live mode, sign in with an existing administrator account and choose **Manage

@@ -3,12 +3,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import logging
 import re
+from uuid import UUID
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, tariffs
+from . import accounts, locations, tariffs
 from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -33,6 +34,8 @@ async def unavailable(request, exc):
 
 @app.exception_handler(UndefinedTable)
 async def missing_table(request, exc):
+    if request.url.path.startswith('/api/locations'):
+        return JSONResponse(status_code=503, content={'detail': 'Saved locations require setup; run python -m app.locations after account setup and a PostgreSQL backup'})
     if request.url.path.startswith("/api/account/"):
         return JSONResponse(status_code=503, content={"detail": "Account tables require setup; run python -m app.accounts after a PostgreSQL backup"})
     return JSONResponse(status_code=503, content={"detail": "Data service is unavailable. Check database setup."})
@@ -46,6 +49,10 @@ def tariff_page(): return FileResponse(STATIC / "tariffs.html")
 @app.exception_handler(tariffs.TariffError)
 async def tariff_error(request, exc):
     return JSONResponse(status_code=exc.status, content={"detail": exc.detail})
+
+@app.exception_handler(locations.LocationError)
+async def location_error(request, exc):
+    return JSONResponse(status_code=exc.status, content={'detail': exc.detail})
 
 @app.get("/api/health")
 def health(request: Request):
@@ -135,6 +142,37 @@ def require_csrf(request):
         raise HTTPException(403, "Invalid CSRF token")
     if not accounts.valid_csrf(account_store(request).connect, session_token(request), supplied):
         raise HTTPException(403, "Invalid CSRF token")
+
+@app.get('/api/locations')
+def saved_location_list(request: Request, response: Response):
+    user = require_user(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    return locations.list_locations(account_store(request).connect, user['id'])
+
+@app.post('/api/locations', status_code=201)
+def saved_location_create(request: Request, payload: locations.LocationInput):
+    user = require_user(request)
+    require_csrf(request)
+    return locations.create_location(account_store(request).connect, user['id'], payload)
+
+@app.get('/api/locations/{ident}')
+def saved_location_detail(request: Request, ident: UUID, response: Response):
+    user = require_user(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    return locations.get_location(account_store(request).connect, user['id'], ident)
+
+@app.put('/api/locations/{ident}')
+def saved_location_update(request: Request, ident: UUID, payload: locations.LocationUpdate):
+    user = require_user(request)
+    require_csrf(request)
+    return locations.update_location(account_store(request).connect, user['id'], ident, payload)
+
+@app.delete('/api/locations/{ident}', status_code=204)
+def saved_location_delete(request: Request, ident: UUID, revision: int = Query(..., ge=1)):
+    user = require_user(request)
+    require_csrf(request)
+    locations.delete_location(account_store(request).connect, user['id'], ident, revision)
+    return Response(status_code=204)
 
 def set_session(response, request, token, csrf):
     secure = request.url.scheme == "https"

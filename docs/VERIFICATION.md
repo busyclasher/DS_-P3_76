@@ -110,6 +110,24 @@ concurrent archive/assignment using a uniquely named temporary schema. It has
 not been executed against a database in this session. No live roles or database
 records were changed, and tariff management requires an existing administrator.
 
+## Saved locations FR-10 — 24 October 2026
+
+The Python suite passes 133 tests, including validation, owner-scoped CRUD,
+authentication, CSRF/origin checks, revision conflicts, duplicate-name handling,
+private read cache controls and actionable missing-table errors. Ten isolated
+frontend tests pass across saved locations and tariff management, including
+coordinate reuse in search, save/edit/delete, deletion cancellation, preserved
+form values after failure, late-response guards and private-search cleanup on
+sign-out. JavaScript syntax, Python compilation and `git diff --check` pass.
+
+The saved-location table requires the explicit additive setup documented in the
+README, after account setup and a PostgreSQL backup. No live schema or user data
+was changed in this session. `scripts/verify_locations.py` checks actual PostgreSQL
+persistence, per-account uniqueness, ownership isolation, revision conflicts,
+repeat setup and cascading cleanup in a temporary schema; it has not been run
+against a database here. Real PostgreSQL and visual browser verification remain
+pending.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

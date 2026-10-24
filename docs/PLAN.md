@@ -14,7 +14,8 @@ Car lots only. Search known destination presets, imported addresses/carpark IDs 
 FR-14 tariff management is implemented for existing live-mode administrator
 accounts: create/view/edit, archive/restore, verification details and car-park
 assignment. Real PostgreSQL and browser verification remain pending in this
-environment. Saved locations, saved plans, car-park CRUD and full administrative
-change history remain proposed scope.
+environment. FR-10 saved-location CRUD and parking-search reuse are implemented
+for signed-in live users, pending additive table setup and live verification.
+Saved plans, car-park CRUD and full administrative change history remain proposed scope.
 
-Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; saved locations; forecast backtesting and optional TinyTimeMixer. Live-mode account registration, sign-in, profile update and sign-out are implemented as PG-01, pending database rollout and live verification. No neural model dependency in this baseline.
+Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; forecast backtesting and optional TinyTimeMixer. Live-mode account registration, sign-in, profile update and sign-out are implemented as PG-01, pending database rollout and live verification. No neural model dependency in this baseline.
