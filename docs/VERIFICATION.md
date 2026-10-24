@@ -128,6 +128,25 @@ repeat setup and cascading cleanup in a temporary schema; it has not been run
 against a database here. Real PostgreSQL and visual browser verification remain
 pending.
 
+## Car park management FR-13 — 24 October 2026
+
+The combined Python suite passes 164 tests. New tests cover finite Singapore
+coordinates, supported parking windows, controlled fields, version changes caused
+by imports/assignments/status, admin and CSRF/origin checks, archived tariffs,
+legacy assignment-list compatibility, optional public active filtering/import
+protection and missing-setup guidance. Fourteen isolated frontend tests pass across
+car parks, saved locations and tariffs. New workflows cover create/edit/status
+changes, confirmation cancellation, inactive filters, pagination, escaped labels,
+conflict recovery and ordinary-user restrictions. JavaScript syntax, Python
+compilation and `git diff --check` pass.
+
+No browser is connected. The real PostgreSQL smoke check in
+`scripts/verify_carparks.py` has not run in this session; persistence, transaction
+coordination and live visual behavior remain unverified. No management schema was
+installed and no application database records were changed here. Deployment needs
+the updated API/collector code, a PostgreSQL backup, paused collection during
+initial additive setup and the verification procedure documented in the README.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

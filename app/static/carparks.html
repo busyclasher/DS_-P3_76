@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Car park management — ParkSmart SG</title><link rel="stylesheet" href="/static/style.css"><script src="/static/carparks.js" defer></script></head>
+<body class="tariff-page">
+<header><a class="brand" href="/">ParkSmart SG</a><span class="header-note">Car park management</span><a href="/admin/tariffs">Manage tariffs</a><a href="/">Parking search</a></header>
+<main>
+  <section class="admin-intro"><p class="eyebrow">ADMINISTRATION</p><h1>Car park records</h1><p>Add and maintain HDB car parks, select their tariff, and control whether they appear in parking search.</p><p id="park-identity"></p><p id="park-status" role="status" aria-live="polite">Checking administrator access…</p></section>
+  <div id="park-workspace" hidden>
+    <div class="admin-toolbar"><button id="park-new" type="button">Add car park</button><button id="park-reload" type="button">Reload records</button><label><input id="park-show-inactive" type="checkbox"> Include inactive</label></div>
+    <div class="admin-grid">
+      <section class="admin-panel" aria-labelledby="park-list-title"><h2 id="park-list-title">Car parks</h2><label for="park-filter">Search by ID or address</label><input id="park-filter" type="search" placeholder="Car park ID or address"><p id="park-count" class="fine"></p><div id="park-list" class="tariff-list"></div><div class="park-pagination"><button id="park-previous" type="button">Previous</button><span id="park-page" aria-live="polite"></span><button id="park-next" type="button">Next</button></div></section>
+      <section class="admin-panel" aria-labelledby="park-editor-title"><h2 id="park-editor-title">Add car park</h2><p id="park-provenance" class="fine"></p>
+        <form id="park-form" class="admin-form"><fieldset id="park-fields">
+          <label for="park-id">Car park ID</label><input id="park-id" required maxlength="32" pattern="[A-Z0-9][A-Z0-9_-]{0,31}" placeholder="e.g. MANUAL-01"><p class="fine">Use an existing feed ID only when it identifies this exact car park. New records have unknown availability until readings exist. IDs cannot be changed after creation.</p>
+          <label for="park-address">Address</label><input id="park-address" required maxlength="200">
+          <div class="park-coordinates"><div><label for="park-lat">Latitude</label><input id="park-lat" type="number" required min="1.15" max="1.5" step="any" placeholder="1.2847"></div><div><label for="park-lon">Longitude</label><input id="park-lon" type="number" required min="103.55" max="104.15" step="any" placeholder="103.8324"></div></div>
+          <label for="park-type">Car park type</label><input id="park-type" required maxlength="80" list="park-types" value="SURFACE CAR PARK"><datalist id="park-types"><option value="SURFACE CAR PARK"></option><option value="MULTI-STOREY CAR PARK"></option><option value="BASEMENT CAR PARK"></option><option value="SURFACE/MULTI-STOREY CAR PARK"></option><option value="COVERED CAR PARK"></option></datalist>
+          <label for="park-short-term">Short-term parking</label><input id="park-short-term" required maxlength="40" list="park-schedules" value="WHOLE DAY"><datalist id="park-schedules"><option value="WHOLE DAY"></option><option value="7AM-10.30PM"></option><option value="7AM-7PM"></option><option value="NO"></option></datalist><p class="fine">Use WHOLE DAY, NO, or a time range such as 7AM-10.30PM. Use dots for minutes.</p>
+          <label for="park-night">Night parking</label><select id="park-night"><option value="YES">Yes</option><option value="NO">No</option></select>
+          <label for="park-tariff">Tariff schedule</label><select id="park-tariff" required></select><p class="fine">Only active car tariffs can be assigned. Create schedules in Manage tariffs.</p>
+          <p class="fine">Saving protects these details from future reference imports. Availability readings continue to come from the feed.</p>
+          <button id="park-save" type="submit">Create car park</button>
+        </fieldset></form>
+        <button id="park-toggle" type="button" hidden>Deactivate car park</button><p class="fine">Deactivation removes a car park from parking search and suggestions while retaining its record and history.</p>
+      </section>
+    </div>
+  </div>
+</main>
+</body></html>

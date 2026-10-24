@@ -16,6 +16,9 @@ accounts: create/view/edit, archive/restore, verification details and car-park
 assignment. Real PostgreSQL and browser verification remain pending in this
 environment. FR-10 saved-location CRUD and parking-search reuse are implemented
 for signed-in live users, pending additive table setup and live verification.
-Saved plans, car-park CRUD and full administrative change history remain proposed scope.
+FR-13 car-park CRUD is integrated with the administrator UI, including protected
+reference edits, active tariff selection, deactivation/reactivation and public
+search filtering. Additive metadata setup and live database/browser verification
+remain pending. Saved plans and full administrative change history remain proposed scope.
 
 Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; forecast backtesting and optional TinyTimeMixer. Live-mode account registration, sign-in, profile update and sign-out are implemented as PG-01, pending database rollout and live verification. No neural model dependency in this baseline.

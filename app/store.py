@@ -5,6 +5,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from .domain import SG
+from .carparks import lock_changes, management_ready
 from .history import (SUMMARY_COLLECTION, forecast_summary, history_profile, hour_start, profile_points,
                       summary_build_pipeline, summary_forecast_pipeline, summary_profile_pipeline)
 
@@ -101,8 +102,10 @@ class LiveStore:
     def carparks(self):
         from psycopg.rows import dict_row
         with self.connect() as conn:
+            managed = management_ready(conn)
             with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute("SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,r.rules AS rate FROM carpark c JOIN operator o ON o.id=c.operator_id JOIN rate_schedule r ON r.id=c.rate_id")
+                cur.execute("SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,r.rules AS rate FROM carpark c JOIN operator o ON o.id=c.operator_id JOIN rate_schedule r ON r.id=c.rate_id" +
+                            (" LEFT JOIN carpark_management m ON m.carpark_id=c.id WHERE COALESCE(m.active,TRUE)" if managed else ""))
                 return cur.fetchall()
     def has_carpark(self, ident):
         with self.connect() as conn:
@@ -145,11 +148,17 @@ class LiveStore:
         return {r["_id"]: {k:v for k,v in r["row"].items() if k != "_id"} for r in rows}
     def upsert_parks(self, parks):
         with self.connect() as conn:
+            managed = management_ready(conn)
+            if managed:
+                lock_changes(conn)
+                # Match the tariff-before-carpark lock order used by assignments.
+                conn.execute("SELECT id FROM rate_schedule WHERE id='standard' FOR KEY SHARE")
             with conn.cursor() as cur:
                 cur.executemany("""INSERT INTO carpark (id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term)
                     VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'HDB','standard',%(type)s,%(night_parking)s,%(short_term)s)
                     ON CONFLICT (id) DO UPDATE SET address=EXCLUDED.address,lat=EXCLUDED.lat,lon=EXCLUDED.lon,
-                    type=EXCLUDED.type,night_parking=EXCLUDED.night_parking,short_term=EXCLUDED.short_term""", parks)
+                    type=EXCLUDED.type,night_parking=EXCLUDED.night_parking,short_term=EXCLUDED.short_term""" +
+                    (" WHERE NOT EXISTS (SELECT 1 FROM carpark_management m WHERE m.carpark_id=carpark.id AND m.reference_locked)" if managed else ""), parks)
     def insert_readings(self, rows):
         """Bulk insert for the backfill. Returns (inserted, duplicates skipped).
 
@@ -172,10 +181,12 @@ class LiveStore:
         with self.connect() as conn:
             accounts_ready = conn.execute("SELECT to_regclass('public.app_user') IS NOT NULL AND to_regclass('public.auth_session') IS NOT NULL").fetchone()[0]
             locations_ready = conn.execute("SELECT to_regclass('public.saved_location') IS NOT NULL").fetchone()[0]
+            carparks_ready = management_ready(conn)
         self.db.command("ping")
         summaries_ready = self.summaries.estimated_document_count() > 0 or self.collection.estimated_document_count() == 0
         return {"reference": "PostgreSQL", "history": "MongoDB", "accounts": "ready" if accounts_ready else "setup required",
                 "locations": "ready" if locations_ready else "setup required",
+                "carpark_management": "ready" if carparks_ready else "setup required",
                 "summaries": "ready" if summaries_ready else "build required"}
     def close(self): self.mongo.close()
 

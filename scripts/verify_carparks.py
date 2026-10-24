@@ -1,0 +1,106 @@
+"""PostgreSQL car-park management check using its own temporary schema.
+
+Requires DATABASE_URL; does not use MongoDB or change application records.
+"""
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from types import SimpleNamespace
+from uuid import uuid4
+import os
+
+import psycopg
+from psycopg import sql
+from psycopg.types.json import Jsonb
+
+from app import carparks, tariffs
+from app.store import DEFAULT_RATE, SCHEMA, LiveStore
+
+
+def verify(connect):
+    store = SimpleNamespace(connect=connect)
+    actor = {'username': 'carpark-integration-check'}
+    imported = dict(id='A', address='Imported address', lat=1.3, lon=103.8,
+                    type='SURFACE CAR PARK', short_term='WHOLE DAY', night_parking='YES')
+    LiveStore.upsert_parks(store, [imported])
+    assert LiveStore.carparks(store)[0]['id'] == 'A'  # Legacy schema remains usable.
+    carparks.install_schema(connect)
+    original = carparks.get_carpark(connect, 'A')
+    assert original['revision'] == 0 and original['active'] and not original['reference_locked']
+    base = {key: value for key, value in imported.items() if key != 'id'} | {'tariff_id': 'standard'}
+
+    def rejects(status, action):
+        try:
+            action()
+        except (carparks.CarparkError, tariffs.TariffError) as exc:
+            assert exc.status == status, (exc.status, status)
+        else:
+            raise AssertionError('Expected operation rejection')
+
+    manual = carparks.create_carpark(connect, carparks.CarparkCreate(**base, id='MANUAL-1'), actor)
+    assert manual['active'] and manual['reference_locked']
+    rejects(409, lambda: carparks.create_carpark(connect, carparks.CarparkCreate(**base, id='MANUAL-1'), actor))
+    edit = carparks.CarparkUpdate(**(base | {'address': 'Administrator address'}), version=original['version'])
+    saved = carparks.update_carpark(connect, 'A', edit, actor)
+    LiveStore.upsert_parks(store, [dict(imported, address='New feed address')])
+    assert carparks.get_carpark(connect, 'A')['address'] == 'Administrator address'
+    rejects(409, lambda: carparks.update_carpark(connect, 'A', edit, actor))
+    inactive = carparks.set_active(connect, 'A', carparks.StatusUpdate(active=False, version=saved['version']), actor)
+    assert 'A' not in {park['id'] for park in LiveStore.carparks(store)}
+    with connect() as conn:
+        assert conn.execute('SELECT count(*) FROM carpark WHERE id=%s', ('A',)).fetchone()[0] == 1
+    assert carparks.get_carpark(connect, 'A')['active'] is False
+    restored = carparks.set_active(connect, 'A', carparks.StatusUpdate(active=True, version=inactive['version']), actor)
+    assert 'A' in {park['id'] for park in LiveStore.carparks(store)}
+    carparks.install_schema(connect)
+    assert carparks.get_carpark(connect, 'A')['version'] == restored['version']
+
+    # Other admin screens also invalidate stale versions by changing the tariff ID.
+    tariffs.create_tariff(connect, tariffs.TariffCreate(id='custom', label='Test tariff', cents_per_minute=3), actor)
+    tariffs.assign_tariff(connect, 'A', tariffs.Assignment(tariff_id='custom', expected_tariff_id='standard'))
+    rejects(409, lambda: carparks.update_carpark(connect, 'A', carparks.CarparkUpdate(**base, version=restored['version']), actor))
+
+    # Deactivation alone does not freeze imported details, but remains in force after reimport.
+    other = dict(imported, id='B')
+    LiveStore.upsert_parks(store, [other])
+    record = carparks.get_carpark(connect, 'B')
+    off = carparks.set_active(connect, 'B', carparks.StatusUpdate(active=False, version=record['version']), actor)
+    LiveStore.upsert_parks(store, [dict(other, address='Updated feed address')])
+    current = carparks.get_carpark(connect, 'B')
+    assert current['address'] == 'Updated feed address' and not current['active']
+    rejects(409, lambda: carparks.set_active(connect, 'B', carparks.StatusUpdate(active=True, version=off['version']), actor))
+
+    # Equal-version concurrent status writes must not silently overwrite each other.
+    barrier = Barrier(2)
+    latest = carparks.get_carpark(connect, 'MANUAL-1')
+    def change(_):
+        barrier.wait(timeout=10)
+        try:
+            carparks.set_active(connect, 'MANUAL-1', carparks.StatusUpdate(active=False, version=latest['version']), actor)
+            return 'saved'
+        except carparks.CarparkError as exc:
+            return exc.status
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(change, range(2)))
+    assert sorted(results, key=str) == [409, 'saved'], results
+
+
+def main():
+    url = os.environ['DATABASE_URL']
+    schema = 'carpark_check_' + uuid4().hex
+    with psycopg.connect(url, autocommit=True) as conn:
+        conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
+    def connect():
+        return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)
+    try:
+        with connect() as conn:
+            conn.execute(SCHEMA)
+            conn.execute('INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES (%s,%s,%s)', ('standard', 'C', Jsonb(DEFAULT_RATE)))
+        verify(connect)
+        print('PASS: car park CRUD, inactive filtering, reference-import protection, assignment conflicts, idempotent setup and concurrent status writes')
+    finally:
+        with psycopg.connect(url, autocommit=True) as conn:
+            conn.execute(sql.SQL('DROP SCHEMA {} CASCADE').format(sql.Identifier(schema)))
+
+
+if __name__ == '__main__':
+    main()

@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, locations, tariffs
+from . import accounts, carparks, locations, tariffs
 from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -45,6 +45,13 @@ def index(): return FileResponse(STATIC / "index.html")
 
 @app.get("/admin/tariffs")
 def tariff_page(): return FileResponse(STATIC / "tariffs.html")
+
+@app.get('/admin/carparks')
+def carpark_page(): return FileResponse(STATIC / 'carparks.html')
+
+@app.exception_handler(carparks.CarparkError)
+async def carpark_error(request, exc):
+    return JSONResponse(status_code=exc.status, content={'detail': exc.detail})
 
 @app.exception_handler(tariffs.TariffError)
 async def tariff_error(request, exc):
@@ -126,9 +133,31 @@ def tariff_archive(request: Request, ident: str, payload: tariffs.ArchiveUpdate)
     return tariffs.archive_tariff(account_store(request).connect, ident, payload, user)
 
 @app.get('/api/admin/carparks')
-def admin_carparks(request: Request):
+def admin_carparks(request: Request, full: bool = Query(False)):
     require_admin(request)
+    if full:
+        return carparks.list_carparks(account_store(request).connect)
     return tariffs.list_carparks(account_store(request).connect)
+
+@app.get('/api/admin/carparks/{ident}')
+def carpark_detail(request: Request, ident: str):
+    require_admin(request)
+    return carparks.get_carpark(account_store(request).connect, ident)
+
+@app.post('/api/admin/carparks', status_code=201)
+def carpark_create(request: Request, payload: carparks.CarparkCreate):
+    user = require_admin(request, write=True)
+    return carparks.create_carpark(account_store(request).connect, payload, user)
+
+@app.put('/api/admin/carparks/{ident}')
+def carpark_update(request: Request, ident: str, payload: carparks.CarparkUpdate):
+    user = require_admin(request, write=True)
+    return carparks.update_carpark(account_store(request).connect, ident, payload, user)
+
+@app.patch('/api/admin/carparks/{ident}/status')
+def carpark_status(request: Request, ident: str, payload: carparks.StatusUpdate):
+    user = require_admin(request, write=True)
+    return carparks.set_active(account_store(request).connect, ident, payload, user)
 
 @app.put('/api/admin/carparks/{ident}/tariff')
 def tariff_assignment(request: Request, ident: str, payload: tariffs.Assignment):

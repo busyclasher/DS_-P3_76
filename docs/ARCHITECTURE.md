@@ -24,6 +24,7 @@ The API serves its own static frontend, avoiding a separate frontend toolchain a
 - `app_user(id, username, password_hash, display_name, role, created_at, updated_at, failed_logins, locked_until)`
 - `auth_session(token_hash, csrf_hash, user_id, created_at, expires_at)` → `app_user.id`
 - `saved_location(id, user_id, name, lat, lon, revision, created_at, updated_at)` → `app_user.id`
+- `carpark_management(carpark_id, active, reference_locked, revision, created_by, updated_by, created_at, updated_at)` → `carpark.id`
 
 The HDB carpark number is `carpark.id`, also stored as `carpark_id` in MongoDB. The tariff JSON supports extensibility without copying rules into every carpark. Structured coordinates, operators and carpark attributes remain relational. Account and saved-location tables are additive and installed explicitly after backup. They are absent in demo mode. Planning areas remain deferred.
 
@@ -56,6 +57,39 @@ typing another destination clears that selection. Private in-flight search
 responses are invalidated on sign-out. No external geocoding is introduced.
 `scripts/verify_locations.py` verifies real PostgreSQL behavior only inside its
 own temporary schema; it does not alter application users or saved locations.
+
+## Car park administration (FR-13)
+
+`python -m app.carparks` installs optional additive management metadata after a
+PostgreSQL backup. Absence of the table retains the original public search/import
+behavior; the management API reports setup required. The public adapter excludes
+inactive records when metadata exists. Deactivation does not remove reference
+records or availability history. Administration is limited to HDB car records and
+the existing tariff model; operator management is outside this feature.
+
+Administrator detail edits set `reference_locked`, protecting all editable
+reference fields from subsequent imports. A status-only change retains the
+previous protection flag. Reference imports preserve custom tariff assignments
+and skip protected rows. Metadata revisions and a hash of core reference fields,
+tariff assignment and status form an opaque version. This detects concurrent
+imports and assignment changes as well as management writes. IDs are immutable.
+
+Reference imports and management writes share a PostgreSQL transaction advisory
+lock scoped to the current schema. This coordinates metadata protection with
+concurrent upserts; the collector must be paused during initial rollout, and all
+writers must run the updated code. Imports take a shared lock on the default
+tariff before modifying car parks. Management/assignment writes lock the target
+tariff before the car park, avoiding reversed lock ordering. Metadata is read in
+a fresh statement after acquiring the car-park row lock. This prevents a waiting
+writer from validating stale joined metadata. Archive protections continue to
+count assignments to inactive car parks too.
+
+The management screen provides filtering, pagination, an editor and confirmation
+for activation changes. API permissions and validation remain authoritative.
+`scripts/verify_carparks.py` checks PostgreSQL behavior in its own temporary schema,
+including legacy operation, import protection, inactive filtering, cross-screen
+version conflicts, repeat setup and concurrent status changes. Full FR-16 event
+history remains deferred; only current update metadata is recorded.
 
 ## Tariff administration (FR-14)
 

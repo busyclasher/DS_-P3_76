@@ -155,6 +155,60 @@ The smoke check creates and removes only a unique temporary schema, testing
 persistence, ownership isolation, duplicate-name races, revision conflicts,
 repeat setup and cascading cleanup of its synthetic accounts.
 
+## Car park management (FR-13)
+
+Signed-in administrators can open **Manage car parks** at `/admin/carparks`, with
+links to tariff management and parking search. Search by ID/address, browse pages
+of 25 records, and include inactive entries when needed. The editor supports
+creating HDB car-park records, editing addresses, Singapore coordinates, type,
+parking restrictions and the assigned active tariff. IDs are immutable.
+
+Deactivate/reactivate actions require confirmation. Inactive entries disappear
+from public parking search and suggestions, while their PostgreSQL records and
+MongoDB history remain intact. The history API remains available for existing IDs.
+New manual records show unknown availability until genuine readings exist.
+
+Saving details protects the record from later reference imports. Deactivating an
+untouched imported entry alone preserves its ability to receive reference updates
+while keeping it inactive. Custom tariff assignments remain preserved. Stale
+edits/status changes return 409; version checks also detect changes from reference
+imports and the separate tariff-assignment screen.
+
+The feature uses an additive `carpark_management` table. Existing searches and
+imports continue to work before setup. On a preserved stack rebuilt with this
+code, pause the collector, back up PostgreSQL and install the metadata table:
+
+```sh
+docker compose stop ingestor
+docker compose exec -T postgres pg_dump -U parksmart -d parksmart -Fc > parksmart-before-carpark-management.dump
+docker compose exec api python -m app.carparks
+docker compose start ingestor
+curl http://localhost:8765/api/health
+```
+
+All API/collector services must use the updated image before enabling this feature.
+Health reports `databases.carpark_management: ready` after setup. Keep the backup
+until the live flow is verified. The setup can be rerun without replacing records.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/admin/carparks?full=true` | List full management records, including inactive entries |
+| POST | `/api/admin/carparks` | Create an active HDB car park |
+| GET / PUT | `/api/admin/carparks/{id}` | View / update details with the loaded version |
+| PATCH | `/api/admin/carparks/{id}/status` | Deactivate/reactivate with the loaded version |
+
+All endpoints require administrator access; writes also require CSRF/origin checks.
+The existing compact `GET /api/admin/carparks` and tariff-assignment endpoint remain
+available for tariff management. Full change-history auditing remains deferred.
+
+Run `node --test tests/carparks_ui.test.cjs` for isolated frontend workflow checks.
+To verify real PostgreSQL behavior using only a unique temporary schema:
+
+```sh
+docker compose cp scripts/verify_carparks.py api:/tmp/verify_carparks.py
+docker compose exec -e PYTHONPATH=/app api python /tmp/verify_carparks.py
+```
+
 ## Tariff management (FR-14)
 
 In live mode, sign in with an existing administrator account and choose **Manage
