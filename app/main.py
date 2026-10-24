@@ -4,12 +4,13 @@ from pathlib import Path
 import logging
 import re
 from uuid import UUID
+from typing import Literal
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, carparks, locations, monitoring, plans, tariffs
+from . import accounts, audit, carparks, locations, monitoring, plans, tariffs
 from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -34,6 +35,8 @@ async def unavailable(request, exc):
 
 @app.exception_handler(UndefinedTable)
 async def missing_table(request, exc):
+    if request.url.path.startswith('/api/admin/'):
+        return JSONResponse(status_code=503, content={'detail': 'Administrator tables require setup; after a PostgreSQL backup run python -m app.audit, and python -m app.carparks for car park management'})
     if request.url.path.startswith('/api/plans'):
         return JSONResponse(status_code=503, content={'detail': 'Parking plans require setup; run python -m app.plans after account setup and a PostgreSQL backup'})
     if request.url.path.startswith('/api/locations'):
@@ -47,6 +50,9 @@ def index(): return FileResponse(STATIC / "index.html")
 
 @app.get("/admin/tariffs")
 def tariff_page(): return FileResponse(STATIC / "tariffs.html")
+
+@app.get('/admin/history')
+def audit_page(): return FileResponse(STATIC / 'audit.html')
 
 @app.get('/admin/monitoring')
 def monitoring_page(): return FileResponse(STATIC / 'monitoring.html')
@@ -116,6 +122,19 @@ def require_admin(request, write=False):
         require_csrf(request)
     return user
 
+@app.get('/api/admin/events')
+def admin_events(request: Request, response: Response,
+                 entity: Literal['carpark', 'tariff'] | None = None,
+                 entity_id: str | None = Query(None, min_length=1, max_length=64),
+                 actor: str | None = Query(None, min_length=1, max_length=32),
+                 action: Literal['create','edit','deactivate','reactivate','archive','restore','assign_tariff'] | None = None,
+                 before: int | None = Query(None, ge=1, le=9223372036854775807),
+                 limit: int = Query(50, ge=1, le=100)):
+    require_admin(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    return audit.list_events(account_store(request).connect, entity=entity, entity_id=entity_id,
+                             actor=actor, action=action, before=before, limit=limit)
+
 @app.get('/api/admin/monitoring')
 def ingestion_monitoring(request: Request, response: Response):
     require_admin(request)
@@ -176,8 +195,8 @@ def carpark_status(request: Request, ident: str, payload: carparks.StatusUpdate)
 
 @app.put('/api/admin/carparks/{ident}/tariff')
 def tariff_assignment(request: Request, ident: str, payload: tariffs.Assignment):
-    require_admin(request, write=True)
-    return tariffs.assign_tariff(account_store(request).connect, ident, payload)
+    actor = require_admin(request, write=True)
+    return tariffs.assign_tariff(account_store(request).connect, ident, payload, actor)
 
 def require_csrf(request):
     same_origin(request)

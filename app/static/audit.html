@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Change history — ParkSmart SG</title><link rel="stylesheet" href="/static/style.css"><script src="/static/audit.js" defer></script></head>
+<body class="tariff-page">
+<header><a class="brand" href="/">ParkSmart SG</a><span class="header-note">Change history</span><a href="/admin/carparks">Manage car parks</a><a href="/admin/tariffs">Manage tariffs</a><a href="/admin/monitoring">Data monitoring</a><a href="/">Parking search</a></header>
+<main>
+<section class="admin-intro"><p class="eyebrow">ADMINISTRATION</p><h1>Administrator change history</h1><p>Review who changed car-park records and tariffs, when they changed them, and their previous and saved values.</p><p id="audit-status" role="status" aria-live="polite">Checking administrator access…</p></section>
+<section id="audit-workspace" hidden>
+<form id="audit-filter" class="admin-panel admin-form"><fieldset id="audit-fields">
+<label for="audit-entity">Record type</label><select id="audit-entity"><option value="">All types</option value="carpark">Car park</option><option value="tariff">Tariff</option></select>
+<label for="audit-id">Record ID (exact)</label><input id="audit-id" maxlength="64" placeholder="e.g. A1 or standard">
+<label for="audit-actor">Administrator username (exact)</label><input id="audit-actor" maxlength="32">
+<label for="audit-action">Action</label><select id="audit-action"><option value="">All actions</option><option value="create">Create</option><option value="edit">Edit</option><option value="deactivate">Deactivate</option><option value="reactivate">Reactivate</option><option value="archive">Archive</option><option value="restore">Restore</option><option value="assign_tariff">Assign tariff</option></select>
+<button type="submit">Apply filters / refresh</button></fieldset></form>
+<p class="fine">Events are listed by newest event ID first; timestamps use Asia/Singapore. History begins after setup and deployment. Reference imports, account changes and ingestion runs are outside this history. Saved events cannot be edited or removed through this application.</p>
+<div id="audit-list"></div>
+<div class="park-pagination"><button id="audit-previous" type="button" disabled>Previous</button><span id="audit-page" aria-live="polite"></span><button id="audit-next" type="button" disabled>Next</button></div>
+</section>
+<button id="audit-retry" type="button" hidden>Retry loading history</button>
+</main></body></html>

@@ -183,6 +183,26 @@ persistence, collector restart behavior and visual browser verification remain
 pending. No application database records or schema were changed in this session.
 Deploy both API and ingestor to begin recording the durable live checkpoint.
 
+## Administrator event history FR-16 — 24 October 2026
+
+The Python suite passes 239 tests and the isolated frontend suite passes 25 tests.
+New transaction tests cover all nine administrator mutation paths (car-park and
+tariff create/edit, activate/deactivate, archive/restore and assignment), correct
+actor attribution, before/after snapshots, and rollback after audit insertion
+failure. Revision conflicts produce no event. Additional checks cover snapshot
+field allowlists, parameterized filters, bounded cursor pagination, administrator
+permissions, private/no-store reads, query validation and missing-schema guidance.
+Frontend tests exercise escaped snapshots and actor names, filters, forward/back
+pagination, retained results after failure and private-result clearing on access
+denial. Existing management tests now require the authenticated assignment actor.
+JavaScript syntax, Python compilation and `git diff --check` pass.
+
+`scripts/verify_audit.py` adds real PostgreSQL checks for all event actions,
+repeat setup, append-only UPDATE/DELETE/TRUNCATE guards and atomic rollback.
+It is provided but has not been run against a database in this session. Additive
+application schema installation, live persistence and visual browser verification
+remain pending. No application database records or schema were changed here.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

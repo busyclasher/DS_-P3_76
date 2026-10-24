@@ -13,12 +13,13 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from app import tariffs
+from app import audit, tariffs
 from app.domain import estimate_cost
 from app.store import DEFAULT_RATE, SCHEMA, LiveStore
 
 
 def verify(connect):
+    audit.install_schema(connect)
     actor = {'username': 'tariff-integration-check'}
     base = dict(label='Integration tariff', cents_per_minute=3, night_cap_cents=500,
                 verified=True, verification_source='Synthetic integration fixture')
@@ -42,13 +43,13 @@ def verify(connect):
                 type='SURFACE CAR PARK', night_parking='YES', short_term='WHOLE DAY')
     store = SimpleNamespace(connect=connect)
     LiveStore.upsert_parks(store, [park])
-    assigned = tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='test-rate', expected_tariff_id='standard'))
+    assigned = tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='test-rate', expected_tariff_id='standard'), actor)
     assert assigned['tariff_id'] == 'test-rate'
     assert tariffs.get_tariff(connect, 'test-rate')['assigned_carparks'] == 1
     rejects(409, lambda: tariffs.archive_tariff(connect, 'test-rate', tariffs.ArchiveUpdate(archived=True, revision=1), actor))
     rejects(409, lambda: tariffs.archive_tariff(connect, 'standard', tariffs.ArchiveUpdate(archived=True, revision=0), actor))
-    rejects(409, lambda: tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='standard', expected_tariff_id='standard')))
-    rejects(404, lambda: tariffs.assign_tariff(connect, 'missing', tariffs.Assignment(tariff_id='standard', expected_tariff_id=None)))
+    rejects(409, lambda: tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='standard', expected_tariff_id='standard'), actor))
+    rejects(404, lambda: tariffs.assign_tariff(connect, 'missing', tariffs.Assignment(tariff_id='standard', expected_tariff_id=None), actor))
     saved = tariffs.update_tariff(connect, 'test-rate', tariffs.TariffUpdate(**(base | {'cents_per_minute': 4}), revision=1), actor)
     assert saved['revision'] == 2
     rejects(409, lambda: tariffs.update_tariff(connect, 'test-rate', tariffs.TariffUpdate(**base, revision=1), actor))
@@ -57,10 +58,10 @@ def verify(connect):
     with connect() as conn:
         rate = conn.execute('SELECT r.rules FROM carpark c JOIN rate_schedule r ON r.id=c.rate_id WHERE c.id=%s', ('TEST-A',)).fetchone()[0]
     assert estimate_cost(rate, '2026-10-26T12:00', 60)['amount'] == 2.4
-    tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='standard', expected_tariff_id='test-rate'))
+    tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='standard', expected_tariff_id='test-rate'), actor)
     archived = tariffs.archive_tariff(connect, 'test-rate', tariffs.ArchiveUpdate(archived=True, revision=2), actor)
     assert archived['archived'] is True
-    rejects(409, lambda: tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='test-rate', expected_tariff_id='standard')))
+    rejects(409, lambda: tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='test-rate', expected_tariff_id='standard'), actor))
     restored = tariffs.archive_tariff(connect, 'test-rate', tariffs.ArchiveUpdate(archived=False, revision=3), actor)
     assert restored['archived'] is False and restored['revision'] == 4
     assert tariffs.list_carparks(connect)[0]['tariff_id'] == 'standard'
@@ -74,7 +75,7 @@ def verify(connect):
             if archive:
                 tariffs.archive_tariff(connect, 'race-rate', tariffs.ArchiveUpdate(archived=True, revision=1), actor)
             else:
-                tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='race-rate', expected_tariff_id='standard'))
+                tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='race-rate', expected_tariff_id='standard'), actor)
             return 'saved'
         except tariffs.TariffError as exc:
             return exc.status

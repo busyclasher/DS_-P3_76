@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
+from . import audit
 
 
 class TariffError(Exception):
@@ -111,6 +112,7 @@ def create_tariff(connect, payload, actor):
         with connect() as conn:
             conn.execute('INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES (%s,%s,%s)',
                          (payload.id, 'C', Jsonb(rules)))
+            audit.record(conn, actor, 'tariff', payload.id, 'create', None, public_tariff((payload.id, 'C', rules)))
     except UniqueViolation as exc:
         raise TariffError(409, 'Tariff ID is already in use') from exc
     return public_tariff((payload.id, 'C', rules))
@@ -124,7 +126,9 @@ def update_tariff(connect, ident, payload, actor):
             raise TariffError(409, 'Restore this tariff before editing it')
         rules = saved_rules(payload, actor, row[2])
         conn.execute('UPDATE rate_schedule SET rules=%s WHERE id=%s', (Jsonb(rules), ident))
-        return public_tariff((ident, 'C', rules), _count(conn, ident))
+        after = public_tariff((ident, 'C', rules), _count(conn, ident))
+        audit.record(conn, actor, 'tariff', ident, 'edit', public_tariff(row), after)
+        return after
 
 
 def archive_tariff(connect, ident, payload, actor):
@@ -137,7 +141,9 @@ def archive_tariff(connect, ident, payload, actor):
         rules = row[2] | {'archived': payload.archived, 'revision': payload.revision + 1,
                          'updated_at': datetime.now(timezone.utc).isoformat(), 'updated_by': actor['username']}
         conn.execute('UPDATE rate_schedule SET rules=%s WHERE id=%s', (Jsonb(rules), ident))
-        return public_tariff((ident, 'C', rules), count)
+        after = public_tariff((ident, 'C', rules), count)
+        audit.record(conn, actor, 'tariff', ident, 'archive' if payload.archived else 'restore', public_tariff(row), after)
+        return after
 
 
 def list_carparks(connect):
@@ -146,7 +152,7 @@ def list_carparks(connect):
     return [{'id': row[0], 'address': row[1], 'tariff_id': row[2]} for row in rows]
 
 
-def assign_tariff(connect, ident, payload):
+def assign_tariff(connect, ident, payload, actor):
     with connect() as conn:
         # Archive and assignment serialize on the same tariff row. Count after locking.
         tariff = _load(conn, payload.tariff_id, lock=True)
@@ -159,4 +165,7 @@ def assign_tariff(connect, ident, payload):
             exists = conn.execute('SELECT EXISTS (SELECT 1 FROM carpark WHERE id=%s)', (ident,)).fetchone()[0]
             raise TariffError(409 if exists else 404,
                               'Car park assignment changed. Reload before assigning.' if exists else 'Car park not found')
-    return {'id': row[0], 'address': row[1], 'tariff_id': row[2]}
+        after = {'id': row[0], 'address': row[1], 'tariff_id': row[2]}
+        before = after | {'tariff_id': payload.expected_tariff_id}
+        audit.record(conn, actor, 'carpark', ident, 'assign_tariff', before, after)
+    return after

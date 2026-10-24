@@ -12,11 +12,12 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from app import carparks, tariffs
+from app import audit, carparks, tariffs
 from app.store import DEFAULT_RATE, SCHEMA, LiveStore
 
 
 def verify(connect):
+    audit.install_schema(connect)
     store = SimpleNamespace(connect=connect)
     actor = {'username': 'carpark-integration-check'}
     imported = dict(id='A', address='Imported address', lat=1.3, lon=103.8,
@@ -56,7 +57,7 @@ def verify(connect):
 
     # Other admin screens also invalidate stale versions by changing the tariff ID.
     tariffs.create_tariff(connect, tariffs.TariffCreate(id='custom', label='Test tariff', cents_per_minute=3), actor)
-    tariffs.assign_tariff(connect, 'A', tariffs.Assignment(tariff_id='custom', expected_tariff_id='standard'))
+    tariffs.assign_tariff(connect, 'A', tariffs.Assignment(tariff_id='custom', expected_tariff_id='standard'), actor)
     rejects(409, lambda: carparks.update_carpark(connect, 'A', carparks.CarparkUpdate(**base, version=restored['version']), actor))
 
     # Deactivation alone does not freeze imported details, but remains in force after reimport.

@@ -17,3 +17,7 @@
 .plans-list{max-height:600px;overflow:auto}#plans-status{min-height:20px}#plans-dialog input[type=datetime-local]{width:100%;max-width:100%}.save-destination{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}@media(max-width:600px){.plans-list{max-height:280px}}
 
 header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+
+.audit-event { margin: 18px 0; }
+.audit-event pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.audit-event summary { cursor: pointer; }

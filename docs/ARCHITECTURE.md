@@ -116,8 +116,8 @@ The management screen provides filtering, pagination, an editor and confirmation
 for activation changes. API permissions and validation remain authoritative.
 `scripts/verify_carparks.py` checks PostgreSQL behavior in its own temporary schema,
 including legacy operation, import protection, inactive filtering, cross-screen
-version conflicts, repeat setup and concurrent status changes. Full FR-16 event
-history remains deferred; only current update metadata is recorded.
+version conflicts, repeat setup and concurrent status changes. FR-16 now records
+these administrator changes transactionally in the separate event table.
 
 ## Tariff administration (FR-14)
 
@@ -125,8 +125,8 @@ Administrator-only APIs and `/admin/tariffs` manage car schedules in the existin
 `rate_schedule` table. `rules` retains the estimator's fields and adds `archived`,
 `revision`, `verification_source`, `verification_notes`, `verified_by`, `verified_at`,
 `created_by`, `created_at`, `updated_by` and `updated_at`. Legacy rules without these
-fields remain active at revision zero. No new tables or automatic migrations are
-required. Verification requires a source; verifier and time come from the server.
+fields remain active at revision zero. Tariff rules require no new schema;
+FR-16 requires its separate event table for administrator writes. Verification requires a source; verifier and time come from the server.
 Public registration cannot grant administrator access; the database owner provisions
 an existing account. Management reads require an admin session; writes also use
 the existing CSRF and origin checks.
@@ -139,7 +139,8 @@ current tariff ID. Assigned schedules and the import default `standard` cannot b
 archived; restored schedules can be edited and assigned again. Rows are retained,
 and reference imports continue to preserve custom assignments. Updates immediately
 affect subsequent estimates for all assigned car parks. This records current
-verification/update metadata, not the full administrative event history of FR-16.
+verification/update metadata; FR-16 separately preserves successive before/after
+snapshots.
 
 `scripts/verify_tariffs.py` exercises real PostgreSQL operations in its own unique
 temporary schema and removes that schema afterward; no MongoDB access is needed.
@@ -215,3 +216,32 @@ authentication service can prevent access to the endpoint altogether. Browser
 refreshes preserve and label earlier values after transient errors, clear them on
 access denial and pause automatic refresh while the page is hidden. Summary count
 readiness does not verify complete historical coverage or up-to-date summaries.
+
+## Administrator event history (FR-16)
+
+`python -m app.audit` explicitly installs `admin_event` and indexes after a
+PostgreSQL backup. Its serial ID determines list order; `occurred_at` is assigned
+by PostgreSQL. The record contains actor ID/username, entity type/ID, action and
+before/after JSONB snapshots. Actor identifiers are retained as text without an
+account foreign key so later account removal cannot erase attribution. Snapshot
+fields are whitelisted; credentials and session tokens are never included.
+
+All car-park and tariff administrator mutations call `audit.record` using their
+existing connection before transaction commit. Revision and locking rules remain
+in force. An unavailable/missing audit table or failed event insertion rolls back
+the mutation; no best-effort logging or separate commit is used. Standalone tariff
+assignment now receives the authenticated actor and logs its prior/new tariff IDs.
+No historical events are invented for existing records or reference imports.
+
+The administrator-only listing API uses bound exact filters and descending serial
+ID cursor pagination (default 50, maximum 100), with a five-second statement
+timeout and private/no-store responses. The viewer uses 25-event pages. Events may
+receive IDs before concurrent transactions commit; refresh the first page to see
+newly committed entries. Application APIs expose no event mutation. A database
+trigger rejects UPDATE/DELETE/TRUNCATE, including no-op statements. A database
+owner can still disable guards, so this is not a tamper-proof external audit log.
+
+`scripts/verify_audit.py` uses only its uniquely named temporary PostgreSQL schema.
+It covers existing management workflows, all event actions, pagination/filtering,
+setup idempotence, immutable-event guards and atomic rollback on simulated event
+storage failure. The application schema and user records are never modified by it.

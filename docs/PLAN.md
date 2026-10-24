@@ -23,7 +23,9 @@ remain pending. FR-11 saved-plan CRUD and review/re-run integration are implemen
 pending additive plan-table setup and live verification. FR-15's read-only ingestion
 monitoring dashboard is implemented, with database checks, estimated history
 counts and durable live-collector checkpoints. Live database/browser verification
-remains pending. Full administrative change history (FR-16), full ingestion job
-history and job controls remain proposed scope.
+remains pending. FR-16 administrator event history is implemented with transactional
+car-park/tariff snapshots, admin-only filters/pagination and append-only database
+guards; additive audit-table setup and live verification remain pending. Full
+ingestion job history and job controls remain proposed scope.
 
 Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; forecast backtesting and optional TinyTimeMixer. Live-mode account registration, sign-in, profile update and sign-out are implemented as PG-01, pending database rollout and live verification. No neural model dependency in this baseline.

@@ -71,6 +71,9 @@ class LockedTariffConnection:
         elif sql.startswith('UPDATE rate_schedule SET rules='):
             self.rules = params[0].obj
             value = None
+        elif sql.startswith('INSERT INTO admin_event'):
+            assert params[1] == ADMIN['username']
+            value = None
         else:
             raise AssertionError(sql)
         return SimpleNamespace(fetchone=lambda: value)
@@ -115,7 +118,7 @@ def test_duplicate_id_is_a_conflict():
 def test_archived_tariff_cannot_be_assigned():
     conn = LockedTariffConnection(archived=True)
     with pytest.raises(tariffs.TariffError) as error:
-        tariffs.assign_tariff(lambda: conn, 'A', tariffs.Assignment(tariff_id='test', expected_tariff_id='standard'))
+        tariffs.assign_tariff(lambda: conn, 'A', tariffs.Assignment(tariff_id='test', expected_tariff_id='standard'), ADMIN)
     assert error.value.status == 409
     assert not any(sql.startswith('UPDATE carpark') for sql in conn.calls)
 
@@ -209,8 +212,7 @@ def test_authorized_writes_forward_validated_payloads(admin_client, monkeypatch,
     assert isinstance(received[2], model)
     for field, value in payload.items():
         assert getattr(received[2], field) == value
-    if function != 'assign_tariff':
-        assert received[3] == ADMIN
+    assert received[3] == ADMIN
 
 
 def test_missing_tariff_returns_not_found():

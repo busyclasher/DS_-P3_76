@@ -13,6 +13,51 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Open http://localhost:8000. The demo starts immediately with **synthetic** car parks, 35 days of hourly availability and illustrative tariffs. Accounts require live PostgreSQL mode. The UI explicitly labels demo data. It does not silently switch a failed live connection to demo data.
 
+## Administrator change history (FR-16)
+
+Administrators can open **Change history** at `/admin/history` to review car-park
+creation/edits, deactivation/reactivation, tariff creation/edits, archive/restore
+and tariff assignment. Each event includes the authenticated administrator's ID
+and username, a server timestamp, record type/ID, action and before/after values.
+Filters support exact record ID, username, type and action; 25-event pages use
+cursor pagination. Snapshot details are expandable and displayed safely as text.
+
+After deploying the updated code, pause administrator edits and install the
+additive audit table explicitly after a PostgreSQL backup:
+
+```sh
+docker compose exec -T postgres pg_dump -U parksmart -d parksmart -Fc > parksmart-before-audit.dump
+docker compose exec api python -m app.audit
+curl http://localhost:8765/api/health
+```
+
+Health reports `databases.admin_history: ready`. Setup is repeatable and retains
+existing events. Until setup succeeds, administrator changes fail and roll back;
+they cannot bypass logging. Each mutation and event share one PostgreSQL
+transaction. Failed validation, stale revisions and rejected changes create no
+successful-change event. Event logging failures roll back business changes too.
+Existing account/car-park setup requirements continue to apply.
+
+`GET /api/admin/events` is admin-only and private/no-store. It supports `entity`,
+`entity_id`, `actor`, `action`, `before` and `limit` (1–100). No update/delete API
+exists; database triggers also reject event updates, deletes and truncation.
+These guards do not prevent a privileged database owner from bypassing them.
+History begins with this rollout; earlier events cannot be reconstructed.
+Reference imports, direct SQL, account actions and ingestion are outside this
+administrator CRUD history. The assignment event captures old/new tariff IDs;
+full car-park edits capture the car-park fields, including their assignment.
+
+On an already preserved, running stack, the PostgreSQL smoke check creates and
+drops only its own temporary schema and does not access MongoDB:
+
+```sh
+docker compose cp scripts api:/tmp/
+docker compose exec -e PYTHONPATH=/app:/tmp api python -m scripts.verify_audit
+```
+
+It checks all supported actions, filters/cursors, actor/snapshots, repeat setup,
+append-only guards and rollback after forced audit insertion failure.
+
 ## Ingestion monitoring (FR-15)
 
 Administrators can open **Data monitoring** at `/admin/monitoring` after signing
@@ -316,7 +361,8 @@ data. Every write requires a valid session, CSRF token and same-origin checks.
 
 The existing `rate_schedule.rules` JSONB stores the rules, archive status,
 verification source/notes, verifier/time, revision and creation/update metadata.
-No tariff schema migration is required. Public registration always grants `user`.
+Tariff rules need no additional schema; FR-16 now requires the additive audit
+table for administrator writes (see setup above). Public registration always grants `user`.
 The database owner can provision an existing administrator explicitly, after the
 account setup/backup procedure above, using PostgreSQL:
 
@@ -346,7 +392,8 @@ docker compose exec -e PYTHONPATH=/app api python /tmp/verify_tariffs.py
 This smoke check creates and removes only a unique temporary PostgreSQL schema.
 It exercises assignment, archive/restore, import preservation, price updates and
 concurrent archive/assignment. It does not provision administrators or modify
-application records. Full change-history auditing (FR-16) remains deferred.
+application records. FR-16 records these administrator changes in a separate
+transactional event table after the explicit setup above.
 
 ## Pricing and forecast limits
 

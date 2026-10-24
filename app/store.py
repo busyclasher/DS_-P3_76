@@ -181,6 +181,7 @@ class LiveStore:
         with self.connect() as conn:
             accounts_ready = conn.execute("SELECT to_regclass('public.app_user') IS NOT NULL AND to_regclass('public.auth_session') IS NOT NULL").fetchone()[0]
             locations_ready = conn.execute("SELECT to_regclass('public.saved_location') IS NOT NULL").fetchone()[0]
+            audit_ready = conn.execute("SELECT to_regclass('public.admin_event') IS NOT NULL").fetchone()[0]
             plans_ready = conn.execute("SELECT to_regclass('public.parking_plan') IS NOT NULL").fetchone()[0]
             carparks_ready = management_ready(conn)
         self.db.command("ping")
@@ -188,6 +189,7 @@ class LiveStore:
         return {"reference": "PostgreSQL", "history": "MongoDB", "accounts": "ready" if accounts_ready else "setup required",
                 "locations": "ready" if locations_ready else "setup required",
                 "plans": "ready" if plans_ready else "setup required",
+                "admin_history": "ready" if audit_ready else "setup required",
                 "carpark_management": "ready" if carparks_ready else "setup required",
                 "summaries": "ready" if summaries_ready else "build required"}
     def close(self): self.mongo.close()

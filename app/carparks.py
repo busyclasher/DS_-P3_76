@@ -6,7 +6,7 @@ import re
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from psycopg.errors import UniqueViolation
 
-from . import tariffs
+from . import audit, tariffs
 
 MANAGEMENT_SCHEMA = """
 CREATE TABLE IF NOT EXISTS carpark_management (
@@ -147,7 +147,9 @@ def create_carpark(connect, payload, actor):
                          (payload.id, payload.address, payload.lat, payload.lon, payload.type,
                           payload.night_parking, payload.short_term, payload.tariff_id))
             _metadata(conn, payload.id, True, True, actor)
-            return _load(conn, payload.id)
+            after = _load(conn, payload.id)
+            audit.record(conn, actor, 'carpark', payload.id, 'create', None, after)
+            return after
     except UniqueViolation as exc:
         raise CarparkError(409, 'Car park ID is already in use') from exc
 
@@ -163,7 +165,9 @@ def update_carpark(connect, ident, payload, actor):
                      (payload.address, payload.lat, payload.lon, payload.type, payload.night_parking,
                       payload.short_term, payload.tariff_id, ident))
         _metadata(conn, ident, record['active'], True, actor)
-        return _load(conn, ident)
+        after = _load(conn, ident)
+        audit.record(conn, actor, 'carpark', ident, 'edit', record, after)
+        return after
 
 
 def set_active(connect, ident, payload, actor):
@@ -177,7 +181,9 @@ def set_active(connect, ident, payload, actor):
         record = _load(conn, ident, lock=True)
         _version(record, payload.version)
         _metadata(conn, ident, payload.active, record['reference_locked'], actor)
-        return _load(conn, ident)
+        after = _load(conn, ident)
+        audit.record(conn, actor, 'carpark', ident, 'reactivate' if payload.active else 'deactivate', record, after)
+        return after
 
 
 def install_schema(connect):
