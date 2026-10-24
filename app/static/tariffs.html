@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tariff management — ParkSmart SG</title><link rel="stylesheet" href="/static/style.css"><script src="/static/tariffs.js" defer></script></head>
+<body class="tariff-page">
+<header><a class="brand" href="/">ParkSmart SG</a><span class="header-note">Tariff management</span><a href="/">Back to parking search</a></header>
+<main>
+  <section class="admin-intro"><p class="eyebrow">ADMINISTRATION</p><h1>Tariff schedules</h1><p>Create and maintain car tariffs, record verification details and assign schedules to car parks.</p><p id="admin-identity"></p><p id="admin-status" role="status" aria-live="polite">Checking administrator access…</p></section>
+  <div id="tariff-workspace" hidden>
+    <div class="admin-toolbar"><button id="tariff-new" type="button">New tariff</button><button id="tariff-reload" type="button">Reload data</button><label><input id="show-archived" type="checkbox"> Include archived tariffs</label></div>
+    <div class="admin-grid">
+      <section class="admin-panel" aria-labelledby="tariff-list-title"><h2 id="tariff-list-title">Schedules</h2><label for="tariff-filter">Find a schedule</label><input id="tariff-filter" type="search" placeholder="ID or label"><div id="tariff-list" class="tariff-list"></div></section>
+      <section class="admin-panel" aria-labelledby="tariff-editor-title"><h2 id="tariff-editor-title">New tariff</h2><p id="tariff-impact" class="fine"></p>
+        <form id="tariff-form" class="admin-form"><fieldset id="tariff-fields">
+          <label for="tariff-id">Tariff ID</label><input id="tariff-id" required maxlength="64" pattern="[a-z0-9][a-z0-9_-]{0,63}" placeholder="e.g. central-daytime">
+          <label for="tariff-label">Display label</label><input id="tariff-label" required maxlength="120">
+          <label for="tariff-standard">Standard rate (cents per minute)</label><input id="tariff-standard" type="number" required min="0" max="10000" step="1" value="2"><p class="fine">2 cents per minute means S$0.02 per minute. Enter whole cents.</p>
+          <label class="check-label"><input id="tariff-central" type="checkbox"> Central peak rate · Monday–Saturday, 07:00–17:00</label>
+          <label for="tariff-peak">Peak rate (cents per minute)</label><input id="tariff-peak" type="number" min="0" max="10000" step="1" value="4" disabled>
+          <label for="tariff-cap">Overnight cap (cents, 22:30–07:00)</label><input id="tariff-cap" type="number" min="0" max="1000000" step="1" placeholder="Leave blank for no cap"><p class="fine">500 cents means S$5.00. A cap of 0 makes the overnight period free.</p>
+          <label class="check-label"><input id="tariff-sunday" type="checkbox"> Free Sunday daytime parking · 07:00–22:30</label>
+          <label class="check-label"><input id="tariff-verified" type="checkbox"> I have verified these rates against the source below</label>
+          <label for="tariff-source">Verification source</label><input id="tariff-source" maxlength="1000" placeholder="Official tariff URL or document reference">
+          <label for="tariff-notes">Verification notes</label><textarea id="tariff-notes" maxlength="2000" rows="3" placeholder="Scope, exceptions and how the rates were checked"></textarea>
+          <p id="tariff-verification" class="fine"></p><p class="fine">Saving a verified tariff records your username and the current time. Estimates support these rules only; grace periods, public holidays and other special tariffs are excluded.</p>
+          <button id="tariff-save" type="submit">Create tariff</button>
+        </fieldset></form>
+        <button id="tariff-archive" type="button" hidden>Archive tariff</button>
+      </section>
+    </div>
+    <section class="admin-panel" aria-labelledby="assignment-title"><h2 id="assignment-title">Assign a tariff to a car park</h2><p>Only active schedules can be assigned. Changes apply to subsequent cost estimates.</p>
+      <form id="assignment-form" class="admin-form"><fieldset id="assignment-fields">
+        <label for="assignment-park">Car park ID</label><input id="assignment-park" required list="admin-carparks" autocomplete="off" placeholder="Search by car park ID"><datalist id="admin-carparks"></datalist><p id="assignment-current" class="fine">Choose a car park to see its current tariff.</p>
+        <label for="assignment-tariff">New tariff</label><select id="assignment-tariff" required></select><button type="submit">Assign tariff</button>
+      </fieldset></form>
+    </section>
+  </div>
+</main>
+</body></html>

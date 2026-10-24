@@ -102,6 +102,7 @@ async function accountRequest(url, method='GET', body=null) {
   return data;
 }
 function renderAccount() {
+  $('tariff-admin-link').hidden = accountUser?.role !== 'admin';
   $('account-guest').hidden = !!accountUser;
   $('account-profile').hidden = !accountUser;
   $('account-open').textContent = accountUser ? accountUser.display_name : 'Sign in';

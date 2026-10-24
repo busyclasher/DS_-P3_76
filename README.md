@@ -107,6 +107,61 @@ returns only the hourly profile, without loading raw historical readings into th
 The response reports `window_basis` as `hour_start` in live mode and
 `reading_timestamp` in demo mode.
 
+## Tariff management (FR-14)
+
+In live mode, sign in with an existing administrator account and choose **Manage
+tariffs**, or open `/admin/tariffs`. Ordinary users cannot read or change management
+data. Every write requires a valid session, CSRF token and same-origin checks.
+
+- Create, list, view and edit car tariff schedules, including standard/central peak
+  rates, an optional overnight cap and an optional Sunday daytime exemption.
+  Enter rates and caps as whole integer cents; zero is supported.
+- Mark a tariff verified only with a nonempty source reference. Optional notes,
+  verification time and the administrator's username are recorded. Saving explicitly
+  reaffirms verification; clearing the verified checkbox clears its verifier/time.
+- Archive unassigned schedules and restore them later. Archived schedules remain
+  visible through **Include archived tariffs** but cannot be edited or assigned.
+  Reassign all car parks before archiving a schedule. The `standard` schedule is
+  protected because new reference imports depend on it.
+- Assign active schedules to individual car parks. Imports preserve those custom
+  assignments. Edits affect subsequent estimates for every assigned car park.
+- Revision checks return 409 for outdated edits/archive operations; assignments
+  require the expected current tariff ID. Reload data before retrying conflicts.
+
+The existing `rate_schedule.rules` JSONB stores the rules, archive status,
+verification source/notes, verifier/time, revision and creation/update metadata.
+No tariff schema migration is required. Public registration always grants `user`.
+The database owner can provision an existing administrator explicitly, after the
+account setup/backup procedure above, using PostgreSQL:
+
+```sql
+UPDATE app_user SET role='admin' WHERE username='your_existing_username';
+```
+
+API endpoints (all administrator-only):
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET / POST | `/api/admin/tariffs` | List schedules / create a schedule |
+| GET / PUT | `/api/admin/tariffs/{id}` | View / update a schedule |
+| PATCH | `/api/admin/tariffs/{id}/archive` | Archive or restore with its current revision |
+| GET | `/api/admin/carparks` | List car parks and current tariff assignments |
+| PUT | `/api/admin/carparks/{id}/tariff` | Assign an active tariff with the expected current ID |
+
+See `/docs` for payloads and validation limits. Run `node --test
+tests/tariffs_ui.test.cjs` for isolated frontend workflow tests. On an already
+preserved, running Compose stack, verify actual PostgreSQL operations:
+
+```sh
+docker compose cp scripts/verify_tariffs.py api:/tmp/verify_tariffs.py
+docker compose exec -e PYTHONPATH=/app api python /tmp/verify_tariffs.py
+```
+
+This smoke check creates and removes only a unique temporary PostgreSQL schema.
+It exercises assignment, archive/restore, import preservation, price updates and
+concurrent archive/assignment. It does not provision administrators or modify
+application records. Full change-history auditing (FR-16) remains deferred.
+
 ## Pricing and forecast limits
 
 FR-04 cost estimates update when the arrival time or parking duration changes.

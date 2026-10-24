@@ -92,6 +92,24 @@ selection; demo coverage retains the raw-reading window semantics.
 visual layout and interactive browser verification remain pending. These checks
 do not verify live MongoDB execution, continuous data coverage or forecast accuracy.
 
+## Tariff management FR-14 — 24 October 2026
+
+The local Python suite passes 108 tests. New checks cover strict integer pricing,
+verification-source requirements and server-recorded verification metadata,
+administrator-only reads/writes, CSRF/origin enforcement, revision conflicts,
+duplicate IDs, archived schedules, and default/assigned tariff archive protections.
+Three isolated frontend workflow tests pass for create/archive/restore/assignment,
+preserving edits after conflicts and blocking ordinary users. JavaScript syntax,
+Python compilation and `git diff --check` also pass.
+
+Docker is installed but its daemon is stopped, and no browser is connected.
+Actual PostgreSQL persistence/concurrency and visual browser interaction remain
+unverified. `scripts/verify_tariffs.py` is available to check real PostgreSQL CRUD,
+custom-assignment preservation during reference imports, edited pricing and
+concurrent archive/assignment using a uniquely named temporary schema. It has
+not been executed against a database in this session. No live roles or database
+records were changed, and tariff management requires an existing administrator.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

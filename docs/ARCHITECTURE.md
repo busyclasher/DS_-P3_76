@@ -32,6 +32,31 @@ Live-mode users can register, sign in, read and update their own display name, a
 
 Take a PostgreSQL backup and run `docker compose exec api python -m app.accounts` to install the schema. This creates only `app_user`, `auth_session` and their session index if absent; it does not rewrite carpark data. Check `databases.accounts` in `/api/health` afterward. If setup fails, preserve the original database and restore the backup to an isolated database before switching. Do not drop tables after users have registered. Migration and live persistence remain unverified until executed against a running PostgreSQL instance.
 
+## Tariff administration (FR-14)
+
+Administrator-only APIs and `/admin/tariffs` manage car schedules in the existing
+`rate_schedule` table. `rules` retains the estimator's fields and adds `archived`,
+`revision`, `verification_source`, `verification_notes`, `verified_by`, `verified_at`,
+`created_by`, `created_at`, `updated_by` and `updated_at`. Legacy rules without these
+fields remain active at revision zero. No new tables or automatic migrations are
+required. Verification requires a source; verifier and time come from the server.
+Public registration cannot grant administrator access; the database owner provisions
+an existing account. Management reads require an admin session; writes also use
+the existing CSRF and origin checks.
+
+Updates and archive operations lock the target tariff row and compare its revision.
+Archive checks assignment counts after acquiring that lock. Assignment locks the
+same tariff row before updating `carpark.rate_id`, so a concurrent archive cannot
+leave a newly assigned tariff archived. Assignment also compares the expected
+current tariff ID. Assigned schedules and the import default `standard` cannot be
+archived; restored schedules can be edited and assigned again. Rows are retained,
+and reference imports continue to preserve custom assignments. Updates immediately
+affect subsequent estimates for all assigned car parks. This records current
+verification/update metadata, not the full administrative event history of FR-16.
+
+`scripts/verify_tariffs.py` exercises real PostgreSQL operations in its own unique
+temporary schema and removes that schema afterward; no MongoDB access is needed.
+
 ## MongoDB model
 
 `availability_readings`: `carpark_id`, `lot_type`, `timestamp` (BSON date), `available`, `total`, `source`.

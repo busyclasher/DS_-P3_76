@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from psycopg.errors import UndefinedTable
-from . import accounts
+from . import accounts, tariffs
 from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -39,6 +39,13 @@ async def missing_table(request, exc):
 
 @app.get("/")
 def index(): return FileResponse(STATIC / "index.html")
+
+@app.get("/admin/tariffs")
+def tariff_page(): return FileResponse(STATIC / "tariffs.html")
+
+@app.exception_handler(tariffs.TariffError)
+async def tariff_error(request, exc):
+    return JSONResponse(status_code=exc.status, content={"detail": exc.detail})
 
 @app.get("/api/health")
 def health(request: Request):
@@ -77,6 +84,49 @@ def require_user(request):
     if user is None:
         raise HTTPException(401, "Sign in to continue")
     return user
+
+def require_admin(request, write=False):
+    user = require_user(request)
+    if user['role'] != 'admin':
+        raise HTTPException(403, 'Administrator access required')
+    if write:
+        require_csrf(request)
+    return user
+
+@app.get('/api/admin/tariffs')
+def tariff_list(request: Request):
+    require_admin(request)
+    return tariffs.list_tariffs(account_store(request).connect)
+
+@app.get('/api/admin/tariffs/{ident}')
+def tariff_detail(request: Request, ident: str):
+    require_admin(request)
+    return tariffs.get_tariff(account_store(request).connect, ident)
+
+@app.post('/api/admin/tariffs', status_code=201)
+def tariff_create(request: Request, payload: tariffs.TariffCreate):
+    user = require_admin(request, write=True)
+    return tariffs.create_tariff(account_store(request).connect, payload, user)
+
+@app.put('/api/admin/tariffs/{ident}')
+def tariff_update(request: Request, ident: str, payload: tariffs.TariffUpdate):
+    user = require_admin(request, write=True)
+    return tariffs.update_tariff(account_store(request).connect, ident, payload, user)
+
+@app.patch('/api/admin/tariffs/{ident}/archive')
+def tariff_archive(request: Request, ident: str, payload: tariffs.ArchiveUpdate):
+    user = require_admin(request, write=True)
+    return tariffs.archive_tariff(account_store(request).connect, ident, payload, user)
+
+@app.get('/api/admin/carparks')
+def admin_carparks(request: Request):
+    require_admin(request)
+    return tariffs.list_carparks(account_store(request).connect)
+
+@app.put('/api/admin/carparks/{ident}/tariff')
+def tariff_assignment(request: Request, ident: str, payload: tariffs.Assignment):
+    require_admin(request, write=True)
+    return tariffs.assign_tariff(account_store(request).connect, ident, payload)
 
 def require_csrf(request):
     same_origin(request)

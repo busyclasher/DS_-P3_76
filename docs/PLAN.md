@@ -11,4 +11,10 @@
 Car lots only. Search known destination presets, imported addresses/carpark IDs or explicit Singapore coordinates. Distances are straight-line, not walking routes. Forecasts use observed weekday/hour availability fractions, with fresh latest-reading fallback. Configured tariff schedules support central peak windows, overnight caps and Sunday daytime exemptions. Public-holiday calendars and carpark-specific verified tariffs must be configured before relying on live cost estimates.
 
 ## Later work
+FR-14 tariff management is implemented for existing live-mode administrator
+accounts: create/view/edit, archive/restore, verification details and car-park
+assignment. Real PostgreSQL and browser verification remain pending in this
+environment. Saved locations, saved plans, car-park CRUD and full administrative
+change history remain proposed scope.
+
 Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; saved locations; forecast backtesting and optional TinyTimeMixer. Live-mode account registration, sign-in, profile update and sign-out are implemented as PG-01, pending database rollout and live verification. No neural model dependency in this baseline.
