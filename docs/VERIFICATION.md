@@ -147,6 +147,25 @@ installed and no application database records were changed here. Deployment need
 the updated API/collector code, a PostgreSQL backup, paused collection during
 initial additive setup and the verification procedure documented in the README.
 
+## Saved parking plans FR-11 — 24 October 2026
+
+The Python suite passes 203 tests and the isolated frontend suite passes 19 tests.
+New coverage includes validated settings and Singapore arrival normalization,
+owner-scoped CRUD, authentication, CSRF/origin checks, private read cache controls,
+duplicate names, stale revisions and actionable missing-table errors. Result and
+quote fields are rejected rather than persisted. Frontend checks cover immutable
+displayed-search snapshots, plan CRUD, escaped labels, deletion cancellation,
+conflict recovery, repeated fresh API searches, custom duration/radius choices,
+expired-arrival review, account changes and private-search cleanup. Existing
+car-park, location and tariff workflows continue to pass. JavaScript syntax,
+Python compilation and `git diff --check` pass.
+
+The additive plan table has not been installed in an application database here.
+`scripts/verify_plans.py` provides an isolated-schema PostgreSQL check, but has not
+been executed against a database in this session. Real PostgreSQL persistence,
+schema rollout and visual browser verification remain pending. Running a plan
+does not save draft edits or reserve a parking space.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const money = value => new Intl.NumberFormat('en-SG', {style:'currency', currency:'SGD'}).format(value);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let searchId = 0, historyId = 0, selectedPark = null, suggestId = 0, latestDestination = null;
+let searchId = 0, historyId = 0, selectedPark = null, suggestId = 0, latestDestination = null, latestParkingSearch = null;
 function sgInput(date) { return new Date(date.getTime()+8*3600000).toISOString().slice(0,16); }
 $('arrival').value = sgInput(new Date(Date.now()+30*60000));
 $('arrival').min = sgInput(new Date());
@@ -103,6 +103,7 @@ async function accountRequest(url, method='GET', body=null) {
 }
 function renderAccount() {
   window.savedLocations?.accountChanged(accountUser);
+  window.savedPlans?.accountChanged(accountUser);
   $('tariff-admin-link').hidden = accountUser?.role !== 'admin';
   $('carpark-admin-link').hidden = accountUser?.role !== 'admin';
   $('account-guest').hidden = !!accountUser;
@@ -161,7 +162,9 @@ async function search(event) {
   if (!$('search-form').reportValidity()) return;
   const id = ++searchId;
   latestDestination = null;
+  latestParkingSearch = null;
   window.savedLocations?.searchStarted();
+  window.savedPlans?.searchStarted();
   $('submit').disabled = true;
   $('status').textContent = 'Finding nearby options…';
   $('results').replaceChildren();
@@ -175,6 +178,9 @@ async function search(event) {
     if (id !== searchId) return;
     showMode(data.mode);
     latestDestination = data.destination;
+    latestParkingSearch = {destination:data.destination.name,lat:data.destination.lat,lon:data.destination.lon,arrival:data.arrival,
+      duration:data.duration,radius:Number(params.get('radius')),preference:params.get('preference'),history_days:data.history_days};
+    window.savedPlans?.searchCompleted(latestParkingSearch);
     window.savedLocations?.searchCompleted(data.destination);
     $('results-title').textContent = `Parking near ${data.destination.name}`;
     $('results-subtitle').textContent = `${data.results.length} options · ${data.duration/60} hour${data.duration===60?'':'s'} · ${data.history_days}-day history window · Straight-line distance`;

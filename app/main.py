@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, carparks, locations, tariffs
+from . import accounts, carparks, locations, plans, tariffs
 from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -34,6 +34,8 @@ async def unavailable(request, exc):
 
 @app.exception_handler(UndefinedTable)
 async def missing_table(request, exc):
+    if request.url.path.startswith('/api/plans'):
+        return JSONResponse(status_code=503, content={'detail': 'Parking plans require setup; run python -m app.plans after account setup and a PostgreSQL backup'})
     if request.url.path.startswith('/api/locations'):
         return JSONResponse(status_code=503, content={'detail': 'Saved locations require setup; run python -m app.locations after account setup and a PostgreSQL backup'})
     if request.url.path.startswith("/api/account/"):
@@ -59,6 +61,10 @@ async def tariff_error(request, exc):
 
 @app.exception_handler(locations.LocationError)
 async def location_error(request, exc):
+    return JSONResponse(status_code=exc.status, content={'detail': exc.detail})
+
+@app.exception_handler(plans.PlanError)
+async def plan_error(request, exc):
     return JSONResponse(status_code=exc.status, content={'detail': exc.detail})
 
 @app.get("/api/health")
@@ -201,6 +207,37 @@ def saved_location_delete(request: Request, ident: UUID, revision: int = Query(.
     user = require_user(request)
     require_csrf(request)
     locations.delete_location(account_store(request).connect, user['id'], ident, revision)
+    return Response(status_code=204)
+
+@app.get('/api/plans')
+def parking_plan_list(request: Request, response: Response):
+    user = require_user(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    return plans.list_plans(account_store(request).connect, user['id'])
+
+@app.post('/api/plans', status_code=201)
+def parking_plan_create(request: Request, payload: plans.PlanInput):
+    user = require_user(request)
+    require_csrf(request)
+    return plans.create_plan(account_store(request).connect, user['id'], payload)
+
+@app.get('/api/plans/{ident}')
+def parking_plan_detail(request: Request, ident: UUID, response: Response):
+    user = require_user(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    return plans.get_plan(account_store(request).connect, user['id'], ident)
+
+@app.put('/api/plans/{ident}')
+def parking_plan_update(request: Request, ident: UUID, payload: plans.PlanUpdate):
+    user = require_user(request)
+    require_csrf(request)
+    return plans.update_plan(account_store(request).connect, user['id'], ident, payload)
+
+@app.delete('/api/plans/{ident}', status_code=204)
+def parking_plan_delete(request: Request, ident: UUID, revision: int = Query(..., ge=1)):
+    user = require_user(request)
+    require_csrf(request)
+    plans.delete_plan(account_store(request).connect, user['id'], ident, revision)
     return Response(status_code=204)
 
 def set_session(response, request, token, csrf):

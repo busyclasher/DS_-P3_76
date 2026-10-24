@@ -54,6 +54,10 @@
   }
   function searchCompleted(target) { lastTarget=target;controls(); }
   function searchStarted() { privateSearch=!!selectedSearch && selectedSearch.name===$('destination').value;lastTarget=null;controls(); }
+  function useDestination(target) {
+    if(!owner) return;
+    selectedSearch={...target};$('destination').value=target.name;
+  }
   function coordinates(name) { return selectedSearch && selectedSearch.name===name ? {lat:selectedSearch.lat,lon:selectedSearch.lon} : null; }
   function destinationChanged() { selectedSearch=null;lastTarget=null;latestDestination=null;controls(); }
   async function write(action, removed=null) {
@@ -104,7 +108,7 @@
     const location=rows.find(row=>row.id===button.dataset.locationId);
     if(!location) return;
     if(button.dataset.locationAction==='use') {
-      selectedSearch={...location};$('destination').value=location.name;
+      useDestination(location);
       $('locations-dialog').close();search();
     } else if(button.dataset.locationAction==='edit') {editor(location);message('Edit the name or coordinates, then save.');}
     else if(button.dataset.locationAction==='delete' && window.confirm(`Delete saved location “${location.name}”?`)) {
@@ -115,7 +119,7 @@
     }
   });
   $('destination').addEventListener('input',destinationChanged);
-  window.savedLocations={accountChanged,searchCompleted,searchStarted,coordinates};
+  window.savedLocations={accountChanged,searchCompleted,searchStarted,coordinates,useDestination};
   accountChanged(accountUser);
   searchCompleted(latestDestination);
 })();

@@ -13,3 +13,7 @@
 
 .park-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;font-size:11px}.park-coordinates{display:grid;grid-template-columns:1fr 1fr;gap:12px}.park-coordinates label{display:block;margin-bottom:8px}@media(max-width:600px){.park-coordinates{grid-template-columns:1fr}}
 @media(max-width:1100px){body:not(.tariff-page) header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}}
+
+.plans-list{max-height:600px;overflow:auto}#plans-status{min-height:20px}#plans-dialog input[type=datetime-local]{width:100%;max-width:100%}.save-destination{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}@media(max-width:600px){.plans-list{max-height:280px}}
+
+header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}

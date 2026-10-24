@@ -24,6 +24,7 @@ The API serves its own static frontend, avoiding a separate frontend toolchain a
 - `app_user(id, username, password_hash, display_name, role, created_at, updated_at, failed_logins, locked_until)`
 - `auth_session(token_hash, csrf_hash, user_id, created_at, expires_at)` → `app_user.id`
 - `saved_location(id, user_id, name, lat, lon, revision, created_at, updated_at)` → `app_user.id`
+- `parking_plan(id, user_id, name, destination, lat, lon, arrival, duration, radius, preference, history_days, revision, created_at, updated_at)` → `app_user.id`
 - `carpark_management(carpark_id, active, reference_locked, revision, created_by, updated_by, created_at, updated_at)` → `carpark.id`
 
 The HDB carpark number is `carpark.id`, also stored as `carpark_id` in MongoDB. The tariff JSON supports extensibility without copying rules into every carpark. Structured coordinates, operators and carpark attributes remain relational. Account and saved-location tables are additive and installed explicitly after backup. They are absent in demo mode. Planning areas remain deferred.
@@ -57,6 +58,33 @@ typing another destination clears that selection. Private in-flight search
 responses are invalidated on sign-out. No external geocoding is introduced.
 `scripts/verify_locations.py` verifies real PostgreSQL behavior only inside its
 own temporary schema; it does not alter application users or saved locations.
+
+## Saved parking plans (FR-11)
+
+`python -m app.plans` installs `parking_plan` and a unique owner/lowercase-name
+index after account setup and a backup. The table stores search inputs only:
+resolved destination coordinates, a label, arrival timestamp and parking/search
+preferences. Its account foreign key cascades on deletion. Plans are independent
+of saved-location records, and do not require that optional table.
+
+All operations scope SQL predicates to the session owner. Revisions protect edits
+and deletes, and existence checks stay within the same owner to distinguish 404
+from 409 without disclosing another user's plans. Private reads disable caching;
+writes use existing CSRF/origin checks. The API accepts no stored prices, forecasts
+or rankings. Past/far-future arrivals remain valid stored data; executing a search
+still requires the existing time horizon. Naive arrivals mean Singapore time, with
+minute precision used consistently in the plan editor.
+
+The browser captures successful searches using request parameters rather than
+subsequently edited controls. Opening a plan populates a review form. Running
+restores its inputs, including custom duration/radius options, and invokes the
+normal search API. It never reuses old result data or silently saves draft edits.
+The shared saved-destination selection helper supplies coordinates and sign-out
+cleanup for both personal workflows. The header wraps when needed to accommodate
+the account, saved-location, saved-plan and administrator navigation controls.
+
+`scripts/verify_plans.py` exercises PostgreSQL persistence, ownership, duplicate
+names, revision conflicts and repeated setup using its own temporary schema.
 
 ## Car park administration (FR-13)
 

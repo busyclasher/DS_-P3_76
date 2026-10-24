@@ -155,6 +155,64 @@ The smoke check creates and removes only a unique temporary schema, testing
 persistence, ownership isolation, duplicate-name races, revision conflicts,
 repeat setup and cascading cleanup of its synthetic accounts.
 
+## Saved parking plans (FR-11)
+
+Signed-in users can choose **Save displayed search** after a successful search,
+or open **Saved plans** to add, view, edit and delete personal plans. A plan stores
+its name, destination label/coordinates, arrival, duration, radius, ranking priority
+and history window. The saved snapshot uses the inputs that produced the displayed
+results, even if controls were subsequently changed. Prices, availability and
+rankings are not stored.
+
+Choose **Review & search**, review the arrival time, then **Run fresh parking
+search**. This runs the current search API with the form's inputs and recalculates
+availability, cost and ranking. Past arrivals or arrivals more than seven days away
+must be changed before running; they are not silently rescheduled. **Set arrival
+to 30 minutes from now** is available for convenience. Running does not save draft
+edits: use **Save changes** separately. Plans are not reservations.
+
+Custom durations/radii are restored even if they are outside the main form's
+preset choices. Plans have independent destination coordinates; editing/deleting a
+saved location does not change a plan. Plan names are unique per user without case
+distinction. Ownership, CSRF/origin checks, private read cache controls, revisions
+and deletion confirmation follow the saved-location pattern. Private lists/forms
+and outstanding requests are cleared or ignored when the account changes.
+
+On a preserved running stack with the updated image and account tables installed,
+back up PostgreSQL and install the separate additive plan table:
+
+```sh
+docker compose exec -T postgres pg_dump -U parksmart -d parksmart -Fc > parksmart-before-plans.dump
+docker compose exec api python -m app.plans
+curl http://localhost:8765/api/health
+```
+
+Health reports `databases.plans: ready` when the table exists. The setup is
+idempotent. The saved-location table is not required for plans, and personal plans
+are disabled in demo mode.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET / POST | `/api/plans` | List personal plans / create one |
+| GET / PUT | `/api/plans/{id}` | View / update an owned plan |
+| DELETE | `/api/plans/{id}?revision=1` | Delete at its current revision |
+
+Create/update bodies contain `name`, `destination`, `lat`, `lon`, ISO `arrival`,
+integer `duration` (1–1440 minutes), integer `radius` (100–5000 metres),
+`preference` and `history_days` (7/30/90/365). Updates also require `revision`.
+Arrival times without an offset are interpreted as Singapore time and stored at
+minute precision. CRUD permits older/far-future plans; the normal search horizon
+is enforced when running a search. No client owner IDs or stored quote fields are
+accepted. See `/docs` for the full schema.
+
+Run `node --test tests/plans_ui.test.cjs` for isolated workflow checks. To verify
+real PostgreSQL operations using only a unique temporary schema:
+
+```sh
+docker compose cp scripts/verify_plans.py api:/tmp/verify_plans.py
+docker compose exec -e PYTHONPATH=/app api python /tmp/verify_plans.py
+```
+
 ## Car park management (FR-13)
 
 Signed-in administrators can open **Manage car parks** at `/admin/carparks`, with
