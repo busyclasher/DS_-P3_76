@@ -224,6 +224,22 @@ in its coordinates, or enter a name and Singapore coordinates manually. Choose
 **Find parking** on a saved location to reuse its coordinates with the current
 arrival time, duration and preferences. Saved aliases do not require geocoding.
 
+The editor's **Find a known destination** lookup uses existing presets and active
+car-park addresses/IDs already in the application. Choose a result to fill its
+coordinates; an empty alias receives a shortened destination name, while an
+existing alias is preserved. Review the fields and press **Save location** to
+persist the change. Lookup does not search arbitrary Singapore addresses or call
+an external geocoder. Empty/error results leave existing coordinates intact, so
+manual entry remains available. Pending results are ignored after query/manual
+coordinate edits, editor changes, dialog close or account changes.
+
+Filter your saved locations by name, sort A–Z/Z–A and browse ten records per page.
+Filtering/sorting runs in the browser against your own loaded list and sends no
+additional requests. Counts distinguish an empty collection from a filter with
+no matches. Reload and successful writes refresh the list and keep pagination
+within its remaining pages. Filters and lookup state clear on account changes.
+These usability improvements require no new database schema or API endpoints.
+
 Names are required, limited to 60 characters and unique per account without case
 distinction. Coordinates must be within the same Singapore bounds as parking
 search. Other users' records return 404. Writes require the existing session,
@@ -366,7 +382,8 @@ until the live flow is verified. The setup can be rerun without replacing record
 
 All endpoints require administrator access; writes also require CSRF/origin checks.
 The existing compact `GET /api/admin/carparks` and tariff-assignment endpoint remain
-available for tariff management. Full change-history auditing remains deferred.
+available for tariff management. FR-16 preserves administrator changes in its
+separate transactional event table after explicit setup.
 
 Run `node --test tests/carparks_ui.test.cjs` for isolated frontend workflow checks.
 To verify real PostgreSQL behavior using only a unique temporary schema:

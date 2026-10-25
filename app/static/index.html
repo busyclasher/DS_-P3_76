@@ -24,12 +24,22 @@
   <p>Keep frequently visited destinations in your account, then find parking with your current arrival time and preferences.</p>
   <p id="locations-status" role="status" aria-live="polite"></p>
   <div class="location-actions"><button id="location-new" type="button">Add a location</button><button id="locations-reload" type="button">Reload locations</button></div>
-  <div class="locations-grid"><section aria-label="Your saved destinations"><div id="locations-list"></div></section>
-  <section aria-labelledby="location-editor-title"><h3 id="location-editor-title">Add a location</h3><form id="location-form" class="locations-form"><fieldset id="location-fields">
+  <div class="locations-grid"><section aria-label="Your saved destinations">
+    <label for="locations-filter">Filter saved names</label><input id="locations-filter" type="search" maxlength="60" placeholder="e.g. Home">
+    <label for="locations-sort">Sort names</label><select id="locations-sort"><option value="name_asc">A–Z</option><option value="name_desc">Z–A</option></select>
+    <p id="locations-count" class="fine" aria-live="polite"></p><div id="locations-list"></div>
+    <div class="park-pagination"><button id="locations-previous" type="button">Previous</button><span id="locations-page" aria-live="polite"></span><button id="locations-next" type="button">Next</button></div>
+  </section>
+  <section aria-labelledby="location-editor-title"><h3 id="location-editor-title">Add a location</h3>
+  <form id="location-lookup-form" class="locations-form"><label for="location-lookup-query">Find a known destination</label>
+    <input id="location-lookup-query" type="search" required maxlength="150" placeholder="Address, car park ID or destination preset">
+    <button id="location-lookup-submit" type="submit">Look up destination</button>
+  </form><p id="location-lookup-status" class="fine" role="status" aria-live="polite"></p><div id="location-lookup-results" class="location-lookup-results"></div>
+  <form id="location-form" class="locations-form"><fieldset id="location-fields">
     <label for="location-name">Name</label><input id="location-name" required maxlength="60" placeholder="e.g. Home or Office">
     <label for="location-lat">Latitude</label><input id="location-lat" type="number" required min="1.15" max="1.5" step="any" placeholder="1.2847">
     <label for="location-lon">Longitude</label><input id="location-lon" type="number" required min="103.55" max="104.15" step="any" placeholder="103.8324">
-    <p class="fine">Use Singapore coordinates, or choose “Save this destination” after a search to fill them in. Saved names do not use external geocoding.</p>
+    <p class="fine">Choose a lookup match to fill coordinates, enter Singapore coordinates manually, or use “Save this destination” after a search. Lookup covers destination presets and active imported car-park addresses/IDs; it does not use external geocoding.</p>
     <button id="location-submit" type="submit">Save location</button>
   </fieldset></form></section></div>
 </dialog>

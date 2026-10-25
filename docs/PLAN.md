@@ -15,7 +15,9 @@ FR-14 tariff management is implemented for existing live-mode administrator
 accounts: create/view/edit, archive/restore, verification details and car-park
 assignment. Real PostgreSQL and browser verification remain pending in this
 environment. FR-10 saved-location CRUD and parking-search reuse are implemented
-for signed-in live users, pending additive table setup and live verification.
+for signed-in live users, including known-destination coordinate lookup, saved-name
+filtering, sorting and ten-record pagination. Additive table setup and live
+verification remain pending.
 FR-13 car-park CRUD is integrated with the administrator UI, including protected
 reference edits, active tariff selection, deactivation/reactivation and public
 search filtering. Additive metadata setup and live database/browser verification

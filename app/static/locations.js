@@ -2,6 +2,19 @@
 (() => {
   let owner = null, rows = [], editing = null, selectedSearch = null, lastTarget = null;
   let generation = 0, busy = false, privateSearch = false;
+  let page=0,lookupGeneration=0,looking=false,matches=[];
+  const PAGE_SIZE=10;
+  function filtered(){
+    const query=$('locations-filter').value.trim().toLowerCase();
+    const direction=$('locations-sort').value==='name_desc'?-1:1;
+    return rows.filter(row=>row.name.toLowerCase().includes(query)).sort((a,b)=>
+      direction*(a.name.localeCompare(b.name,'en',{sensitivity:'base'})||a.id.localeCompare(b.id)));
+  }
+  function clearLookup(clearQuery=true){
+    ++lookupGeneration;looking=false;matches=[];
+    if(clearQuery)$('location-lookup-query').value='';
+    $('location-lookup-results').replaceChildren();$('location-lookup-status').textContent='';
+  }
   const message = value => { $('locations-status').textContent = value; };
   function controls() {
     $('locations-open').hidden = !owner;
@@ -9,11 +22,15 @@
     $('location-save-current').hidden = !owner;
     $('location-save-current').disabled = !lastTarget || busy;
     $('location-fields').disabled = busy;
+    $('location-lookup-query').disabled=busy;
+    $('location-lookup-submit').disabled=busy||looking;
+    $('locations-previous').disabled=busy||page===0;
+    $('locations-next').disabled=busy||(page+1)*PAGE_SIZE>=filtered().length;
     $('location-new').disabled = $('locations-reload').disabled = busy;
-    document.querySelectorAll('[data-location-action]').forEach(button=>{button.disabled=busy;});
+    document.querySelectorAll('[data-location-action], [data-location-choice]').forEach(button=>{button.disabled=busy;});
   }
   function editor(location=null) {
-    editing=location;
+    clearLookup();editing=location;
     $('location-form').reset();
     $('location-name').value=location?.name ?? '';
     $('location-lat').value=location?.lat ?? '';
@@ -23,7 +40,10 @@
     controls();
   }
   function render() {
-    $('locations-list').innerHTML=rows.length ? rows.map(location=>`<article class="saved-location"><h3>${esc(location.name)}</h3><p>${location.lat}, ${location.lon}</p><div class="location-actions"><button type="button" data-location-action="use" data-location-id="${esc(location.id)}">Find parking</button><button type="button" data-location-action="edit" data-location-id="${esc(location.id)}">Edit</button><button type="button" data-location-action="delete" data-location-id="${esc(location.id)}">Delete</button></div></article>`).join('') : '<p>No saved locations yet. Add a destination or save one from your search results.</p>';
+    const visible=filtered();page=Math.min(page,Math.max(0,Math.ceil(visible.length/PAGE_SIZE)-1));
+    $('locations-count').textContent=`${visible.length} of ${rows.length} saved location(s)`;
+    $('locations-page').textContent=visible.length?`Page ${page+1} of ${Math.ceil(visible.length/PAGE_SIZE)}`:'No matches';
+    $('locations-list').innerHTML=visible.length ? visible.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map(location=>`<article class="saved-location"><h3>${esc(location.name)}</h3><p>${location.lat}, ${location.lon}</p><div class="location-actions"><button type="button" data-location-action="use" data-location-id="${esc(location.id)}">Find parking</button><button type="button" data-location-action="edit" data-location-id="${esc(location.id)}">Edit</button><button type="button" data-location-action="delete" data-location-id="${esc(location.id)}">Delete</button></div></article>`).join('') : rows.length?'<p>No saved names match your filter. Try another name or clear the filter.</p>':'<p>No saved locations yet. Add a destination or save one from your search results.</p>';
     controls();
   }
   async function reload() {
@@ -39,7 +59,9 @@
   function accountChanged(user) {
     const next=user?.id ?? null;
     if(next!==owner) {
-      ++generation;rows=[];editing=null;busy=false;lastTarget=null;
+      ++generation;rows=[];editing=null;busy=false;lastTarget=null;page=0;
+      $('locations-filter').value='';$('locations-sort').value='name_asc';
+      $('locations-count').textContent='';$('locations-page').textContent='';
       $('locations-list').replaceChildren();editor();message('');
       $('locations-dialog').close();
       if(selectedSearch || privateSearch) {
@@ -62,7 +84,7 @@
   function destinationChanged() { selectedSearch=null;lastTarget=null;latestDestination=null;controls(); }
   async function write(action, removed=null) {
     if(busy || !owner) return;
-    busy=true;const id=++generation,user=owner;controls();
+    clearLookup();busy=true;const id=++generation,user=owner;controls();
     try {
       const result=await action();
       if(id!==generation || user!==owner) return;
@@ -87,7 +109,36 @@
     if(busy || !owner) return;
     editor();$('locations-dialog').showModal();reload();
   });
-  $('locations-close').addEventListener('click',()=>$('locations-dialog').close());
+  $('locations-close').addEventListener('click',()=>{clearLookup();$('locations-dialog').close();});
+  $('locations-dialog').addEventListener('close',()=>{clearLookup();controls();});
+  $('locations-filter').addEventListener('input',()=>{page=0;render();});
+  $('locations-sort').addEventListener('change',()=>{page=0;render();});
+  $('locations-previous').addEventListener('click',()=>{if(!busy&&page>0){--page;render();}});
+  $('locations-next').addEventListener('click',()=>{if(!busy&&(page+1)*PAGE_SIZE<filtered().length){++page;render();}});
+  $('location-lookup-query').addEventListener('input',()=>{clearLookup(false);controls();});
+  for(const id of ['location-lat','location-lon'])$(id).addEventListener('input',()=>{clearLookup(false);controls();});
+  $('location-lookup-form').addEventListener('submit',async event=>{
+    event.preventDefault();if(!owner||busy||looking||!$('location-lookup-form').reportValidity())return;
+    const query=$('location-lookup-query').value.trim();
+    if(!query){$('location-lookup-status').textContent='Enter an address, car park ID or destination preset.';return;}
+    clearLookup(false);looking=true;const id=lookupGeneration,user=owner;controls();
+    $('location-lookup-status').textContent='Looking up known destinations…';
+    try{
+      const data=await request('/api/destinations?q='+encodeURIComponent(query));
+      if(id!==lookupGeneration||user!==owner)return;
+      matches=data.slice(0,15);
+      $('location-lookup-results').innerHTML=matches.map((target,index)=>`<button type="button" data-location-choice="${index}"><strong>${esc(target.name)}</strong><span>${esc(target.lat)}, ${esc(target.lon)}</span></button>`).join('');
+      $('location-lookup-status').textContent=matches.length?'Choose a match to fill coordinates. Nothing is saved until you select Save location.':'No known destination matched. Try a car park ID, another address or enter coordinates manually.';
+    }catch(error){if(id===lookupGeneration&&user===owner)$('location-lookup-status').textContent=error.message;}
+    finally{if(id===lookupGeneration&&user===owner){looking=false;controls();}}
+  });
+  $('location-lookup-results').addEventListener('click',event=>{
+    const button=event.target.closest('[data-location-choice]');if(!button||busy||!owner)return;
+    const target=matches[Number(button.dataset.locationChoice)];if(!target)return;
+    $('location-lat').value=target.lat;$('location-lon').value=target.lon;
+    if(!$('location-name').value.trim())$('location-name').value=target.name.slice(0,60);
+    const label=target.name;clearLookup(false);$('location-lookup-status').textContent=`Coordinates filled from ${label}. Review the name and coordinates, then save.`;controls();
+  });
   $('locations-reload').addEventListener('click',()=>{if(!busy) {editor();reload();}});
   $('location-new').addEventListener('click',()=>{if(!busy) {editor();message('Add a name and Singapore coordinates.');}});
   $('location-save-current').addEventListener('click',()=>{

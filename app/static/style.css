@@ -28,3 +28,9 @@ header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-botto
 .account-delete fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .account-delete label { display: block; margin-top: 12px; }
 .account-delete button { margin-top: 16px; background: #923c30; }
+
+.locations-grid>section>label { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 600; }
+.location-lookup-results { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
+.location-lookup-results button { text-align: left; border: 1px solid var(--line); border-radius: 7px; padding: 10px; background: white; color: var(--green); }
+.location-lookup-results strong, .location-lookup-results span { display: block; overflow-wrap: anywhere; }
+.location-lookup-results span { font-size: 11px; margin-top: 4px; }

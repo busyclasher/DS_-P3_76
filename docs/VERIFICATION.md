@@ -223,6 +223,22 @@ session. Live PostgreSQL and visual browser verification remain pending. No
 application records were deleted or schemas installed while implementing this
 feature. Account deletion requires no new migration.
 
+## Saved-location usability FR-10 — 25 October 2026
+
+The Python regression suite passes 258 tests and the frontend suite passes 35
+tests. Six additional frontend workflows cover explicit lookup selection, escaped
+results, custom-name preservation/default names, coordinate reuse in a saved
+record, empty/error lookup results, ignored outdated responses after query/manual
+edits, editor/close/account cleanup, local filtering/sorting/pagination, no-match
+counts, and page clamping after deleting the last record on a page. Existing
+account, saved-plan, administrator and private-search workflows continue to pass.
+JavaScript syntax and `git diff --check` pass.
+
+This increment changes the saved-location UI only and reuses the existing public
+destination API and authenticated saved-location CRUD. No migration is needed.
+Visual browser and live saved-location persistence verification remain pending;
+no application records or schemas were changed during implementation.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

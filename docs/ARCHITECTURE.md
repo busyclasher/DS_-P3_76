@@ -88,6 +88,25 @@ responses are invalidated on sign-out. No external geocoding is introduced.
 `scripts/verify_locations.py` verifies real PostgreSQL behavior only inside its
 own temporary schema; it does not alter application users or saved locations.
 
+### Saved-location lookup and list controls
+
+The FR-10 editor reuses public `GET /api/destinations?q=...` for explicit
+address/car-park-ID/preset lookup. At most 15 escaped selectable results appear.
+Selecting a result fills coordinates and supplies a default name only if the
+alias is blank; selection never writes a saved location. There is no external
+geocoding or storage change. Lookup requests use their own generation and owner
+guards, independent of saved-list reads and mutations. Query changes, manual
+coordinate edits, editor resets, writes, dialog close and account changes
+invalidate outstanding lookup responses. Errors and no matches preserve the
+current editor values.
+
+The loaded private list supports case-insensitive name filtering, locale-aware
+name sorting with ID tie-breaks, and ten-row pages. Filtering does not query the
+server or persist personal search text. Page bounds are clamped after refresh or
+deletion; filter/sort changes return to page one. Account changes clear filters,
+counts, lists and lookup state in addition to the existing private-search cleanup.
+Existing ownership, revision and CSRF validation continue to apply to every save.
+
 ## Saved parking plans (FR-11)
 
 `python -m app.plans` installs `parking_plan` and a unique owner/lowercase-name

@@ -14,13 +14,19 @@ function environment() {
     replaceChildren(){this.innerHTML='';},showModal(){this.open=true;},close(){this.open=false;}
   }]));
   const calls=[], searches=[];
-  let rows=[], allowDelete=true, failure=null, deferredGet=null;
+  let rows=[], allowDelete=true, failure=null, deferredGet=null, lookupResults=[],lookupFailure=null,deferredLookup=null;
   const context={console,Date,Number,String,Promise,URLSearchParams,encodeURIComponent,
     accountUser:{id:'alice'},latestDestination:null,searchId:0,currentReadings:new Map(),
     $:id=>{assert.ok(elements[id],`HTML must contain ${id}`);return elements[id];},
     esc:value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
     window:{confirm:()=>allowDelete},document:{querySelectorAll:()=>[]},
     search:()=>{searches.push(context.window.savedLocations.coordinates(elements.destination.value));},
+    request:async url=>{
+      calls.push({url,method:'GET',public:true});
+      if(lookupFailure){const error=lookupFailure;lookupFailure=null;throw new Error(error);}
+      if(deferredLookup){const response=deferredLookup;deferredLookup=null;return response;}
+      return structuredClone(lookupResults);
+    },
     accountRequest:async(url,method='GET',body)=>{
       calls.push({url,method,body});
       if(failure) {const error=failure;failure=null;throw new Error(error);}
@@ -43,6 +49,8 @@ function environment() {
   return {elements,context,calls,searches,settled,
     fire:async(id,event,dataset)=>{await elements[id].events[event]({preventDefault(){},target:{closest:()=>dataset?{dataset}:null}});await settled();},
     cancelDelete:()=>{allowDelete=false;},failNext:error=>{failure=error;},
+    seed:data=>{rows=structuredClone(data);},lookup:data=>{lookupResults=data;},failLookup:error=>{lookupFailure=error;},
+    deferLookup:()=>{let resolve;deferredLookup=new Promise(done=>{resolve=done;});return resolve;},
     deferGet:()=>{let resolve;deferredGet=new Promise(done=>{resolve=done;});return resolve;}};
 }
 
@@ -147,4 +155,88 @@ test('sign-out invalidates an outstanding private search even after input is edi
   env.context.window.savedLocations.accountChanged(null);
   assert.equal(env.context.searchId,before+1);
   assert.equal(e.destination.value,'');
+});
+
+
+test('destination lookup requires selection, escapes names and preserves a custom alias',async()=>{
+  const env=environment(),e=env.elements;
+  env.lookup([{name:'<script>Park</script>',lat:1.3,lon:103.8},{name:'Another address',lat:1.31,lon:103.81}]);
+  e['location-name'].value='Office';e['location-lookup-query'].value='A & B';
+  await env.fire('location-lookup-form','submit');
+  assert.match(env.calls.at(-1).url,/q=A%20%26%20B/);
+  assert.match(e['location-lookup-results'].innerHTML,/&lt;script&gt;Park/);
+  assert.equal(e['location-lat'].value,'');
+  await env.fire('location-lookup-results','click',{locationChoice:'1'});
+  assert.equal(e['location-name'].value,'Office');assert.equal(e['location-lat'].value,1.31);
+  assert.equal(e['location-lon'].value,103.81);assert.ok(!env.calls.some(call=>call.method==='POST'));
+  await env.fire('location-form','submit');
+  assert.equal(env.calls.find(call=>call.method==='POST').body.lat,1.31);
+});
+
+test('lookup fills an empty alias and failed or empty lookup preserves existing coordinates',async()=>{
+  const env=environment(),e=env.elements;
+  env.lookup([{name:'A'.repeat(80),lat:1.3,lon:103.8}]);e['location-lookup-query'].value='A1';
+  await env.fire('location-lookup-form','submit');await env.fire('location-lookup-results','click',{locationChoice:'0'});
+  assert.equal(e['location-name'].value.length,60);
+  env.lookup([]);await env.fire('location-lookup-form','submit');
+  assert.match(e['location-lookup-status'].textContent,/No known destination/);assert.equal(e['location-lat'].value,1.3);
+  env.failLookup('Data service is unavailable');await env.fire('location-lookup-form','submit');
+  assert.match(e['location-lookup-status'].textContent,/unavailable/);assert.equal(e['location-lon'].value,103.8);
+  assert.equal(e['location-lookup-submit'].disabled,false);
+});
+
+test('outdated lookup responses cannot replace newer results or manual coordinates',async()=>{
+  const env=environment(),e=env.elements;
+  const resolve=env.deferLookup();e['location-lookup-query'].value='old';
+  const pending=env.fire('location-lookup-form','submit');await env.settled();
+  e['location-lookup-query'].value='new';await env.fire('location-lookup-query','input');
+  env.lookup([{name:'Current destination',lat:1.31,lon:103.81}]);await env.fire('location-lookup-form','submit');
+  resolve([{name:'Stale destination',lat:1.3,lon:103.8}]);await pending;
+  assert.match(e['location-lookup-results'].innerHTML,/Current destination/);
+  assert.doesNotMatch(e['location-lookup-results'].innerHTML,/Stale destination/);
+  const resolveManual=env.deferLookup();const manualPending=env.fire('location-lookup-form','submit');await env.settled();
+  e['location-lat'].value='1.32';await env.fire('location-lat','input');
+  resolveManual([{name:'Late result',lat:1.3,lon:103.8}]);await manualPending;
+  assert.equal(e['location-lat'].value,'1.32');assert.equal(e['location-lookup-results'].innerHTML,'');
+});
+
+test('lookup is invalidated on editor change, close and account changes',async()=>{
+  for(const action of ['editor','close','account']){
+    const env=environment(),e=env.elements;const resolve=env.deferLookup();
+    e['location-lookup-query'].value='Private lookup';const pending=env.fire('location-lookup-form','submit');await env.settled();
+    if(action==='editor')await env.fire('location-new','click');
+    else if(action==='close')await env.fire('locations-close','click');
+    else env.context.window.savedLocations.accountChanged(null);
+    resolve([{name:'Late private result',lat:1.3,lon:103.8}]);await pending;
+    assert.equal(e['location-lookup-results'].innerHTML,'');assert.equal(e['location-lookup-query'].value,'');
+    assert.equal(e['location-lat'].value,'');
+  }
+});
+
+test('saved names filter, sort and paginate without network requests',async()=>{
+  const env=environment(),e=env.elements;
+  env.seed(Array.from({length:22},(_,index)=>({id:'id-'+index,name:'Place '+String(index).padStart(2,'0'),lat:1.3,lon:103.8,revision:1})));
+  await env.fire('locations-open','click');const requests=env.calls.length;
+  assert.match(e['locations-page'].textContent,/Page 1 of 3/);assert.match(e['locations-list'].innerHTML,/Place 00/);
+  assert.doesNotMatch(e['locations-list'].innerHTML,/Place 10/);
+  await env.fire('locations-next','click');assert.match(e['locations-list'].innerHTML,/Place 10/);
+  e['locations-sort'].value='name_desc';await env.fire('locations-sort','change');
+  assert.match(e['locations-list'].innerHTML,/Place 21/);assert.match(e['locations-page'].textContent,/Page 1/);
+  e['locations-filter'].value=' PLACE 0 ';await env.fire('locations-filter','input');
+  assert.match(e['locations-count'].textContent,/10 of 22/);assert.equal(e['locations-next'].disabled,true);
+  e['locations-filter'].value='missing';await env.fire('locations-filter','input');
+  assert.match(e['locations-list'].innerHTML,/No saved names match/);assert.match(e['locations-page'].textContent,/No matches/);
+  assert.equal(env.calls.length,requests);
+  env.context.window.savedLocations.accountChanged(null);
+  assert.equal(e['locations-filter'].value,'');assert.equal(e['locations-count'].textContent,'');
+});
+
+test('deleting the last item on a page returns to the remaining page',async()=>{
+  const env=environment(),e=env.elements;
+  env.seed(Array.from({length:11},(_,index)=>({id:'id-'+index,name:'Place '+String(index).padStart(2,'0'),lat:1.3,lon:103.8,revision:1})));
+  await env.fire('locations-open','click');await env.fire('locations-next','click');
+  assert.match(e['locations-page'].textContent,/Page 2 of 2/);
+  await env.fire('locations-list','click',{locationAction:'delete',locationId:'id-10'});
+  assert.match(e['locations-page'].textContent,/Page 1 of 1/);
+  assert.equal(e['locations-next'].disabled,true);assert.equal(e['locations-previous'].disabled,true);
 });
