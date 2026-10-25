@@ -203,6 +203,26 @@ It is provided but has not been run against a database in this session. Additive
 application schema installation, live persistence and visual browser verification
 remain pending. No application database records or schema were changed here.
 
+## Account deletion FR-09 — 25 October 2026
+
+The Python suite passes 258 tests and the isolated frontend suite passes 29 tests.
+New checks cover owner-bound deletion, row locking, session/CSRF revalidation,
+exact username confirmation, current-password verification, persistent failure
+counters and lockout, missing/expired sessions, rollback/retry after deletion
+failure, cookie clearing, required authorization/origin controls and rejection
+of spoofed owner fields. Frontend checks cover confirmed deletion through the
+shared account cleanup hooks, failed confirmation, password clearing, duplicate
+submission, account changes, dialog close and waiting for in-flight account writes.
+JavaScript syntax, Python compilation and `git diff --check` pass.
+
+`scripts/verify_account_deletion.py` provides isolated-schema PostgreSQL checks
+for actual all-session revocation, saved-location/plan cascades, other-user
+preservation, retained audit attribution, absent optional tables, dependent-failure
+rollback and concurrent login. It has not been run against a database in this
+session. Live PostgreSQL and visual browser verification remain pending. No
+application records were deleted or schemas installed while implementing this
+feature. Account deletion requires no new migration.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

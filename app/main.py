@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
 from . import accounts, audit, carparks, locations, monitoring, plans, tariffs
 from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
@@ -89,6 +89,11 @@ class Registration(BaseModel):
 class Credentials(BaseModel):
     username: str = Field(max_length=32)
     password: str = Field(max_length=128)
+
+class AccountDeletion(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    password: str = Field(min_length=1, max_length=128)
+    confirmation: str = Field(min_length=3, max_length=32)
 
 class ProfileUpdate(BaseModel):
     display_name: str = Field(min_length=1, max_length=60)
@@ -309,6 +314,19 @@ def edit_profile(request: Request, payload: ProfileUpdate):
         return accounts.update_profile(account_store(request).connect, user["id"], payload.display_name)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+@app.delete('/api/account/me', status_code=204)
+def delete_own_account(request: Request, response: Response, payload: AccountDeletion):
+    user = require_user(request)
+    require_csrf(request)
+    outcome = accounts.delete_account(account_store(request).connect, user['id'], session_token(request),
+                                     request.headers.get('x-csrf-token'), payload.password, payload.confirmation)
+    if outcome == 'unauthenticated': raise HTTPException(401, 'Sign in again before deleting your account')
+    if outcome == 'confirmation_mismatch': raise HTTPException(422, 'Type your exact username to confirm deletion')
+    if outcome != 'deleted': raise HTTPException(403, 'Password could not be confirmed. Repeated failures temporarily lock account authentication.')
+    response.delete_cookie('parksmart_session', path='/')
+    response.delete_cookie('parksmart_csrf', path='/')
+    response.headers['Cache-Control'] = 'private, no-store'
 
 @app.post("/api/account/logout", status_code=204)
 def logout(request: Request, response: Response):

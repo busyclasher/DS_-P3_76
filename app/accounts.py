@@ -161,6 +161,36 @@ def update_profile(connect, user_id, display_name):
     return public_user(row) if row else None
 
 
+def delete_account(connect, user_id, token, csrf, password, confirmation):
+    """Delete only the session owner; dependent records cascade in this transaction.
+
+    Return credential failures after committing their lockout counters. Recheck the
+    session after acquiring the user lock, serializing deletion with login.
+    """
+    if not token or not csrf: return 'unauthenticated'
+    with connect() as conn:
+        row = conn.execute('SELECT id,username,password_hash,failed_logins,locked_until '
+                           'FROM app_user WHERE id=%s FOR UPDATE', (user_id,)).fetchone()
+        if row is None: return 'unauthenticated'
+        session = conn.execute('SELECT csrf_hash FROM auth_session WHERE token_hash=%s '
+                               'AND user_id=%s AND expires_at>now()', (token_digest(token), user_id)).fetchone()
+        if not session or not hmac.compare_digest(bytes(session[0]), token_digest(csrf)):
+            return 'unauthenticated'
+        if confirmation != row[1]: return 'confirmation_mismatch'
+        now = datetime.now(timezone.utc)
+        if row[4] is not None and row[4] > now:
+            _dummy_verify(password)
+            return 'invalid_credentials'
+        if not verify_password(password, row[2]):
+            failures = row[3] + 1
+            locked = now + timedelta(minutes=15) if failures >= 5 else None
+            conn.execute('UPDATE app_user SET failed_logins=%s,locked_until=%s WHERE id=%s',
+                         (failures if locked is None else 0, locked, user_id))
+            return 'invalid_credentials'
+        conn.execute('DELETE FROM app_user WHERE id=%s', (user_id,))
+    return 'deleted'
+
+
 def install_schema(connect):
     """Explicit additive account schema installation after operator backup."""
     with connect() as conn:

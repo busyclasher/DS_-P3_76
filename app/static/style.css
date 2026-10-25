@@ -21,3 +21,10 @@ header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-botto
 .audit-event { margin: 18px 0; }
 .audit-event pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
 .audit-event summary { cursor: pointer; }
+
+.account-delete { margin-top: 20px; border-top: 1px solid #d9dfda; padding-top: 16px; }
+.account-delete summary { cursor: pointer; color: #923c30; }
+.account-delete p { font-size: 14px; line-height: 1.5; }
+.account-delete fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.account-delete label { display: block; margin-top: 12px; }
+.account-delete button { margin-top: 16px; background: #923c30; }

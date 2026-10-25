@@ -28,4 +28,4 @@ car-park/tariff snapshots, admin-only filters/pagination and append-only databas
 guards; additive audit-table setup and live verification remain pending. Full
 ingestion job history and job controls remain proposed scope.
 
-Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; forecast backtesting and optional TinyTimeMixer. Live-mode account registration, sign-in, profile update and sign-out are implemented as PG-01, pending database rollout and live verification. No neural model dependency in this baseline.
+Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; forecast backtesting and optional TinyTimeMixer. FR-09 account CRUD includes registration, sign-in, profile viewing/editing, sign-out and password-confirmed self-service deletion, with session revocation and cascading saved-data removal. Database rollout and live verification remain pending. No neural model dependency in this baseline.

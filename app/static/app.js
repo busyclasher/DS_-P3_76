@@ -87,7 +87,7 @@ function showMode(mode) {
   $('notice').textContent = mode === 'demo' ? 'You’re exploring the demo. Car parks, availability, history and prices are synthetic examples — not live parking advice.' : 'Live HDB availability · Cost estimates use unverified default tariffs until car park-specific rates are configured. Distances are straight-line, not walking routes.';
   $('account-open').hidden = mode !== 'live' || !accountReady;
 }
-let accountUser = null, registering = false, accountReady = false;
+let accountUser = null, registering = false, accountReady = false, accountWrites = 0;
 function csrfToken() {
   return decodeURIComponent(document.cookie.split('; ').find(part=>part.startsWith('parksmart_csrf='))?.slice(15) ?? '');
 }
@@ -95,13 +95,18 @@ async function accountRequest(url, method='GET', body=null) {
   const headers = {'Accept':'application/json'};
   if (body) headers['Content-Type'] = 'application/json';
   if (method !== 'GET') headers['X-CSRF-Token'] = csrfToken();
-  const response = await fetch(url, {method, headers, credentials:'same-origin', cache:'no-store', body:body ? JSON.stringify(body) : undefined});
-  if (response.status === 204) return null;
-  const data = await response.json();
-  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check the submitted details.');
-  return data;
+  const accountWrite = method !== 'GET' && url.startsWith('/api/account/');
+  if (accountWrite) ++accountWrites;
+  try {
+    const response = await fetch(url, {method, headers, credentials:'same-origin', cache:'no-store', body:body ? JSON.stringify(body) : undefined});
+    if (response.status === 204) return null;
+    const data = await response.json();
+    if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check the submitted details.');
+    return data;
+  } finally { if (accountWrite) --accountWrites; }
 }
 function renderAccount() {
+  window.accountDeletion?.accountChanged(accountUser);
   window.savedLocations?.accountChanged(accountUser);
   window.savedPlans?.accountChanged(accountUser);
   $('tariff-admin-link').hidden = accountUser?.role !== 'admin';
@@ -132,6 +137,7 @@ $('account-close').addEventListener('click', () => $('account-dialog').close());
 $('account-switch').addEventListener('click', () => { registering=!registering; $('account-status').textContent=''; renderAccount(); });
 $('account-form').addEventListener('submit', async event => {
   event.preventDefault();
+  if (window.accountDeletion?.isBusy()) return;
   const button = $('account-submit'); button.disabled = true; $('account-status').textContent='';
   try {
     const payload = {username:$('account-username').value, password:$('account-password').value};
@@ -142,11 +148,12 @@ $('account-form').addEventListener('submit', async event => {
   finally { button.disabled=false; }
 });
 $('profile-form').addEventListener('submit', async event => {
-  event.preventDefault(); $('account-status').textContent='';
+  event.preventDefault(); if (window.accountDeletion?.isBusy()) return; $('account-status').textContent='';
   try { accountUser = await accountRequest('/api/account/me', 'PATCH', {display_name:$('profile-name').value}); renderAccount(); $('account-status').textContent='Profile saved.'; }
   catch(error) { $('account-status').textContent=error.message; }
 });
 $('account-logout').addEventListener('click', async () => {
+  if (window.accountDeletion?.isBusy()) return;
   $('account-status').textContent='';
   try { await accountRequest('/api/account/logout', 'POST'); accountUser=null; registering=false; renderAccount(); $('account-status').textContent='Signed out.'; }
   catch(error) { $('account-status').textContent=error.message; }

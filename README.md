@@ -13,6 +13,44 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Open http://localhost:8000. The demo starts immediately with **synthetic** car parks, 35 days of hourly availability and illustrative tariffs. Accounts require live PostgreSQL mode. The UI explicitly labels demo data. It does not silently switch a failed live connection to demo data.
 
+## Account CRUD (FR-09)
+
+Live accounts support registration, viewing/editing the display name, sign-in,
+sign-out and self-service account deletion. Open your account profile and expand
+**Delete my account**. Type your exact username and current password before
+choosing **Permanently delete my account**. Passwords are cleared from the form
+after submission and when the dialog closes. Failed confirmation retains the
+account; account changes cannot overlap a pending deletion in this UI.
+
+`DELETE /api/account/me` accepts only `password` and `confirmation`. It requires
+an authenticated session, valid CSRF token and same-origin checks. The server
+locks the authenticated user's row, rechecks the current session/CSRF and verifies
+the password. Five incorrect passwords temporarily lock account authentication
+for 15 minutes, sharing the existing sign-in failure counter. Locked accounts
+must wait before password confirmation succeeds.
+
+Successful deletion permanently removes that user's profile, every session and
+all their saved locations/plans through existing PostgreSQL foreign-key cascades.
+Other accounts, parking reference/history data and administrator event history
+are retained. Browser cookies and private saved-data state are cleared. Existing
+audit events retain the original actor ID and username, even if the username is
+registered again later. No new database migration is required; deletion also
+works when optional saved-location/plan tables have not been installed. Existing
+account-table setup and backup procedures still apply.
+
+On a preserved, running stack, this smoke check creates/drops only its own
+unique temporary PostgreSQL schema:
+
+```sh
+docker compose cp scripts/verify_account_deletion.py api:/tmp/verify_account_deletion.py
+docker compose exec -e PYTHONPATH=/app api python /tmp/verify_account_deletion.py
+```
+
+It checks password/username confirmation, all-session revocation, owner-only
+cascades, retained audit attribution, optional-table compatibility, transaction
+rollback after dependent failure and concurrent login/deletion. Real database
+and visual browser verification remain pending in this environment.
+
 ## Administrator change history (FR-16)
 
 Administrators can open **Change history** at `/admin/history` to review car-park

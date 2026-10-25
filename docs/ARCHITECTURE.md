@@ -29,11 +29,40 @@ The API serves its own static frontend, avoiding a separate frontend toolchain a
 
 The HDB carpark number is `carpark.id`, also stored as `carpark_id` in MongoDB. The tariff JSON supports extensibility without copying rules into every carpark. Structured coordinates, operators and carpark attributes remain relational. Account and saved-location tables are additive and installed explicitly after backup. They are absent in demo mode. Planning areas remain deferred.
 
-## Accounts (PG-01)
+## Accounts (FR-09 / PG-01)
 
-Live-mode users can register, sign in, read and update their own display name, and sign out. Passwords are stored as per-user salted scrypt hashes; only SHA-256 token digests are stored for sessions. Sessions expire after 12 hours. Five incorrect passwords lock a known account for 15 minutes. Registration always creates a `user`; no public endpoint grants `admin`. The browser uses HTTP-only, SameSite=Strict session cookies and a separate CSRF cookie plus request header for authenticated writes. The API checks Origin on account mutations. HTTPS sets Secure cookies; local HTTP is intended only for localhost development. Expired session rows are ignored but not automatically deleted. Account deletion, password reset, email verification, public deployment and multi-instance rate limiting are deferred.
+Live-mode users can register, sign in, read and update their own display name, and sign out. Passwords are stored as per-user salted scrypt hashes; only SHA-256 token digests are stored for sessions. Sessions expire after 12 hours. Five incorrect passwords lock a known account for 15 minutes. Registration always creates a `user`; no public endpoint grants `admin`. The browser uses HTTP-only, SameSite=Strict session cookies and a separate CSRF cookie plus request header for authenticated writes. The API checks Origin on account mutations. HTTPS sets Secure cookies; local HTTP is intended only for localhost development. Expired session rows are ignored but not automatically deleted. Self-service account deletion is implemented; password reset, email verification, public deployment and multi-instance rate limiting remain deferred.
 
 Take a PostgreSQL backup and run `docker compose exec api python -m app.accounts` to install the schema. This creates only `app_user`, `auth_session` and their session index if absent; it does not rewrite carpark data. Check `databases.accounts` in `/api/health` afterward. If setup fails, preserve the original database and restore the backup to an isolated database before switching. Do not drop tables after users have registered. Migration and live persistence remain unverified until executed against a running PostgreSQL instance.
+
+### Self-service account deletion
+
+`DELETE /api/account/me` takes a current password and exact username confirmation.
+The authenticated session supplies the target user ID; extra identity/role fields
+are rejected. CSRF and origin checks apply. `accounts.delete_account` locks the
+user row before rechecking the session, CSRF digest, expiry, confirmation and
+password. Login uses the same user-row lock, serializing session creation with
+deletion. Wrong passwords commit failure/lockout counters without deleting any
+records; the existing five-attempt/15-minute policy applies to both sign-in and
+deletion password confirmation.
+
+Deleting the user cascades to all sessions and any installed saved-location/plan
+tables in one transaction. Dependent failures roll back the entire deletion.
+Optional personal-data tables need not exist. No new schema is introduced.
+The independent administrator event table retains textual actor ID/username
+attribution without a user foreign key. Public parking/reference/history data is
+unaffected. This endpoint does not delete other users or expose account management
+to administrators. Account deletion itself is outside FR-16's car-park/tariff audit
+scope. A deleted username may be registered again with a new UUID.
+
+The frontend requires explicit typed confirmation and uses existing account-change
+hooks to clear saved data and invalidate private searches after success. A pending
+account mutation prevents deletion from starting, and other account mutations
+wait while deletion is pending, preventing a late profile response from restoring
+the deleted user's UI. Inputs clear on success, account change and dialog close;
+passwords clear immediately on submission. Late deletion responses from an earlier
+account cannot replace the current account's UI. Other open tabs discover session
+revocation on their next authenticated request; no cross-tab notification is added.
 
 ## Saved locations (FR-10)
 
@@ -42,7 +71,7 @@ Take a PostgreSQL backup and run `docker compose exec api python -m app.accounts
 It can be rerun without replacing rows. Every repository read/write scopes
 records to the authenticated user's ID; administrators have no bypass into
 another user's locations. UUIDs are generated server-side. The foreign key
-cascades on account deletion; account deletion itself remains deferred.
+cascades on self-service account deletion.
 
 The API validates trimmed names, finite Singapore coordinates and revision
 numbers. Updates increment revisions atomically; deletes compare the expected
