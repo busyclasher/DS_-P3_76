@@ -239,6 +239,22 @@ destination API and authenticated saved-location CRUD. No migration is needed.
 Visual browser and live saved-location persistence verification remain pending;
 no application records or schemas were changed during implementation.
 
+## Saved-plan usability FR-11 — 25 October 2026
+
+The Python regression suite passes 258 tests and the frontend suite passes 40
+tests. Five new frontend workflows cover independent duplicate drafts, preserved
+settings/expired arrivals, explicit POST creation without editing the original,
+case-insensitive copy-name collisions, whole Unicode characters/name bounds,
+local name/destination matching, arrival/name sorting, pagination, search-ready
+versus past/distant arrival filters, empty matches, account cleanup and page
+clamping after deletion. Existing fresh-search, stale-arrival review, CRUD,
+privacy and administrator workflows continue to pass. JavaScript syntax and
+`git diff --check` pass.
+
+This increment changes the saved-plan UI only and reuses the authenticated plan
+CRUD endpoints. No new schema is needed. Live database and visual browser
+verification remain pending; no application records or schemas were changed.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

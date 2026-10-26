@@ -296,6 +296,21 @@ must be changed before running; they are not silently rescheduled. **Set arrival
 to 30 minutes from now** is available for convenience. Running does not save draft
 edits: use **Save changes** separately. Plans are not reservations.
 
+Filter the list by plan name or destination, show only search-ready arrivals or
+arrivals needing review, and sort by name or arrival time. Ten plans appear per
+page. Counts distinguish an empty collection from no matching plans. These
+controls work locally on your loaded list and reset when the account changes.
+An arrival is search-ready only while it is in the future and within seven days;
+the run action always rechecks this before searching.
+
+**Duplicate as new plan** opens an unsaved copy with the same destination,
+coordinates, arrival and preferences. It chooses an available copy name from your
+loaded list, keeping it within the name limit. Review the name and arrival, then
+choose **Save plan** to create a separate record. The original is unchanged;
+duplication does not reschedule, save or run anything automatically. Concurrent
+name conflicts are still checked by the server and leave the draft available for
+renaming. These plan usability improvements need no new schema or API endpoints.
+
 Custom durations/radii are restored even if they are outside the main form's
 preset choices. Plans have independent destination coordinates; editing/deleting a
 saved location does not change a plan. Plan names are unique per user without case

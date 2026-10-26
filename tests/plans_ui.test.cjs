@@ -18,10 +18,10 @@ function environment(){
     accountRequest:async(url,method='GET',body)=>{
       calls.push({url,method,body});if(failure){const error=failure;failure=null;throw new Error(error);}
       if(method==='GET'){if(deferred){const pending=deferred;deferred=null;return pending;}return structuredClone(rows);}
-      if(method==='POST'){const saved={id:ID,...body,revision:1};rows.push(saved);return structuredClone(saved);}
+      if(method==='POST'){const saved={id:rows.some(row=>row.id===ID)?'new-id-'+rows.length:ID,...body,revision:1};rows.push(saved);return structuredClone(saved);}
       const record=rows.find(row=>url.startsWith('/api/plans/'+row.id));assert.ok(record);
       if(method==='PUT'){assert.equal(body.revision,record.revision);Object.assign(record,body,{revision:record.revision+1});return structuredClone(record);}
-      if(method==='DELETE'){assert.ok(url.endsWith('?revision='+record.revision));rows=[];return null;}
+      if(method==='DELETE'){assert.ok(url.endsWith('?revision='+record.revision));rows=rows.filter(row=>row.id!==record.id);return null;}
       throw new Error('Unexpected call');
     },request:async url=>{
       searches.push(url);const p=new URL(url,'http://localhost').searchParams;
@@ -35,7 +35,7 @@ function environment(){
   async function settled(){for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));}
   return{elements,calls,searches,context,settled,
     fire:async(id,event,dataset)=>{for(const callback of elements[id].events[event]??[])await callback({preventDefault(){},target:{closest:()=>dataset?{dataset}:null}});await settled();},
-    seed:record=>{rows=[record];},cancel:()=>{confirm=false;},allow:()=>{confirm=true;},fail:error=>{failure=error;},
+    seed:record=>{rows=structuredClone(Array.isArray(record)?record:[record]);},cancel:()=>{confirm=false;},allow:()=>{confirm=true;},fail:error=>{failure=error;},
     defer:()=>{let resolve;deferred=new Promise(done=>{resolve=done;});return resolve;}};
 }
 function plan(){return{id:ID,name:'Office visit',destination:'Office',lat:1.28,lon:103.83,arrival:new Date(Date.now()+3600000).toISOString(),duration:90,radius:2000,preference:'cost',history_days:90,revision:1};}
@@ -91,4 +91,71 @@ test('saved-location privacy cleanup also invalidates a plan search on sign-out'
   await env.fire('plans-list','click',{planAction:'open',planId:ID});await env.fire('plan-run','click');
   env.context.window.savedLocations.accountChanged(null);env.context.window.savedPlans.accountChanged(null);
   assert.equal(e.destination.value,'');assert.equal(e['results'].innerHTML,'');assert.equal(e['plan-name'].value,'');
+});
+
+
+test('duplicate creates an unsaved independent draft with unchanged settings and arrival',async()=>{
+  const env=environment(),e=env.elements,original={...plan(),arrival:'2020-01-01T12:00:00+08:00'};
+  env.seed(original);await env.fire('plans-open','click');
+  await env.fire('plans-list','click',{planAction:'duplicate',planId:ID});
+  assert.equal(e['plan-name'].value,'Office visit (copy)');assert.equal(e['plan-editor-title'].textContent,'Add a parking plan');
+  assert.equal(e['plan-submit'].textContent,'Save plan');assert.equal(e['plan-lat'].value,original.lat);
+  assert.equal(e['plan-lon'].value,original.lon);assert.equal(e['plan-duration'].value,90);
+  assert.equal(e['plan-radius'].value,2000);assert.equal(e['plan-preference'].value,'cost');assert.equal(e['plan-history'].value,90);
+  assert.ok(e['plan-arrival'].value.startsWith('2020-01-01'));assert.ok(!env.calls.some(call=>call.method!=='GET'));
+  await env.fire('plan-run','click');assert.equal(env.searches.length,0); // No silent arrival change.
+  await env.fire('plan-form','submit');const call=env.calls.find(call=>call.method==='POST');
+  assert.ok(call);assert.ok(!('id' in call.body)&&!('revision' in call.body));
+  assert.ok(!env.calls.some(call=>call.method==='PUT'));
+  assert.match(e['plans-count'].textContent,/2 of 2/);
+  await env.fire('plans-list','click',{planAction:'edit',planId:ID});
+  assert.equal(e['plan-name'].value,original.name);assert.ok(e['plan-arrival'].value.startsWith('2020-01-01'));
+});
+
+test('duplicate names avoid case-insensitive collisions and preserve whole Unicode characters',async()=>{
+  const env=environment(),e=env.elements;
+  env.seed([plan(),{...plan(),id:'copy-1',name:'OFFICE VISIT (COPY)'},{...plan(),id:'copy-2',name:'Office visit (copy 2)'}]);
+  await env.fire('plans-open','click');await env.fire('plans-list','click',{planAction:'duplicate',planId:ID});
+  assert.equal(e['plan-name'].value,'Office visit (copy 3)');
+  const name='🚗'.repeat(30);env.seed({...plan(),name});await env.fire('plans-reload','click');
+  await env.fire('plans-list','click',{planAction:'duplicate',planId:ID});
+  assert.ok(e['plan-name'].value.length<=60);assert.equal(e['plan-name'].value,'🚗'.repeat(26)+' (copy)');
+});
+
+test('plan lists filter names or destinations, sort and paginate locally',async()=>{
+  const env=environment(),e=env.elements;
+  env.seed(Array.from({length:22},(_,n)=>({...plan(),id:'id-'+n,name:'Visit '+String(n).padStart(2,'0'),destination:n<2?'Market':'Office',arrival:new Date(Date.now()+(22-n)*3600000).toISOString()})));
+  await env.fire('plans-open','click');const requests=env.calls.length;
+  assert.match(e['plans-page'].textContent,/Page 1 of 3/);assert.doesNotMatch(e['plans-list'].innerHTML,/Visit 10/);
+  await env.fire('plans-next','click');assert.match(e['plans-list'].innerHTML,/Visit 10/);
+  e['plans-sort'].value='name_desc';await env.fire('plans-sort','change');assert.match(e['plans-list'].innerHTML,/Visit 21/);
+  e['plans-sort'].value='arrival_desc';await env.fire('plans-sort','change');assert.match(e['plans-list'].innerHTML,/Visit 00/);
+  e['plans-sort'].value='arrival_asc';await env.fire('plans-sort','change');assert.match(e['plans-list'].innerHTML,/Visit 21/);
+  e['plans-filter'].value=' MARKET ';await env.fire('plans-filter','input');
+  assert.match(e['plans-count'].textContent,/2 of 22/);assert.equal(e['plans-next'].disabled,true);
+  e['plans-filter'].value='Visit 01';await env.fire('plans-filter','input');assert.match(e['plans-count'].textContent,/1 of 22/);
+  assert.equal(env.calls.length,requests);
+});
+
+test('arrival status filters separate search-ready plans from past and distant arrivals',async()=>{
+  const env=environment(),e=env.elements;
+  env.seed([plan(),{...plan(),id:'past',name:'Past',arrival:'2020-01-01T10:00:00+08:00'},
+    {...plan(),id:'future',name:'Distant',arrival:new Date(Date.now()+8*86400000).toISOString()}]);
+  await env.fire('plans-open','click');e['plans-arrival-filter'].value='ready';await env.fire('plans-arrival-filter','change');
+  assert.match(e['plans-count'].textContent,/1 of 3/);assert.doesNotMatch(e['plans-list'].innerHTML,/Arrival needs review/);
+  e['plans-arrival-filter'].value='review';await env.fire('plans-arrival-filter','change');assert.match(e['plans-count'].textContent,/2 of 3/);
+  e['plans-filter'].value='missing';await env.fire('plans-filter','input');
+  assert.match(e['plans-list'].innerHTML,/No plans match/);assert.equal(e['plans-next'].disabled,true);
+  env.context.window.savedPlans.accountChanged(null);
+  for(const id of ['plans-filter','plans-count','plans-page'])assert.equal(e[id].value||e[id].textContent,'');
+  assert.equal(e['plans-arrival-filter'].value,'all');assert.equal(e['plans-sort'].value,'name_asc');
+});
+
+test('deleting the last plan on a page clamps pagination while keeping other records',async()=>{
+  const env=environment(),e=env.elements;
+  env.seed(Array.from({length:11},(_,n)=>({...plan(),id:'id-'+n,name:'Visit '+String(n).padStart(2,'0')})));
+  await env.fire('plans-open','click');await env.fire('plans-next','click');assert.match(e['plans-page'].textContent,/Page 2/);
+  await env.fire('plans-list','click',{planAction:'delete',planId:'id-10'});
+  assert.match(e['plans-count'].textContent,/10 of 10/);assert.match(e['plans-page'].textContent,/Page 1 of 1/);
+  assert.equal(e['plans-previous'].disabled,true);assert.equal(e['plans-next'].disabled,true);
 });

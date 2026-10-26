@@ -22,6 +22,8 @@ FR-13 car-park CRUD is integrated with the administrator UI, including protected
 reference edits, active tariff selection, deactivation/reactivation and public
 search filtering. Additive metadata setup and live database/browser verification
 remain pending. FR-11 saved-plan CRUD and review/re-run integration are implemented,
+including name/destination and arrival-status filters, name/arrival sorting,
+pagination and explicit duplicate-as-new drafts,
 pending additive plan-table setup and live verification. FR-15's read-only ingestion
 monitoring dashboard is implemented, with database checks, estimated history
 counts and durable live-collector checkpoints. Live database/browser verification

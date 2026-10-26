@@ -134,6 +134,25 @@ the account, saved-location, saved-plan and administrator navigation controls.
 `scripts/verify_plans.py` exercises PostgreSQL persistence, ownership, duplicate
 names, revision conflicts and repeated setup using its own temporary schema.
 
+### Plan organization and duplication
+
+The loaded private plan list supports case-insensitive matching on plan names
+and destination labels, search-ready/needs-review arrival filters, name/arrival
+sorting and ten-record pages. Filter/sort changes return to page one; refreshed
+list sizes clamp page bounds. Arrival classification matches the existing run
+check: a future arrival within seven days. Running revalidates the current time
+independently of previously rendered labels. Account changes clear all list
+controls, counts and drafts.
+
+Duplicating a saved plan creates only an editor draft. Its ID, revision and
+creation/update timestamps are omitted; saving uses the existing create endpoint.
+A copy name avoids case-insensitive collisions in the loaded list, truncating
+without splitting Unicode characters. PostgreSQL remains authoritative for names,
+including concurrent duplicates. The original arrival and every search input are
+preserved; no automatic rescheduling or search occurs. Expired copies still need
+arrival review before running. No storage model, endpoint or ownership rules
+change in this increment.
+
 ## Car park administration (FR-13)
 
 `python -m app.carparks` installs optional additive management metadata after a

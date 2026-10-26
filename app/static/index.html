@@ -47,7 +47,14 @@
 <div class="dialog-heading"><div><p class="eyebrow">PLAN YOUR NEXT VISIT</p><h2 id="plans-title">Saved parking plans</h2></div><button id="plans-close" type="button" aria-label="Close parking plans">×</button></div>
 <p>Save search inputs for another visit. Running a plan fetches current availability and prices; it does not reserve a space. Review older arrival times before searching.</p>
 <p id="plans-status" role="status" aria-live="polite"></p><div class="location-actions"><button id="plan-new" type="button">Add a plan</button><button id="plans-reload" type="button">Reload plans</button></div>
-<div class="locations-grid"><section aria-label="Your saved parking plans"><div id="plans-list" class="plans-list"></div></section><section aria-labelledby="plan-editor-title"><h3 id="plan-editor-title">Add a parking plan</h3>
+<div class="locations-grid"><section aria-label="Your saved parking plans">
+<label for="plans-filter">Filter plan names or destinations</label><input id="plans-filter" type="search" maxlength="150" placeholder="e.g. Office or market">
+<label for="plans-arrival-filter">Arrival status</label><select id="plans-arrival-filter"><option value="all">All plans</option><option value="ready">Ready to search</option><option value="review">Arrival needs review</option></select>
+<p class="fine">Arrivals in the past or more than seven days away need review before searching.</p>
+<label for="plans-sort">Sort plans</label><select id="plans-sort"><option value="name_asc">Name A–Z</option><option value="name_desc">Name Z–A</option><option value="arrival_asc">Arrival earliest first</option><option value="arrival_desc">Arrival latest first</option></select>
+<p id="plans-count" class="fine" aria-live="polite"></p><div id="plans-list" class="plans-list"></div>
+<div class="park-pagination"><button id="plans-previous" type="button">Previous</button><span id="plans-page" aria-live="polite"></span><button id="plans-next" type="button">Next</button></div>
+</section><section aria-labelledby="plan-editor-title"><h3 id="plan-editor-title">Add a parking plan</h3>
 <form id="plan-form" class="locations-form"><fieldset id="plan-fields">
 <label for="plan-name">Plan name</label><input id="plan-name" required maxlength="60" placeholder="e.g. Weekend market visit">
 <label for="plan-destination">Destination label</label><input id="plan-destination" required maxlength="150">

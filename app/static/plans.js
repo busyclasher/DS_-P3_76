@@ -1,10 +1,32 @@
 /* Saved search inputs; every run goes through the current parking-search API. */
 (() => {
   let owner=null,rows=[],editing=null,snapshot=null,busy=false,generation=0;
+  let page=0;
+  const PAGE_SIZE=10;
+  function filtered(){
+    const query=$('plans-filter').value.trim().toLowerCase(),status=$('plans-arrival-filter').value;
+    const sort=$('plans-sort').value;
+    return rows.filter(plan=>(plan.name+' '+plan.destination).toLowerCase().includes(query)&&
+      (status==='ready'?searchable(plan.arrival):status==='review'?!searchable(plan.arrival):true)).sort((a,b)=>{
+      const name=a.name.localeCompare(b.name,'en',{sensitivity:'base'})||a.id.localeCompare(b.id);
+      if(sort==='arrival_asc'||sort==='arrival_desc')return (sort==='arrival_desc'?-1:1)*(Date.parse(a.arrival)-Date.parse(b.arrival))||name;
+      return (sort==='name_desc'?-1:1)*name;
+    });
+  }
+  function copyName(original){
+    const names=new Set(rows.map(plan=>plan.name.toLowerCase()));
+    for(let number=1;;number++){
+      const suffix=number===1?' (copy)':` (copy ${number})`;
+      let base=original;while(base.length+suffix.length>60)base=Array.from(base).slice(0,-1).join('');
+      const name=base.trimEnd()+suffix;
+      if(!names.has(name.toLowerCase()))return name;
+    }
+  }
   const message=value=>{$('plans-status').textContent=value;};
   function controls(){
     $('plans-open').hidden=!owner;$('plans-open').disabled=busy;
     $('plan-save-current').hidden=!owner;$('plan-save-current').disabled=!snapshot||busy;
+    $('plans-previous').disabled=busy||page===0;$('plans-next').disabled=busy||(page+1)*PAGE_SIZE>=filtered().length;
     $('plan-fields').disabled=busy;$('plan-new').disabled=$('plans-reload').disabled=busy;
     document.querySelectorAll('[data-plan-action]').forEach(button=>{button.disabled=busy;});
   }
@@ -22,7 +44,10 @@
   }
   function searchable(arrival){const stamp=Date.parse(arrival);return Number.isFinite(stamp)&&stamp>=Date.now()&&stamp<=Date.now()+7*86400000;}
   function render(){
-    $('plans-list').innerHTML=rows.length?rows.map(plan=>`<article class="saved-location"><h3>${esc(plan.name)}</h3><p>${esc(plan.destination)}<br>${esc(historyTime(plan.arrival))} SGT · ${plan.duration} min · ${plan.radius} m<br>${esc(plan.preference)} · ${plan.history_days}-day history${searchable(plan.arrival)?'':' · Arrival needs review'}</p><div class="location-actions"><button type="button" data-plan-action="open" data-plan-id="${esc(plan.id)}">Review &amp; search</button><button type="button" data-plan-action="edit" data-plan-id="${esc(plan.id)}">Edit</button><button type="button" data-plan-action="delete" data-plan-id="${esc(plan.id)}">Delete</button></div></article>`).join(''):'<p>No parking plans yet. Save a displayed search or add a plan.</p>';
+    const visible=filtered();page=Math.min(page,Math.max(0,Math.ceil(visible.length/PAGE_SIZE)-1));
+    $('plans-count').textContent=`${visible.length} of ${rows.length} parking plan(s)`;
+    $('plans-page').textContent=visible.length?`Page ${page+1} of ${Math.ceil(visible.length/PAGE_SIZE)}`:'No matches';
+    $('plans-list').innerHTML=visible.length?visible.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map(plan=>`<article class="saved-location"><h3>${esc(plan.name)}</h3><p>${esc(plan.destination)}<br>${esc(historyTime(plan.arrival))} SGT · ${plan.duration} min · ${plan.radius} m<br>${esc(plan.preference)} · ${plan.history_days}-day history${searchable(plan.arrival)?'':' · Arrival needs review'}</p><div class="location-actions"><button type="button" data-plan-action="open" data-plan-id="${esc(plan.id)}">Review &amp; search</button><button type="button" data-plan-action="edit" data-plan-id="${esc(plan.id)}">Edit</button><button type="button" data-plan-action="duplicate" data-plan-id="${esc(plan.id)}">Duplicate as new plan</button><button type="button" data-plan-action="delete" data-plan-id="${esc(plan.id)}">Delete</button></div></article>`).join(''):rows.length?'<p>No plans match these filters. Change or clear the filters to see more plans.</p>':'<p>No parking plans yet. Save a displayed search or add a plan.</p>';
     controls();
   }
   async function reload(){
@@ -32,7 +57,9 @@
   }
   function accountChanged(user){
     const next=user?.id??null;
-    if(next!==owner){++generation;rows=[];busy=false;editing=null;snapshot=next&&latestDestination?latestParkingSearch:null;
+    if(next!==owner){++generation;rows=[];busy=false;editing=null;snapshot=next&&latestDestination?latestParkingSearch:null;page=0;
+      $('plans-filter').value='';$('plans-arrival-filter').value='all';$('plans-sort').value='name_asc';
+      $('plans-count').textContent='';$('plans-page').textContent='';
       $('plans-list').replaceChildren();editor();$('plans-dialog').close();message('');}
     owner=next;controls();
   }
@@ -54,6 +81,10 @@
     const select=$(id);if(!Array.from(select.options).some(option=>option.value===String(value))){const option=document.createElement('option');option.value=String(value);option.textContent=label;select.append(option);}select.value=String(value);
   }
   $('plans-open').addEventListener('click',()=>{if(owner&&!busy){editor();$('plans-dialog').showModal();reload();}});
+  $('plans-filter').addEventListener('input',()=>{page=0;render();});
+  for(const id of ['plans-arrival-filter','plans-sort'])$(id).addEventListener('change',()=>{page=0;render();});
+  $('plans-previous').addEventListener('click',()=>{if(!busy&&page>0){--page;render();}});
+  $('plans-next').addEventListener('click',()=>{if(!busy&&(page+1)*PAGE_SIZE<filtered().length){++page;render();}});
   $('plans-close').addEventListener('click',()=>$('plans-dialog').close());
   $('plans-reload').addEventListener('click',()=>{if(!busy){editor();reload();}});
   $('plan-new').addEventListener('click',()=>{if(!busy){editor();message('Add a destination, coordinates and parking preferences.');}});
@@ -77,6 +108,11 @@
     const plan=rows.find(item=>item.id===button.dataset.planId);if(!plan)return;
     if(button.dataset.planAction==='delete'){
       if(window.confirm(`Delete parking plan “${plan.name}”?`))write(async()=>{await accountRequest('/api/plans/'+encodeURIComponent(plan.id)+'?revision='+plan.revision,'DELETE');return null;});
+    }else if(button.dataset.planAction==='duplicate'){
+      const {id,revision,created_at,updated_at,...inputs}=plan;
+      editor({...inputs,name:copyName(plan.name)});
+      message('New plan draft created. Review its name and arrival time, then choose Save plan. The original has not changed.');
+      $('plan-name').focus();
     }else{editor(plan);message(searchable(plan.arrival)?'Review the plan, then run a fresh search. Save edits separately.':'This arrival is past or more than seven days away. Update it before searching.');$('plan-arrival').focus();}
   });
   $('destination').addEventListener('input',destinationChanged);
