@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin workspace — ParkSmart SG</title><link rel="stylesheet" href="/static/style.css"><script src="/static/admin.js" defer></script></head>
+<body class="tariff-page">
+<header><a class="brand" href="/">ParkSmart SG</a><span class="header-note">Admin workspace</span><a href="/">Parking search</a></header>
+<main>
+<section class="admin-intro"><p class="eyebrow">ADMINISTRATION</p><h1>Administrator workspace</h1><p>Manage car parks and tariffs, monitor collection and review change history.</p><p id="workspace-status" role="status" aria-live="polite">Checking administrator access…</p><p id="workspace-identity"></p></section>
+<section id="workspace-login" class="admin-panel" hidden aria-labelledby="workspace-login-title"><h2 id="workspace-login-title">Sign in</h2><p>Use an existing administrator account. New registrations receive standard user access.</p>
+<form id="workspace-login-form" class="admin-form"><fieldset id="workspace-login-fields">
+<label for="workspace-username">Username</label><input id="workspace-username" required minlength="3" maxlength="32" autocomplete="username">
+<label for="workspace-password">Password</label><input id="workspace-password" type="password" required maxlength="128" autocomplete="current-password">
+<button type="submit">Sign in to workspace</button></fieldset></form></section>
+<div class="admin-toolbar"><button id="workspace-refresh" type="button">Check access / refresh</button><button id="workspace-logout" type="button" hidden>Sign out</button><span id="workspace-checked"></span></div>
+<section id="workspace-private" hidden aria-label="Administrator features"><div id="workspace-modules" class="admin-grid"></div>
+<p class="fine">Availability shows whether required setup is present. Use Data monitoring to check database and collector health. Access is rechecked every 60 seconds while this page is visible, and when you return to it.</p></section>
+</main></body></html>

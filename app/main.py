@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, audit, carparks, locations, monitoring, plans, tariffs
+from . import accounts, admin, audit, carparks, locations, monitoring, plans, tariffs
 from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -31,7 +31,8 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 @app.exception_handler(Exception)
 async def unavailable(request, exc):
     log.error("Request failed", exc_info=exc)
-    return JSONResponse(status_code=503, content={"detail": "Data service is unavailable. Check database connections and try again."})
+    return JSONResponse(status_code=503, content={"detail": "Data service is unavailable. Check database connections and try again."},
+                        headers={"Cache-Control": "private, no-store"} if request.url.path.startswith("/api/admin/") else None)
 
 @app.exception_handler(UndefinedTable)
 async def missing_table(request, exc):
@@ -45,8 +46,18 @@ async def missing_table(request, exc):
         return JSONResponse(status_code=503, content={"detail": "Account tables require setup; run python -m app.accounts after a PostgreSQL backup"})
     return JSONResponse(status_code=503, content={"detail": "Data service is unavailable. Check database setup."})
 
+@app.middleware('http')
+async def private_admin_responses(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith('/api/admin/'):
+        response.headers['Cache-Control'] = 'private, no-store'
+    return response
+
 @app.get("/")
 def index(): return FileResponse(STATIC / "index.html")
+
+@app.get('/admin')
+def admin_page(): return FileResponse(STATIC / 'admin.html')
 
 @app.get("/admin/tariffs")
 def tariff_page(): return FileResponse(STATIC / "tariffs.html")
@@ -126,6 +137,11 @@ def require_admin(request, write=False):
     if write:
         require_csrf(request)
     return user
+
+@app.get('/api/admin/overview')
+def admin_overview(request: Request):
+    user = require_admin(request)
+    return admin.overview(account_store(request).connect, user)
 
 @app.get('/api/admin/events')
 def admin_events(request: Request, response: Response,

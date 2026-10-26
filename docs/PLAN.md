@@ -18,6 +18,10 @@ environment. FR-10 saved-location CRUD and parking-search reuse are implemented
 for signed-in live users, including known-destination coordinate lookup, saved-name
 filtering, sorting and ten-record pagination. Additive table setup and live
 verification remain pending.
+FR-12 has a central administrator workspace with direct sign-in/out, setup-aware
+module links, periodic/return-time access validation and private admin API cache
+controls. No role-grant or setup automation is introduced; live database/browser
+verification remains pending.
 FR-13 car-park CRUD is integrated with the administrator UI, including protected
 reference edits, active tariff selection, deactivation/reactivation and public
 search filtering. Additive metadata setup and live database/browser verification

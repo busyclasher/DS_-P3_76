@@ -34,3 +34,8 @@ header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-botto
 .location-lookup-results button { text-align: left; border: 1px solid var(--line); border-radius: 7px; padding: 10px; background: white; color: var(--green); }
 .location-lookup-results strong, .location-lookup-results span { display: block; overflow-wrap: anywhere; }
 .location-lookup-results span { font-size: 11px; margin-top: 4px; }
+
+.workspace-module { display: flex; flex-direction: column; align-items: flex-start; }
+.workspace-module p { line-height: 1.6; }
+.workspace-module a { margin-top: auto; padding-top: 12px; color: var(--green); font-weight: 700; }
+#workspace-login { max-width: 480px; }

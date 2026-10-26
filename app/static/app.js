@@ -109,10 +109,7 @@ function renderAccount() {
   window.accountDeletion?.accountChanged(accountUser);
   window.savedLocations?.accountChanged(accountUser);
   window.savedPlans?.accountChanged(accountUser);
-  $('tariff-admin-link').hidden = accountUser?.role !== 'admin';
-  $('carpark-admin-link').hidden = accountUser?.role !== 'admin';
-  $('monitoring-admin-link').hidden = accountUser?.role !== 'admin';
-  $('audit-admin-link').hidden = accountUser?.role !== 'admin';
+  $('admin-workspace-link').hidden = accountUser?.role !== 'admin';
   $('account-guest').hidden = !!accountUser;
   $('account-profile').hidden = !accountUser;
   $('account-open').textContent = accountUser ? accountUser.display_name : 'Sign in';

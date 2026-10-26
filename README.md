@@ -51,6 +51,46 @@ cascades, retained audit attribution, optional-table compatibility, transaction
 rollback after dependent failure and concurrent login/deletion. Real database
 and visual browser verification remain pending in this environment.
 
+## Administrator workspace (FR-12)
+
+Administrators can open `/admin` directly and sign in there, or use **Admin
+workspace** from parking search. One workspace links to car parks, tariffs,
+monitoring and change history; each management page links back. Registration
+still creates only standard users. The first administrator must still be
+provisioned by the database owner as documented under tariff management.
+
+The workspace confirms the current session and administrator role, displays the
+signed-in identity, and offers sign-out with the existing CSRF/session controls.
+It rechecks access every 60 seconds while visible, on returning to the tab and
+on restoration from the browser's page cache. Expired/revoked sessions, ordinary
+accounts and verification failures hide and clear private workspace content.
+Wrong-password and non-admin sign-ins do not grant access. Password fields clear
+on submission. Session controls serialize overlapping workspace requests.
+
+Feature cards distinguish missing setup from available read access. Car parks
+require the existing management metadata table to open; car-park and tariff edits
+also require administrator change-history setup. Monitoring remains available
+without those optional tables. These checks report table presence, not database
+health or schema integrity; open **Data monitoring** for operational diagnostics.
+The overview does not access MongoDB, so a MongoDB outage alone cannot block the
+workspace or its monitoring link.
+
+`GET /api/admin/overview` returns only the authenticated administrator's public
+identity and fixed module capabilities. Existing server-side authorization remains
+authoritative on every module request. All `/api/admin/` responses, including
+access-denied and service-error responses, use `Cache-Control: private, no-store`.
+The workspace introduces no migration and never installs tables or changes roles.
+
+On a preserved running stack, this PostgreSQL check uses only a unique temporary
+schema to exercise empty, partial and complete setup states:
+
+```sh
+docker compose cp scripts/verify_admin_workspace.py api:/tmp/verify_admin_workspace.py
+docker compose exec -e PYTHONPATH=/app api python /tmp/verify_admin_workspace.py
+```
+
+Live PostgreSQL and visual browser verification remain pending.
+
 ## Administrator change history (FR-16)
 
 Administrators can open **Change history** at `/admin/history` to review car-park
@@ -355,7 +395,8 @@ docker compose exec -e PYTHONPATH=/app api python /tmp/verify_plans.py
 
 ## Car park management (FR-13)
 
-Signed-in administrators can open **Manage car parks** at `/admin/carparks`, with
+Signed-in administrators can open **Car parks** from **Admin workspace**, or go
+to `/admin/carparks`, with
 links to tariff management and parking search. Search by ID/address, browse pages
 of 25 records, and include inactive entries when needed. The editor supports
 creating HDB car-park records, editing addresses, Singapore coordinates, type,
@@ -410,8 +451,8 @@ docker compose exec -e PYTHONPATH=/app api python /tmp/verify_carparks.py
 
 ## Tariff management (FR-14)
 
-In live mode, sign in with an existing administrator account and choose **Manage
-tariffs**, or open `/admin/tariffs`. Ordinary users cannot read or change management
+In live mode, sign in with an existing administrator account and choose **Tariffs**
+in **Admin workspace**, or open `/admin/tariffs`. Ordinary users cannot read or change management
 data. Every write requires a valid session, CSRF token and same-origin checks.
 
 - Create, list, view and edit car tariff schedules, including standard/central peak

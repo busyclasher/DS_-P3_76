@@ -153,6 +153,38 @@ preserved; no automatic rescheduling or search occurs. Expired copies still need
 arrival review before running. No storage model, endpoint or ownership rules
 change in this increment.
 
+## Administrator workspace (FR-12)
+
+`/admin` serves a static shell with direct sign-in/sign-out and feature navigation.
+`GET /api/admin/overview` requires the existing authenticated admin role and
+returns a whitelisted public identity plus fixed module capabilities. A single
+parameterized PostgreSQL table-presence query uses a five-second statement timeout.
+The endpoint never contacts MongoDB or queries personal saved data. Monitoring
+navigation therefore remains independent of optional management/audit setup and
+MongoDB availability; PostgreSQL authentication must still work.
+
+Car-park viewing requires reference and management tables; tariff viewing requires
+reference assignment/rate tables. Editing either module requires the audit table.
+History requires that table, and both history and monitoring are read-only. These
+capabilities report presence only, not data readiness, connection health or full
+schema validation. Existing endpoints continue to enforce authentication, CSRF,
+validation, revisions and transactional logging regardless of navigation state.
+No role or schema mutation is introduced.
+
+The parking page displays one admin-only workspace link. Workspace access is
+revalidated on manual refresh, every visible minute, visibility return and browser
+page-cache restoration. Expiry, demotion or verification errors clear its private
+content. Requests are serialized so sign-in/out and refresh cannot overlap within
+this page. Module links use a fixed local route map, and dynamic text is escaped.
+A middleware applies private/no-store caching to all admin API responses; the
+outer generic error handler also sets it for unexpected service failures.
+Existing admin module pages retain their own access checks and now link back to
+the workspace; workspace polling does not extend to those other pages.
+
+`scripts/verify_admin_workspace.py` verifies table-presence combinations using
+only its own temporary PostgreSQL schema. Live sign-in, cookie behavior and
+visual browser verification remain pending.
+
 ## Car park administration (FR-13)
 
 `python -m app.carparks` installs optional additive management metadata after a

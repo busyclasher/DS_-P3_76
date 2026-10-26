@@ -255,6 +255,25 @@ This increment changes the saved-plan UI only and reuses the authenticated plan
 CRUD endpoints. No new schema is needed. Live database and visual browser
 verification remain pending; no application records or schemas were changed.
 
+## Administrator workspace FR-12 — 26 October 2026
+
+The Python suite passes 275 tests and the frontend suite passes 45 tests. New
+checks cover empty/partial/complete module setup, audit-required editing, public
+identity whitelisting, parameterized/bounded capability checks, admin-only access,
+private/no-store success/denial/service-error responses and demo restrictions.
+Frontend workflows exercise direct sign-in, incorrect passwords, ordinary-role
+denial, setup-aware links, escaped content, fixed local routes, sign-out cleanup,
+session expiry/demotion, transient failures, hidden-page polling suppression,
+visibility/page-cache return and serialized requests. Existing CRUD and search
+workflows continue to pass. JavaScript syntax, Python compilation and
+`git diff --check` pass.
+
+`scripts/verify_admin_workspace.py` provides a PostgreSQL setup-capability smoke
+check isolated to its own temporary schema. It has not been executed against a
+database in this session. Live PostgreSQL and visual browser verification remain
+pending. No application schemas, roles or records were changed during this work.
+The workspace requires no new migration and cannot grant administrator access.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.
