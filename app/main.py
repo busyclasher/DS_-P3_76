@@ -214,6 +214,11 @@ def carpark_status(request: Request, ident: str, payload: carparks.StatusUpdate)
     user = require_admin(request, write=True)
     return carparks.set_active(account_store(request).connect, ident, payload, user)
 
+@app.patch('/api/admin/carparks/{ident}/import-protection')
+def carpark_import_protection(request: Request, ident: str, payload: carparks.ImportProtectionUpdate):
+    user = require_admin(request, write=True)
+    return carparks.set_import_protection(account_store(request).connect, ident, payload, user)
+
 @app.put('/api/admin/carparks/{ident}/tariff')
 def tariff_assignment(request: Request, ident: str, payload: tariffs.Assignment):
     actor = require_admin(request, write=True)

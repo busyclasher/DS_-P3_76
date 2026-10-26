@@ -54,6 +54,8 @@ def operations(monkeypatch):
         'park_edit':lambda c:carparks.update_carpark(lambda:c,'A',carparks.CarparkUpdate(**(BASE|{'address':'Changed'}),version='0'*64),ACTOR),
         'deactivate':lambda c:carparks.set_active(lambda:c,'A',carparks.StatusUpdate(active=False,version='0'*64),ACTOR),
         'reactivate':lambda c:carparks.set_active(lambda:c,'A',carparks.StatusUpdate(active=True,version='0'*64),ACTOR),
+        'protect':lambda c:carparks.set_import_protection(lambda:c,'A',carparks.ImportProtectionUpdate(protected=True,version='0'*64),ACTOR),
+        'unprotect':lambda c:carparks.set_import_protection(lambda:c,'A',carparks.ImportProtectionUpdate(protected=False,version='0'*64),ACTOR),
         'tariff_create':lambda c:tariffs.create_tariff(lambda:c,tariffs.TariffCreate(id='standard',label='New',cents_per_minute=3),ACTOR),
         'tariff_edit':lambda c:tariffs.update_tariff(lambda:c,'standard',tariffs.TariffUpdate(label='Changed',cents_per_minute=3,revision=1),ACTOR),
         'archive':lambda c:tariffs.archive_tariff(lambda:c,'other',tariffs.ArchiveUpdate(archived=True,revision=1),ACTOR),
@@ -62,10 +64,11 @@ def operations(monkeypatch):
     }
 
 
-@pytest.mark.parametrize('name',['park_create','park_edit','deactivate','reactivate','tariff_create','tariff_edit','archive','restore','assign_tariff'])
+@pytest.mark.parametrize('name',['park_create','park_edit','deactivate','reactivate','tariff_create','tariff_edit','archive','restore','assign_tariff','protect','unprotect'])
 @pytest.mark.parametrize('fail',[False,True])
 def test_all_admin_changes_record_events_in_same_transaction(operations,name,fail):
     conn=Transaction(fail)
+    if name=='unprotect':conn.park.update(reference_locked=True,active=False,tariff_id='custom')
     original=deepcopy((conn.park,conn.rules))
     if fail:
         with pytest.raises(RuntimeError,match='audit storage failed'):operations[name](conn)
@@ -75,11 +78,15 @@ def test_all_admin_changes_record_events_in_same_transaction(operations,name,fai
         assert len(conn.events)==1
         event=conn.events[0]
         assert event[:2]==('admin-id','operator')
-        assert event[4]=={'park_create':'create','park_edit':'edit','tariff_create':'create','tariff_edit':'edit'}.get(name,name)
+        assert event[4]=={'park_create':'create','park_edit':'edit','tariff_create':'create','tariff_edit':'edit','protect':'edit','unprotect':'edit'}.get(name,name)
         if name.endswith('create'):assert event[5] is None
         else:assert event[5].obj is not None
         if name=='assign_tariff':
             assert event[5].obj['tariff_id']=='standard' and event[6].obj['tariff_id']=='other'
+        if name in ('protect','unprotect'):
+            assert event[6].obj['reference_locked'] is (name=='protect')
+            assert event[5].obj['active']==event[6].obj['active']
+            assert event[5].obj['tariff_id']==event[6].obj['tariff_id']
         if name=='park_edit':
             assert event[5].obj['address']=='Original' and event[6].obj['address']=='Changed'
 
@@ -139,3 +146,9 @@ def test_api_permissions_filters_and_setup_failure(monkeypatch):
         monkeypatch.setattr(audit,'list_events',missing)
         response=client.get('/api/admin/events')
         assert response.status_code==503 and 'python -m app.audit' in response.json()['detail']
+
+
+def test_stale_protection_change_does_not_mutate_or_audit(operations):
+    conn=Transaction();conn.park['version']='1'*64
+    with pytest.raises(carparks.CarparkError) as error:operations['protect'](conn)
+    assert error.value.status==409 and conn.park['reference_locked'] is False and not conn.events

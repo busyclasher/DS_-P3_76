@@ -67,7 +67,8 @@ def client(monkeypatch):
 ENDPOINTS = [('GET', '/api/admin/carparks?full=true', None), ('GET', '/api/admin/carparks/A', None),
              ('POST', '/api/admin/carparks', BASE | {'id': 'A'}),
              ('PUT', '/api/admin/carparks/A', BASE | {'version': '0' * 64}),
-             ('PATCH', '/api/admin/carparks/A/status', {'active': False, 'version': '0' * 64})]
+             ('PATCH', '/api/admin/carparks/A/status', {'active': False, 'version': '0' * 64}),
+             ('PATCH', '/api/admin/carparks/A/import-protection', {'protected': False, 'version': '0' * 64})]
 
 
 @pytest.mark.parametrize('method,path,payload', ENDPOINTS)
@@ -135,3 +136,26 @@ def test_missing_management_setup_is_actionable():
     with pytest.raises(carparks.CarparkError) as error:
         carparks._ready(conn)
     assert error.value.status == 503 and 'python -m app.carparks' in error.value.detail
+
+
+@pytest.mark.parametrize('payload', [
+    {'protected':'false','version':'0'*64}, {'protected':1,'version':'0'*64},
+    {'protected':False,'version':'invalid'}, {'protected':True,'version':'0'*64,'active':True},
+])
+def test_import_protection_payload_is_strict(payload):
+    with pytest.raises(ValidationError):carparks.ImportProtectionUpdate.model_validate(payload)
+
+
+def test_import_protection_route_passes_validated_actor_and_conflicts(client,monkeypatch):
+    api,_=client
+    def operation(connect,ident,payload,actor):
+        assert ident=='A' and actor==ADMIN and isinstance(payload,carparks.ImportProtectionUpdate)
+        assert payload.protected is False and payload.version=='0'*64
+        return {'id':'A','reference_locked':False}
+    monkeypatch.setattr(carparks,'set_import_protection',operation)
+    response=api.patch('/api/admin/carparks/A/import-protection',json={'protected':False,'version':'0'*64},headers={'x-csrf-token':'csrf'})
+    assert response.status_code==200 and response.json()['reference_locked'] is False
+    assert response.headers['cache-control']=='private, no-store'
+    def conflict(*_):raise carparks.CarparkError(409,'Car park changed since it was loaded. Reload before saving.')
+    monkeypatch.setattr(carparks,'set_import_protection',conflict)
+    assert api.patch('/api/admin/carparks/A/import-protection',json={'protected':False,'version':'0'*64},headers={'x-csrf-token':'csrf'}).status_code==409

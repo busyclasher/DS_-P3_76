@@ -8,7 +8,7 @@
   <div id="park-workspace" hidden>
     <div class="admin-toolbar"><button id="park-new" type="button">Add car park</button><button id="park-reload" type="button">Reload records</button><label><input id="park-show-inactive" type="checkbox"> Include inactive</label></div>
     <div class="admin-grid">
-      <section class="admin-panel" aria-labelledby="park-list-title"><h2 id="park-list-title">Car parks</h2><label for="park-filter">Search by ID or address</label><input id="park-filter" type="search" placeholder="Car park ID or address"><p id="park-count" class="fine"></p><div id="park-list" class="tariff-list"></div><div class="park-pagination"><button id="park-previous" type="button">Previous</button><span id="park-page" aria-live="polite"></span><button id="park-next" type="button">Next</button></div></section>
+      <section class="admin-panel" aria-labelledby="park-list-title"><h2 id="park-list-title">Car parks</h2><label for="park-filter">Search by ID or address</label><input id="park-filter" type="search" placeholder="Car park ID or address"><label for="park-protection-filter">Reference updates</label><select id="park-protection-filter"><option value="all">All records</option><option value="protected">Protected administrator details</option><option value="imported">Follows reference imports</option></select><p id="park-count" class="fine"></p><div id="park-list" class="tariff-list"></div><div class="park-pagination"><button id="park-previous" type="button">Previous</button><span id="park-page" aria-live="polite"></span><button id="park-next" type="button">Next</button></div></section>
       <section class="admin-panel" aria-labelledby="park-editor-title"><h2 id="park-editor-title">Add car park</h2><p id="park-provenance" class="fine"></p>
         <form id="park-form" class="admin-form"><fieldset id="park-fields">
           <label for="park-id">Car park ID</label><input id="park-id" required maxlength="32" pattern="[A-Z0-9][A-Z0-9_-]{0,31}" placeholder="e.g. MANUAL-01"><p class="fine">Use an existing feed ID only when it identifies this exact car park. New records have unknown availability until readings exist. IDs cannot be changed after creation.</p>
@@ -21,6 +21,7 @@
           <p class="fine">Saving protects these details from future reference imports. Availability readings continue to come from the feed.</p>
           <button id="park-save" type="submit">Create car park</button>
         </fieldset></form>
+        <button id="park-discard" type="button" hidden>Discard unsaved field edits</button><button id="park-protection" type="button" hidden>Allow reference updates</button><p class="fine">Allowing updates lets the next matching reference import replace the address, coordinates, type and parking hours. It keeps the tariff assignment, active status and availability history. It does not run an import or immediately restore previous values.</p>
         <button id="park-toggle" type="button" hidden>Deactivate car park</button><p class="fine">Deactivation removes a car park from parking search and suggestions while retaining its record and history.</p>
       </section>
     </div>

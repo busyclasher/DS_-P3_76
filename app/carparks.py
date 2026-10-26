@@ -71,6 +71,12 @@ class StatusUpdate(BaseModel):
     version: str = Field(pattern=r'^[a-f0-9]{64}$')
 
 
+class ImportProtectionUpdate(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    protected: bool = Field(strict=True)
+    version: str = Field(pattern=r'^[a-f0-9]{64}$')
+
+
 def management_ready(conn):
     return conn.execute("SELECT to_regclass('carpark_management') IS NOT NULL").fetchone()[0]
 
@@ -183,6 +189,18 @@ def set_active(connect, ident, payload, actor):
         _metadata(conn, ident, payload.active, record['reference_locked'], actor)
         after = _load(conn, ident)
         audit.record(conn, actor, 'carpark', ident, 'reactivate' if payload.active else 'deactivate', record, after)
+        return after
+
+
+def set_import_protection(connect, ident, payload, actor):
+    with connect() as conn:
+        _ready(conn)
+        lock_changes(conn)
+        record = _load(conn, ident, lock=True)
+        _version(record, payload.version)
+        _metadata(conn, ident, record['active'], payload.protected, actor)
+        after = _load(conn, ident)
+        audit.record(conn, actor, 'carpark', ident, 'edit', record, after)
         return after
 
 

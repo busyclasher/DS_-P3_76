@@ -84,6 +84,24 @@ def verify(connect):
         results = list(pool.map(change, range(2)))
     assert sorted(results, key=str) == [409, 'saved'], results
 
+    # Release/reapply import protection while preserving assignments and active status.
+    current=carparks.get_carpark(connect,'A')
+    released=carparks.set_import_protection(connect,'A',carparks.ImportProtectionUpdate(protected=False,version=current['version']),actor)
+    assert not released['reference_locked'] and released['active']==current['active'] and released['tariff_id']=='custom'
+    assert released['address']==current['address']  # Releasing does not itself import anything.
+    rejects(409,lambda:carparks.set_import_protection(connect,'A',carparks.ImportProtectionUpdate(protected=True,version=current['version']),actor))
+    LiveStore.upsert_parks(store,[dict(imported,address='Updated after release')])
+    fresh=carparks.get_carpark(connect,'A')
+    assert fresh['address']=='Updated after release' and fresh['tariff_id']=='custom'
+    protected=carparks.set_import_protection(connect,'A',carparks.ImportProtectionUpdate(protected=True,version=fresh['version']),actor)
+    LiveStore.upsert_parks(store,[dict(imported,address='Must remain blocked')])
+    assert carparks.get_carpark(connect,'A')['address']==protected['address']
+    # Releasing protection on an inactive record must not reactivate it.
+    inactive=carparks.get_carpark(connect,'B')
+    changed=carparks.set_import_protection(connect,'B',carparks.ImportProtectionUpdate(protected=True,version=inactive['version']),actor)
+    changed=carparks.set_import_protection(connect,'B',carparks.ImportProtectionUpdate(protected=False,version=changed['version']),actor)
+    assert not changed['active']
+
 
 def main():
     url = os.environ['DATABASE_URL']

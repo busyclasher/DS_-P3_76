@@ -274,6 +274,26 @@ database in this session. Live PostgreSQL and visual browser verification remain
 pending. No application schemas, roles or records were changed during this work.
 The workspace requires no new migration and cannot grant administrator access.
 
+## Car-park import protection FR-13 — 26 October 2026
+
+The Python suite passes 287 tests and the frontend suite passes 50 tests. New
+checks cover strict protection payloads, authenticated administrator/CSRF/origin
+requirements, validated actor forwarding, conflict responses, stale-version
+rejection, before/after audit events and rollback after logging failure. Tests
+confirm active status and tariff assignment are retained. Frontend workflows
+cover protecting/releasing details, confirmation cancellation, conflicts, unsaved
+field guards, explicit discard, combined protection/inactive/name filters and
+legacy unavailable tariff assignments. Existing management CRUD, privacy and
+search checks continue to pass. JavaScript syntax, Python compilation and
+`git diff --check` pass.
+
+`scripts/verify_carparks.py` now checks actual protection release followed by a
+matching reference import, preserved assignment/active state, protection
+reapplication, blocked reimport and stale versions in its temporary PostgreSQL
+schema. The extended database check has not been executed in this session;
+live database and visual browser verification remain pending. No application
+records were changed. No additional schema migration is required.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

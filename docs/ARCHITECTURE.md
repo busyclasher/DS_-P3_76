@@ -218,6 +218,29 @@ including legacy operation, import protection, inactive filtering, cross-screen
 version conflicts, repeat setup and concurrent status changes. FR-16 now records
 these administrator changes transactionally in the separate event table.
 
+### Explicit reference-import protection
+
+`PATCH /api/admin/carparks/{id}/import-protection` accepts only a strict boolean
+`protected` and the current version hash. It uses the existing management/import
+advisory lock, locks the target car-park row, checks the version and updates only
+management protection/revision/actor/time metadata. Active status and the current
+tariff/reference fields are preserved. A complete before/after `edit` event shares
+the transaction, so logging failure rolls back the flag change. No new migration
+or audit action type is introduced.
+
+Releasing protection permits a future matching import to update reference details;
+it does not execute an import or recover a former reference snapshot. Subsequent
+manual detail edits protect the record again. The existing importer continues to
+preserve tariff assignments and inactive status. The car-park PostgreSQL smoke
+check now exercises release, a matching import, protection reapplication, blocked
+reimport, stale-version rejection and inactive-record preservation.
+
+The UI combines protection filtering with existing search/inactive controls.
+Protection and active-status actions refuse to overwrite unsaved editor fields.
+Dirty state compares against the displayed editor baseline, allowing metadata
+changes even when a legacy archived tariff cannot be selected. Explicit discard
+restores the loaded record; reloading is still required to fetch newer versions.
+
 ## Tariff administration (FR-14)
 
 Administrator-only APIs and `/admin/tariffs` manage car schedules in the existing

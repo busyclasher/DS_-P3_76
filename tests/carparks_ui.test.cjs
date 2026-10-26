@@ -24,13 +24,14 @@ function environment(role='admin'){
       else if(options.method==='POST'){
         data={...body,active:true,reference_locked:true,revision:1,version:'1'.repeat(64)};records.push(data);
       }else{
-        const record=records.find(r=>url==='/api/admin/carparks/'+r.id||url==='/api/admin/carparks/'+r.id+'/status');
+        const record=records.find(r=>url==='/api/admin/carparks/'+r.id||url==='/api/admin/carparks/'+r.id+'/status'||url==='/api/admin/carparks/'+r.id+'/import-protection');
         assert.ok(record,'Expected an existing car park');
         if(options.method==='GET')data=record;
         else if(conflict){status=409;data={detail:'Car park changed since it was loaded. Reload before saving.'};}
         else{
           assert.equal(body.version,record.version);
           if(options.method==='PUT')Object.assign(record,body,{reference_locked:true});
+          else if(url.endsWith('/import-protection'))record.reference_locked=body.protected;
           else record.active=body.active;
           record.revision++;record.version=String(record.revision).repeat(64);data=record;
         }
@@ -90,4 +91,55 @@ test('ordinary users cannot load management data',async()=>{
   const env=environment('user');await env.settled();
   assert.equal(env.elements['park-workspace'].hidden,true);
   assert.equal(env.requests.length,1);assert.equal(env.elements['park-status'].textContent,'Administrator access required.');
+});
+
+
+test('admin can protect details and resume reference updates without changing other fields',async()=>{
+  const env=environment(),e=env.elements;await env.settled();await env.fire('park-list','click',{parkId:'P0'});
+  const original={...env.records[0]};assert.equal(e['park-protection'].textContent,'Protect reference details');
+  await env.fire('park-protection','click');assert.equal(env.records[0].reference_locked,true);
+  const call=env.requests.find(r=>r.url.endsWith('/import-protection'));
+  assert.equal(call.method,'PATCH');assert.equal(JSON.parse(call.body).version,original.version);
+  assert.equal(call.headers['X-CSRF-Token'],'csrf');assert.equal(e['park-protection'].textContent,'Allow reference updates');
+  await env.fire('park-protection','click');assert.equal(env.records[0].reference_locked,false);
+  for(const key of ['active','tariff_id','address','lat','lon','type','night_parking','short_term'])assert.equal(env.records[0][key],original[key]);
+  assert.match(e['park-status'].textContent,/only when a matching reference import runs/);
+});
+
+test('unsaved fields block protection and activation changes until explicitly discarded',async()=>{
+  const env=environment(),e=env.elements;await env.settled();await env.fire('park-list','click',{parkId:'P0'});
+  e['park-address'].value='Unsaved address';
+  await env.fire('park-protection','click');await env.fire('park-toggle','click');
+  assert.ok(!env.requests.some(call=>call.method==='PATCH'));assert.equal(e['park-address'].value,'Unsaved address');
+  assert.match(e['park-status'].textContent,/discard/);
+  await env.fire('park-discard','click');assert.equal(e['park-address'].value,'Imported park 0');
+  await env.fire('park-protection','click');assert.equal(env.records[0].reference_locked,true);
+});
+
+test('cancelled or conflicted protection changes leave the record intact',async()=>{
+  const cancelled=environment();await cancelled.settled();await cancelled.fire('park-list','click',{parkId:'P0'});
+  cancelled.cancel();await cancelled.fire('park-protection','click');assert.equal(cancelled.records[0].reference_locked,false);
+  assert.ok(!cancelled.requests.some(call=>call.method==='PATCH'));
+  const env=environment(),e=env.elements;await env.settled();await env.fire('park-list','click',{parkId:'P0'});
+  env.failEdits();await env.fire('park-protection','click');
+  assert.equal(env.records[0].reference_locked,false);assert.equal(e['park-address'].value,'Imported park 0');
+  assert.equal(e['park-protection'].disabled,false);assert.match(e['park-status'].textContent,/Reload before saving/);
+});
+
+test('protection filters combine with active status and search and reset pagination',async()=>{
+  const env=environment(),e=env.elements;await env.settled();await env.fire('park-next','click');
+  await env.fire('park-list','click',{parkId:'P0'});await env.fire('park-protection','click');
+  e['park-protection-filter'].value='protected';await env.fire('park-protection-filter','change');
+  assert.equal(e['park-count'].textContent,'1 matching car park(s)');assert.equal(e['park-page'].textContent,'Page 1 of 1');
+  e['park-filter'].value='P31';await env.fire('park-filter','input');assert.match(e['park-list'].innerHTML,/No car parks match/);
+  e['park-protection-filter'].value='imported';e['park-show-inactive'].checked=true;await env.fire('park-protection-filter','change');
+  assert.equal(e['park-count'].textContent,'1 matching car park(s)');assert.match(e['park-list'].innerHTML,/Inactive/);
+});
+
+
+test('metadata-only protection change preserves a legacy unavailable tariff assignment',async()=>{
+  const env=environment(),e=env.elements;await env.settled();env.records[0].tariff_id='old';
+  await env.fire('park-list','click',{parkId:'P0'});assert.equal(e['park-tariff'].value,'');
+  await env.fire('park-protection','click');assert.equal(env.records[0].reference_locked,true);
+  assert.equal(env.records[0].tariff_id,'old');assert.equal(env.records[0].active,true);
 });

@@ -24,7 +24,9 @@ controls. No role-grant or setup automation is introduced; live database/browser
 verification remains pending.
 FR-13 car-park CRUD is integrated with the administrator UI, including protected
 reference edits, active tariff selection, deactivation/reactivation and public
-search filtering. Additive metadata setup and live database/browser verification
+search filtering. Import protection can be explicitly enabled/released with
+version checks and transactional audit events; protection filters and unsaved-edit
+guards support the workflow. Additive metadata setup and live database/browser verification
 remain pending. FR-11 saved-plan CRUD and review/re-run integration are implemented,
 including name/destination and arrival-status filters, name/arrival sorting,
 pagination and explicit duplicate-as-new drafts,

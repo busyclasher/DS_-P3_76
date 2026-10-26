@@ -413,6 +413,24 @@ while keeping it inactive. Custom tariff assignments remain preserved. Stale
 edits/status changes return 409; version checks also detect changes from reference
 imports and the separate tariff-assignment screen.
 
+Administrators can explicitly **Protect reference details** or **Allow reference
+updates** on an existing car park. Allowing updates releases the protection flag;
+it does not fetch data or restore old values immediately. The next matching
+reference import may replace the address, coordinates, type and parking hours.
+Tariff assignment, active status and history remain intact, including for inactive
+records. A manually created ID with no matching imported record will not change.
+Saving a detail edit always enables protection again.
+
+Use the **Reference updates** filter to find protected or import-following records
+alongside the existing address/ID search and inactive toggle. Protection changes
+require confirmation and the loaded version, and are recorded as `edit` events
+with before/after protection values in change history. Stale versions return 409;
+a failed audit write rolls back the protection change. Unsaved field edits block
+both protection and active-status actions. Save those fields first, or explicitly
+choose **Discard unsaved field edits**; use **Reload records** for the latest
+server version. This improvement uses the existing metadata and audit tables and
+needs no additional migration.
+
 The feature uses an additive `carpark_management` table. Existing searches and
 imports continue to work before setup. On a preserved stack rebuilt with this
 code, pause the collector, back up PostgreSQL and install the metadata table:
@@ -435,6 +453,7 @@ until the live flow is verified. The setup can be rerun without replacing record
 | POST | `/api/admin/carparks` | Create an active HDB car park |
 | GET / PUT | `/api/admin/carparks/{id}` | View / update details with the loaded version |
 | PATCH | `/api/admin/carparks/{id}/status` | Deactivate/reactivate with the loaded version |
+| PATCH | `/api/admin/carparks/{id}/import-protection` | Set `protected` true/false with the loaded `version` |
 
 All endpoints require administrator access; writes also require CSRF/origin checks.
 The existing compact `GET /api/admin/carparks` and tariff-assignment endpoint remain
