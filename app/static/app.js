@@ -191,10 +191,22 @@ $('account-logout').addEventListener('click', async () => {
 });
 async function suggestions() {
   const id = ++suggestId;
+  const query = $('destination').value;
+  $('places').replaceChildren();
+  $('destination-status').textContent='Looking up known destinations…';
   try {
-    const items = await request('/api/destinations?q='+encodeURIComponent($('destination').value));
-    if (id === suggestId) $('places').innerHTML = items.map(d=>`<option value="${esc(d.name)}"></option>`).join('');
-  } catch (_) { /* Search displays actionable service errors. */ }
+    const items = await request('/api/destinations?q='+encodeURIComponent(query));
+    if (id !== suggestId) return;
+    if (query !== $('destination').value) { $('destination-status').textContent=''; return; }
+    $('places').innerHTML = items.map(d=>`<option value="${esc(d.value??d.name)}" label="${esc(d.label??d.name)}"></option>`).join('');
+    $('destination-status').textContent=items.length?'Choose a place or car park ID from suggestions.':'No known match. Try another address, a car park ID or Singapore coordinates.';
+  } catch (_) {
+    if (id === suggestId && query !== $('destination').value) $('destination-status').textContent='';
+    if (id === suggestId && query === $('destination').value) {
+      $('places').replaceChildren();
+      $('destination-status').textContent='Suggestions unavailable. Enter a known car park ID or Singapore coordinates, or retry.';
+    }
+  }
 }
 $('destination').addEventListener('input', suggestions);
 async function search(event) {
@@ -222,7 +234,7 @@ async function search(event) {
       duration:data.duration,radius:Number(params.get('radius')),preference:params.get('preference'),history_days:data.history_days};
     window.savedPlans?.searchCompleted(latestParkingSearch);
     window.savedLocations?.searchCompleted(data.destination);
-    $('results-title').textContent = `Parking near ${data.destination.name}`;
+    $('results-title').textContent = `Parking near ${data.destination.label??data.destination.name}`;
     $('results-subtitle').textContent = `${data.results.length} options · ${data.duration/60} hour${data.duration===60?'':'s'} · ${data.history_days}-day history window · Straight-line distance`;
     $('status').textContent = data.results.length ? '' : 'No eligible car parks in this area at this time. Try a larger radius or another destination.';
     currentReadings = new Map(data.results.map(p => [p.id, p.availability]));

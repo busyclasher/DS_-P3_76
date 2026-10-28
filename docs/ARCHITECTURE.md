@@ -324,6 +324,57 @@ text. Automatic current-reading refreshes leave the displayed forecast evidence
 at its original search time; another search recalculates it. No statistical
 confidence interval or accuracy score is inferred from the sample count.
 
+## Destination identity and suggestions
+
+Public destination lookup uses presets and the existing store's active car park
+reference list. Suggested car parks retain their address/coordinates and include
+an exact ID `value`, address-plus-ID `label`, `kind` and `carpark_id`. Presets use
+their name for value/label. Partial IDs and addresses match case-insensitively;
+sorting prioritizes exact values, exact names, prefixes and substrings before a
+stable name/value tie-break and the 15-result limit. Empty queries read no store.
+
+Search resolves explicit coordinates first, then coordinate text, an exact car
+park ID, preset name or unique exact address. Multiple exact address matches
+raise HTTP 409 before any history/availability read. Exact IDs cannot be shadowed
+by another car park's address. Known-carpark search responses retain `name`,
+`lat` and `lon` with the additive suggestion metadata; the browser uses `label`
+for the result heading while saved names continue to use the address.
+
+The native datalist submits each car park's ID and displays its descriptive
+label. Saved-location lookup displays that label but copies the selected
+coordinates and address alias. Dynamic attributes/text are escaped. A new
+suggestion request clears previous options, checks request generation and current
+input before applying results, and announces empty/error states. Programmatic
+input changes invalidate old results too. No external geocoding, new database
+access pattern, schema or coordinate persistence behavior is introduced.
+
+## Offline forecast evaluation
+
+`app/backtest.py` provides rolling-origin evaluation through interchangeable raw
+reading sources. `scripts/backtest_forecast.py` reads MongoDB without constructing
+or initializing `LiveStore`, or loads a bounded JSONL export. It needs no
+PostgreSQL connection, schema, indexes, stored summaries or upstream requests.
+
+Training uses the existing raw weekday/hour aggregation with live hour-start
+window selection and a strict sensor-timestamp cutoff before each issue time.
+Reconstructing the current issue hour avoids leakage from completed stored
+summaries. Capacity is also selected strictly before issue time. Predictions use
+the existing `prediction_from_summary` calculation, including minimum sample
+support, stale historical capacity and recent-reading fallback behavior.
+
+Truth is the first valid reading at or after target arrival within a bounded
+tolerance. Coverage retains cases without forecasts or truth; error accumulators
+use scored cases only. Lot and capacity-fraction MAE/RMSE/bias are reported
+separately, with window/horizon/carpark/method breakdowns. The baseline and fresh
+persistence comparator are also measured on the same paired subset. Each case
+has equal weight, so pooled results can reflect unequal carpark coverage.
+
+No historical ingestion-arrival timestamps exist, and no cross-query database
+snapshot is taken. Results describe retrospective sensor-time replay rather than
+exact historical service knowledge. Dataset provenance, representativeness and
+missingness require review. No real-data accuracy claim or calibrated confidence
+interval is introduced. See `BACKTESTING.md` for commands, limits and report fields.
+
 ## Ranking evidence
 
 `domain.rank` retains the existing score formula and sort order, attaching a

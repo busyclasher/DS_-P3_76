@@ -127,7 +127,7 @@
       const data=await request('/api/destinations?q='+encodeURIComponent(query));
       if(id!==lookupGeneration||user!==owner)return;
       matches=data.slice(0,15);
-      $('location-lookup-results').innerHTML=matches.map((target,index)=>`<button type="button" data-location-choice="${index}"><strong>${esc(target.name)}</strong><span>${esc(target.lat)}, ${esc(target.lon)}</span></button>`).join('');
+      $('location-lookup-results').innerHTML=matches.map((target,index)=>`<button type="button" data-location-choice="${index}"><strong>${esc(target.label??target.name)}</strong><span>${esc(target.lat)}, ${esc(target.lon)}</span></button>`).join('');
       $('location-lookup-status').textContent=matches.length?'Choose a match to fill coordinates. Nothing is saved until you select Save location.':'No known destination matched. Try a car park ID, another address or enter coordinates manually.';
     }catch(error){if(id===lookupGeneration&&user===owner)$('location-lookup-status').textContent=error.message;}
     finally{if(id===lookupGeneration&&user===owner){looking=false;controls();}}
@@ -137,7 +137,7 @@
     const target=matches[Number(button.dataset.locationChoice)];if(!target)return;
     $('location-lat').value=target.lat;$('location-lon').value=target.lon;
     if(!$('location-name').value.trim())$('location-name').value=target.name.slice(0,60);
-    const label=target.name;clearLookup(false);$('location-lookup-status').textContent=`Coordinates filled from ${label}. Review the name and coordinates, then save.`;controls();
+    const label=target.label??target.name;clearLookup(false);$('location-lookup-status').textContent=`Coordinates filled from ${label}. Review the name and coordinates, then save.`;controls();
   });
   $('locations-reload').addEventListener('click',()=>{if(!busy) {editor();reload();}});
   $('location-new').addEventListener('click',()=>{if(!busy) {editor();message('Add a name and Singapore coordinates.');}});

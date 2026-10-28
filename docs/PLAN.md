@@ -11,6 +11,19 @@
 Car lots only. Search known destination presets, imported addresses/carpark IDs or explicit Singapore coordinates. Distances are straight-line, not walking routes. Forecasts use observed weekday/hour availability fractions, with fresh latest-reading fallback. Configured tariff schedules support central peak windows, overnight caps and Sunday daytime exemptions. Public-holiday calendars and carpark-specific verified tariffs must be configured before relying on live cost estimates.
 
 ## Later work
+Destination search now distinguishes shared-address car parks using ID-valued,
+address-plus-ID suggestions. Exact IDs take precedence over address matches;
+ambiguous typed addresses require a specific ID. Partial-ID lookup, deterministic
+suggestion ordering, stale-response protection and actionable lookup states are
+implemented. Saved-coordinate reuse remains intact. External geocoding remains
+deferred, and real database/visual browser checks remain pending.
+
+Forecast backtesting has a read-only rolling-origin evaluator for preserved
+MongoDB history and bounded JSONL exports. It clips raw training before issue
+time, reports coverage and grouped errors, and compares fresh-reading persistence
+on paired cases. Real-dataset execution remains pending; sensor timestamps cannot
+reconstruct historical ingestion arrival times. See `BACKTESTING.md` for usage.
+
 Ranking explanations are implemented with per-factor weights/contributions,
 relative cost/distance scales, missing-availability context and deterministic
 tie-breaks. Existing scores and ordering are preserved. This increment needs no
@@ -49,4 +62,4 @@ car-park/tariff snapshots, admin-only filters/pagination and append-only databas
 guards; additive audit-table setup and live verification remain pending. Full
 ingestion job history and job controls remain proposed scope.
 
-Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; forecast backtesting and optional TinyTimeMixer. FR-09 account CRUD includes registration, sign-in, profile viewing/editing, sign-out and password-confirmed self-service deletion, with session revocation and cascading saved-data removal. Database rollout and live verification remain pending. No neural model dependency in this baseline.
+Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; real-dataset forecast backtesting and optional TinyTimeMixer. FR-09 account CRUD includes registration, sign-in, profile viewing/editing, sign-out and password-confirmed self-service deletion, with session revocation and cascading saved-data removal. Database rollout and live verification remain pending. No neural model dependency in this baseline.

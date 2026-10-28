@@ -173,6 +173,18 @@ test('destination lookup requires selection, escapes names and preserves a custo
   assert.equal(env.calls.find(call=>call.method==='POST').body.lat,1.31);
 });
 
+test('lookup labels distinguish car parks while the saved alias retains the address',async()=>{
+  const env=environment(),e=env.elements;
+  env.lookup([{name:'Shared address',label:'Shared address (<A1>)',lat:1.3,lon:103.8},
+              {name:'Shared address',label:'Shared address (A2)',lat:1.31,lon:103.81}]);
+  e['location-lookup-query'].value='Shared';await env.fire('location-lookup-form','submit');
+  assert.match(e['location-lookup-results'].innerHTML,/&lt;A1&gt;/);
+  assert.match(e['location-lookup-results'].innerHTML,/Shared address \(A2\)/);
+  await env.fire('location-lookup-results','click',{locationChoice:'1'});
+  assert.equal(e['location-name'].value,'Shared address');assert.equal(e['location-lat'].value,1.31);
+  assert.match(e['location-lookup-status'].textContent,/Shared address \(A2\)/);
+});
+
 test('lookup fills an empty alias and failed or empty lookup preserves existing coordinates',async()=>{
   const env=environment(),e=env.elements;
   env.lookup([{name:'A'.repeat(80),lat:1.3,lon:103.8}]);e['location-lookup-query'].value='A1';

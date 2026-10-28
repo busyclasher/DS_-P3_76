@@ -342,6 +342,65 @@ to two decimals. Real database and visual browser checks were not performed.
 No schema migration, application record changes or additional database reads are
 introduced. README, architecture and plan notes describe the API and user flow.
 
+## Offline forecast backtesting — 28 October 2026
+
+The Python regression suite passes 363 tests and the isolated frontend suite
+passes 56 tests. Thirty new focused backtesting cases cover known MAE/RMSE/bias,
+paired comparator populations, observed zero versus missing truth, stale capacity,
+ten-minute fallback boundaries, equal date weighting, changing capacity,
+Singapore/UTC equivalence, half-open issue grids, all history windows, joint
+window/horizon groups, first partial-hour exclusion, and later origins using
+previously held-out observations. An adversarial test changes current/future
+readings while proving earlier predictions remain unchanged.
+
+Input tests cover invalid/nonfinite counts, malformed dates/JSON, duplicate
+records, input limits and pre-read configuration/work caps. MongoDB query-shape
+tests check raw reads, strict issue-time cutoffs, forward truth selection,
+numeric validity, timeouts and absence of output/merge stages. These mocked
+checks do not verify actual MongoDB execution. A database-failure test verifies
+client cleanup and no partial report or connection-detail disclosure.
+
+An external CLI process ran against a four-reading synthetic JSONL fixture with
+one scored historical case. It produced the expected lot MAE/RMSE of 10, bias of
+−10, and paired persistence MAE of 50 (improvement of 40 lots). These numbers
+validate the evaluator only; they are not real-data forecast accuracy. Empty
+exports produce null errors and exit status 2. Python compilation, CLI help and
+`git diff --check` pass. The existing two dependency warnings remain.
+
+Docker inspection confirmed the daemon is stopped, and no local history export
+was available. No real-data report, real MongoDB pipeline execution or measured
+nationwide accuracy is claimed. No services were started, schema/indexes changed,
+summaries rebuilt or application records modified. The online API/UI are unchanged.
+README, architecture, plan and `BACKTESTING.md` document usage and limitations,
+including missing historical ingestion times and concurrent-read repeatability.
+
+## Destination identity and lookup — 28 October 2026
+
+The Python regression suite passes 371 tests and the isolated frontend suite
+passes 61 tests. Eight new Python tests cover shared addresses with distinct
+coordinates, exact-ID/address collisions, exact matches surviving the 15-result
+limit, partial-ID lookup, stable ordering across store order, preset-only empty
+queries without store access, ambiguity rejection before history reads, chosen-ID
+search coordinates/metadata, preserved presets/unique addresses/saved coordinates,
+empty matches and query-length validation. API checks use the synthetic demo
+store; actual PostgreSQL reference access is not verified here.
+
+Four new isolated frontend tests cover escaped option values/labels, legacy
+suggestion objects, clearing old options, out-of-order successes/failures,
+programmatic input changes, empty/error guidance and selected-ID result headings
+with preserved saved names. One additional saved-location workflow verifies
+ID-labeled shared-address choices, copied coordinates and address-based aliases.
+The existing saved-plan, privacy, search and administrator suites remain green.
+JavaScript syntax, Python compilation and `git diff --check` pass. The two
+existing dependency deprecation warnings remain.
+
+No visual browser/native-datalist or live database verification was performed.
+No external geocoder, migration or application record changes are introduced.
+Ambiguous exact-address searches intentionally return HTTP 409 rather than
+selecting a car park implicitly; callers can resubmit a specific ID or explicit
+coordinates. README, architecture and plan notes document this behavior and the
+additive public destination metadata. Existing backtesting work is preserved.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

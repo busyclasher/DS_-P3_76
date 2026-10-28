@@ -215,6 +215,35 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 - Optional live-mode PostgreSQL accounts: registration, sign-in, profile name update and sign-out. Hashed passwords and session tokens, account lockout, same-site cookies and CSRF checks protect the local flow. Registration grants only the `user` role. Account tables require the explicit setup above.
 - FastAPI validation and interactive API documentation at `/docs`.
 
+## Destination search
+
+Destination suggestions show each matching car park's address and ID. Selecting
+a car park inserts its exact ID, so car parks sharing an address remain distinct.
+Search also accepts known preset names, unique exact addresses and Singapore
+`latitude, longitude` coordinates. Partial addresses and partial car park IDs
+find suggestions; choose a suggestion before searching. This lookup covers the
+application's active reference data and presets, without external geocoding.
+
+An exact car park ID takes precedence over another car park's matching address.
+If a typed exact address belongs to several car parks, search asks you to select
+a specific ID instead of silently choosing one. Explicit saved coordinates
+continue to select their original destination. Search-result headings identify
+the chosen car park by address and ID. Saved-location lookup uses the same labels
+and retains the address as its default alias.
+
+Suggestions clear when a new lookup begins and show empty/error guidance when
+lookup fails. Late responses cannot replace suggestions for a newer input.
+Manual ID/coordinate search remains available during suggestion failures.
+
+`GET /api/destinations?q=...` retains `name`, `lat` and `lon`, adding `value`,
+`label` and `kind` (`preset` or `carpark`), plus `carpark_id` for car parks.
+Results are limited to 15, ordered by exact submitted value, exact name, prefix,
+then substring matches, with stable name/value ordering within each group.
+An empty query returns presets without reading car parks.
+`GET /api/search` returns 409 for an ambiguous exact address, with actionable
+text; exact IDs, presets and explicit coordinates retain their existing flow.
+No schema setup or migration is required.
+
 ## Current availability (FR-03)
 
 Search results show available car lots and total capacity, with Available, Full,
@@ -247,6 +276,23 @@ separately; run a new search to recalculate the arrival estimate.
 `GET /api/search` includes this context in each result's `prediction.evidence`,
 using the same captured search time and history interval as the forecast. This
 adds no per-result database queries or schema changes.
+
+## Forecast backtesting
+
+The read-only `python -m scripts.backtest_forecast` tool evaluates historical
+weekday/hour forecasts at rolling issue times, with default horizons of 30, 60
+and 120 minutes. Reports include coverage, lot/fraction MAE, RMSE and signed bias,
+plus fresh-reading persistence on matched cases. Results break down by window,
+horizon, window/horizon, car park and forecast method.
+
+Use preserved MongoDB history or a small raw JSONL export. Raw training is clipped
+before issue time to prevent future readings in completed hourly summaries from
+leaking into predictions. Missing truth remains unscored. Sensor timestamps
+cannot establish historical ingestion arrival times. No real-data accuracy result
+has been produced here; synthetic tests verify the evaluator's behavior.
+
+See [the backtesting guide](docs/BACKTESTING.md) for commands, input format,
+metrics and limits. No migration or change to online forecasts is required.
 
 ## Ranking explanations
 

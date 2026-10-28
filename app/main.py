@@ -359,11 +359,23 @@ def logout(request: Request, response: Response):
 
 @app.get("/api/destinations")
 def destinations(request: Request, q: str = Query("", max_length=150)):
-    query = q.strip().lower()
-    values = [d for d in DESTINATIONS if query in d["name"].lower()]
+    query = q.strip().casefold()
+    values = [dict(d, value=d["name"], label=d["name"], kind="preset")
+              for d in DESTINATIONS if query in d["name"].casefold()]
     if query:
-        values += [{"name": p["address"], "lat": p["lat"], "lon": p["lon"]} for p in request.app.state.store.carparks() if query in p["address"].lower() or query == p["id"].lower()]
-    return values[:15]
+        values += [park_destination(p) for p in request.app.state.store.carparks()
+                   if query in p["address"].casefold() or query in p["id"].casefold()]
+    def priority(value):
+        name, identifier = value["name"].casefold(), value["value"].casefold()
+        relevance = (0 if identifier == query else 1 if name == query else
+                     2 if identifier.startswith(query) or name.startswith(query) else 3)
+        return relevance, name, identifier
+    return sorted(values, key=priority)[:15]
+
+def park_destination(park):
+    return {"name": park["address"], "lat": park["lat"], "lon": park["lon"],
+            "value": park["id"], "label": f'{park["address"]} ({park["id"]})',
+            "kind": "carpark", "carpark_id": park["id"]}
 
 @app.get("/api/availability")
 def availability(request: Request, ids: str = Query(..., min_length=1, max_length=10000)):
@@ -384,16 +396,22 @@ def resolve_destination(parks, destination, lat, lon):
     if lat is not None and lon is not None:
         return {"name": destination or "Selected coordinates", "lat": lat, "lon": lon}
     if lat is not None or lon is not None: raise HTTPException(422, "Both latitude and longitude are required")
-    query = destination.strip().lower()
+    query = destination.strip().casefold()
     if not query: raise HTTPException(422, "Enter a destination")
     try:
         a, b = [float(x.strip()) for x in query.split(",")]
         if not (1.15 <= a <= 1.5 and 103.55 <= b <= 104.15): raise HTTPException(422, "Use coordinates within Singapore")
         return {"name": destination, "lat": a, "lon": b}
     except ValueError: pass
-    matches = [d for d in DESTINATIONS if d["name"].lower() == query]
+    # An explicit ID wins over another car park's address with the same text.
+    identifiers = [p for p in parks if p["id"].casefold() == query]
+    if identifiers:
+        return park_destination(identifiers[0])
+    matches = [d for d in DESTINATIONS if d["name"].casefold() == query]
     if not matches:
-        matches = [{"name": p["address"], "lat": p["lat"], "lon": p["lon"]} for p in parks if query == p["id"].lower() or query == p["address"].lower()]
+        matches = [park_destination(p) for p in parks if query == p["address"].casefold()]
+    if len(matches) > 1:
+        raise HTTPException(409, "Multiple car parks share this address. Choose a specific car park ID from suggestions.")
     if not matches: raise HTTPException(404, "Destination not found. Choose a suggestion or enter latitude, longitude.")
     return matches[0]
 
