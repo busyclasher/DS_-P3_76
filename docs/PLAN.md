@@ -11,6 +11,11 @@
 Car lots only. Search known destination presets, imported addresses/carpark IDs or explicit Singapore coordinates. Distances are straight-line, not walking routes. Forecasts use observed weekday/hour availability fractions, with fresh latest-reading fallback. Configured tariff schedules support central peak windows, overnight caps and Sunday daytime exemptions. Public-holiday calendars and carpark-specific verified tariffs must be configured before relying on live cost estimates.
 
 ## Later work
+FR-14 tariff draft protection is implemented with dirty-state feedback, explicit
+discard, confirmation before replacement, archive/assignment guards and late
+detail-response invalidation. Failed saves retain drafts. No API or schema change
+is needed; visual browser and native leave-warning verification remain pending.
+
 FR-15 administrative job history is implemented for CLI backfills, local or
 downloaded reference imports, and standalone summary rebuilds. Separate MongoDB
 metadata and a latest-25 monitoring table show stages, recorded counts and

@@ -628,6 +628,21 @@ data. Every write requires a valid session, CSRF token and same-origin checks.
 - Revision checks return 409 for outdated edits/archive operations; assignments
   require the expected current tariff ID. Reload data before retrying conflicts.
 
+The tariff editor marks unsaved changes and offers **Discard unsaved changes**.
+Choosing another schedule, **New tariff** or **Reload data** asks before replacing
+a draft. Cancelling keeps the fields and sends no replacement request. Saving
+successfully clears the draft marker; failed saves and revision conflicts retain
+the fields. Review or copy your edits before confirming a conflict-recovery reload.
+
+Save or discard tariff edits before archiving/restoring or submitting an
+assignment. Discard restores the last loaded tariff (or the blank new-tariff
+template) without writing to the server; it does not fetch newer server changes.
+Edits made while tariff details are loading invalidate that late response.
+The page requests the browser's standard leave-page warning for an unsaved draft,
+subject to browser support and user-interaction rules. Drafts are not autosaved
+or stored across page reloads. Existing server permissions and revision controls
+remain authoritative; this increment needs no migration or API change.
+
 The existing `rate_schedule.rules` JSONB stores the rules, archive status,
 verification source/notes, verifier/time, revision and creation/update metadata.
 Tariff rules need no additional schema; FR-16 now requires the additive audit

@@ -22,9 +22,11 @@
           <label for="tariff-source">Verification source</label><input id="tariff-source" maxlength="1000" placeholder="Official tariff URL or document reference">
           <label for="tariff-notes">Verification notes</label><textarea id="tariff-notes" maxlength="2000" rows="3" placeholder="Scope, exceptions and how the rates were checked"></textarea>
           <p id="tariff-verification" class="fine"></p><p class="fine">Saving a verified tariff records your username and the current time. Estimates support these rules only; grace periods, public holidays and other special tariffs are excluded.</p>
+          <p id="tariff-draft-status" class="fine" role="status" aria-live="polite"></p>
           <button id="tariff-save" type="submit">Create tariff</button>
         </fieldset></form>
         <button id="tariff-archive" type="button" hidden>Archive tariff</button>
+        <button id="tariff-discard" type="button" hidden>Discard unsaved changes</button>
       </section>
     </div>
     <section class="admin-panel" aria-labelledby="assignment-title"><h2 id="assignment-title">Assign a tariff to a car park</h2><p>Only active schedules can be assigned. Changes apply to subsequent cost estimates.</p>

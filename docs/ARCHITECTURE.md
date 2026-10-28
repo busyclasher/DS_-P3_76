@@ -267,6 +267,22 @@ snapshots.
 `scripts/verify_tariffs.py` exercises real PostgreSQL operations in its own unique
 temporary schema and removes that schema afterward; no MongoDB access is needed.
 
+The FR-14 browser editor captures a baseline of the displayed text/rate fields
+and checkboxes whenever a record/template is loaded or successfully saved.
+Comparing current fields to that baseline drives the unsaved-status message and
+explicit discard action. Reverting fields clears the marker. Failed saves keep
+both the user's fields and the original revision for conflict recovery.
+
+Record selection, new-template creation and reload require confirmation before
+replacing an unsaved draft; cancellation performs no replacement request. Archive,
+restore and assignment are blocked while the tariff draft is dirty, preventing
+their follow-up refreshes from silently resetting the editor. Explicit discard
+restores the loaded snapshot, not a new server version, and makes no write.
+Form input/change events advance the selection generation so a pending detail
+GET cannot overwrite a newly edited draft. The native beforeunload guard requests
+a leave-page warning only for unsaved fields; browser behavior is not guaranteed.
+No local/session storage, draft API, schema or authorization changes are added.
+
 ## MongoDB model
 
 `availability_readings`: `carpark_id`, `lot_type`, `timestamp` (BSON date), `available`, `total`, `source`.

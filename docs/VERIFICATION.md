@@ -459,6 +459,27 @@ schemas or indexes were changed during this work. History begins with updated
 CLI execution, remains best effort, and cannot prove a running process is alive.
 README, architecture and plan notes document rollout and partial-progress limits.
 
+## Tariff draft protection FR-14 — 28 October 2026
+
+The Python regression suite passes 389 tests and the isolated frontend suite
+passes 74 tests. Seven new frontend workflows cover text/checkbox dirty tracking,
+equivalent numeric display values, reverting fields, cancellation of new/reload/
+record selection without requests, confirmed discard/replacement without writes,
+archive/assignment blocking, successful save reset, conflict retention, delayed
+detail responses after editing, conditional beforeunload handling and failed
+reload preserving drafts. Existing creation/archive/restore/assignment and ordinary
+user restrictions remain green. JavaScript syntax and `git diff --check` pass.
+The existing two Python dependency warnings remain.
+
+The installed UI/UX guidance was consulted for confirmation and feedback when
+discarding edits. Existing vanilla HTML/JavaScript and native controls are retained.
+These checks use controlled DOM/network doubles; no visual browser, actual native
+confirmation/leave-warning interaction or live PostgreSQL check was performed.
+Beforeunload prompts depend on browser rules and prior interaction. Drafts remain
+in page memory only, with no autosave or recovery after reload. No API/schema or
+application database records changed. README, architecture and plan notes describe
+the behavior and conflict-recovery limits.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.
