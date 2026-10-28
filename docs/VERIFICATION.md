@@ -294,6 +294,54 @@ schema. The extended database check has not been executed in this session;
 live database and visual browser verification remain pending. No application
 records were changed. No additional schema migration is required.
 
+## Arrival-forecast explanations — 28 October 2026
+
+Completed review and documentation of the in-progress forecast-evidence increment.
+The Python regression suite passes 322 tests and the isolated Node frontend suite
+passes 53 tests. Forecast checks cover minimum sample support, Singapore arrival
+weekday/hour and lead time, exact windows, stale capacity, the ten-minute fallback
+boundary, zero versus unknown, invalid/nonfinite counts and summary fractions,
+future readings, synthetic provenance, all four windows and both store modes.
+API checks confirm evidence reuses the existing batched store calls. Frontend
+checks cover escaped explanations, fallback/unavailable labels and search-card
+integration. Both modes in these API checks use a controlled demo-backed store;
+they do not establish real PostgreSQL/MongoDB behavior.
+
+JavaScript syntax, Python compilation and `git diff --check` pass. The default
+uv cache was inaccessible in the sandbox, so Python tests ran through the already
+installed `.venv/bin/python`. Two dependency deprecation warnings were emitted.
+No live database or visual browser checks were performed, and no application
+records or schemas were changed. Forecast accuracy and calibrated confidence
+intervals remain unverified. Repository-root `AGENTS.md` now documents project
+structure, behavioral contracts, preservation procedures and validation commands.
+
+## Ranking explanations — 28 October 2026
+
+The Python regression suite passes 333 tests and the isolated frontend suite
+passes 56 tests. Eleven new Python cases cover all four preference weights,
+contribution calculations, preservation of existing scores, shared scales,
+zero-cost/zero-distance normalization, missing versus observed-zero availability,
+score/distance/ID tie-breaks, invalid preferences, empty results and changing
+candidate sets. Search API checks verify evidence is included and the existing
+three batched store reads are not increased. These API checks use the synthetic
+demo store rather than a real database.
+
+Three new isolated frontend checks exercise weight/contribution tables, relative
+scale and refresh explanations, unknown-versus-full wording, priority labels,
+escaped dynamic content and responses without ranking evidence. The existing
+search-card test also verifies the ranking explanation is integrated alongside
+forecast and current-availability content. JavaScript syntax, Python compilation
+and `git diff --check` pass. Python tests use the installed `.venv` and emit the
+same two dependency deprecation warnings recorded above.
+
+The scoring expression and its arithmetic order remain unchanged. At half-decimal
+boundaries, separately summed points can round differently from the original
+expression because of floating-point arithmetic; reconciliation checks allow the
+documented half-tenth rounding difference. Displayed contributions are rounded
+to two decimals. Real database and visual browser checks were not performed.
+No schema migration, application record changes or additional database reads are
+introduced. README, architecture and plan notes describe the API and user flow.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

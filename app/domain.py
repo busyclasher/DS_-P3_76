@@ -1,6 +1,6 @@
 """Pure calculations; all parking schedule times use Asia/Singapore."""
 from datetime import datetime, timedelta, time
-from math import asin, cos, radians, sin, sqrt
+from math import asin, cos, isfinite, radians, sin, sqrt
 from statistics import mean
 from zoneinfo import ZoneInfo
 
@@ -8,7 +8,9 @@ SG = ZoneInfo("Asia/Singapore")
 
 def current_availability(reading, now):
     """Describe a current reading without treating missing data as a full car park."""
-    valid = reading and reading["total"] > 0 and 0 <= reading["available"] <= reading["total"]
+    valid = reading and all(isinstance(reading.get(key), (int, float)) and not isinstance(reading.get(key), bool)
+                            and isfinite(reading[key]) for key in ('available', 'total'))
+    valid = valid and reading["total"] > 0 and 0 <= reading["available"] <= reading["total"]
     age = (parse_time(now) - parse_time(reading["timestamp"])).total_seconds() if valid else -1
     if age < 0:
         return {"available": None, "total": None, "updated_at": None,
@@ -99,19 +101,50 @@ def forecast(readings, arrival, now=None):
     return {"available": None, "fraction": None, "method": "insufficient history", "sample_days": len(buckets), "confidence": "unknown"}
 
 def prediction_from_summary(summary, latest, now):
-    """Turn day-weighted historical fractions and the latest capacity into a forecast."""
-    sample_days = summary["sample_days"] if summary else 0
-    if latest and sample_days >= 2 and latest["total"] > 0:
-        fraction = summary["fraction"]
-        return {"available": round(fraction * latest["total"]), "fraction": fraction,
+    """Turn day-weighted historical fractions and valid latest capacity into a baseline."""
+    sample_days = summary.get('sample_days', 0) if summary else 0
+    if not isinstance(sample_days, int) or isinstance(sample_days, bool) or sample_days < 0:
+        sample_days = 0
+    fraction = summary.get('fraction') if summary else None
+    valid_fraction = isinstance(fraction, (int, float)) and not isinstance(fraction, bool) and isfinite(fraction) and 0 <= fraction <= 1
+    reading = current_availability(latest, now)
+    if reading['total'] is not None and sample_days >= 2 and valid_fraction:
+        return {"available": round(fraction * reading['total']), "fraction": fraction,
                 "method": "weekday-hour average", "sample_days": sample_days, "confidence": "baseline"}
-    if latest and latest["total"] > 0 and 0 <= latest["available"] <= latest["total"]:
-        age = parse_time(now) - parse_time(latest["timestamp"])
-        if timedelta(0) <= age <= timedelta(minutes=10):
-            return {"available": latest["available"], "fraction": latest["available"] / latest["total"],
-                    "method": "latest-reading fallback", "sample_days": sample_days, "confidence": "low"}
+    if reading['total'] is not None and not reading['stale']:
+        return {"available": reading['available'], "fraction": reading['available'] / reading['total'],
+                "method": "latest-reading fallback", "sample_days": sample_days, "confidence": "low"}
     return {"available": None, "fraction": None, "method": "insufficient history",
             "sample_days": sample_days, "confidence": "unknown"}
+
+
+def forecast_evidence(prediction, latest, arrival, now, start, end, history_days, mode):
+    """Explain observed support without inventing calibrated statistical confidence."""
+    arrival, now = parse_time(arrival), parse_time(now)
+    reading = current_availability(latest, now)
+    source = {'weekday-hour average':'historical', 'latest-reading fallback':'latest'}.get(prediction['method'], 'unavailable')
+    warnings = ['Sample support is not measured forecast accuracy or a probability of finding a space.']
+    if mode == 'demo': warnings.append('This estimate uses synthetic demonstration data.')
+    if source == 'historical':
+        explanation = 'Availability fractions are averaged within each matching date, then equally across dates for this weekday and hour. The fraction is scaled to the latest known capacity.'
+        if reading['stale']: warnings.append('The capacity reading is stale; the historical baseline still uses that last known total.')
+    elif source == 'latest':
+        explanation = 'There is not enough usable history for the historical baseline. This repeats a reading no more than 10 minutes old; it does not predict changes before arrival.'
+        warnings.append('A recent-reading fallback is low-support guidance, especially for an arrival far in the future.')
+    else:
+        explanation = 'No arrival estimate can be supported by the available history and capacity reading.'
+        if prediction['sample_days'] < 2: warnings.append('At least two matching dates are required for a historical baseline.')
+        if reading['total'] is None: warnings.append('No valid capacity reading is available; unknown does not mean the car park is full.')
+        elif reading['stale']: warnings.append('The latest reading is older than 10 minutes and cannot be used as a recent-reading fallback.')
+    return {'source':source, 'sample_days':prediction['sample_days'], 'minimum_sample_days':2,
+            'matching_weekday':arrival.weekday(), 'matching_hour':arrival.hour,
+            'history_days':history_days, 'window_start':start, 'window_end':end,
+            'window_basis':'hour_start' if mode == 'live' else 'reading_timestamp',
+            'arrival':arrival, 'generated_at':now,
+            'lead_minutes':max(0, round((arrival-now).total_seconds()/60)),
+            'capacity_total':reading['total'], 'capacity_updated_at':reading['updated_at'],
+            'capacity_stale':reading['stale'], 'synthetic':mode == 'demo',
+            'explanation':explanation, 'warnings':warnings}
 
 def rank(options, preference="balanced"):
     weights = {"balanced": (.45, .30, .25), "availability": (.7, .15, .15), "cost": (.2, .65, .15), "distance": (.2, .15, .65)}
@@ -125,4 +158,15 @@ def rank(options, preference="balanced"):
     for o in options:
         fraction = o["prediction"]["fraction"]
         o["score"] = round(100*(wa*(fraction if fraction is not None else 0) + wc*(1-o["cost"]["amount"]/max_cost) + wd*(1-o["distance_m"]/max_dist)), 1)
+        factors = {"availability": fraction if fraction is not None else 0,
+                   "cost": 1-o["cost"]["amount"]/max_cost,
+                   "distance": 1-o["distance_m"]/max_dist}
+        selected_weights = dict(zip(("availability", "cost", "distance"), (wa, wc, wd)))
+        o["ranking_evidence"] = {
+            "preference": preference, "weights": selected_weights, "factors": factors,
+            "points": {key: 100*selected_weights[key]*value for key, value in factors.items()},
+            "cost_scale": max_cost, "distance_scale_m": max_dist,
+            "availability_missing": fraction is None,
+            "tie_break": ["score_desc", "distance_m_asc", "id_asc"],
+        }
     return sorted(options, key=lambda o: (-o["score"], o["distance_m"], o["id"]))

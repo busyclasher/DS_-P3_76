@@ -39,3 +39,18 @@ header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-botto
 .workspace-module p { line-height: 1.6; }
 .workspace-module a { margin-top: auto; padding-top: 12px; color: var(--green); font-weight: 700; }
 #workspace-login { max-width: 480px; }
+
+.forecast-explanation { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.forecast-heading { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-size: 12px; }
+.forecast-demo { border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; font-size: 10px; }
+.forecast-explanation.latest .forecast-heading, .forecast-explanation.unavailable .forecast-heading { color: #8a4d33; }
+.forecast-explanation summary { cursor: pointer; font-weight: 600; font-size: 12px; }
+.forecast-explanation details { font-size: 12px; line-height: 1.6; }
+.forecast-explanation dt { font-weight: 600; margin-top: 8px; }
+.forecast-explanation dd { margin-left: 0; overflow-wrap: anywhere; }
+.forecast-explanation ul { padding-left: 18px; }
+.ranking-explanation { border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; line-height: 1.6; }
+.ranking-explanation summary { cursor: pointer; font-weight: 600; }
+.ranking-explanation table { width: 100%; border-collapse: collapse; }
+.ranking-explanation caption { text-align: left; margin-top: 8px; }
+.ranking-explanation th, .ranking-explanation td { text-align: left; padding: 4px; }

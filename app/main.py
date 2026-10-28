@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
 from . import accounts, admin, audit, carparks, locations, monitoring, plans, tariffs
-from .domain import SG, current_availability, distance_m, estimate_cost, prediction_from_summary, parse_time, rank
+from .domain import SG, current_availability, distance_m, estimate_cost, forecast_evidence, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
 
@@ -461,6 +461,7 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
     for park in nearby:
         reading = latest.get(park["id"])
         prediction = prediction_from_summary(summaries.get(park["id"]), reading, now)
+        prediction["evidence"] = forecast_evidence(prediction, reading, when, now, start, end, history_days, store.mode)
         results.append({k:v for k,v in park.items() if k != "rate"} | {
             "cost": estimate_cost(park["rate"], when, duration), "prediction": prediction,
             "availability": current_availability(reading, now)})

@@ -308,6 +308,47 @@ Feed timestamps without offsets are interpreted as Singapore local time. Negativ
 
 Historical availability is not a probability of obtaining a space. The baseline averages capacity fractions for the requested weekday and hour, weights days equally, then scales to the latest known capacity. At least two observed matching dates are required. A fresh latest reading is an explicitly low-confidence fallback, including for distant arrival times. No future observations are used. Each window uses a half-open UTC interval ending at one captured request time.
 
+Search attaches `prediction.evidence` using the already retrieved summary and
+latest reading, with no additional store calls. It reports the source
+(`historical`, `latest` or `unavailable`), matching weekday/hour, sample dates,
+minimum support, exact history boundaries, arrival and calculation times, lead
+minutes, capacity timestamp/staleness and synthetic-data status. Live windows
+select summaries by hour start; demo windows select readings by timestamp.
+Historical estimates may use stale but valid capacity, with an explicit warning.
+Invalid/nonfinite counts, impossible counts and future capacity readings cannot
+support an estimate; invalid summary fractions/counts cannot support a historical
+baseline. A valid recent reading can still provide the labeled fallback.
+
+The browser presents these details in an expandable explanation with escaped
+text. Automatic current-reading refreshes leave the displayed forecast evidence
+at its original search time; another search recalculates it. No statistical
+confidence interval or accuracy score is inferred from the sample count.
+
+## Ranking evidence
+
+`domain.rank` retains the existing score formula and sort order, attaching a
+`ranking_evidence` object to every ranked option. The object contains the selected
+preference, weights and normalized factors for availability, cost and distance,
+their unrounded point contributions, the shared cost/distance denominators,
+whether availability is missing, and the tie-breaking order. It uses already
+calculated costs, forecast fractions and straight-line distances; no additional
+store reads or persistence are introduced.
+
+Availability is the forecast fraction or zero if unknown. Cost and distance
+factors are `1 - value / denominator`, where each denominator is the largest
+value in the candidate set, floored at 1. All four preferences remain weighted
+combinations. Sorting uses descending one-decimal score, ascending distance and
+ascending car park ID. The original score expression and arithmetic order are
+preserved, including floating-point rounding at half-decimal boundaries.
+
+The browser renders a keyboard-expandable contribution table and explains the
+relative scales, missing availability and tie-breaks. Two-decimal displayed points
+may differ slightly from the one-decimal total. Rankings and their explanations
+remain snapshots from the displayed search when current readings refresh.
+Relative scores are neither calibrated probabilities nor comparable across
+different candidate sets. The existing unverified-tariff and forecast-support
+labels remain visible beside the explanation.
+
 ## Baseline operating envelope
 
 Single API instance and small assignment-scale dataset. Account writes are local-only and require explicit PostgreSQL schema setup. PostgreSQL and MongoDB use local-development credentials inside the Docker network. Production deployment would require credential management, HTTPS, backup/restore, monitoring, migration management, shared rate limiting and load testing.

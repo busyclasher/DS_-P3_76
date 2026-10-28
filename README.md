@@ -229,6 +229,57 @@ Demo readings remain synthetic and do not receive new observations automatically
 distinct car park IDs in one batch, plus the data mode and response timestamp.
 Unknown IDs return 404. Known car parks without a valid reading return Unknown.
 
+## Arrival forecast explanations
+
+Each search result distinguishes a **Historical baseline**, a **Recent-reading
+fallback**, and **Estimate unavailable**. Expand **Why this estimate?** for the
+matching Singapore weekday/hour, observed date count, selected history window,
+capacity and its timestamp, calculation time and arrival lead time. Synthetic
+demo estimates and stale capacity are explicitly labeled.
+
+Historical baselines require at least two matching dates and a valid known
+capacity. A fallback repeats a reading no more than ten minutes old; it does not
+predict changes before arrival. Unknown estimates remain distinct from zero lots.
+Sample counts do not measure accuracy, and no calibrated confidence interval or
+probability of obtaining a space is available. Current availability refreshes
+separately; run a new search to recalculate the arrival estimate.
+
+`GET /api/search` includes this context in each result's `prediction.evidence`,
+using the same captured search time and history interval as the forecast. This
+adds no per-result database queries or schema changes.
+
+## Ranking explanations
+
+Expand **Why this rank?** on a result to see its active priority, weights and
+availability/cost/distance point contributions. Every priority uses all three
+factors; **Lowest cost** gives cost more weight rather than sorting by price alone.
+
+| Priority | Arrival availability | Cost | Distance |
+| --- | --- | --- | --- |
+| Best balance | 45% | 30% | 25% |
+| Availability | 70% | 15% | 15% |
+| Lowest cost | 20% | 65% | 15% |
+| Shortest distance | 20% | 15% | 65% |
+
+Availability points are `100 × weight × predicted available-capacity fraction`.
+Unknown availability contributes zero points, while retaining its unknown label.
+Cost points are `100 × weight × (1 − estimated cost / cost scale)`; distance uses
+the same formula with distance and distance scale. Scales are the highest cost
+and distance among this search's eligible returned options, with minimums of S$1
+and 1 m. Expanding the radius can therefore change an existing option's score.
+
+The total retains its existing one-decimal rounding. Contribution points display
+two decimals and may differ slightly from the total because of rounding. Equal
+displayed scores use shorter distance, then car park ID. Scores compare this
+search's options; they are not probabilities or guarantees. The existing tariff
+and forecast caveats still apply. Current-reading refreshes do not recalculate
+ranking; run a new search or change priority to recalculate it.
+
+`GET /api/search` adds `ranking_evidence` to each result: `preference`, `weights`,
+normalized `factors`, unrounded `points`, `cost_scale`, `distance_scale_m`,
+`availability_missing` and `tie_break`. Existing score and ordering behavior are
+retained, with no additional database reads or schema changes.
+
 ## Historical availability analysis (FR-05)
 
 Choose **View typical day** on a result. Inside the dialog, select a weekday and

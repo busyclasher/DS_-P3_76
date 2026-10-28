@@ -50,6 +50,40 @@ function renderCost(cost) {
     }).join('')}</tbody><tfoot><tr><th scope="row" colspan="2">Estimated total</th><td>${money(cost.amount)}</td></tr></tfoot></table>
     <p class="fine">${esc(cost.caveat)} Starts at the selected minute.</p></details>`;
 }
+function forecastLabel(prediction) {
+  return prediction.method==='latest-reading fallback'?'recent lots · fallback':prediction.available==null?'arrival estimate unavailable':'estimated lots at arrival';
+}
+function renderForecast(prediction) {
+  const evidence=prediction.evidence;
+  if(!evidence)return `<p class="freshness">${esc(prediction.method)} · ${prediction.sample_days} matching dates</p>`;
+  const source=['historical','latest'].includes(evidence.source)?evidence.source:'unavailable';
+  const label={historical:'Historical baseline',latest:'Recent-reading fallback',unavailable:'Estimate unavailable'}[source];
+  const days=evidence.sample_days;
+  const weekday=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][evidence.matching_weekday]??'Selected weekday';
+  const hour=String(evidence.matching_hour).padStart(2,'0');
+  return `<section class="forecast-explanation ${source}" aria-label="Arrival estimate explanation"><p class="forecast-heading"><strong>${label}</strong>${evidence.synthetic?'<span class="forecast-demo">Synthetic demo</span>':''}</p>
+    <p class="freshness">${days} matching date${days===1?'':'s'} · ${evidence.history_days}-day window<br>For arrival ${esc(costTime(evidence.arrival))} SGT</p>
+    <details><summary>Why this estimate?</summary><p>${esc(evidence.explanation)}</p>
+    <dl><dt>Historical match</dt><dd>${weekday} ${esc(hour)}:00–${esc(hour)}:59 SGT</dd>
+    <dt>Observed matching dates</dt><dd>${days} · minimum ${evidence.minimum_sample_days} for the historical baseline</dd>
+    <dt>Capacity used</dt><dd>${evidence.capacity_total==null?'Unavailable':`${evidence.capacity_total} car lots · ${evidence.capacity_stale?'stale reading':'recent reading'}`}<br>${evidence.capacity_updated_at?esc(costTime(evidence.capacity_updated_at))+' SGT':'No valid capacity timestamp'}</dd>
+    <dt>Calculated</dt><dd>${esc(costTime(evidence.generated_at))} SGT · arrival ${evidence.lead_minutes} min ahead</dd>
+    <dt>History interval</dt><dd>${esc(costTime(evidence.window_start))} – ${esc(costTime(evidence.window_end))} SGT<br>${evidence.window_basis==='hour_start'?'Selects hourly summaries by hour start.':'Selects readings by timestamp.'}</dd></dl>
+    <ul>${evidence.warnings.map(warning=>`<li>${esc(warning)}</li>`).join('')}</ul>
+    <p class="fine">No calibrated confidence interval is available. Current readings refresh separately; run a new search to recalculate this estimate.</p></details></section>`;
+}
+function renderRanking(park) {
+  const evidence=park.ranking_evidence;
+  if(!evidence)return '';
+  const labels={balanced:'Best balance',availability:'Availability',cost:'Lowest cost',distance:'Shortest distance'};
+  const factors={availability:'Arrival availability',cost:'Relative cost',distance:'Relative distance'};
+  return `<details class="ranking-explanation"><summary>Why this rank?</summary>
+    <p>${esc(labels[evidence.preference]??evidence.preference)} priority · ${esc(park.score)}/100 comparative score.</p>
+    <table><caption>Weighted score contributions</caption><thead><tr><th scope="col">Factor</th><th scope="col">Weight</th><th scope="col">Points</th></tr></thead><tbody>${Object.entries(factors).map(([key,label])=>`<tr><th scope="row">${label}</th><td>${esc(Math.round(evidence.weights[key]*100))}%</td><td>${esc(evidence.points[key].toFixed(2))}</td></tr>`).join('')}</tbody></table>
+    <p>Availability uses the arrival estimate’s available-capacity fraction.${evidence.availability_missing?' Availability is unknown and contributes zero points; this does not mean the car park is full.':''}</p>
+    <p>Cost points = weight × (1 − estimated cost / ${esc(money(evidence.cost_scale))}) × 100. Distance points = weight × (1 − distance / ${esc(evidence.distance_scale_m)} m) × 100. Scales use this search’s largest cost and distance, with minimums of $1 and 1 m.</p>
+    <p class="fine">All priorities use all three factors. Scores depend on the returned options and are not probabilities or guarantees. Points are rounded for display; the total is rounded to one decimal. Equal scores use shorter distance, then car park ID. Current-reading refreshes do not recalculate ranking; run a new search to update it.</p></details>`;
+}
 function updateAvailabilityDisplays(failed = false) {
   document.querySelectorAll('[data-availability]').forEach(element => {
     const reading = currentReadings.get(element.dataset.availability);
@@ -197,7 +231,7 @@ async function search(event) {
     $('results').innerHTML = data.results.map((p,i)=> {
       const a=p.availability, f=p.prediction;
       const direction = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`;
-      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}</p><div class="metrics"><div class="metric"><strong>${money(p.cost.amount)}</strong><small>estimated total</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>estimated at arrival</small></div></div><div data-availability="${esc(p.id)}">${renderAvailability(a)}</div><p class="freshness">${esc(f.method)} · ${f.sample_days} sample days</p><div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div>${renderCost(p.cost)}<p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p></article>`;
+      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}</p><div class="metrics"><div class="metric"><strong>${money(p.cost.amount)}</strong><small>estimated total</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>${forecastLabel(f)}</small></div></div><div data-availability="${esc(p.id)}">${renderAvailability(a)}</div>${renderForecast(f)}<div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div>${renderCost(p.cost)}<p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p>${renderRanking(p)}</article>`;
     }).join('');
   } catch (error) {
     if (id !== searchId) return;
