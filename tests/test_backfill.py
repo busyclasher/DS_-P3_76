@@ -48,8 +48,12 @@ def test_backfill_loads_files_and_is_safe_to_rerun(tmp_path):
             json.dump(payload, f)
     (folder / 'snapshot-broken.json.gz').write_bytes(b'not gzip')
     store = FakeStore()
-    totals = load_backfill(store, tmp_path)
+    progress = []
+    totals = load_backfill(store, tmp_path, progress=progress.append)
     assert totals['inserted'] == 4 and totals['unreadable_files'] == 1
+    assert progress[0]['files_processed'] == 0 and progress[-1]['files_processed'] == 4
+    assert progress[-1]['inserted'] == totals['inserted']
+    assert all(type(value) is int for item in progress for value in item.values())
     again = load_backfill(store, tmp_path)
     assert again['inserted'] == 0 and again['duplicates'] == 6
 

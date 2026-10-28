@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode, urlparse
 from .domain import SG, parse_time
 from .store import LiveStore
-from .monitoring import collect_once
+from .monitoring import collect_once, track_job
 
 API = "https://api.data.gov.sg/v1/transport/carpark-availability"
 # A sensor whose last update is this much older than the snapshot has stopped
@@ -88,7 +88,7 @@ def load_reference(path=None, text=None):
     if not parks: raise ValueError("Reference CSV is empty")
     return parks
 
-def load_backfill(store, root):
+def load_backfill(store, root, progress=None):
     """Load saved API snapshots (*.json.gz, as written by backfill.py) into MongoDB.
 
     Reads local files only; it makes no API requests. Each snapshot goes through
@@ -99,6 +99,7 @@ def load_backfill(store, root):
     if not files: raise ValueError(f"No *.json.gz snapshot files found under {root}")
     log.info("Loading %s snapshot files from %s", len(files), root)
     totals = {"inserted": 0, "duplicates": 0, "rejected": 0, "unreadable_files": 0}
+    if progress: progress(dict(totals, files_processed=0, files_total=len(files)))
     batch, started = [], time.time()
     def flush():
         inserted, duplicates = store.insert_readings(batch)
@@ -120,17 +121,45 @@ def load_backfill(store, root):
             log.info("%5.1f%% | %s/%s files | %s inserted, %s already stored, %s rejected | about %.0f min left",
                      100*n/len(files), n, len(files), totals["inserted"], totals["duplicates"], totals["rejected"],
                      elapsed/n*(len(files)-n)/60)
+            if progress: progress(dict(totals, files_processed=n, files_total=len(files)))
     flush()
+    if progress: progress(dict(totals, files_processed=len(files), files_total=len(files)))
     return totals
 
-def rebuild_summaries(store):
+def rebuild_summaries(store, report_progress=None):
     started = time.time()
     def progress(n, total):
         if n % 100 == 0 or n == total:
             elapsed = time.time() - started
             log.info("Summaries: %s/%s car parks | about %.0f min left", n, total, elapsed/n*(total-n)/60)
+            if report_progress: report_progress(n, total)
     parks = store.rebuild_summaries(progress=progress)
     log.info("Rebuilt hourly summaries for %s car parks in %.0f min", parks, (time.time()-started)/60)
+    return parks
+
+
+def run_managed_job(store, args):
+    with track_job(store, args.command.replace('-', '_')) as job:
+        if args.command == 'backfill':
+            job.update('load_files', summaries_skipped=args.no_summaries)
+            totals = load_backfill(store, args.file or '/data/raw',
+                                  progress=lambda counts: job.update('load_files', **counts))
+            job.update('load_files', **totals)
+            log.info('Backfill done: %s inserted, %s already stored, %s rejected rows, %s unreadable files',
+                     totals['inserted'], totals['duplicates'], totals['rejected'], totals['unreadable_files'])
+            if args.no_summaries: return
+        if args.command in {'backfill', 'summaries'}:
+            job.update('summaries')
+            parks = rebuild_summaries(store, report_progress=lambda n, total:
+                                      job.update('summaries', carparks_processed=n, carparks_total=total))
+            job.update('summaries', carparks_processed=parks, carparks_total=parks)
+        else:
+            job.update('read_reference')
+            rows = load_reference(text=download_reference()) if args.command == 'reference-auto' else load_reference(args.file)
+            job.update('write_reference')
+            store.upsert_parks(rows)
+            job.update('write_reference', reference_rows=len(rows))
+            log.info('Imported %s carparks', len(rows))
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -141,6 +170,7 @@ def main():
     parser.add_argument("--at", help="Historical Singapore ISO timestamp; only with once")
     args = parser.parse_args()
     if args.at and args.command != "once": parser.error("--at requires once")
+    if args.command == 'reference' and not args.file: parser.error('reference requires the official HDB CSV path')
     if args.at:
         try: args.at = parse_time(args.at).strftime("%Y-%m-%dT%H:%M:%S")
         except ValueError: parser.error("--at must be an ISO timestamp")
@@ -148,20 +178,8 @@ def main():
     try:
         store.initialize()
         if args.command == "init": return
-        if args.command == "backfill":
-            totals = load_backfill(store, args.file or "/data/raw")
-            log.info("Backfill done: %s inserted, %s already stored, %s rejected rows, %s unreadable files",
-                     totals["inserted"], totals["duplicates"], totals["rejected"], totals["unreadable_files"])
-            if not args.no_summaries: rebuild_summaries(store)
-            return
-        if args.command == "summaries":
-            rebuild_summaries(store)
-            return
-        if args.command in {"reference", "reference-auto"}:
-            if args.command == "reference" and not args.file: parser.error("reference requires the official HDB CSV path")
-            rows = load_reference(text=download_reference()) if args.command == "reference-auto" else load_reference(args.file)
-            store.upsert_parks(rows)
-            log.info("Imported %s carparks", len(rows))
+        if args.command in {'backfill', 'summaries', 'reference', 'reference-auto'}:
+            run_managed_job(store, args)
             return
         interval = max(60, int(os.environ.get("POLL_SECONDS", "60")))
         failures = 0

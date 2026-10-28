@@ -1,10 +1,92 @@
-"""Read-only ingestion diagnostics and a single durable live-collector checkpoint."""
+"""Read-only diagnostics, durable live checkpoint and recent attempt history."""
 import logging
+from contextlib import contextmanager
+from time import perf_counter
 from datetime import datetime, timezone
+
+from bson import ObjectId
+from pymongo import timeout
 
 log = logging.getLogger(__name__)
 STALE_SECONDS = 600
 COLLECTION = 'ingestion_status'
+ATTEMPTS = 'ingestion_attempts'
+ATTEMPT_LIMIT = 25
+JOBS = 'ingestion_jobs'
+JOB_COUNTS = ('inserted', 'duplicates', 'rejected', 'unreadable_files',
+              'files_processed', 'files_total', 'carparks_processed', 'carparks_total', 'reference_rows')
+
+
+class Job:
+    """Best-effort administrative job metadata, independent of live checkpoints."""
+    def __init__(self, store, kind):
+        if kind not in {'backfill', 'reference', 'reference_auto', 'summaries'}:
+            raise ValueError('Unsupported ingestion job kind')
+        self.store, self.ident, self.clock = store, ObjectId(), perf_counter()
+        self.values = {'kind': kind, 'started_at': datetime.now(timezone.utc),
+                       'result': 'running', 'stage': None, 'counts_complete': False}
+        self.persist()
+
+    def persist(self):
+        try:
+            with timeout(5):
+                self.store.db[JOBS].update_one({'_id': self.ident}, {'$set': dict(self.values)}, upsert=True)
+        except Exception:
+            log.warning('Could not persist administrative ingestion job history')
+
+    def update(self, stage, **counts):
+        if stage not in {'load_files', 'read_reference', 'write_reference', 'summaries'}:
+            raise ValueError('Unsupported ingestion job stage')
+        self.values['stage'] = stage
+        self.values.update({key: value for key, value in counts.items()
+                            if key in JOB_COUNTS and type(value) is int and value >= 0})
+        if type(counts.get('summaries_skipped')) is bool:
+            self.values['summaries_skipped'] = counts['summaries_skipped']
+        self.persist()
+
+    def finish(self, failed=False):
+        self.values.update(finished_at=datetime.now(timezone.utc),
+            duration_ms=max(0, round((perf_counter()-self.clock)*1000)),
+            result='failed' if failed else 'completed_with_gaps' if self.values.get('unreadable_files', 0) else 'success',
+            counts_complete=not failed)
+        self.persist()
+
+
+@contextmanager
+def track_job(store, kind):
+    job = Job(store, kind)
+    try:
+        yield job
+    except Exception:
+        job.finish(failed=True)
+        raise
+    else:
+        job.finish()
+
+
+def recent_jobs(store):
+    fields = ('kind', 'started_at', 'finished_at', 'result', 'stage', 'duration_ms',
+              'counts_complete', 'summaries_skipped') + JOB_COUNTS
+    with timeout(5):
+        rows = store.db[JOBS].find({}, {key: 1 for key in fields}).sort('_id', -1).limit(ATTEMPT_LIMIT).max_time_ms(5000)
+        return [{'id': str(row['_id']), **{key: row.get(key) for key in fields}} for row in rows]
+
+
+def record_attempt(store, ident, values):
+    """Best-effort metadata only; never store exception strings or raw payloads."""
+    try:
+        with timeout(5):
+            store.db[ATTEMPTS].update_one({'_id': ident}, {'$set': values}, upsert=True)
+    except Exception:
+        log.warning('Could not persist collector attempt history')
+
+
+def recent_attempts(store):
+    fields = ('started_at', 'finished_at', 'result', 'failure_stage', 'duration_ms',
+              'validated_rows', 'accepted_rows', 'rejected_rows', 'latest_observation')
+    with timeout(5):
+        rows = store.db[ATTEMPTS].find({}, {key: 1 for key in fields}).sort('_id', -1).limit(ATTEMPT_LIMIT).max_time_ms(5000)
+        return [{'id': str(row['_id']), **{key: row.get(key) for key in fields}} for row in rows]
 
 
 def checkpoint(store, values, failed=False):
@@ -20,17 +102,35 @@ def checkpoint(store, values, failed=False):
 
 def collect_once(store, fetch, normalize):
     started = datetime.now(timezone.utc)
+    clock = perf_counter()
+    ident = ObjectId()
+    record_attempt(store, ident, {'started_at': started, 'result': 'running'})
     checkpoint(store, {'last_attempt': started, 'last_result': 'running'})
+    stage, rows, rejected = 'fetch', None, None
     try:
-        rows, rejected = normalize(fetch())
+        payload = fetch()
+        stage = 'normalize'
+        rows, rejected = normalize(payload)
+        stage = 'write'
         store.write_readings(rows)
     except Exception:
-        checkpoint(store, {'last_result': 'failed', 'last_finished': datetime.now(timezone.utc)}, failed=True)
+        finished = datetime.now(timezone.utc)
+        record_attempt(store, ident, {'started_at': started, 'finished_at': finished, 'result': 'failed',
+            'failure_stage': stage, 'duration_ms': max(0, round((perf_counter()-clock)*1000)),
+            'validated_rows': len(rows) if rows is not None else None,
+            'accepted_rows': None, 'rejected_rows': rejected})
+        checkpoint(store, {'last_result': 'failed', 'last_finished': finished}, failed=True)
         raise
-    checkpoint(store, {'last_result': 'success', 'last_finished': datetime.now(timezone.utc),
-                       'last_success': datetime.now(timezone.utc), 'consecutive_failures': 0,
+    finished = datetime.now(timezone.utc)
+    newest = max(row['timestamp'] for row in rows)
+    record_attempt(store, ident, {'started_at': started, 'finished_at': finished, 'result': 'success',
+        'failure_stage': None, 'duration_ms': max(0, round((perf_counter()-clock)*1000)),
+        'validated_rows': len(rows), 'accepted_rows': len(rows), 'rejected_rows': rejected,
+        'latest_observation': newest})
+    checkpoint(store, {'last_result': 'success', 'last_finished': finished,
+                       'last_success': finished, 'consecutive_failures': 0,
                        'accepted_rows': len(rows), 'rejected_rows': rejected,
-                       'latest_observation': max(row['timestamp'] for row in rows)})
+                       'latest_observation': newest})
     return rows, rejected
 
 
@@ -52,6 +152,8 @@ def snapshot(store, now=None):
     now = now or datetime.now(timezone.utc)
     result = {'checked_at': now, 'stale_after_seconds': STALE_SECONDS,
               'reference': {'status': 'unavailable'}, 'history': {'status': 'unavailable'},
+              'attempts': {'status': 'unavailable', 'items': [], 'limit': ATTEMPT_LIMIT},
+              'jobs': {'status': 'unavailable', 'items': [], 'limit': ATTEMPT_LIMIT},
               'collector': {'status': 'unknown', 'last_result': 'unknown', 'age_seconds': None}}
     try:
         with store.connect() as conn:
@@ -76,6 +178,15 @@ def snapshot(store, now=None):
         result['collector'] = collector_status(row, now)
     except Exception:
         log.warning('Collector monitoring check failed')
+    try:
+        result['attempts'] = {'status': 'ready', 'items': recent_attempts(store), 'limit': ATTEMPT_LIMIT}
+    except Exception:
+        log.warning('Collector attempt history check failed')
+    try:
+        result['jobs'] = {'status': 'ready', 'items': recent_jobs(store), 'limit': ATTEMPT_LIMIT}
+    except Exception:
+        log.warning('Administrative ingestion job history check failed')
     result['status'] = 'healthy' if (result['reference']['status'] == 'ready' and
-        result['history']['status'] == 'ready' and result['collector']['status'] == 'healthy') else 'attention required'
+        result['history']['status'] == 'ready' and result['collector']['status'] == 'healthy' and
+        result['attempts']['status'] == 'ready' and result['jobs']['status'] == 'ready') else 'attention required'
     return result

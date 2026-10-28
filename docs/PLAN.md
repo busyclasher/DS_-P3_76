@@ -11,6 +11,20 @@
 Car lots only. Search known destination presets, imported addresses/carpark IDs or explicit Singapore coordinates. Distances are straight-line, not walking routes. Forecasts use observed weekday/hour availability fractions, with fresh latest-reading fallback. Configured tariff schedules support central peak windows, overnight caps and Sunday daytime exemptions. Public-holiday calendars and carpark-specific verified tariffs must be configured before relying on live cost estimates.
 
 ## Later work
+FR-15 administrative job history is implemented for CLI backfills, local or
+downloaded reference imports, and standalone summary rebuilds. Separate MongoDB
+metadata and a latest-25 monitoring table show stages, recorded counts and
+success/failure/skipped-file outcomes without replacing live collector state.
+Real database and visual browser verification remain pending. Job controls remain
+deferred; metadata is best effort and starts at rollout.
+
+FR-15 recent live-attempt history is implemented with best-effort running/terminal
+MongoDB metadata and a read-only latest-25 table in monitoring. It includes known
+row counts, duration and sanitized failure stages, with independent failure
+reporting and existing administrator access controls. No SQL migration or extra
+indexes are required. Real MongoDB and visual browser verification remain pending;
+history starts at rollout and may have gaps after metadata-write failures.
+
 Destination search now distinguishes shared-address car parks using ID-valued,
 address-plus-ID suggestions. Exact IDs take precedence over address matches;
 ambiguous typed addresses require a specific ID. Partial-ID lookup, deterministic
@@ -59,7 +73,7 @@ monitoring dashboard is implemented, with database checks, estimated history
 counts and durable live-collector checkpoints. Live database/browser verification
 remains pending. FR-16 administrator event history is implemented with transactional
 car-park/tariff snapshots, admin-only filters/pagination and append-only database
-guards; additive audit-table setup and live verification remain pending. Full
-ingestion job history and job controls remain proposed scope.
+guards; additive audit-table setup and live verification remain pending.
+Start/cancel/restart job controls remain proposed scope.
 
 Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; real-dataset forecast backtesting and optional TinyTimeMixer. FR-09 account CRUD includes registration, sign-in, profile viewing/editing, sign-out and password-confirmed self-service deletion, with session revocation and cascading saved-data removal. Database rollout and live verification remain pending. No neural model dependency in this baseline.

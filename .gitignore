@@ -6,4 +6,8 @@ __pycache__/
 *.db-*
 .DS_Store
 raw/
+# Local agent guidance
 AGENTS.md
+SKILLS.md
+/.agents/
+/skills-lock.json

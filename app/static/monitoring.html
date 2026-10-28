@@ -8,6 +8,10 @@
 <section id="monitor-workspace" hidden>
 <div class="admin-toolbar"><button id="monitor-refresh" type="button">Refresh status</button><span id="monitor-checked"></span></div>
 <div id="monitor-results" class="admin-grid"></div>
+<section class="admin-panel"><h2>Recent collector attempts</h2><div id="monitor-attempts"></div>
+<p class="fine">Shows up to 25 attempts recorded since this collector update. Running entries may represent interrupted attempts. Accepted counts are recorded only after readings and summaries finish writing; a failed write may be partial. History is best effort and may have gaps. It excludes historical one-off requests, backfills, reference imports and standalone summary rebuilds.</p></section>
+<section class="admin-panel"><h2>Administrative ingestion jobs</h2><div id="monitor-jobs"></div>
+<p class="fine">Shows up to 25 jobs started through the updated ingestion CLI. Counts are recorded checkpoints and may lag a running job. Completed with skipped files means the backfill continued past unreadable or unusable files; it does not establish complete historical coverage. Running records may be interrupted jobs. This view does not start, cancel or restart jobs, and these records never replace the live collector checkpoint.</p></section>
 <p class="fine">Refreshes every 60 seconds while this page is visible. Counts are estimates for stored MongoDB documents, not a measure of historical coverage. Collector success means readings and their hourly summaries finished writing; it does not guarantee every sensor is current. Times use Asia/Singapore.</p>
 <p class="fine">Unknown collector status means no checkpoint has been recorded yet. Deploy the updated collector and allow one polling cycle. A successful update older than 10 minutes is stale. Backfills and historical one-off requests do not update the live checkpoint.</p>
 </section>

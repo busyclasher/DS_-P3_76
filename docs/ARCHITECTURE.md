@@ -423,6 +423,70 @@ or summaries are removed; no SQL schema or extra indexes are required. Checkpoin
 writes are best effort and cannot turn otherwise successful ingestion into failure.
 The checkpoint assumes a single live writer; it is not a complete job audit log.
 
+FR-15 additionally records live attempt metadata in `ingestion_attempts`. Each
+attempt receives an ObjectId before fetching, with a best-effort running upsert
+and a terminal upsert to the same ID. The terminal update includes start/finish,
+elapsed milliseconds, result, a fixed failure-stage category and known row counts.
+Successful records include accepted counts and newest batch observation. Failed
+writes may be partial: accepted counts remain null, while normalized/validated
+counts can still be shown. Raw upstream payloads and exception strings are never
+added to records or history-write warning messages.
+
+History writes use five-second PyMongo operation budgets independently of data
+writes and the existing checkpoint. Failed metadata writes do not change the
+collection outcome; a successful terminal upsert can recover a failed initial
+upsert. Lost terminal writes or process interruption can leave running records.
+There is no transaction spanning history, checkpoint and availability writes,
+so disagreement or gaps are possible. Nonhistorical `once` and polling use this
+path; historical one-offs, backfills, imports and summary rebuilds bypass it.
+
+The monitoring snapshot adds `attempts: {status, items, limit}`. A projected
+`_id`-descending MongoDB cursor returns at most 25 documents, with a five-second
+read budget/operation timeout. Response fields are allowlisted again, converting
+the identifier to a string. Default ObjectIds order recent attempts by creation
+ID, rather than completion time; they are not a global clock across collectors.
+The existing `_id` index is sufficient, with no extra index setup or SQL schema.
+Records are retained without expiry or automatic deletion. The display limit is
+not a storage cap. Empty history is ready with an empty list; query failure is
+unavailable and contributes to overall attention status without hiding other
+component diagnostics. The same admin-only/private-no-store endpoint serves it.
+
+The browser renders an escaped, horizontally scrollable table with Singapore
+times, explicit missing counts, stages and running/finished results. Whole-request
+failures retain and label the previous table; authorization failures clear it
+with the other private diagnostics. A successful snapshot with history failure
+replaces the previous table with its unavailable message. History begins at this
+collector rollout and cannot reconstruct earlier runs or prove a running process
+is still alive. It remains separate from FR-16 administrator mutation history.
+
+Administrative CLI jobs use a separate `ingestion_jobs` collection and
+`track_job` context. Backfill, local/downloaded reference import and standalone
+summary rebuild commands record a running ObjectId, fixed stage names, numeric
+progress fields, and a terminal success/failure result. Only allowlisted counters
+and the summary-skipped boolean are accepted; no file paths, payloads or exception
+text are persisted. Metadata writes have independent five-second budgets and
+cannot replace an action's return value or original exception. Initialization
+and argument-validation failures occur before job tracking begins.
+
+Backfill callbacks report every 500 files and after final batch flush; summary
+callbacks report every 100 car parks and completion. A backfill plus its optional
+summary rebuild shares one job, so a summary failure retains known backfill
+counts but marks the job failed. Unusable/unreadable files produce
+`completed_with_gaps` on otherwise successful completion. Failed/running counts
+are checkpoint values and can omit later partial writes; `counts_complete` is
+true only on terminal success, including success with explicitly skipped files.
+This flag does not establish complete historical data coverage.
+
+The snapshot adds independent `jobs: {status, items, limit}` diagnostics with
+allowlisted fields and the latest 25 ObjectIds. Empty history is ready; read
+failure is unavailable and contributes to overall attention status. Existing
+admin authorization and private/no-store caching apply. No extra indexes, SQL
+schema or deletion/expiry are introduced. Records are retained, start at rollout,
+and may have gaps or stale running entries after metadata failures/interruption.
+The live collector checkpoint and attempt collection remain separate. The
+read-only UI uses a scrollable semantic table, textual statuses and expandable
+progress, with the existing retained-data and access-loss cleanup behavior.
+
 A missing checkpoint is unknown, a failed latest attempt is failed, and successful
 collection older than ten minutes is stale. A partial history service failure
 retains independent reference and checkpoint diagnostics. An unavailable PostgreSQL

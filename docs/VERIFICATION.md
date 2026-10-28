@@ -401,6 +401,64 @@ selecting a car park implicitly; callers can resubmit a specific ID or explicit
 coordinates. README, architecture and plan notes document this behavior and the
 additive public destination metadata. Existing backtesting work is preserved.
 
+## Recent ingestion attempts FR-15 — 28 October 2026
+
+The Python regression suite passes 379 tests and the isolated frontend suite
+passes 64 tests. Eight new Python cases cover running-to-success history,
+deterministic elapsed time, known batch counts, sanitized fetch/normalize/write
+failure stages, unknown accepted counts after partial writes, independent history
+outages without interrupted ingestion, terminal recovery after a lost start
+write, running records after lost completion, bounded newest-25 ordering,
+field allowlisting, retained older records and empty history. Existing API tests
+also check the admin-only/private-no-store snapshot's new history field; CLI
+tests confirm historical one-off requests create neither checkpoint nor history.
+
+Three new frontend workflows exercise the escaped attempt table, timestamps,
+missing counts, fixed stage descriptions, empty/unavailable history alongside
+other diagnostics, retained prior tables after transient refresh failure and
+private-history cleanup on access loss. Existing hidden-page refresh suppression
+and monitoring permission tests remain green. JavaScript syntax, Python
+compilation and `git diff --check` pass. The two existing dependency deprecation
+warnings remain.
+
+Storage tests use controlled in-memory collection doubles. No real MongoDB
+persistence, index execution, restart/interruption recovery or visual browser
+verification was performed. No application database records, schemas or indexes
+were changed during implementation. Rollout requires the updated API and
+collector; the first live attempt creates its history document. The existing
+MongoDB preservation procedure still applies. History is best effort, retained
+without expiry and limited to 25 records per dashboard read; it is not complete
+job audit history or evidence that a running process is alive. README,
+architecture and plan notes document rollout and these limits.
+
+## Administrative ingestion jobs FR-15 — 28 October 2026
+
+The Python regression suite passes 389 tests and the isolated frontend suite
+passes 67 tests. Ten new Python cases verify separate job lifecycle/progress,
+allowlisted counters, unchanged live checkpoints/attempts, skipped-file outcomes,
+failed/incomplete counts, history outages preserving original action outcomes,
+bounded/whitelisted reads with retained older records, local/downloaded reference
+commands, backfill with/without summaries, summary failures and CLI dispatch/close.
+The existing backfill fixture now checks initial and final progress against actual
+insert counts after the final flush. API tests cover the additive admin-only
+job snapshot, and live/historical one-off tests confirm no administrative job is
+created by their paths.
+
+Three new frontend workflows cover named job/stage/result labels, escaped
+fallback text, expandable progress, incomplete/final count wording, skipped
+summary options, empty/unavailable history, retained prior tables after transient
+failure and cleanup after permission loss. JavaScript syntax, Python compilation
+and `git diff --check` pass; the existing two dependency warnings remain.
+
+UI guidance was read from the installed ui-ux-pro-max and ui-styling skills.
+A targeted UX lookup matched web table overflow handling and empty-state guidance;
+the implementation retains the existing vanilla stack, scrollable semantic tables
+and native disclosure controls. Visual browser and real MongoDB verification
+were not performed. No production job was launched and no application records,
+schemas or indexes were changed during this work. History begins with updated
+CLI execution, remains best effort, and cannot prove a running process is alive.
+README, architecture and plan notes document rollout and partial-progress limits.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

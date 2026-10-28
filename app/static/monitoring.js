@@ -24,6 +24,35 @@ function render(data){
     ['Consecutive failures',count(collector.consecutive_failures)]]);
   $('monitor-checked').textContent=`Checked ${stamp(data.checked_at)}`;
   $('monitor-status').textContent=data.status==='healthy'?'All monitored services are healthy.':'Attention required. Review the service statuses below.';
+  renderAttempts(data.attempts);
+  renderJobs(data.jobs);
+}
+function renderJobs(history){
+  if(history?.status!=='ready'){
+    $('monitor-jobs').innerHTML='<p>Job history unavailable. Refresh to retry.</p>';return;
+  }
+  if(!history.items.length){
+    $('monitor-jobs').innerHTML='<p>No administrative jobs recorded. Existing CLI backfill, reference-import and summary commands record jobs after this update.</p>';return;
+  }
+  const kinds={backfill:'Historical backfill',reference:'Reference import',reference_auto:'Downloaded reference import',summaries:'Summary rebuild'};
+  const stages={load_files:'Load snapshot files',read_reference:'Read / validate reference',write_reference:'Write reference data',summaries:'Rebuild summaries'};
+  const results={running:'Running',success:'Succeeded',completed_with_gaps:'Completed with skipped files',failed:'Failed'};
+  const counters={files_processed:'Files processed',files_total:'Files found',inserted:'Inserted readings',duplicates:'Existing readings',rejected:'Rejected readings',unreadable_files:'Skipped files',reference_rows:'Reference rows',carparks_processed:'Car parks summarized',carparks_total:'Car parks in rebuild'};
+  $('monitor-jobs').innerHTML=`<div class="history-table-wrap"><table class="history-table"><caption>Most recent ${esc(history.limit)} administrative jobs · newest job IDs first</caption>
+    <thead><tr><th scope="col">Job</th><th scope="col">Result</th><th scope="col">Stage</th><th scope="col">Started · SGT</th><th scope="col">Finished · SGT</th><th scope="col">Duration</th><th scope="col">Recorded progress</th></tr></thead>
+    <tbody>${history.items.map(item=>`<tr><th scope="row">${esc(kinds[item.kind]??item.kind??'Unknown job')}</th><td>${esc(results[item.result]??item.result??'Unknown')}</td><td>${esc(stages[item.stage]??'Not recorded')}</td><td>${esc(stamp(item.started_at))}</td><td>${esc(stamp(item.finished_at))}</td><td>${esc(item.duration_ms==null?'Not recorded':count(item.duration_ms)+' ms')}</td><td><details><summary>Counts and options</summary><p>${item.counts_complete?'Final recorded counts.':'Last recorded checkpoint counts; partial writes or interrupted jobs may have additional work.'}</p><dl>${Object.entries(counters).filter(([key])=>item[key]!=null).map(([key,label])=>`<dt>${label}</dt><dd>${esc(count(item[key]))}</dd>`).join('')}</dl><p>Summary rebuild skipped: ${item.summaries_skipped===true?'Yes':item.summaries_skipped===false?'No':'Not applicable'}</p></details></td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderAttempts(history){
+  if(history?.status!=='ready'){
+    $('monitor-attempts').innerHTML='<p>Attempt history unavailable. Refresh to retry.</p>';return;
+  }
+  if(!history.items.length){
+    $('monitor-attempts').innerHTML='<p>No attempts recorded. Deploy the updated collector and allow a live polling cycle.</p>';return;
+  }
+  const stages={fetch:'Fetch upstream data',normalize:'Validate upstream data',write:'Write readings / summaries'};
+  $('monitor-attempts').innerHTML=`<div class="history-table-wrap"><table class="history-table"><caption>Most recent ${esc(history.limit)} live collection attempts · newest attempt IDs first</caption>
+    <thead><tr><th scope="col">Started · SGT</th><th scope="col">Result</th><th scope="col">Finished · SGT</th><th scope="col">Duration</th><th scope="col">Validated rows</th><th scope="col">Accepted rows</th><th scope="col">Rejected rows</th><th scope="col">Failure stage</th><th scope="col">Latest observation · SGT</th></tr></thead>
+    <tbody>${history.items.map(item=>`<tr><td>${esc(stamp(item.started_at))}</td><td>${esc(item.result??'unknown')}</td><td>${esc(stamp(item.finished_at))}</td><td>${esc(item.duration_ms==null?'Not recorded':count(item.duration_ms)+' ms')}</td><td>${esc(count(item.validated_rows))}</td><td>${esc(count(item.accepted_rows))}</td><td>${esc(count(item.rejected_rows))}</td><td>${esc(stages[item.failure_stage]??'Not recorded')}</td><td>${esc(stamp(item.latest_observation))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 async function refresh(){
   if(busy)return;busy=true;$('monitor-refresh').disabled=true;
@@ -33,7 +62,7 @@ async function refresh(){
     if(user.role!=='admin'){const error=new Error('Administrator access required.');error.denied=true;throw error;}
     const data=await api('/api/admin/monitoring');render(data);$('monitor-workspace').hidden=false;
   }catch(error){
-    if(error.denied){$('monitor-workspace').hidden=true;$('monitor-results').innerHTML='';$('monitor-checked').textContent='';}
+    if(error.denied){$('monitor-workspace').hidden=true;$('monitor-results').innerHTML='';$('monitor-attempts').innerHTML='';$('monitor-jobs').innerHTML='';$('monitor-checked').textContent='';}
     $('monitor-status').textContent=error.message+(!$('monitor-workspace').hidden?' Displayed values are from the previous check.':'');
   }finally{busy=false;$('monitor-refresh').disabled=false;}
 }

@@ -154,13 +154,55 @@ write failure is logged and does not stop ingestion. Historical `once --at`,
 backfills, reference imports and standalone summary rebuilds do not update the live
 checkpoint. Accepted counts describe validated/upserted rows, not new insertions.
 
+**Recent collector attempts** shows up to 25 records, newest attempt IDs first,
+with start/finish times, result, duration, validated/accepted/rejected counts and
+a sanitized failure stage (fetch, validation or reading/summary writes). A failed
+write may be partial, so accepted counts remain unknown on failure. Duration
+measures elapsed time through collection, including initial monitoring overhead.
+The table refreshes with the other diagnostics and clears when access is denied.
+
+Deploy the updated API and collector together. Each live attempt creates a
+MongoDB `ingestion_attempts` document and updates that same document on completion;
+the standard `_id` index serves the bounded history read. No SQL migration or
+additional index setup is required. History starts with this update; earlier
+attempts cannot be reconstructed. Nonhistorical `once` requests are also recorded.
+Historical `once --at`, backfills, imports and standalone summary rebuilds are not.
+
+History writes are best effort with five-second time budgets and cannot turn a
+successful collection into failure. Lost writes may leave gaps or `running`
+entries after interruption; `running` does not prove a process is still active.
+History and the existing checkpoint are separate writes, so they may disagree
+during updates or after an outage. The latest 25 display limit does not delete
+older attempts: documents remain stored without automatic expiry. No raw payloads
+or exception messages are persisted in attempt records. Unavailable history is
+reported separately while other diagnostics remain visible.
+
+**Administrative ingestion jobs** separately shows the latest 25 CLI backfills,
+reference imports (local or downloaded), and standalone summary rebuilds. Each
+record includes its type, stage, result, start/finish times and elapsed duration.
+Expand **Counts and options** for recorded file/reading/reference/summary counts
+and whether a backfill skipped its summary rebuild. Backfills with skipped
+unreadable or unusable files finish as **Completed with skipped files**. Failed
+jobs can have partial writes; their displayed counts are the last recorded
+checkpoints, not complete totals. Running progress updates every 500 backfill
+files or 100 summarized car parks, and on completion.
+
+These records are best-effort metadata in MongoDB `ingestion_jobs`, with the same
+five-second write/read budgets and latest-25 read limit. They never update live
+collector checkpoints or appear as live attempts. History starts after the API
+and CLI code update; direct SQL, direct loader function calls, historical
+`once --at` and failures before storage initialization are outside its scope.
+There is no SQL migration, additional index setup or automatic history expiry.
+Raw paths, payloads and exception messages are excluded. Metadata outages do not
+change job results, and interrupted jobs may remain marked running.
+
 The admin API is `GET /api/admin/monitoring`, with private/no-store responses.
 Diagnostics are read-only: they do not start imports, rebuild summaries or delete
 data. Empty summaries with stored readings indicate **build required**; nonempty
 summaries alone do not prove complete coverage or freshness. Collector timestamps
 show ingestion progress; per-carpark sensor freshness remains in parking results.
-Current scope assumes one live collector; full job history and restart controls
-remain deferred. Existing live-volume preservation rules still apply.
+Current scope assumes one live collector; start/cancel/restart controls remain
+deferred. Existing live-volume preservation rules still apply.
 
 ## Run PostgreSQL + MongoDB + live ingestion
 
