@@ -1,3 +1,446 @@
+# Benchmark and Analytics Branch: Task Tracker
+
+> **Branch:** `dev-hasif-benchmark`, created from `main` at commit `08367d3` on 29 October 2026.
+> This section is the issue list for the performance benchmarking, analytics evaluation and final report work. Every task, its status and its evidence is tracked here.
+> **The original ParkSmart SG README (user manual) continues below this section, unchanged from `main`.**
+
+**Contents:** [1. Scope](#1-scope) · [2. How to use this tracker](#2-how-to-use-this-tracker) · [3. Task board](#3-task-board) · [4. Task details](#4-task-details) · [5. Benchmark design](#5-benchmark-design) · [6. Results log](#6-results-log) · [7. Baseline facts](#7-baseline-facts-at-commit-08367d3) · [8. Done log](#8-done-log) · [9. Main sync log](#9-main-sync-log) · [10. A+ checklist](#10-a-checklist) · [11. Planned file layout](#11-planned-file-layout)
+
+---
+
+## 1. Scope
+
+This branch covers the purple rows of the project Gantt chart, plus drafting the final report:
+
+- **Cost, ranking and occupancy aggregations**, expressed at database level in both PostgreSQL and MongoDB so they can be compared.
+- **Performance benchmarking**, meaning the rigorous SQL versus NoSQL comparison and the performance analysis.
+- **Optional TinyTimeMixer forecasting**, attempted only after the benchmark and the backtest are complete.
+- **Final report drafting**, which keeps the report in step with `main` and fills in the evidence.
+
+What this work must deliver for the rubric:
+
+- Presentation part iii, a "rigorous comparison between the SQL and NoSQL implementations".
+- Presentation part iv, the performance analysis (speed and throughput).
+- Final report template item 5, "different implementation for the same function and compare their pros and cons in terms of cost, speed".
+- Extra credit for "advanced SQL/NoSQL and DBMS features" (views, aggregates, nested queries) and "data analytics algorithms".
+- The "accurate" criterion, through a measured forecast error.
+
+What this branch will **not** change: application features owned by other team members. Anything this work needs from them is listed as an **X** task in the task board.
+
+---
+
+## 2. How to use this tracker
+
+**Status values**
+
+| Status | Meaning |
+|---|---|
+| `TODO` | Not started |
+| `IN PROGRESS` | Being worked on |
+| `DONE` | Finished, with its evidence saved in the repo |
+| `BLOCKED` | Waiting on a dependency, named in the task |
+| `OPTIONAL` | Attempt only after every required task is done |
+| `DROPPED` | Decided not to do; the reason goes in the Done log |
+
+**Rules**
+
+- Each task has an ID. Put it at the start of commit messages, for example `B-03: add weekday and hour aggregation benchmark`.
+- Update the task's **Status**, tick its checklist and add a line to the [Done log](#8-done-log) in the same commit as the work.
+- A task is only `DONE` when its **Done when** condition in [Section 4](#4-task-details) is met and its output file exists.
+- Benchmark numbers go in the [Results log](#6-results-log) and as raw files under `docs/benchmarks/results/`. A screenshot alone is never enough.
+
+**Keeping this branch up to date with `main`**
+
+```sh
+git checkout dev-hasif-benchmark
+git fetch origin
+git merge origin/main
+```
+
+After every merge, add a row to the [Main sync log](#9-main-sync-log) and check whether teammates' changes affect any task. Schema changes affect D-05, Q-01 and R-05. Changes to search or summaries affect B-08. This tracker sits above the original README so merges from `main` stay clean. Before this branch is merged back into `main`, move this section to `docs/BENCHMARK_TRACKER.md` unless the team wants it kept here.
+
+---
+
+## 3. Task board
+
+### Setup
+
+| ID | Task | Depends on | Status | Output | Report |
+|---|---|---|---|---|---|
+| S-01 | Run current `main` on the existing local database | none | `TODO` | Healthy `/api/health` | none |
+| S-02 | Record the machine and Docker environment | S-01 | `TODO` | `docs/benchmarks/ENVIRONMENT.md` | Appendix G |
+| S-03 | Write and share the benchmark plan | none | `TODO` | `docs/benchmarks/PLAN.md` | 3.3 |
+
+### Data
+
+| ID | Task | Depends on | Status | Output | Report |
+|---|---|---|---|---|---|
+| D-01 | Obtain the one-year raw snapshot archive | data owner | `TODO` | `RAW_DATA_DIR` set in `.env` | 2.2 |
+| D-02 | Load the full year and rebuild the hourly summaries | S-01, D-01 | `TODO` | Load log with counts and duration | 2.2 |
+| D-03 | Run the NFR-04 dataset audit | D-02 | `TODO` | `docs/benchmarks/results/dataset-audit.json` | Appendix E |
+| D-04 | Define the benchmark data sizes | D-02 | `TODO` | Size definitions in `PLAN.md` | 3.3 |
+| D-05 | Mirror the same readings into a PostgreSQL `bench` schema | D-04 | `TODO` | Row counts matching MongoDB per size | 3.3 |
+
+### SQL features
+
+| ID | Task | Depends on | Status | Output | Report |
+|---|---|---|---|---|---|
+| Q-01 | SQL view for the search and cost inputs | X-06 | `TODO` | View definition and test | 3.1.3 |
+| Q-02 | Aggregate report using `GROUP BY` and `HAVING` | none | `TODO` | Query and where it is exposed | 3.1.3 |
+| Q-03 | Weekday and hour occupancy aggregation in SQL | D-05 | `TODO` | Benchmark query | 3.3 |
+| Q-04 | Latest reading per car park in SQL, two variants | D-05 | `TODO` | `DISTINCT ON` and `ROW_NUMBER()` queries | 3.1.3, 3.3 |
+| Q-05 | Nearby search in SQL using the coordinate index | none | `TODO` | Bounding-box query, optional PostGIS | 3.1.5 |
+
+### NoSQL features
+
+| ID | Task | Depends on | Status | Output | Report |
+|---|---|---|---|---|---|
+| N-01 | MongoDB equivalent for every benchmark query | D-02 | `TODO` | Benchmark pipelines | 3.3 |
+| N-02 | Geospatial nearby search with `2dsphere` and `$geoNear` | none | `OPTIONAL` | Benchmark collection and index | 3.3 |
+| N-03 | Occupancy analytics pipeline using `$setWindowFields` | D-02 | `OPTIONAL` | Pipeline and sample output | 3.2.3 |
+
+### Benchmarks
+
+| ID | Task | Depends on | Status | Output | Report |
+|---|---|---|---|---|---|
+| B-01 | Re-run `benchmark_history.py` against hourly summaries | D-02 | `TODO` | Results JSON | 3.3, Appendix G |
+| B-02 | History retrieval: SQL against MongoDB | D-05, N-01 | `TODO` | Results CSV and chart | 3.3 |
+| B-03 | Weekday and hour aggregation: SQL, MongoDB raw, MongoDB summaries | Q-03, N-01 | `TODO` | Results CSV and chart | 3.3 |
+| B-04 | Latest reading per car park: SQL against MongoDB | Q-04, N-01 | `TODO` | Results CSV | 3.3 |
+| B-05 | Nearby search: Python filter, SQL index, optional geospatial | Q-05 | `TODO` | Results CSV | 3.1.5, 3.3 |
+| B-06 | Write throughput: bulk inserts in both databases | D-05 | `TODO` | Results CSV | 3.3 |
+| B-07 | Storage size: tables and indexes against collections and indexes | D-05 | `TODO` | Results CSV | 3.3 |
+| B-08 | End-to-end API latency and the one-second p95 target | D-02 | `TODO` | Results CSV and chart | 2.3, 3.3 |
+| B-09 | Throughput under concurrent users | B-08 | `TODO` | Results CSV and chart | 4.1 |
+| B-10 | Cold-cache against warm-cache runs | B-02 | `TODO` | Results CSV and notes | 3.3 |
+
+### Forecast evaluation
+
+| ID | Task | Depends on | Status | Output | Report |
+|---|---|---|---|---|---|
+| F-01 | Backtest the forecast on the full year | D-02 | `TODO` | Backtest JSONL and summary | 3.2.3 |
+| F-02 | Error table and chart by forecast horizon | F-01 | `TODO` | Table and figure | 3.2.3 |
+| F-03 | TinyTimeMixer R2 comparison | F-01 and all required B tasks | `OPTIONAL` | `predictions` collection and error table | 3.2.3, 4.4 |
+
+### Report and presentation
+
+| ID | Task | Depends on | Status | Output | Report |
+|---|---|---|---|---|---|
+| R-01 | Keep the final report draft in step with `main` | every main merge | `IN PROGRESS` | Report draft `.docx` | All |
+| R-02 | Write the SQL against NoSQL results | B-02 to B-07 | `TODO` | Section text, tables, charts | 3.3 |
+| R-03 | Write the performance evidence appendix | B tasks | `TODO` | Appendix text and tables | Appendix G |
+| R-04 | Write the backtest results | F-02 | `TODO` | Table and short text | 3.2.3 |
+| R-05 | Regenerate report figures after schema or data changes | X-01 | `TODO` | Updated PNGs | Figures 3 and 5 |
+| R-06 | Slides and video segment for presentation parts iii and iv | R-02 | `TODO` | Slides | Presentation |
+| R-07 | Final submission checks | all | `TODO` | Checked report | All |
+
+### Dependencies on other team members
+
+These are tracked here because this work needs them. They are not done on this branch.
+
+| ID | Needed | Owner | Status | Blocks |
+|---|---|---|---|---|
+| X-01 | At least one many-to-many junction table, for example `favourite` | schema owner | `TODO` | R-05, report 3.1 |
+| X-02 | URA data sources, or an explicit scope statement | data owner | `TODO` | Report 1 and 2.2 |
+| X-03 | The raw archive, plus why the loader saw 34,861 files against 34,671 snapshots | data owner | `TODO` | D-01, report 2.2 |
+| X-04 | Live smoke checks for the CRUD features (`scripts/verify_*.py`) | backend owner | `TODO` | Report 4.2, Appendix E |
+| X-05 | Live-mode screenshots of every main page | frontend owner | `TODO` | Appendix F |
+| X-06 | Agreement on the SQL view design for Q-01 | schema owner | `TODO` | Q-01 |
+
+---
+
+## 4. Task details
+
+### Setup
+
+**S-01. Run current `main` on the existing local database**
+- [ ] Back up MongoDB: `docker compose exec -T mongo mongodump --db parksmart --archive > mongo-backup.archive`
+- [ ] Remove the legacy 90-day TTL index after the backup (`dropIndex("timestamp_1")`), then restart `api` and `ingestor`
+- [ ] Run the setup commands: `app.accounts`, `app.locations`, `app.plans`, `app.carparks`, `app.audit`
+- [ ] Build the summaries: `python -m app.ingest summaries`
+- **Done when:** `/api/health` reports both databases reachable, the account setup ready and the summaries built.
+
+**S-02. Record the machine and Docker environment**
+- [ ] CPU model and core count, RAM, disk type and free space, macOS version
+- [ ] Docker Desktop CPU and memory limits
+- [ ] PostgreSQL and MongoDB server versions, and the repo commit
+- **Done when:** `docs/benchmarks/ENVIRONMENT.md` exists. Every result in the Results log refers to it.
+
+**S-03. Write and share the benchmark plan**
+- [ ] List every benchmark (B-01 to B-10), with its SQL and MongoDB variant from [Section 5](#5-benchmark-design)
+- [ ] Fix the data sizes, index states, run counts and metrics
+- [ ] Share it with the team before running anything
+- **Done when:** `docs/benchmarks/PLAN.md` is committed and the team has seen it.
+
+### Data
+
+**D-01. Obtain the one-year raw snapshot archive**
+- [ ] Get the `raw/` folder from the data owner (about 870 MB, not in Git)
+- [ ] Set `RAW_DATA_DIR` in `.env` and recreate the containers
+- **Done when:** the archive is readable at `/data/raw` inside the `api` container.
+
+**D-02. Load the full year and rebuild the hourly summaries**
+- [ ] Load one day first, then the full year: `python -m app.ingest backfill`
+- [ ] Record the inserted, skipped and rejected counts and the duration
+- [ ] Compare them with the team record of 66,880,898 inserted, 525,122 skipped and 2,138,150 rejected
+- [ ] Confirm the summaries rebuilt and `/api/health` reports them ready
+- **Done when:** the load log is saved and any difference from the team record is explained.
+
+**D-03. Run the NFR-04 dataset audit**
+- [ ] Run `scripts/audit_dataset.py` on the loaded stack and save the JSON
+- **Done when:** `docs/benchmarks/results/dataset-audit.json` exists.
+
+**D-04. Define the benchmark data sizes**
+- [ ] Use four sizes: about 1 million, 5 million and 20 million readings, plus the full 66.9 million
+- [ ] Decide how each subset is cut (by time window or by a fixed sample of car parks) and keep it identical across both databases
+- **Done when:** the size definitions are in `PLAN.md`.
+
+**D-05. Mirror the same readings into a PostgreSQL `bench` schema**
+- [ ] Create a separate `bench` schema with a readings table of the same fields (`carpark_id`, `lot_type`, `timestamp`, `available`, `total`). Never touch the application's own tables
+- [ ] Export from MongoDB and bulk-load the readings with `COPY`
+- [ ] Add and remove the composite index between the indexed and unindexed runs
+- **Done when:** row counts match MongoDB exactly for every size.
+
+### SQL features
+
+**Q-01. SQL view for the search and cost inputs**
+- [ ] Agree the design with the schema owner (X-06)
+- [ ] Join `carpark`, `operator`, `carpark_management` (active rows only) and `rate_schedule`, so the search reads one view
+- [ ] Add a test and note where the application uses it
+- **Done when:** the view exists, a test covers it and the progress report's promise of a SQL view is met.
+
+**Q-02. Aggregate report using `GROUP BY` and `HAVING`**
+- [ ] For example, tariff usage by verification status, or car parks per operator and type, with a `HAVING` filter
+- **Done when:** the query runs on live data and its result is saved.
+
+**Q-03. Weekday and hour occupancy aggregation in SQL**
+- [ ] The same result as the MongoDB summary pipeline, using `GROUP BY` on weekday and hour in Singapore time
+- [ ] Check parity with the MongoDB result on the same car parks and window
+- **Done when:** the results match and the query is in the benchmark scripts.
+
+**Q-04. Latest reading per car park in SQL, two variants**
+- [ ] One variant with `DISTINCT ON`, one with the `ROW_NUMBER()` window function
+- **Done when:** both return the same rows as the MongoDB `$sort` and `$group` pipeline.
+
+**Q-05. Nearby search in SQL using the coordinate index**
+- [ ] A bounding-box `WHERE` on `(lat, lon)` using the existing `carpark_coordinates` index
+- [ ] Optional PostGIS variant
+- **Done when:** the query returns the same car parks as the current Python distance filter for the five preset destinations.
+
+### NoSQL features
+
+**N-01. MongoDB equivalent for every benchmark query**
+- [ ] History range read, weekday and hour on raw readings, weekday and hour on summaries, latest per car park
+- **Done when:** each has a parity check against its SQL twin.
+
+**N-02. Geospatial nearby search (optional)**
+- [ ] A benchmark copy of the car parks as GeoJSON points with a `2dsphere` index, queried with `$geoNear`
+- **Done when:** its results match Q-05.
+
+**N-03. Occupancy analytics with `$setWindowFields` (optional)**
+- [ ] For example, a rolling weekday average or a ranking of each car park's busiest hours
+- **Done when:** the pipeline runs on the full year and a sample output is saved.
+
+### Benchmarks
+
+Every benchmark follows the method rules in [Section 5](#5-benchmark-design).
+
+**B-01. Re-run `benchmark_history.py` against hourly summaries**
+- [ ] The repo records this as outstanding. Run it on the full year, including `--api-base`
+- **Done when:** results are saved and compared with the recorded development timings in [Section 7](#7-baseline-facts-at-commit-08367d3).
+
+**B-02 to B-07. SQL against MongoDB comparisons**
+- [ ] Run each one at every data size, with and without indexes where that applies
+- [ ] Save the query plans for every case
+- **Done when:** each benchmark has a results CSV, a chart where useful and a two-line conclusion saying which database wins, by how much and why.
+
+**B-08. End-to-end API latency**
+- [ ] Time `/api/search` and `/api/carparks/{ident}/history` for the 30, 90 and 365-day windows across the five preset destinations
+- **Done when:** the median and 95th percentile are recorded and the one-second target is confirmed or refuted.
+
+**B-09. Throughput under concurrent users**
+- [ ] Run 1, 5, 10 and 20 concurrent users against `/api/search`
+- **Done when:** requests per second and the 95th percentile are recorded for each level.
+
+**B-10. Cold-cache against warm-cache runs**
+- [ ] Repeat B-02 and B-03 straight after restarting both databases
+- **Done when:** the first-run against steady-state difference is recorded.
+
+### Forecast evaluation
+
+**F-01. Backtest the forecast on the full year**
+- [ ] Run `scripts/backtest_forecast.py` on the full year
+- [ ] Keep mean absolute error, coverage and the persistence baseline comparison
+- **Done when:** the output file and a summary are saved.
+
+**F-02. Error table and chart by forecast horizon**
+- **Done when:** the report has a table of mean absolute error by horizon for the historical method against persistence.
+
+**F-03. TinyTimeMixer R2 comparison (optional)**
+- [ ] Start only after F-01 and all required B tasks are `DONE`
+- [ ] Read hourly summaries for about 50 car parks from MongoDB, run the model, and store the output in a `predictions` collection
+- [ ] Compare its error with the historical method and persistence on the same cases
+- **Done when:** the error table exists, or the task is marked `DROPPED` with the reason.
+
+### Report and presentation
+
+**R-01. Keep the final report draft in step with `main`**
+- [ ] After each main merge, update the facts that changed: tables, counts, test numbers, commit hash
+- **Done when:** this is ongoing until submission.
+
+**R-02 to R-04. Fill the report evidence**
+- [ ] R-02 replaces the Section 3.3 team note with the benchmark results
+- [ ] R-03 fills Appendix G with the environment, sizes, procedure, raw timings and plans
+- [ ] R-04 fills the Section 3.2.3 team note with the backtest table
+- **Done when:** the matching team notes are deleted.
+
+**R-05. Regenerate report figures**
+- [ ] Redraw Figure 3 (ER diagram) once X-01 lands, and Figure 5 once the formal benchmark is done
+- **Done when:** the figures match the code at the submission commit.
+
+**R-06. Slides and video segment**
+- [ ] Prepare the slides for presentation parts iii (SQL against NoSQL) and iv (performance), with the presenter's name on screen
+- **Done when:** the slides are in the team deck.
+
+**R-07. Final submission checks**
+- [ ] Delete every team note and update the commit hash and date
+- [ ] Check in Word that the body fits within 10 pages
+- [ ] Check every number against the repo at the submission commit
+- **Done when:** the report is ready to submit.
+
+---
+
+## 5. Benchmark design
+
+**Method rules (apply to every B task)**
+
+- Use the same machine, the same Docker limits and identical data in both databases.
+- Do 5 warm-up runs and 30 timed runs per case, rotating the order between cases.
+- Record the minimum, median, 95th percentile, maximum, mean and standard deviation.
+- Check that both databases return the same result before timing anything.
+- Save the query plans: `EXPLAIN (ANALYZE, BUFFERS)` for PostgreSQL and `explain("executionStats")` for MongoDB.
+- Record the commit hash, data size, index state and cache state with every result.
+- Save raw results as CSV under `docs/benchmarks/results/`.
+
+**Test matrix**
+
+| Task | What is compared | PostgreSQL variant | MongoDB variant | Sizes | Index states | Metrics |
+|---|---|---|---|---|---|---|
+| B-02 | History retrieval | Select by car park and time range | `find` by car park and time range | 1M, 5M, 20M, full | With and without composite index | Median, p95, rows and bytes returned |
+| B-03 | Weekday and hour aggregation | `GROUP BY` weekday and hour | `$group` on raw; summary pipeline | 1M, 5M, 20M, full | With and without index | Median, p95, rows or documents examined |
+| B-04 | Latest reading per car park | `DISTINCT ON`; `ROW_NUMBER()` | `$sort` then `$group` with `$first` | 1M, 5M, 20M, full | With and without index | Median, p95 |
+| B-05 | Nearby search | Bounding box on `(lat, lon)`; optional PostGIS | Current Python filter; optional `$geoNear` | 2,272 car parks | With and without index | Median, p95 |
+| B-06 | Write throughput | `COPY`; batched inserts of 2,000 | `insert_many` or `bulk_write` of 2,000 | Batches and a 1M bulk load | Production indexes | Rows per second |
+| B-07 | Storage | Table plus index size | Collection storage plus index size | 1M, 5M, 20M, full | Production indexes | MB and bytes per reading |
+| B-08 | API latency | Search and chart endpoints | Same | Full | Production indexes | Median and p95 for 30, 90 and 365 days |
+| B-09 | Concurrency | Search endpoint | Same | Full | Production indexes | Requests per second and p95 at 1, 5, 10 and 20 users |
+| B-10 | Cache effect | Repeat B-02 and B-03 after a restart | Same | Full | Production indexes | First run against steady state |
+
+---
+
+## 6. Results log
+
+Add one row per completed benchmark case. The raw files hold the full detail.
+
+| Date | Commit | Task | Database | Data size | Index | Median | p95 | Throughput | Raw file | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | | No runs yet |
+
+---
+
+## 7. Baseline facts at commit `08367d3`
+
+Recorded on 29 October 2026, so later results can be compared with them.
+
+**Tests**
+- 389 Python tests and 74 UI workflow tests pass. They use an in-memory store and test doubles, not live databases.
+
+**Data**
+- 2,272 HDB car parks in the reference import.
+- The one-year archive holds 34,671 snapshots at 15-minute intervals, from 15 September 2025 to 14 September 2026 (98.95 per cent of expected slots).
+- The team's full load inserted 66,880,898 readings, skipped 525,122 and rejected 2,138,150 (`docs/VERIFICATION.md`).
+
+**Hourly summaries**
+- A rebuild over 6.6 million readings produced 1,657,896 documents in 2 minutes 27 seconds.
+- Summary results matched the raw pipelines exactly in 3,544 comparisons.
+
+**Recorded timings**
+- These come from the team's two-core test machine with 2.8 million synthetic readings. They are not a controlled benchmark.
+
+| Window | Search, raw | Search, summaries | Chart, raw | Chart, summaries |
+|---|---|---|---|---|
+| 30 days | 0.65 to 0.79 s | 0.07 to 0.29 s | 0.09 s | 0.02 to 0.03 s |
+| 90 days | 1.66 to 1.82 s | 0.09 to 0.11 s | 0.22 s | 0.03 s |
+| 365 days | 6.80 to 7.16 s | 0.13 to 0.18 s | 0.74 s | 0.04 to 0.05 s |
+
+- On the real one-year data, a raw 365-day search failed with `MaxTimeMSExpired` after 15 seconds. The full year has not yet been timed with summaries.
+
+**Existing tools on `main`**
+- `scripts/benchmark_history.py`: MongoDB only. It compares raw, hourly and server-side strategies for 1, 20 and 70 car parks, with 5 warm-ups and 30 runs. It never touches PostgreSQL and has no index switch.
+- `scripts/backtest_forecast.py`: rolling-origin backtest reporting mean absolute error and coverage against persistence. It has not been run on the real data.
+- `scripts/audit_dataset.py` and `scripts/verify_core_live.py`: read-only evidence checks. They have not been run live.
+
+**SQL features present**
+- One trigger (the append-only audit log), 20 CHECK constraints, one `GROUP BY` with `COUNT`, five `EXISTS` subqueries including a correlated `NOT EXISTS` inside an upsert, and four `FOR UPDATE` row locks.
+- No views, no window functions, no `HAVING` and no many-to-many tables.
+
+**Local machine**
+- 11 CPU cores, 18 GB RAM, about 64 GB free disk.
+- Estimated space for the full year in both databases: 15 to 20 GB.
+
+---
+
+## 8. Done log
+
+Add a dated bullet for every task completed, dropped or materially changed.
+
+- **29 Oct 2026:** Branch created from `main` at `08367d3`.
+- **29 Oct 2026:** Both test suites verified at `08367d3`: 389 Python and 74 UI tests pass.
+- **29 Oct 2026:** Gap analysis of the code against the submitted progress report and the project brief completed. The findings are the X tasks and the SQL and benchmark tasks above.
+- **29 Oct 2026:** Final report draft v0.1 built on the xSite template. The body is 10 pages, with five figures drawn from the code and yellow team notes marking the A+ gaps. It is kept outside the repo for now, together with its figure and build scripts.
+
+---
+
+## 9. Main sync log
+
+| Date | `main` commit merged | Notable changes from teammates | Effect on tasks |
+|---|---|---|---|
+| 29 Oct 2026 | `08367d3` | Branch point | None |
+
+---
+
+## 10. A+ checklist
+
+| Rubric wording | Met by | Status |
+|---|---|---|
+| "Rigorous comparison between the SQL and NoSQL implementations" | B-02 to B-07 on identical data, sizes and machine | `TODO` |
+| Performance analysis of "speed and throughput" | B-08, B-09, B-10 | `TODO` |
+| "Different implementation for the same function and compare their pros and cons in terms of cost, speed" | Q-03 to Q-05 against N-01, with B-07 for storage cost | `TODO` |
+| "Methods, analysis, results, conclusions are clearly stated" and "implications discussed" | A two-line conclusion per benchmark in R-02 | `TODO` |
+| "Accurate" application | F-01 and F-02 measured error against a baseline | `TODO` |
+| Extra credit: views, aggregates, nested queries | Q-01, Q-02, Q-04 | `TODO` |
+| Extra credit: data analytics algorithms | F-01 to F-03, N-03 | `TODO` |
+| "Well tested and working" | Parity checks in every benchmark, plus X-04 | `TODO` |
+| Reproducible by the marker | Scripts and raw results committed; `PLAN.md` explains how to rerun | `TODO` |
+
+---
+
+## 11. Planned file layout
+
+None of these exist yet. Each is created by the task shown.
+
+| Path | Created by |
+|---|---|
+| `docs/benchmarks/PLAN.md` | S-03, D-04 |
+| `docs/benchmarks/ENVIRONMENT.md` | S-02 |
+| `docs/benchmarks/results/*.csv`, `*.json` | D-03, B tasks, F-01 |
+| `docs/benchmarks/charts/*.png` | B tasks, F-02 |
+| `scripts/bench/` | Q-03 to Q-05, N-01, B tasks |
+
+---
+
+<!-- END OF BENCHMARK TRACKER. The original README follows, unchanged from main. -->
+
 # ParkSmart SG
 
 A working parking decision-support baseline for Singapore: destination search, current availability, estimated cost, historical patterns, arrival-time estimates and adjustable ranking.
