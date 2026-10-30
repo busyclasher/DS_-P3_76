@@ -1,5 +1,5 @@
 {
-  "source_sha256": "b853eef90b5b51a1267f5bdc8671c4a586562ae4f9fc47a48d716988005d4b0e",
+  "source_sha256": "6e487996ec0e1baefed0414da846fb8cc3f55a46e9e48b98f53d9fe321359766",
   "postgres_major": 16,
   "catalogue": {
     "tables": {
@@ -464,6 +464,67 @@
         ],
         "triggers": []
       },
+      "carpark_area": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "carpark_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "planning_area_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "carpark_area_carpark_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE",
+            "validated": true
+          },
+          {
+            "name": "carpark_area_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (carpark_id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_area_planning_area_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (planning_area_id) REFERENCES planning_area(id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "carpark_area_pkey",
+            "definition": "CREATE UNIQUE INDEX carpark_area_pkey ON carpark_area USING btree (carpark_id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          },
+          {
+            "name": "carpark_area_planning_area",
+            "definition": "CREATE INDEX carpark_area_planning_area ON carpark_area USING btree (planning_area_id)",
+            "valid": true,
+            "ready": true,
+            "unique": false
+          }
+        ],
+        "triggers": []
+      },
       "carpark_management": {
         "kind": "r",
         "persistence": "p",
@@ -562,6 +623,87 @@
             "valid": true,
             "ready": true,
             "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "carpark_tariff": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "carpark_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "vehicle_category_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "rate_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "carpark_tariff_carpark_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE",
+            "validated": true
+          },
+          {
+            "name": "carpark_tariff_not_car",
+            "type": "c",
+            "definition": "CHECK ((vehicle_category_id <> 'C'::text))",
+            "validated": true
+          },
+          {
+            "name": "carpark_tariff_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (carpark_id, vehicle_category_id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_tariff_rate_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (rate_id, vehicle_category_id) REFERENCES rate_schedule(id, vehicle_category_id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_tariff_vehicle_category_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "carpark_tariff_pkey",
+            "definition": "CREATE UNIQUE INDEX carpark_tariff_pkey ON carpark_tariff USING btree (carpark_id, vehicle_category_id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          },
+          {
+            "name": "carpark_tariff_rate",
+            "definition": "CREATE INDEX carpark_tariff_rate ON carpark_tariff USING btree (rate_id)",
+            "valid": true,
+            "ready": true,
+            "unique": false
           }
         ],
         "triggers": []
@@ -813,6 +955,109 @@
         ],
         "triggers": []
       },
+      "planning_area": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "region",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "central_area",
+            "type": "boolean",
+            "not_null": true,
+            "default": "false",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "boundary",
+            "type": "jsonb",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "planning_area_boundary_check",
+            "type": "c",
+            "definition": "CHECK (((jsonb_typeof(boundary) = 'array'::text) AND (jsonb_array_length(boundary) > 0)))",
+            "validated": true
+          },
+          {
+            "name": "planning_area_id_check",
+            "type": "c",
+            "definition": "CHECK ((id ~ '^[A-Z0-9]{1,8}$'::text))",
+            "validated": true
+          },
+          {
+            "name": "planning_area_name_check",
+            "type": "c",
+            "definition": "CHECK (((length(name) >= 1) AND (length(name) <= 80)))",
+            "validated": true
+          },
+          {
+            "name": "planning_area_name_key",
+            "type": "u",
+            "definition": "UNIQUE (name)",
+            "validated": true
+          },
+          {
+            "name": "planning_area_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          },
+          {
+            "name": "planning_area_region_check",
+            "type": "c",
+            "definition": "CHECK (((length(region) >= 1) AND (length(region) <= 80)))",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "planning_area_name_key",
+            "definition": "CREATE UNIQUE INDEX planning_area_name_key ON planning_area USING btree (name)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          },
+          {
+            "name": "planning_area_pkey",
+            "definition": "CREATE UNIQUE INDEX planning_area_pkey ON planning_area USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
       "rate_schedule": {
         "kind": "r",
         "persistence": "p",
@@ -846,6 +1091,12 @@
         ],
         "constraints": [
           {
+            "name": "rate_schedule_id_vehicle_category_key",
+            "type": "u",
+            "definition": "UNIQUE (id, vehicle_category_id)",
+            "validated": true
+          },
+          {
             "name": "rate_schedule_pkey",
             "type": "p",
             "definition": "PRIMARY KEY (id)",
@@ -859,6 +1110,13 @@
           }
         ],
         "indexes": [
+          {
+            "name": "rate_schedule_id_vehicle_category_key",
+            "definition": "CREATE UNIQUE INDEX rate_schedule_id_vehicle_category_key ON rate_schedule USING btree (id, vehicle_category_id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          },
           {
             "name": "rate_schedule_pkey",
             "definition": "CREATE UNIQUE INDEX rate_schedule_pkey ON rate_schedule USING btree (id)",

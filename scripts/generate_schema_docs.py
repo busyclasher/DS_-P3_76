@@ -5,12 +5,20 @@ from app import schema
 
 
 PURPOSES = {
-    'operator':'Reference operator names.', 'vehicle_category':'Vehicle categories; current application uses C (cars).',
+    'operator':'Reference operator names (HDB, URA).', 'vehicle_category':'Vehicle categories: C (car) and M (motorcycle; HDB lot type Y and URA lot type M).',
     'rate_schedule':'Tariff rules stored in JSONB and shared by car parks.', 'carpark':'Reference car-park catalogue.',
     'app_user':'Local accounts and authentication lockout state.', 'auth_session':'Hashed session and CSRF tokens.',
     'saved_location':'Private named destination coordinates.', 'parking_plan':'Reusable private search inputs, not reservations.',
     'carpark_management':'Optional management metadata for a car park.', 'admin_event':'Append-only administrator change snapshots.',
+    'carpark_tariff':'Junction between car parks and tariffs for non-car vehicle categories (many-to-many); cars use carpark.rate_id.',
+    'planning_area':'URA Master Plan 2019 planning areas.',
+    'carpark_area':'The planning area containing each car park (zero or one row per car park).',
 }
+WORDS = {10: 'Ten', 11: 'Eleven', 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen'}
+
+
+def columns(text):
+    return [part.strip() for part in text.split(',')]
 
 
 def main():
@@ -22,23 +30,29 @@ def main():
         'Types, defaults, nullability and constraints below are database-enforced. SQL foreign keys without',
         '`ON DELETE CASCADE` use `NO ACTION`. Missing optional references are permitted only where Nullable is yes.', '']
     diagram = ['erDiagram', '    direction LR', '    accTitle: ParkSmart PostgreSQL schema',
-               '    accDescr: Ten tables. Audit attribution is retained as text, without a foreign key to users.']
+               f'    accDescr: {WORDS.get(len(schema.TABLES), len(schema.TABLES))} tables. Audit attribution is retained as text, without a foreign key to users.']
     relations = []
     for name in schema.TABLES:
         table = tables[name]
         keys = {}
-        for item in table['constraints']:
-            match = re.search(r'\((\w+)\)', item['definition'])
+        primary = next(columns(re.search(r'\(([\w, ]+)\)', c['definition'])[1])
+                       for c in table['constraints'] if c['type'] == 'p')
+        for item in sorted(table['constraints'], key=lambda c: 'pfu'.index(c['type']) if c['type'] in 'pfu' else 3):
+            match = re.search(r'\(([\w, ]+)\)', item['definition'])
             if match and item['type'] in ('p','f','u'):
-                keys.setdefault(match[1], []).append({'p':'PK','f':'FK','u':'UK'}[item['type']])
+                for column in columns(match[1]):
+                    label = {'p':'PK','f':'FK','u':'UK'}[item['type']]
+                    if label not in keys.setdefault(column, []): keys[column].append(label)
             if item['type'] == 'f':
-                fk = re.search(r'FOREIGN KEY \((\w+)\) REFERENCES (\w+)\((\w+)\)', item['definition'])
-                column, parent, _ = fk.groups()
-                nullable = not next(c['not_null'] for c in table['columns'] if c['name']==column)
-                identifying = 'PK' in keys.get(column, []) or name == 'carpark_management'
+                fk = re.search(r'FOREIGN KEY \(([\w, ]+)\) REFERENCES (\w+)\(([\w, ]+)\)', item['definition'])
+                cols, parent = columns(fk[1]), fk[2]
+                nullable = any(not next(c['not_null'] for c in table['columns'] if c['name']==column) for column in cols)
+                identifying = all(column in primary for column in cols)
                 parent_end = '|o' if nullable else '||'
-                child_end = 'o|' if name == 'carpark_management' else 'o{'
-                relations.append(f'    {parent} {parent_end}{"--" if identifying else ".."}{child_end} {name} : {column}')
+                # A foreign key that is the whole primary key allows at most one child row.
+                child_end = 'o|' if set(cols) == set(primary) else 'o{'
+                label = cols[0] if len(cols) == 1 else '"' + ', '.join(cols) + '"'
+                relations.append(f'    {parent} {parent_end}{"--" if identifying else ".."}{child_end} {name} : {label}')
         dictionary += [f'## {name}', '', PURPOSES[name], '', '| Column | SQL type | Nullable | Default | Key |',
                        '|---|---|---|---|---|']
         diagram.append(f'    {name} {{')

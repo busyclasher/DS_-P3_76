@@ -377,18 +377,24 @@ def park_destination(park):
             "value": park["id"], "label": f'{park["address"]} ({park["id"]})',
             "kind": "carpark", "carpark_id": park["id"]}
 
+VEHICLE = Query("C", pattern="^(C|M)$", description="C for car lots, M for motorcycle lots")
+
+def by_vehicle(vehicle):
+    """Store keyword arguments; cars use each store method's default signature."""
+    return {} if vehicle == "C" else {"vehicle": vehicle}
+
 @app.get("/api/availability")
-def availability(request: Request, ids: str = Query(..., min_length=1, max_length=10000)):
+def availability(request: Request, ids: str = Query(..., min_length=1, max_length=10000), vehicle: str = VEHICLE):
     identifiers = {ident.strip() for ident in ids.split(",") if ident.strip()}
     if not 1 <= len(identifiers) <= 100:
         raise HTTPException(422, "Request between 1 and 100 car park IDs")
     store = request.app.state.store
-    known = {park["id"] for park in store.carparks()}
+    known = {park["id"] for park in store.carparks(**by_vehicle(vehicle))}
     if identifiers - known:
         raise HTTPException(404, "Car park not found")
     now = datetime.now(SG)
-    readings = store.latest(identifiers, now)
-    return {"mode": store.mode, "generated_at": now,
+    readings = store.latest(identifiers, now, **by_vehicle(vehicle))
+    return {"mode": store.mode, "generated_at": now, "vehicle": vehicle,
             "availability": {ident: current_availability(readings.get(ident), now)
                              for ident in sorted(identifiers)}}
 
@@ -445,10 +451,10 @@ def arrival_time(value):
 
 @app.get("/api/carparks/{ident}/cost")
 def cost(request: Request, ident: str, arrival: str = Query(..., max_length=40),
-         duration: int = Query(120, ge=1, le=1440)):
+         duration: int = Query(120, ge=1, le=1440), vehicle: str = VEHICLE):
     when = arrival_time(arrival)
     store = request.app.state.store
-    park = next((park for park in store.carparks() if park["id"] == ident), None)
+    park = next((park for park in store.carparks(**by_vehicle(vehicle)) if park["id"] == ident), None)
     if park is None:
         raise HTTPException(404, "Car park not found")
     if not permits(park, when, duration):
@@ -459,22 +465,24 @@ def cost(request: Request, ident: str, arrival: str = Query(..., max_length=40),
 def search(request: Request, destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
            duration: int = Query(120, ge=1, le=1440), radius: int = Query(1500, ge=100, le=5000),
            preference: str = Query("balanced", pattern="^(balanced|availability|cost|distance)$"),
-           history_days: int = Query(30),
+           history_days: int = Query(30), vehicle: str = VEHICLE,
            lat: float | None = Query(None, ge=1.15, le=1.5), lon: float | None = Query(None, ge=103.55, le=104.15)):
     if history_days not in WINDOWS: raise HTTPException(422, "Choose a 7, 30, 90 or 365-day history window")
     when = arrival_time(arrival)
     now = datetime.now(SG)
     store = request.app.state.store
-    parks = store.carparks()
-    target = resolve_destination(parks, destination, lat, lon)
+    parks = store.carparks(**by_vehicle(vehicle))
+    # A destination may be any car park, including one without lots for this vehicle.
+    places = parks if vehicle == "C" else parks + [p for p in store.carparks() if p["id"] not in {q["id"] for q in parks}]
+    target = resolve_destination(places, destination, lat, lon)
     nearby = []
     for park in parks:
         distance = distance_m(target["lat"], target["lon"], park["lat"], park["lon"])
         if distance <= radius and permits(park, when, duration): nearby.append(dict(park, distance_m=round(distance)))
     ids = {p["id"] for p in nearby}
     start, end = bounds(now.astimezone(timezone.utc), history_days)
-    summaries = store.forecast_summary(ids, when, start, end) if ids else {}
-    latest = store.latest(ids, end) if ids else {}
+    summaries = store.forecast_summary(ids, when, start, end, **by_vehicle(vehicle)) if ids else {}
+    latest = store.latest(ids, end, **by_vehicle(vehicle)) if ids else {}
     results = []
     for park in nearby:
         reading = latest.get(park["id"])
@@ -484,18 +492,19 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
             "cost": estimate_cost(park["rate"], when, duration), "prediction": prediction,
             "availability": current_availability(reading, now)})
     return {"mode": store.mode, "destination": target, "arrival": when, "duration": duration,
-            "history_days": history_days,
+            "history_days": history_days, "vehicle": vehicle,
             "distance_basis": "Straight-line distance; not a walking route", "results": rank(results, preference),
             "ranking": "Availability fraction, relative cost and relative distance; missing availability scores zero.",
             "generated_at": now}
 
 @app.get("/api/carparks/{ident}/history")
-def history(request: Request, ident: str, weekday: int = Query(0, ge=0, le=6), history_days: int = Query(30)):
+def history(request: Request, ident: str, weekday: int = Query(0, ge=0, le=6), history_days: int = Query(30),
+            vehicle: str = VEHICLE):
     if history_days not in WINDOWS: raise HTTPException(422, "Choose a 7, 30, 90 or 365-day history window")
     store = request.app.state.store
     if not store.has_carpark(ident): raise HTTPException(404, "Car park not found")
     start, end = bounds(datetime.now(timezone.utc), history_days)
-    points = store.history_profile(ident, weekday, start, end)
+    points = store.history_profile(ident, weekday, start, end, **by_vehicle(vehicle))
     return {"carpark_id": ident, "mode": store.mode, "weekday": weekday,
-            "history_days": history_days,
+            "history_days": history_days, "vehicle": vehicle,
             **analyze_profile(points, weekday, start, end, hour_start_window=store.mode == "live")}

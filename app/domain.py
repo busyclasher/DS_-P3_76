@@ -40,6 +40,8 @@ def estimate_cost(rate, arrival, minutes):
     """
     if not 1 <= minutes <= 1440:
         raise ValueError("Duration must be between 1 and 1440 minutes")
+    if rate.get("kind") in SCHEDULED_KINDS:
+        return estimate_scheduled_cost(rate, arrival, minutes)
     arrival = parse_time(arrival).replace(second=0, microsecond=0)
     periods = {}
     for i in range(minutes):
@@ -79,6 +81,170 @@ def estimate_cost(rate, arrival, minutes):
                        "night_cap_amount": cap / 100 if cap is not None else None,
                        "free_sunday_daytime": bool(rate.get("free_sunday"))},
             "caveat": "Estimate only; excludes grace periods and unconfigured holiday or special tariffs."}
+
+# ---------------------------------------------------------------------------
+# Scheduled tariffs: per-session (HDB motorcycles) and time bands (URA).
+#
+# rules["kind"] == "session": {"session_cents": 65}
+#   One charge for each daytime (07:00-22:30) or overnight (22:30-07:00)
+#   session the stay touches, as for HDB motorcycle lots.
+# rules["kind"] == "bands": {"system": "coupon"|"electronic", "bands": [
+#     {"start": "08:30", "end": "17:00", "weekday": [50, 30],
+#      "saturday": [50, 30], "sunday_ph": null}, ...]}
+#   [cents, minutes] means cents per block of that many minutes; null or zero
+#   cents means free. Minutes outside every band are free, as at URA car
+#   parks outside charging hours. An end before the start wraps past midnight;
+#   an end equal to the start covers the whole day.
+#   Electronic parking is charged pro rata per minute; coupon parking per
+#   started block within each continuous stretch at one rate.
+# Public holidays are treated as ordinary days (no holiday calendar).
+# ---------------------------------------------------------------------------
+SCHEDULED_KINDS = {"session", "bands"}
+DAY_TYPES = ("weekday", "saturday", "sunday_ph")
+
+
+def clock_minutes(value):
+    hours, minutes = value.split(":")
+    result = int(hours) * 60 + int(minutes)
+    if not (0 <= int(hours) < 24 and 0 <= int(minutes) < 60):
+        raise ValueError(f"Invalid clock time {value!r}")
+    return result
+
+
+def day_type(moment):
+    return "sunday_ph" if moment.weekday() == 6 else "saturday" if moment.weekday() == 5 else "weekday"
+
+
+def band_rate(rate, moment):
+    """The band covering this minute and its price.
+
+    Returns (band index, [cents, block minutes]) when charged, (band index, None)
+    when the band publishes no charge for this day type (free), and (None, None)
+    when no band covers the minute: the operator publishes no rate for that time.
+    """
+    minute = moment.hour * 60 + moment.minute
+    for index, band in enumerate(rate.get("bands", [])):
+        start, end = clock_minutes(band["start"]), clock_minutes(band["end"])
+        # Equal start and end means the band covers the whole day.
+        inside = True if start == end else start <= minute < end if start < end else minute >= start or minute < end
+        if inside:
+            price = band.get(day_type(moment))
+            if price and price[0] > 0 and price[1] > 0:
+                return index, price
+            return index, None
+    return None, None
+
+
+def unpublished_minutes_of_day(rate):
+    """Minutes of the day (0-1439) that no band covers."""
+    if rate.get("kind") != "bands":
+        return set()
+    base = datetime(2026, 1, 5, tzinfo=SG)   # Any date: coverage depends only on the clock.
+    return {m for m in range(1440) if band_rate(rate, base + timedelta(minutes=m))[0] is None}
+
+
+def money_text(cents):
+    return f"${cents / 100:.2f}"
+
+
+def tariff_summary(rate):
+    if rate["kind"] == "session":
+        price = money_text(rate["session_cents"])
+        return [f"{price} per lot for each day session, 07:00–22:30",
+                f"{price} per lot for each night session, 22:30–07:00"]
+    names = {"weekday": "Mon–Fri", "saturday": "Sat", "sunday_ph": "Sun/PH"}
+    lines = []
+    for band in rate.get("bands", []):
+        prices = []
+        for key in DAY_TYPES:
+            price = band.get(key)
+            prices.append(f"{names[key]} {money_text(price[0])} per {price[1]} min"
+                          if price and price[0] > 0 and price[1] > 0 else f"{names[key]} free")
+        lines.append(f"{band['start']}–{band['end']}: " + ", ".join(prices))
+    if unpublished_minutes_of_day(rate):
+        lines.append("Outside these hours: no charge published, so the cost is shown as unknown")
+    lines.append("Coupon parking: charged per started block" if rate.get("system") == "coupon"
+                 else "Electronic parking: charged per minute")
+    return lines
+
+
+def estimate_scheduled_cost(rate, arrival, minutes):
+    """Cost for session and time-band tariffs, in the same shape as estimate_cost()."""
+    from fractions import Fraction
+    arrival = parse_time(arrival).replace(second=0, microsecond=0)
+    moments = [arrival + timedelta(minutes=i) for i in range(minutes)]
+    charges = [Fraction(0)] * minutes   # cents charged at each minute
+    charged = [False] * minutes         # whether the minute falls in a charged band/session
+    unpublished = [False] * minutes     # whether no band covers the minute (rate not published)
+
+    def session_key(moment):
+        clock = moment.time()
+        night = clock >= time(22, 30) or clock < time(7)
+        date = moment.date() if not night or clock >= time(22, 30) else moment.date() - timedelta(days=1)
+        return ("overnight" if night else "daytime", date)
+
+    if rate["kind"] == "session":
+        seen = set()
+        for i, moment in enumerate(moments):
+            key = session_key(moment)
+            charged[i] = True
+            if key not in seen:
+                seen.add(key)
+                charges[i] = Fraction(rate["session_cents"])
+    else:
+        coupon = rate.get("system") == "coupon"
+        run_start, run_key, run_price = None, None, None
+
+        def close(end):
+            if run_key is not None and coupon:
+                blocks = -(-(end - run_start) // run_price[1])
+                charges[run_start] += blocks * run_price[0]
+        for i, moment in enumerate(moments):
+            index, price = band_rate(rate, moment)
+            unpublished[i] = index is None
+            # Adjacent bands with the same price form one continuous coupon stretch.
+            key = None if price is None else (day_type(moment), tuple(price))
+            if key != run_key:
+                close(i)
+                run_start, run_key, run_price = i, key, price
+            if price is not None:
+                charged[i] = True
+                if not coupon:
+                    charges[i] = Fraction(price[0], price[1])
+        close(minutes)
+
+    periods = {}
+    for i, moment in enumerate(moments):
+        key = session_key(moment)
+        period = periods.setdefault(key, {"period": key[0], "start": moment, "end": moment, "minutes": 0,
+                                          "standard_minutes": 0, "peak_minutes": 0, "free_minutes": 0,
+                                          "unpublished_minutes": 0, "subtotal": Fraction(0)})
+        period["end"] = moment + timedelta(minutes=1)
+        period["minutes"] += 1
+        period["standard_minutes" if charged[i] else "unpublished_minutes" if unpublished[i] else "free_minutes"] += 1
+        period["subtotal"] += charges[i]
+    total, breakdown = 0, []
+    for period in periods.values():
+        cents = int(period.pop("subtotal") + Fraction(1, 2))   # round half up to whole cents
+        total += cents
+        # A period with unpublished minutes has an unknown cost, never an assumed free one.
+        amount = None if period["unpublished_minutes"] else cents / 100
+        breakdown.append(period | {"amount_before_cap": amount, "amount": amount, "cap_amount": None,
+                                   "cap_applied": False, "cap_savings": 0.0})
+    missing = sum(unpublished)
+    caveat = "Estimate only; excludes grace periods, public holidays and special tariffs."
+    if missing:
+        caveat = (f"The operator publishes no charge for {missing} minute{'s' if missing != 1 else ''} of this stay, "
+                  "so the total is unknown rather than free. " + caveat)
+    return {"amount": None if missing else round(total / 100, 2), "currency": "SGD",
+            "unpublished_minutes": missing, "verified": bool(rate.get("verified")),
+            "basis": rate.get("label", "Configured tariff"),
+            "arrival": arrival, "departure": arrival + timedelta(minutes=minutes),
+            "duration_minutes": minutes, "breakdown": breakdown,
+            "tariff": {"kind": rate["kind"], "standard_cents_per_minute": None, "peak_cents_per_minute": None,
+                       "night_cap_amount": None, "free_sunday_daytime": False, "summary": tariff_summary(rate)},
+            "caveat": caveat}
+
 
 def forecast(readings, arrival, now=None):
     arrival = parse_time(arrival)
@@ -152,14 +318,17 @@ def rank(options, preference="balanced"):
         raise ValueError("Unknown ranking preference")
     if not options:
         return []
-    max_cost = max(1, max(o["cost"]["amount"] for o in options))
+    # An unknown price (operator publishes none for part of the stay) earns no cost points.
+    max_cost = max(1, max((o["cost"]["amount"] for o in options if o["cost"]["amount"] is not None), default=0))
     max_dist = max(1, max(o["distance_m"] for o in options))
     wa, wc, wd = weights[preference]
     for o in options:
         fraction = o["prediction"]["fraction"]
-        o["score"] = round(100*(wa*(fraction if fraction is not None else 0) + wc*(1-o["cost"]["amount"]/max_cost) + wd*(1-o["distance_m"]/max_dist)), 1)
+        amount = o["cost"]["amount"]
+        cost_factor = 0 if amount is None else 1-amount/max_cost
+        o["score"] = round(100*(wa*(fraction if fraction is not None else 0) + wc*cost_factor + wd*(1-o["distance_m"]/max_dist)), 1)
         factors = {"availability": fraction if fraction is not None else 0,
-                   "cost": 1-o["cost"]["amount"]/max_cost,
+                   "cost": cost_factor,
                    "distance": 1-o["distance_m"]/max_dist}
         selected_weights = dict(zip(("availability", "cost", "distance"), (wa, wc, wd)))
         o["ranking_evidence"] = {
@@ -167,6 +336,7 @@ def rank(options, preference="balanced"):
             "points": {key: 100*selected_weights[key]*value for key, value in factors.items()},
             "cost_scale": max_cost, "distance_scale_m": max_dist,
             "availability_missing": fraction is None,
+            "cost_missing": amount is None,
             "tie_break": ["score_desc", "distance_m_asc", "id_asc"],
         }
     return sorted(options, key=lambda o: (-o["score"], o["distance_m"], o["id"]))

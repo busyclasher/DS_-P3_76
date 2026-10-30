@@ -20,7 +20,7 @@ JOB_COUNTS = ('inserted', 'duplicates', 'rejected', 'unreadable_files',
 class Job:
     """Best-effort administrative job metadata, independent of live checkpoints."""
     def __init__(self, store, kind):
-        if kind not in {'backfill', 'reference', 'reference_auto', 'summaries'}:
+        if kind not in {'backfill', 'reference', 'reference_auto', 'summaries', 'ura', 'planning_areas', 'tariffs'}:
             raise ValueError('Unsupported ingestion job kind')
         self.store, self.ident, self.clock = store, ObjectId(), perf_counter()
         self.values = {'kind': kind, 'started_at': datetime.now(timezone.utc),

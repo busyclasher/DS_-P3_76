@@ -2,7 +2,7 @@
 
 A working parking decision-support baseline for Singapore: destination search, current availability, estimated cost, historical patterns, arrival-time estimates and adjustable ranking.
 
-The complete schema is **10 PostgreSQL tables and 5 MongoDB collections**. See the
+The complete schema is **13 PostgreSQL tables and 6 MongoDB collections**. See the
 [schema/setup guide](docs/SCHEMA.md), [editable ERD](docs/schema.mmd),
 [SVG diagram](docs/schema.svg), [SQL dictionary](docs/SCHEMA_SQL.md) and
 [MongoDB dictionary](docs/SCHEMA_MONGO.md). `python -m app.schema check` inspects
@@ -273,8 +273,9 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 - Configurable minute-based pricing, central peak intervals, overnight caps and Sunday daytime exemptions.
 - Latest availability and selectable 7, 30, 90 or 365-day historical weekday/hour averages (30 days by default). Forecasts need at least two matching dates; otherwise a reading no older than 10 minutes is a low-confidence fallback. Otherwise availability remains unknown. A selected window may contain fewer observed days than its length.
 - Each historical day contributes equally. Rankings use available-capacity fraction (45%), relative cost (30%) and relative distance (25%), with alternative weights for each preference. Missing availability scores zero. Scores are comparative, not probabilities.
-- Idempotent MongoDB upserts, car-only filtering, invalid-row rejection, and a unique compound index. Raw readings are retained without automatic expiry. Searches and charts read the `hourly_summaries` collection (one average per car park and hour), which live polling keeps current; see **Hourly summaries** below.
-- PostgreSQL reference tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`. Reference imports preserve any custom rate assignments.
+- Car and motorcycle availability (HDB lot type `Y` and URA motorcycle lots are both stored as `M`; heavy-vehicle lots are skipped). Idempotent MongoDB upserts, invalid-row rejection, and a unique compound index. Raw readings are retained without automatic expiry. Searches and charts read the `hourly_summaries` collection (one average per car park and hour), which live polling keeps current, and motorcycles use `hourly_summaries_motorcycle`; see **Hourly summaries** below.
+- PostgreSQL reference tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`, plus `carpark_tariff` (tariffs for vehicles other than cars), `planning_area` and `carpark_area`. Reference imports preserve any custom rate assignments.
+- URA car parks, rates and live availability, HDB's published charges (including the Central Area tariff) and URA Master Plan 2019 planning areas; see **Motorcycles, URA car parks and planning areas** below.
 - Optional live-mode PostgreSQL accounts: registration, sign-in, profile name update and sign-out. Hashed passwords and session tokens, account lockout, same-site cookies and CSRF checks protect the local flow. Registration grants only the `user` role. Account tables require the explicit setup above.
 - FastAPI validation and interactive API documentation at `/docs`.
 
@@ -726,6 +727,26 @@ docker compose exec api python -m app.ingest once --at 2026-09-13T18:00:00
 
 Do not bulk-fetch history from the official API without rate limiting; to load the team's saved one-year snapshots, see **Load the one-year history** below. Existing installations may still have the former 90-day MongoDB TTL index. **Before starting an existing MongoDB volume**, follow the preservation and migration runbook in `docs/ARCHITECTURE.md`; the API refuses to start while an availability TTL index exists. TinyTimeMixer is explicitly deferred and is not required to run the application.
 
+## Motorcycles, URA car parks and planning areas
+
+The search form has a **Vehicle** choice (Car or Motorcycle). The API takes the same choice as `vehicle=C` or `vehicle=M` on `/api/search`, `/api/availability`, `/api/carparks/{id}/cost` and `/api/carparks/{id}/history` (default `C`). A motorcycle search lists only car parks with a motorcycle tariff, and uses motorcycle availability and history.
+
+Cars keep their tariff in `carpark.rate_id`, which the tariff administration screens edit. Other vehicles are linked through the `carpark_tariff` junction table, keyed by car park and vehicle category, whose composite foreign key makes sure a linked tariff belongs to that vehicle category. Imported URA and HDB motorcycle tariffs use rule formats the administration screens cannot edit, so those screens list them as read-only and refuse changes (HTTP 409).
+
+After `python -m app.schema apply` has reported `ready`, load the data in this order:
+
+```sh
+docker compose exec api python -m app.ingest backfill --vehicle motorcycle   # motorcycle history, then HDB tariffs
+docker compose exec api python -m app.ingest ura                             # URA car parks and rates (needs URA_ACCESS_KEY)
+docker compose exec api python -m app.ingest planning-areas                  # planning area of every car park
+```
+
+- **HDB tariffs** (`python -m app.ingest tariffs`, also run by the motorcycle backfill and by reference imports): installs HDB's published charges as verified tariffs. These are $0.60 per half-hour outside the Central Area; $1.20 per half-hour from 7am to 5pm Monday to Saturday at HDB's 16 listed Central Area car parks; and $0.65 per motorcycle lot per day or night session. Car parks still on the default `standard` tariff (or an HDB tariff) are moved to the matching HDB tariff. Any other assignment made by an administrator is kept, and protected car parks are skipped. Daily caps, grace periods and free-parking schemes are not modelled.
+- **URA** needs a URA Data Service access key in `.env` (`URA_ACCESS_KEY=`; never commit it). The import reads URA's car park list and rates; car parks are stored as `URA-<code>`. Identical rates share one tariff, so there are far fewer tariffs than car parks. Coupon car parks are charged per started half-hour; electronic ones per minute. URA lists charging hours for each car park. For time outside those hours URA publishes no rate, so a stay that includes such time shows **price not published** instead of a total, and earns no cost points in the ranking (the same as the most expensive option). A rate URA lists as $0.00, such as Sunday daytime, is shown as free. Once the key is set, live polling also collects URA availability every cycle. A URA failure is logged and never stops HDB collection.
+- **Planning areas** downloads URA's Master Plan 2019 planning area boundaries from data.gov.sg (or reads a GeoJSON file given as an argument). It then places every car park in the area that contains it. New car parks from later imports are placed automatically. Search results show the planning area.
+
+URA availability has no backfill, so URA forecasts build up from live polling.
+
 ## Load the one-year history
 
 The team's backfill is a folder of saved API snapshots (`raw/YYYY-MM-DD/HH/snapshot-*.json.gz`): 34,671 snapshots at 15-minute intervals from 15 Sep 2025 to 14 Sep 2026, about 870 MB. It is not in Git because of its size. Loading reads only these local files; it makes no API requests.
@@ -818,6 +839,9 @@ app/store.py        PostgreSQL / MongoDB and synthetic demo adapters
 app/accounts.py     PostgreSQL accounts, password and session operations
 app/ingest.py       Reference import, availability polling, backfill loading and summary rebuilds
 app/history.py      History windows, raw reference pipelines and hourly summary pipelines
+app/ura.py          URA Data Service client, car park/rate parsing and availability
+app/areas.py        Planning area boundaries and car park placement
+app/vehicle_tariffs.py  Vehicle tariff links and HDB's published tariffs
 app/main.py         REST API and eligibility checks
 app/static/         Browser interface
 compose.yaml        Local two-database deployment
@@ -831,6 +855,9 @@ uv.lock             Locked Python dependencies
 - [HDB Carpark Information, data.gov.sg](https://data.gov.sg/datasets/d_23f946fa557947f93a8043bbef41dd09/view).
 - [HDB Short-Term Parking](https://www.hdb.gov.sg/parking/other-parking-matters/shortterm-parking).
 - [URA Parking Coupons](https://www.ura.gov.sg/car-parks/short-term-parking/parking-coupons/).
+- [HDB Short-Term Parking Charges](https://www.hdb.gov.sg/parking/other-parking-matters/shortterm-parking/shortterm-parking-charges).
+- [URA Data Service](https://eservice.ura.gov.sg/maps/api/) (car park details, rates and availability).
+- [Master Plan 2019 Planning Area Boundary (No Sea), data.gov.sg](https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view).
 - [Singapore Open Data Licence](https://data.gov.sg/open-data-licence).
 
 Public data remains attributed to its source. Synthetic demo data is generated locally and is kept separate from the live databases.

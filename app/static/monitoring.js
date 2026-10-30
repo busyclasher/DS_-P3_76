@@ -34,7 +34,7 @@ function renderJobs(history){
   if(!history.items.length){
     $('monitor-jobs').innerHTML='<p>No administrative jobs recorded. Existing CLI backfill, reference-import and summary commands record jobs after this update.</p>';return;
   }
-  const kinds={backfill:'Historical backfill',reference:'Reference import',reference_auto:'Downloaded reference import',summaries:'Summary rebuild'};
+  const kinds={backfill:'Historical backfill',reference:'Reference import',reference_auto:'Downloaded reference import',summaries:'Summary rebuild',ura:'URA car parks and rates',planning_areas:'Planning areas',tariffs:'HDB tariffs'};
   const stages={load_files:'Load snapshot files',read_reference:'Read / validate reference',write_reference:'Write reference data',summaries:'Rebuild summaries'};
   const results={running:'Running',success:'Succeeded',completed_with_gaps:'Completed with skipped files',failed:'Failed'};
   const counters={files_processed:'Files processed',files_total:'Files found',inserted:'Inserted readings',duplicates:'Existing readings',rejected:'Rejected readings',unreadable_files:'Skipped files',reference_rows:'Reference rows',carparks_processed:'Car parks summarized',carparks_total:'Car parks in rebuild'};
