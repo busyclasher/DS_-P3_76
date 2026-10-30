@@ -1,6 +1,6 @@
 # Benchmark environment (B-04)
 
-Every benchmark result refers to this setup. Recorded on 30 October 2026.
+Every benchmark result refers to this setup. Recorded on 30 October 2026. Each run also writes the values the servers actually report, read back with `SHOW` and `serverStatus`, into [`results/manifest.json`](results/manifest.json), together with the commit, the container limits and every index definition.
 
 ## Machine
 
@@ -27,6 +27,8 @@ Both run in their own containers with identical limits, so neither wins because 
 | Port on localhost | 55432 | 57017 |
 
 The engine caches are equal at 1 GB. Each container's remaining memory is available to the operating system page cache, which both engines also rely on. The only non-memory changes from the PostgreSQL defaults are a larger `max_wal_size` for bulk loading and a 1 GB shared-memory segment so parallel queries do not fail inside Docker.
+
+**Equal settings are not equal total memory.** `work_mem` is a limit for each sort operation, and hash operations may use twice that (`hash_mem_multiplier = 2`, the PostgreSQL 16 default). It applies in each parallel worker, not to the server, so a single query with several sorts and hashes, or with two parallel workers, can use several times 64 MB, and concurrent queries add up. MongoDB has its own per-stage limits instead: a blocking `$sort` or `$group` stage may use 100 MB before it spills to disk (the pipelines here pass `allowDiskUse`). Neither limit counts against the 1 GB cache. What the comparison holds equal is the container (4 CPUs and 3 GB, enforced by Docker) and the main cache; within that, each engine uses working memory its own way, which is part of what is being compared.
 
 ## Reproduce
 
