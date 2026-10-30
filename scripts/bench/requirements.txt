@@ -1,0 +1,3 @@
+# Extra packages for the benchmark suite only (the app itself does not need them).
+numpy>=2.0
+matplotlib>=3.8

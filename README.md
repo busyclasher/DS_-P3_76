@@ -20,7 +20,7 @@ Branch `dev-hasif-benchmark`. Covers two Gantt rows: **cost, ranking and occupan
 | B-01 | Run the latest `main` locally | Back up both databases, drop the old 90-day expiry index, stop the app and collector, rebuild **both** images (`docker compose build api ingestor`), run `python -m app.schema check`, `apply`, `check`, restart, then `python -m app.ingest summaries`. `/api/health` reports everything ready. [Evidence](docs/benchmarks/results/B-01-local-setup.md) | None | `DONE` |
 | B-02 | Load the full year | Load the one-year archive with `python -m app.ingest backfill` and rebuild the summaries. Counts recorded. | The raw archive (about 870 MB, not in Git), B-01 | `BLOCKED` |
 | B-03 | Mirror readings into PostgreSQL | Same readings at 1M, 5M, 20M and full size in a separate `bench` PostgreSQL schema and a separate MongoDB database. Row counts match. | B-02 | `TODO` |
-| B-04 | Fair configuration | Give both databases the same memory budget (PostgreSQL `shared_buffers` and `work_mem`, MongoDB cache size). Settings and machine specs written down before any timing. | B-01 | `TODO` |
+| B-04 | Fair configuration | Give both databases the same memory budget (PostgreSQL `shared_buffers` and `work_mem`, MongoDB cache size). Settings and machine specs written down before any timing. [Environment](docs/benchmarks/ENVIRONMENT.md) | B-01 | `DONE` |
 | B-05 | Re-run `benchmark_history.py` | Run it against hourly summaries on the full year, with `--api-base`. Results saved. | B-02 | `TODO` |
 | B-06 | History retrieval | SQL against MongoDB, every size, with and without index. | B-03, B-04 | `TODO` |
 | B-07 | Weekday and hour aggregation | SQL `GROUP BY`, SQL materialized view, MongoDB raw and MongoDB summaries, every size. | A-03, A-07, B-04 | `TODO` |
