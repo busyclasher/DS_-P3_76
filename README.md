@@ -1,6 +1,6 @@
 # Benchmark Branch Tracker
 
-Branch `dev-hasif-benchmark`. Covers two Gantt rows: **cost, ranking and occupancy aggregations** and **performance benchmarking**.
+Branch `dev-hasif-benchmark`. Covers two Gantt rows: **cost, ranking and occupancy aggregations** and **performance benchmarking**. Last synced with `main` at `638a10d` (30 Oct 2026).
 
 **Status:** `TODO` · `IN PROGRESS` · `DONE` · `BLOCKED`
 
@@ -10,16 +10,16 @@ Branch `dev-hasif-benchmark`. Covers two Gantt rows: **cost, ranking and occupan
 
 | ID | Task | What to do (done when) | Needs | Status |
 |---|---|---|---|---|
-| A-01 | SQL view for search and cost | One view joining `carpark`, `operator`, active `carpark_management` and `rate_schedule`, used by search. | Team review, as it changes shared search code | `TODO` |
+| A-01 | SQL view for search and cost | One view joining `carpark`, `operator`, active `carpark_management` and `rate_schedule`, used by search. Added to the schema setup (`app/schema.py` and its contract) so `python -m app.schema apply` creates it on every database. | Team review, as it changes shared search and setup code | `TODO` |
 | A-02 | Aggregate query | A `GROUP BY` and `HAVING` query, for example tariff usage by verification status. Result saved. | None | `TODO` |
 | A-03 | Occupancy by weekday and hour in SQL | Same output as the MongoDB hourly summaries, on the same car parks and window. Results match. | B-03 | `TODO` |
 | A-04 | Latest reading per car park in SQL | Two versions, `DISTINCT ON` and `ROW_NUMBER()`. Both match the MongoDB result. | B-03 | `TODO` |
 | A-05 | Nearby search in SQL | Bounding box on the indexed `(lat, lon)` columns. Same car parks as the current Python filter for the five presets. | None | `TODO` |
-| A-06 | Cost estimate as a SQL function | Expand the stay per minute with `generate_series`, classify normal, peak and night minutes, cap each night with `GROUP BY` and `LEAST`, then sum. Matches the Python estimator on 1,000 random stays. | None | `TODO` |
+| A-06 | Cost estimate as a SQL function | Expand the stay per minute with `generate_series`, classify normal, peak and night minutes, cap each night with `GROUP BY` and `LEAST`, then sum. Matches the Python estimator on 1,000 random stays. If the app calls it, add it to the schema setup like A-01. | None | `TODO` |
 | A-07 | Hourly occupancy materialized view | PostgreSQL materialized view, refreshed with `REFRESH MATERIALIZED VIEW CONCURRENTLY`. Matches the MongoDB summaries. | B-03 | `TODO` |
-| B-01 | Run the latest `main` locally | Back up MongoDB, drop the old 90-day expiry index, run the table setup and summary build. `/api/health` reports everything ready. | None | `TODO` |
+| B-01 | Run the latest `main` locally | Back up both databases, drop the old 90-day expiry index, stop the app and collector, run `python -m app.schema check`, `apply`, `check`, restart, then `python -m app.ingest summaries`. `/api/health` reports everything ready. | None | `TODO` |
 | B-02 | Load the full year | Load the one-year archive with `python -m app.ingest backfill` and rebuild the summaries. Counts recorded. | The raw archive (about 870 MB, not in Git), B-01 | `BLOCKED` |
-| B-03 | Mirror readings into PostgreSQL | Separate `bench` table with the same readings at 1M, 5M, 20M and full size. Row counts match MongoDB. | B-02 | `TODO` |
+| B-03 | Mirror readings into PostgreSQL | Same readings at 1M, 5M, 20M and full size in a separate `bench` PostgreSQL schema and a separate MongoDB database. Row counts match. | B-02 | `TODO` |
 | B-04 | Fair configuration | Give both databases the same memory budget (PostgreSQL `shared_buffers` and `work_mem`, MongoDB cache size). Settings and machine specs written down before any timing. | B-01 | `TODO` |
 | B-05 | Re-run `benchmark_history.py` | Run it against hourly summaries on the full year, with `--api-base`. Results saved. | B-02 | `TODO` |
 | B-06 | History retrieval | SQL against MongoDB, every size, with and without index. | B-03, B-04 | `TODO` |
@@ -33,6 +33,8 @@ Branch `dev-hasif-benchmark`. Covers two Gantt rows: **cost, ranking and occupan
 | B-14 | Concurrent users | 1, 5, 10 and 20 users on `/api/search`, idle and while the collector is inserting. Requests per second and 95th percentile. | B-13 | `TODO` |
 | B-15 | Findings | Latency against data size charts, and for each benchmark which database wins, by how much, why (query plan evidence) and when to choose which. Written in `docs/benchmarks/FINDINGS.md`. | All B tasks | `TODO` |
 | B-16 | One-command rerun | One script that runs every benchmark and regenerates all CSVs and charts, so anyone can reproduce the results. | All B tasks | `TODO` |
+
+Benchmark copies (A-03, A-04, A-07 and every B task) live only in the `bench` schema and the separate MongoDB database. Never add or drop indexes on the app's own tables or collections, and run `python -m app.schema check` after benchmark work to confirm the app schema is untouched.
 
 Every B task uses the same machine, data and memory budget, checks both databases return the same result before timing, does 5 warm-up runs and 30 timed runs, and records the median and 95th percentile. Save the query plans (`EXPLAIN ANALYZE` and `executionStats`) and the raw CSV in `docs/benchmarks/results/`.
 
