@@ -1,0 +1,33 @@
+size,readings,carparks_in_dataset,case,database,variant,index,rows_returned,plan,runs,min_ms,p50_ms,p95_ms,max_ms,mean_ms,stdev_ms,timeout
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,Bitmap Heap Scan on readings,30,2.6,2.79,4.26,4.37,3.06,0.5,False
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,PROJECTION_SIMPLE > FETCH > IXSCAN,30,4.32,5.18,7.6,7.73,5.41,0.99,False
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,Gather,30,21.56,23.33,24.53,26.36,23.18,1.08,False
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,PROJECTION_SIMPLE > COLLSCAN,30,202.08,208.14,230.96,231.22,210.39,7.25,False
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,Bitmap Heap Scan on readings,30,24.03,26.31,31.18,35.92,27.22,2.62,False
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35037,PROJECTION_SIMPLE > FETCH > IXSCAN,30,56.44,58.86,62.78,62.91,58.9,1.7,False
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,Bitmap Heap Scan on readings,30,30.73,33.42,37.59,37.72,34.04,2.15,False
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,PROJECTION_SIMPLE > FETCH > IXSCAN,30,88.91,92.77,96.11,101.4,93.0,2.58,False
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,Bitmap Heap Scan on readings,30,3.56,7.3,16.17,27.46,8.59,5.14,False
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,PROJECTION_SIMPLE > FETCH > IXSCAN,30,5.76,7.15,13.29,16.27,8.07,2.57,False
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,Gather,30,82.01,84.65,94.86,95.39,86.41,3.88,False
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,PROJECTION_SIMPLE > COLLSCAN,30,859.63,978.28,1401.04,1639.56,1036.75,177.88,False
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,Bitmap Heap Scan on readings,30,40.12,46.6,52.35,55.54,47.07,3.97,False
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35040,PROJECTION_SIMPLE > FETCH > IXSCAN,30,65.87,73.03,123.37,354.8,85.48,52.12,False
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,Bitmap Heap Scan on readings,30,33.83,41.62,73.23,86.59,46.13,12.29,False
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,PROJECTION_SIMPLE > FETCH > IXSCAN,30,95.49,103.35,157.99,177.36,110.76,18.64,False
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,Bitmap Heap Scan on readings,30,5.14,9.45,21.83,35.75,11.48,6.26,False
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,PROJECTION_SIMPLE > FETCH > IXSCAN,30,9.4,12.85,28.91,52.82,15.31,8.14,False
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,Gather,30,325.16,335.29,390.04,399.82,343.07,20.81,False
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,PROJECTION_SIMPLE > COLLSCAN,5,4784.65,4836.85,5024.36,5024.36,4866.82,92.22,False
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,Bitmap Heap Scan on readings,30,43.18,47.8,58.59,59.06,49.92,4.72,False
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35039,PROJECTION_SIMPLE > FETCH > IXSCAN,30,919.95,1054.61,1336.69,1433.31,1087.59,130.31,False
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,Bitmap Heap Scan on readings,30,36.51,39.33,45.89,46.97,40.07,2.71,False
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,PROJECTION_SIMPLE > FETCH > IXSCAN,30,106.47,111.14,140.58,142.95,116.24,10.83,False
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,Bitmap Heap Scan on readings,30,4.33,9.13,21.54,25.64,10.34,5.03,False
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,PROJECTION_SIMPLE > FETCH > IXSCAN,30,7.72,9.95,77.06,82.05,18.33,20.3,False
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,Gather,5,2311.06,2654.68,2869.78,2869.78,2569.03,233.59,False
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,PROJECTION_SIMPLE > COLLSCAN,5,18955.98,19130.47,19587.83,19587.83,19252.71,311.33,False
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,Bitmap Heap Scan on readings,30,44.0,50.18,57.81,58.23,50.19,4.35,False
+full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35037,PROJECTION_SIMPLE > FETCH > IXSCAN,5,1780.45,1841.69,2198.51,2198.51,1928.03,180.07,False
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,Bitmap Heap Scan on readings,30,36.72,38.96,43.2,45.48,39.68,2.42,False
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,PROJECTION_SIMPLE > FETCH > IXSCAN,30,117.67,123.4,156.63,206.58,128.4,17.19,False
