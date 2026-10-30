@@ -1,0 +1,6 @@
+carpark_type,tariff_verified,carparks,with_night_parking,whole_day_short_term_pct
+MULTI-STOREY CAR PARK,False,1132,1082,94.7
+SURFACE CAR PARK,False,1071,745,66.9
+BASEMENT CAR PARK,False,46,34,71.7
+SURFACE/MULTI-STOREY CAR PARK,False,11,11,100.0
+COVERED CAR PARK,False,10,6,60.0
