@@ -9,7 +9,7 @@
       "carparks": 1,
       "days": 30,
       "matches_raw_sql": true,
-      "max_diff": 2.220446049250313e-16
+      "max_diff": 1.1102230246251565e-16
     },
     {
       "carparks": 1,
@@ -31,9 +31,9 @@
     }
   ],
   "timing_s": {
-    "postgres_create_with_indexes": 1.09,
-    "postgres_refresh": 0.83,
-    "postgres_refresh_concurrently": 2.21,
-    "mongo_full_rebuild_app_4_workers": 2.92
+    "postgres_create_with_indexes": 0.98,
+    "postgres_refresh": 1.06,
+    "postgres_refresh_concurrently": 2.46,
+    "mongo_full_rebuild_app_4_workers": 3.34
   }
 }
