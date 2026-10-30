@@ -45,6 +45,10 @@ def up():
             run(cmd)
     for _ in range(60):
         if ready():
+            # The login and the benchmark schema are both called "bench". Pin the search path so
+            # unqualified application DDL can never create tables in the benchmark schema.
+            run(["docker", "exec", c.PG_CONTAINER, "psql", "-U", "bench", "-d", "parksmart_bench", "-c",
+                 "ALTER ROLE bench SET search_path = public"])
             print("benchmark databases ready")
             return
         time.sleep(2)
