@@ -301,7 +301,12 @@ def test_managed_reference_commands_record_counts_without_paths_or_live_checkpoi
     store.upsert_parks = received.extend
     monkeypatch.setattr(ingest, 'download_reference', lambda: 'secret download payload')
     monkeypatch.setattr(ingest, 'load_reference', lambda *args, **kwargs: [{'id': 'A'}])
+    # Reference imports also apply HDB tariffs and planning areas (tested in test_vehicles.py).
+    follow_ups = []
+    monkeypatch.setattr(ingest, 'apply_tariffs', follow_ups.append)
+    monkeypatch.setattr(ingest, 'place_new_carparks', follow_ups.append)
     ingest.run_managed_job(store, SimpleNamespace(command=command, file='/private/reference.csv'))
+    assert follow_ups == [store, store]
     row = monitoring.recent_jobs(store)[0]
     assert row['result'] == 'success' and row['reference_rows'] == 1
     assert row['kind'] == command.replace('-', '_') and received == [{'id': 'A'}]
@@ -321,6 +326,7 @@ def test_managed_backfill_combines_load_and_optional_summary_rebuild(monkeypatch
         rebuilt.append(True); report_progress(3, 3); return 3
     monkeypatch.setattr(ingest, 'load_backfill', backfill)
     monkeypatch.setattr(ingest, 'rebuild_summaries', summaries)
+    monkeypatch.setattr(ingest, 'apply_tariffs', lambda store: None)   # Motorcycle links; see test_vehicles.py.
     ingest.run_managed_job(store, SimpleNamespace(command='backfill', file='/private/raw', no_summaries=skip))
     row = monitoring.recent_jobs(store)[0]
     assert row['result'] == 'completed_with_gaps' and row['inserted'] == 10

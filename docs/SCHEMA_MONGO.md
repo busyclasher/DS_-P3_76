@@ -15,10 +15,10 @@ uses `Asia/Singapore`. SQL and MongoDB do not enforce cross-database references.
 |---|---|---|
 | `_id` | ObjectId | Automatically generated identity. |
 | `carpark_id` | String | Required; logical SQL `carpark.id`, not a foreign key. |
-| `lot_type` | String | Required; current ingestion accepts only `C`. |
+| `lot_type` | String | Required; `C` (car) or `M` (motorcycle: HDB lot type `Y` and URA motorcycle lots). Heavy-vehicle lots are not stored. |
 | `timestamp` | Date | Required sensor update time, not ingestion arrival time. |
 | `available`, `total` | Integer | Required; normalisation requires `total > 0` and `0 <= available <= total`. |
-| `source` | String | Official ingestion writes `data.gov.sg`; legacy/test records can omit it. |
+| `source` | String | Official ingestion writes `data.gov.sg` (HDB) or `ura`; legacy/test records can omit it. |
 
 ```json
 {"_id":{"$oid":"690300000000000000000001"},"carpark_id":"A1","lot_type":"C","timestamp":{"$date":"2026-10-30T02:15:00Z"},"available":40,"total":100,"source":"data.gov.sg"}
@@ -60,6 +60,13 @@ the selected history window; they select by `hour_start`.
 `python -m app.ingest summaries` explicitly rebuilds from raw observations. Current
 rebuilds merge matching rows; they do not remove obsolete summaries whose raw rows
 were separately deleted. There is no automatic TTL or rebuild during schema setup.
+
+## hourly_summaries_motorcycle — derived hourly motorcycle history
+
+Same fields, indexes, pipelines and rebuild rules as `hourly_summaries`, built from
+`lot_type: "M"` readings. `hourly_summaries` keeps car readings only, so existing car
+forecasts are unchanged. `python -m app.ingest summaries --vehicle motorcycle`
+rebuilds it alone.
 
 ## ingestion_status — latest collector checkpoint
 

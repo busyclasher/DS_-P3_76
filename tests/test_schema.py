@@ -11,7 +11,9 @@ from app import schema
 def test_generated_contract_and_sql_match_canonical_definitions():
     expected = schema.load_contract()
     assert set(expected['tables']) == set(schema.TABLES)
-    assert len(expected['tables']) == 10 and len(schema.MONGO_INDEXES) == 5
+    # 10 original tables + carpark_tariff, planning_area, carpark_area; 5 original
+    # collections + hourly_summaries_motorcycle.
+    assert len(expected['tables']) == 13 and len(schema.MONGO_INDEXES) == 6
     assert Path('docs/schema.sql').read_text(encoding='utf-8') == schema.export_sql()
     assert not schema.compare_catalogues(expected, expected)['incompatible']
 

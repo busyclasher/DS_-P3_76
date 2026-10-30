@@ -97,3 +97,24 @@ production query performance or forecast accuracy.
 
 See the schema guide for exact test provisioning commands and environment variables.
 Test containers are disposable and must not be reused as application storage.
+
+## Addendum: motorcycles, URA and planning areas (30 Oct 2026)
+
+The results above record the ten-table release. This change adds `carpark_tariff`,
+`planning_area`, `carpark_area`, the `rate_schedule (id, vehicle_category_id)` unique
+key and `hourly_summaries_motorcycle`, so a fresh setup now reports 13 tables and 6
+collections (`test_fresh_readonly_check_apply_and_repeat` updated accordingly).
+
+| Check | Result |
+|---|---|
+| Full Python suite against PostgreSQL 16 and MongoDB 7 | **446 passed**, none skipped (424 existing, plus 17 unit and 5 database tests in `test_vehicles.py` and `test_vehicles_integration.py`). |
+| JavaScript suite, `node --test tests/*.test.cjs` | **77 passed** (74 existing, plus 3 in `unpublished_cost_ui.test.cjs`). |
+| Upgrade from a database set up by the ten-table release | `check` reported only the three tables, the new key (constraint and index) and the new collection as missing, nothing incompatible; `apply` then `check` reached `ready` with existing car parks and tariffs unchanged. |
+| ERD | Regenerated with Mermaid CLI; PNG preview checked for the three new tables and their relationships. |
+
+The URA Data Service and the data.gov.sg planning-area download could not be reached
+from the test environment, so their parsers were first tested against the documented
+formats. Both imports were then run on a team member's laptop (31 Oct 2026): URA gave
+724 car parks, 35 distinct tariffs and 281 motorcycle links, skipping 663 heavy-vehicle
+rows and one car row (C0010) that had neither coordinates nor rates. All 55 planning
+areas loaded, and all 2,997 car parks were placed.

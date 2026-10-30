@@ -1,7 +1,7 @@
 erDiagram
     direction LR
     accTitle: ParkSmart PostgreSQL schema
-    accDescr: Ten tables. Audit attribution is retained as text, without a foreign key to users.
+    accDescr: Thirteen tables. Audit attribution is retained as text, without a foreign key to users.
     operator {
         text id PK "NOT NULL"
         text name  "NOT NULL"
@@ -11,8 +11,8 @@ erDiagram
         text name  "NOT NULL"
     }
     rate_schedule {
-        text id PK "NOT NULL"
-        text vehicle_category_id FK "nullable"
+        text id PK, UK "NOT NULL"
+        text vehicle_category_id FK, UK "nullable"
         jsonb rules  "NOT NULL"
     }
     carpark {
@@ -71,7 +71,7 @@ erDiagram
         timestamptz updated_at  "NOT NULL"
     }
     carpark_management {
-        text carpark_id FK, PK "NOT NULL"
+        text carpark_id PK, FK "NOT NULL"
         boolean active  "NOT NULL"
         boolean reference_locked  "NOT NULL"
         integer revision  "NOT NULL"
@@ -91,6 +91,22 @@ erDiagram
         jsonb before_state  "nullable"
         jsonb after_state  "NOT NULL"
     }
+    carpark_tariff {
+        text carpark_id PK, FK "NOT NULL"
+        text vehicle_category_id PK, FK "NOT NULL"
+        text rate_id FK "NOT NULL"
+    }
+    planning_area {
+        text id PK "NOT NULL"
+        text name UK "NOT NULL"
+        text region  "NOT NULL"
+        boolean central_area  "NOT NULL"
+        jsonb boundary  "NOT NULL"
+    }
+    carpark_area {
+        text carpark_id PK, FK "NOT NULL"
+        text planning_area_id FK "NOT NULL"
+    }
     vehicle_category |o..o{ rate_schedule : vehicle_category_id
     operator |o..o{ carpark : operator_id
     rate_schedule |o..o{ carpark : rate_id
@@ -98,3 +114,8 @@ erDiagram
     app_user ||..o{ saved_location : user_id
     app_user ||..o{ parking_plan : user_id
     carpark ||--o| carpark_management : carpark_id
+    carpark ||--o{ carpark_tariff : carpark_id
+    rate_schedule ||..o{ carpark_tariff : "rate_id, vehicle_category_id"
+    vehicle_category ||--o{ carpark_tariff : vehicle_category_id
+    carpark ||--o| carpark_area : carpark_id
+    planning_area ||..o{ carpark_area : planning_area_id

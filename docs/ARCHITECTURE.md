@@ -1,8 +1,8 @@
 # Architecture
 
 The authoritative schema reference is [SCHEMA.md](SCHEMA.md), with the
-[ten-table ERD](schema.svg), [SQL dictionary](SCHEMA_SQL.md),
-[five-collection MongoDB dictionary](SCHEMA_MONGO.md) and [exported SQL](schema.sql).
+[thirteen-table ERD](schema.svg), [SQL dictionary](SCHEMA_SQL.md),
+[six-collection MongoDB dictionary](SCHEMA_MONGO.md) and [exported SQL](schema.sql).
 Explicit setup uses `python -m app.schema check` followed by `apply` and another
 `check`; inspection never initialises databases. Missing objects are distinguished
 from incompatible definitions and unavailable services. See the guide for backup,
@@ -303,8 +303,8 @@ No local/session storage, draft API, schema or authorization changes are added.
 
 ## MongoDB model
 
-Five collections are provisioned by explicit schema setup. In addition to raw
-readings and derived summaries below, `ingestion_status` stores the latest
+Six collections are provisioned by explicit schema setup. In addition to raw
+readings and derived car and motorcycle summaries below, `ingestion_status` stores the latest
 `live_collector` checkpoint, `ingestion_attempts` stores live-poll history and
 `ingestion_jobs` stores administrative job history. The three monitoring collections
 retain only their built-in `_id_` indexes and allow incomplete running/failed
@@ -315,7 +315,7 @@ field/type/lifecycle specification is in [SCHEMA_MONGO.md](SCHEMA_MONGO.md).
 
 The unique `(carpark_id, lot_type, timestamp descending)` index makes repeated snapshots idempotent and supports carpark/time-range access. New installations do not create a TTL index. Search uses a single batched MongoDB aggregation for the chosen 7, 30, 90 or 365-day weekday/hour average; the history chart uses a single-carpark aggregation returning 24 points. Both average within a Singapore calendar day before averaging across days. Raw records remain the source of truth. The old 90-day TTL index may still exist on an existing volume and must be migrated separately.
 
-`hourly_summaries`: `carpark_id`, `hour_start` (BSON date), `day` (Singapore midnight), `weekday` (ISO 1–7), `hour` (0–23), `fraction`, `readings`. Unique on `(carpark_id, hour_start)`; searches and charts use `(carpark_id, weekday, hour, hour_start)`.
+`hourly_summaries`: `carpark_id`, `hour_start` (BSON date), `day` (Singapore midnight), `weekday` (ISO 1–7), `hour` (0–23), `fraction`, `readings`. Unique on `(carpark_id, hour_start)`; searches and charts use `(carpark_id, weekday, hour, hour_start)`. `hourly_summaries_motorcycle` has the same structure for motorcycle readings.
 
 The search and chart aggregations above were first run directly on raw readings. With a year of history loaded (66.9 million readings), a 365-day search failed with `MaxTimeMSExpired` after 15 seconds, so the app now runs the same calculation on stored summaries: each document is the average fraction of the valid car-lot readings in one Singapore hour, and searches average those across days. This is the idempotent hourly summary collection considered under **Query measurement** below. Results are identical to the raw pipelines for any window, verified in 3,544 comparisons; summaries exclude only the window's first partial hour. Every `write_readings` call recomputes the summaries for the hours it touched from all raw readings in those hours, and `python -m app.ingest summaries` rebuilds everything, one car park per aggregation with four in parallel. Raw readings are never modified, and the raw pipelines remain in `app/history.py` as the reference and for benchmarking.
 

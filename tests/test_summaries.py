@@ -36,9 +36,14 @@ def test_refresh_rebuilds_each_touched_hour_once():
     calls = []
     fake = SimpleNamespace(collection=SimpleNamespace(aggregate=lambda pipeline, **kw: calls.append(pipeline)))
     t = datetime(2026, 9, 7, 18, 5, tzinfo=SG)
-    rows = [{'carpark_id': 'A', 'timestamp': t}, {'carpark_id': 'B', 'timestamp': t + timedelta(minutes=50)},
-            {'carpark_id': 'A', 'timestamp': t + timedelta(minutes=58)}]
+    rows = [{'carpark_id': 'A', 'timestamp': t, 'lot_type': 'C'},
+            {'carpark_id': 'B', 'timestamp': t + timedelta(minutes=50), 'lot_type': 'C'},
+            {'carpark_id': 'A', 'timestamp': t + timedelta(minutes=58), 'lot_type': 'C'},
+            {'carpark_id': 'A', 'timestamp': t, 'lot_type': 'M'},
+            {'carpark_id': 'A', 'timestamp': t, 'lot_type': 'H'}]   # Unsupported lot types are ignored.
     LiveStore.refresh_summaries(fake, rows)
-    windows = sorted((p[0]['$match']['timestamp']['$gte'], tuple(p[0]['$match']['carpark_id']['$in'])) for p in calls)
-    assert windows == [(datetime(2026, 9, 7, 18, tzinfo=SG), ('A', 'B')),
-                       (datetime(2026, 9, 7, 19, tzinfo=SG), ('A',))]
+    windows = sorted((p[0]['$match']['lot_type'], p[0]['$match']['timestamp']['$gte'],
+                      tuple(p[0]['$match']['carpark_id']['$in']), p[-1]['$merge']['into']) for p in calls)
+    assert windows == [('C', datetime(2026, 9, 7, 18, tzinfo=SG), ('A', 'B'), 'hourly_summaries'),
+                       ('C', datetime(2026, 9, 7, 19, tzinfo=SG), ('A',), 'hourly_summaries'),
+                       ('M', datetime(2026, 9, 7, 18, tzinfo=SG), ('A',), 'hourly_summaries_motorcycle')]
