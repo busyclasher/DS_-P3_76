@@ -1,5 +1,18 @@
 # Architecture
 
+The authoritative schema reference is [SCHEMA.md](SCHEMA.md), with the
+[ten-table ERD](schema.svg), [SQL dictionary](SCHEMA_SQL.md),
+[five-collection MongoDB dictionary](SCHEMA_MONGO.md) and [exported SQL](schema.sql).
+Explicit setup uses `python -m app.schema check` followed by `apply` and another
+`check`; inspection never initialises databases. Missing objects are distinguished
+from incompatible definitions and unavailable services. See the guide for backup,
+restore, TTL handling and cross-database partial-completion procedures.
+
+[The schema verification record](SCHEMA_VERIFICATION.md) documents the later
+PostgreSQL 16/MongoDB 7 isolated checks and the later fresh local installation.
+Older feature sections below retain their original verification status; use that
+record for the latest executed checks and remaining limits.
+
 ```mermaid
 flowchart TD
     Driver[Driver in browser] --> API[FastAPI REST API]
@@ -26,6 +39,11 @@ The API serves its own static frontend, avoiding a separate frontend toolchain a
 - `saved_location(id, user_id, name, lat, lon, revision, created_at, updated_at)` → `app_user.id`
 - `parking_plan(id, user_id, name, destination, lat, lon, arrival, duration, radius, preference, history_days, revision, created_at, updated_at)` → `app_user.id`
 - `carpark_management(carpark_id, active, reference_locked, revision, created_by, updated_by, created_at, updated_at)` → `carpark.id`
+- `admin_event(id, occurred_at, actor_id, actor_username, entity_type, entity_id, action, before_state, after_state)`; two audit indexes and an append-only trigger
+
+Plans store independent destination coordinates. Management is an optional
+one-to-one extension of a car park. Audit actor/entity identifiers are retained
+text snapshots with no foreign keys; user deletion does not erase audit history.
 
 The HDB carpark number is `carpark.id`, also stored as `carpark_id` in MongoDB. The tariff JSON supports extensibility without copying rules into every carpark. Structured coordinates, operators and carpark attributes remain relational. Account and saved-location tables are additive and installed explicitly after backup. They are absent in demo mode. Planning areas remain deferred.
 
@@ -284,6 +302,14 @@ a leave-page warning only for unsaved fields; browser behavior is not guaranteed
 No local/session storage, draft API, schema or authorization changes are added.
 
 ## MongoDB model
+
+Five collections are provisioned by explicit schema setup. In addition to raw
+readings and derived summaries below, `ingestion_status` stores the latest
+`live_collector` checkpoint, `ingestion_attempts` stores live-poll history and
+`ingestion_jobs` stores administrative job history. The three monitoring collections
+retain only their built-in `_id_` indexes and allow incomplete running/failed
+documents. No strict validators or TTL indexes are installed. Their complete
+field/type/lifecycle specification is in [SCHEMA_MONGO.md](SCHEMA_MONGO.md).
 
 `availability_readings`: `carpark_id`, `lot_type`, `timestamp` (BSON date), `available`, `total`, `source`.
 

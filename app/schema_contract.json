@@ -1,0 +1,1054 @@
+{
+  "source_sha256": "b853eef90b5b51a1267f5bdc8671c4a586562ae4f9fc47a48d716988005d4b0e",
+  "postgres_major": 16,
+  "catalogue": {
+    "tables": {
+      "admin_event": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "not_null": true,
+            "default": "nextval('admin_event_id_seq'::regclass)",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "occurred_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "clock_timestamp()",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "actor_id",
+            "type": "text",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "actor_username",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "entity_type",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "entity_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "action",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "before_state",
+            "type": "jsonb",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "after_state",
+            "type": "jsonb",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "admin_event_action_check",
+            "type": "c",
+            "definition": "CHECK ((action = ANY (ARRAY['create'::text, 'edit'::text, 'deactivate'::text, 'reactivate'::text, 'archive'::text, 'restore'::text, 'assign_tariff'::text])))",
+            "validated": true
+          },
+          {
+            "name": "admin_event_entity_type_check",
+            "type": "c",
+            "definition": "CHECK ((entity_type = ANY (ARRAY['carpark'::text, 'tariff'::text])))",
+            "validated": true
+          },
+          {
+            "name": "admin_event_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "admin_event_actor",
+            "definition": "CREATE INDEX admin_event_actor ON admin_event USING btree (actor_username, id DESC)",
+            "valid": true,
+            "ready": true,
+            "unique": false
+          },
+          {
+            "name": "admin_event_entity",
+            "definition": "CREATE INDEX admin_event_entity ON admin_event USING btree (entity_type, entity_id, id DESC)",
+            "valid": true,
+            "ready": true,
+            "unique": false
+          },
+          {
+            "name": "admin_event_pkey",
+            "definition": "CREATE UNIQUE INDEX admin_event_pkey ON admin_event USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": [
+          {
+            "name": "admin_event_immutable",
+            "definition": "CREATE TRIGGER admin_event_immutable BEFORE DELETE OR UPDATE OR TRUNCATE ON admin_event FOR EACH STATEMENT EXECUTE FUNCTION reject_admin_event_change()",
+            "enabled": "O"
+          }
+        ]
+      },
+      "app_user": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "username",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "password_hash",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "display_name",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "role",
+            "type": "text",
+            "not_null": true,
+            "default": "'user'::text",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "failed_logins",
+            "type": "integer",
+            "not_null": true,
+            "default": "0",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "locked_until",
+            "type": "timestamp with time zone",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "app_user_display_name_check",
+            "type": "c",
+            "definition": "CHECK (((length(display_name) >= 1) AND (length(display_name) <= 60)))",
+            "validated": true
+          },
+          {
+            "name": "app_user_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          },
+          {
+            "name": "app_user_role_check",
+            "type": "c",
+            "definition": "CHECK ((role = ANY (ARRAY['user'::text, 'admin'::text])))",
+            "validated": true
+          },
+          {
+            "name": "app_user_username_key",
+            "type": "u",
+            "definition": "UNIQUE (username)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "app_user_pkey",
+            "definition": "CREATE UNIQUE INDEX app_user_pkey ON app_user USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          },
+          {
+            "name": "app_user_username_key",
+            "definition": "CREATE UNIQUE INDEX app_user_username_key ON app_user USING btree (username)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "auth_session": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "token_hash",
+            "type": "bytea",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "csrf_hash",
+            "type": "bytea",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "expires_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "auth_session_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (token_hash)",
+            "validated": true
+          },
+          {
+            "name": "auth_session_user_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "auth_session_pkey",
+            "definition": "CREATE UNIQUE INDEX auth_session_pkey ON auth_session USING btree (token_hash)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          },
+          {
+            "name": "auth_session_user",
+            "definition": "CREATE INDEX auth_session_user ON auth_session USING btree (user_id)",
+            "valid": true,
+            "ready": true,
+            "unique": false
+          }
+        ],
+        "triggers": []
+      },
+      "carpark": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "lat",
+            "type": "double precision",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "lon",
+            "type": "double precision",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "operator_id",
+            "type": "text",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "rate_id",
+            "type": "text",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "type",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "night_parking",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "short_term",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "carpark_lat_check",
+            "type": "c",
+            "definition": "CHECK (((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision)))",
+            "validated": true
+          },
+          {
+            "name": "carpark_lon_check",
+            "type": "c",
+            "definition": "CHECK (((lon >= ('-180'::integer)::double precision) AND (lon <= (180)::double precision)))",
+            "validated": true
+          },
+          {
+            "name": "carpark_operator_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (operator_id) REFERENCES operator(id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_rate_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "carpark_coordinates",
+            "definition": "CREATE INDEX carpark_coordinates ON carpark USING btree (lat, lon)",
+            "valid": true,
+            "ready": true,
+            "unique": false
+          },
+          {
+            "name": "carpark_pkey",
+            "definition": "CREATE UNIQUE INDEX carpark_pkey ON carpark USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "carpark_management": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "carpark_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "not_null": true,
+            "default": "true",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "reference_locked",
+            "type": "boolean",
+            "not_null": true,
+            "default": "false",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "revision",
+            "type": "integer",
+            "not_null": true,
+            "default": "1",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "created_by",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "updated_by",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "carpark_management_carpark_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE",
+            "validated": true
+          },
+          {
+            "name": "carpark_management_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (carpark_id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_management_revision_check",
+            "type": "c",
+            "definition": "CHECK ((revision > 0))",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "carpark_management_pkey",
+            "definition": "CREATE UNIQUE INDEX carpark_management_pkey ON carpark_management USING btree (carpark_id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "operator": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "operator_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "operator_pkey",
+            "definition": "CREATE UNIQUE INDEX operator_pkey ON operator USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "parking_plan": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "destination",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "lat",
+            "type": "double precision",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "lon",
+            "type": "double precision",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "arrival",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "duration",
+            "type": "integer",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "radius",
+            "type": "integer",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "preference",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "history_days",
+            "type": "integer",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "revision",
+            "type": "integer",
+            "not_null": true,
+            "default": "1",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "parking_plan_destination_check",
+            "type": "c",
+            "definition": "CHECK (((length(btrim(destination)) >= 1) AND (length(btrim(destination)) <= 150)))",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_duration_check",
+            "type": "c",
+            "definition": "CHECK (((duration >= 1) AND (duration <= 1440)))",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_history_days_check",
+            "type": "c",
+            "definition": "CHECK ((history_days = ANY (ARRAY[7, 30, 90, 365])))",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_lat_check",
+            "type": "c",
+            "definition": "CHECK (((lat >= (1.15)::double precision) AND (lat <= (1.5)::double precision)))",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_lon_check",
+            "type": "c",
+            "definition": "CHECK (((lon >= (103.55)::double precision) AND (lon <= (104.15)::double precision)))",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_name_check",
+            "type": "c",
+            "definition": "CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_preference_check",
+            "type": "c",
+            "definition": "CHECK ((preference = ANY (ARRAY['balanced'::text, 'availability'::text, 'cost'::text, 'distance'::text])))",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_radius_check",
+            "type": "c",
+            "definition": "CHECK (((radius >= 100) AND (radius <= 5000)))",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_revision_check",
+            "type": "c",
+            "definition": "CHECK ((revision > 0))",
+            "validated": true
+          },
+          {
+            "name": "parking_plan_user_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "parking_plan_owner_name",
+            "definition": "CREATE UNIQUE INDEX parking_plan_owner_name ON parking_plan USING btree (user_id, lower(name))",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          },
+          {
+            "name": "parking_plan_pkey",
+            "definition": "CREATE UNIQUE INDEX parking_plan_pkey ON parking_plan USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "rate_schedule": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "vehicle_category_id",
+            "type": "text",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "rules",
+            "type": "jsonb",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "rate_schedule_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          },
+          {
+            "name": "rate_schedule_vehicle_category_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "rate_schedule_pkey",
+            "definition": "CREATE UNIQUE INDEX rate_schedule_pkey ON rate_schedule USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "saved_location": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "uuid",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "lat",
+            "type": "double precision",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "lon",
+            "type": "double precision",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "revision",
+            "type": "integer",
+            "not_null": true,
+            "default": "1",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "saved_location_lat_check",
+            "type": "c",
+            "definition": "CHECK (((lat >= (1.15)::double precision) AND (lat <= (1.5)::double precision)))",
+            "validated": true
+          },
+          {
+            "name": "saved_location_lon_check",
+            "type": "c",
+            "definition": "CHECK (((lon >= (103.55)::double precision) AND (lon <= (104.15)::double precision)))",
+            "validated": true
+          },
+          {
+            "name": "saved_location_name_check",
+            "type": "c",
+            "definition": "CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))",
+            "validated": true
+          },
+          {
+            "name": "saved_location_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          },
+          {
+            "name": "saved_location_revision_check",
+            "type": "c",
+            "definition": "CHECK ((revision > 0))",
+            "validated": true
+          },
+          {
+            "name": "saved_location_user_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "saved_location_owner_name",
+            "definition": "CREATE UNIQUE INDEX saved_location_owner_name ON saved_location USING btree (user_id, lower(name))",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          },
+          {
+            "name": "saved_location_pkey",
+            "definition": "CREATE UNIQUE INDEX saved_location_pkey ON saved_location USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "vehicle_category": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "vehicle_category_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "vehicle_category_pkey",
+            "definition": "CREATE UNIQUE INDEX vehicle_category_pkey ON vehicle_category USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      }
+    },
+    "functions": [
+      {
+        "name": "reject_admin_event_change",
+        "arguments": "",
+        "body": "\nBEGIN RAISE EXCEPTION 'Administrator events are append-only'; END;\n",
+        "language": "plpgsql",
+        "result": "trigger",
+        "security_definer": false,
+        "config": null
+      }
+    ]
+  }
+}
