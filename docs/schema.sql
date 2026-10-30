@@ -3,7 +3,8 @@ BEGIN;
 
 CREATE TABLE IF NOT EXISTS operator (id TEXT PRIMARY KEY, name TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS vehicle_category (id TEXT PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS rate_schedule (id TEXT PRIMARY KEY, vehicle_category_id TEXT REFERENCES vehicle_category(id), rules JSONB NOT NULL);
+CREATE TABLE IF NOT EXISTS rate_schedule (id TEXT PRIMARY KEY, vehicle_category_id TEXT REFERENCES vehicle_category(id), rules JSONB NOT NULL,
+ CONSTRAINT rate_schedule_id_vehicle_category_key UNIQUE (id, vehicle_category_id));
 CREATE TABLE IF NOT EXISTS carpark (
  id TEXT PRIMARY KEY, address TEXT NOT NULL, lat DOUBLE PRECISION NOT NULL CHECK (lat BETWEEN -90 AND 90),
  lon DOUBLE PRECISION NOT NULL CHECK (lon BETWEEN -180 AND 180), operator_id TEXT REFERENCES operator(id),
@@ -11,7 +12,9 @@ CREATE TABLE IF NOT EXISTS carpark (
 );
 CREATE INDEX IF NOT EXISTS carpark_coordinates ON carpark(lat, lon);
 INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO NOTHING;
+INSERT INTO operator VALUES ('URA','Urban Redevelopment Authority') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('C','Car') ON CONFLICT DO NOTHING;
+INSERT INTO vehicle_category VALUES ('M','Motorcycle') ON CONFLICT DO NOTHING;
 DO $$ BEGIN
  -- Search and cost read model: each car park with its operator name and tariff rules.
  -- Created only when missing, like the tables above; change it with an explicit migration.
@@ -97,5 +100,31 @@ $$;
 DROP TRIGGER IF EXISTS admin_event_immutable ON admin_event;
 CREATE TRIGGER admin_event_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON admin_event
  FOR EACH STATEMENT EXECUTE FUNCTION reject_admin_event_change();
+
+
+CREATE TABLE IF NOT EXISTS carpark_tariff (
+ carpark_id TEXT NOT NULL REFERENCES carpark(id) ON DELETE CASCADE,
+ vehicle_category_id TEXT NOT NULL REFERENCES vehicle_category(id),
+ rate_id TEXT NOT NULL,
+ PRIMARY KEY (carpark_id, vehicle_category_id),
+ CONSTRAINT carpark_tariff_rate_fkey FOREIGN KEY (rate_id, vehicle_category_id)
+  REFERENCES rate_schedule(id, vehicle_category_id),
+ CONSTRAINT carpark_tariff_not_car CHECK (vehicle_category_id <> 'C')
+);
+CREATE INDEX IF NOT EXISTS carpark_tariff_rate ON carpark_tariff(rate_id);
+
+
+CREATE TABLE IF NOT EXISTS planning_area (
+ id TEXT PRIMARY KEY CHECK (id ~ '^[A-Z0-9]{1,8}$'),
+ name TEXT NOT NULL UNIQUE CHECK (length(name) BETWEEN 1 AND 80),
+ region TEXT NOT NULL CHECK (length(region) BETWEEN 1 AND 80),
+ central_area BOOLEAN NOT NULL DEFAULT FALSE,
+ boundary JSONB NOT NULL CHECK (jsonb_typeof(boundary) = 'array' AND jsonb_array_length(boundary) > 0)
+);
+CREATE TABLE IF NOT EXISTS carpark_area (
+ carpark_id TEXT PRIMARY KEY REFERENCES carpark(id) ON DELETE CASCADE,
+ planning_area_id TEXT NOT NULL REFERENCES planning_area(id)
+);
+CREATE INDEX IF NOT EXISTS carpark_area_planning_area ON carpark_area(planning_area_id);
 
 COMMIT;

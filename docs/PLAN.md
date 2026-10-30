@@ -10,7 +10,70 @@
 ## Baseline scope
 Car lots only. Search known destination presets, imported addresses/carpark IDs or explicit Singapore coordinates. Distances are straight-line, not walking routes. Forecasts use observed weekday/hour availability fractions, with fresh latest-reading fallback. Configured tariff schedules support central peak windows, overnight caps and Sunday daytime exemptions. Public-holiday calendars and carpark-specific verified tariffs must be configured before relying on live cost estimates.
 
-## Later work
+## Prioritized next steps — 29 October 2026
+
+The baseline and increments below are implemented, but local automated tests do
+not close the outstanding browser, database, accuracy or performance evidence
+gaps. Complete a verification pass before adding another broad feature. The last
+recorded regression result is 389 Python tests and 74 isolated frontend tests;
+these counts are historical evidence, not a fresh run for this plan update.
+
+| Order | Work | Completion evidence |
+| --- | --- | --- |
+| 1 | Browser verification of destination selection, tariff draft protection, ranking/forecast explanations and monitoring history | Record desktop/mobile layout, keyboard interactions, confirmation cancellation, delayed-response behavior and access-loss cleanup in `VERIFICATION.md`; distinguish demo fixtures from live flows. |
+| 2 | Verify persistence and transaction behavior on preserved test databases | Run the documented isolated-schema PostgreSQL checks and verify MongoDB attempt/job lifecycle, restart gaps and independent metadata failures. Record actual outcomes and fix failures before claiming live readiness. |
+| 3 | Measure forecast accuracy on stored history | Run the read-only backtester for representative IDs/dates at 30/60/120-minute horizons. Report coverage, paired persistence errors and method/window breakdowns without treating pooled cases as independent samples. |
+| 4 | Recheck live data sufficiency and performance | Run the read-only dataset audit and representative 365-day timing checks against stored summaries; capture dataset size, coverage, environment and measured latency. |
+| 5 | Reconcile requirements with evidence | Map authoritative FR wording to implementation, tests and remaining acceptance gaps. Keep undocumented FR numbers unassigned; select the next increment from an observed gap. |
+
+Database work depends on reachable services, preserved volumes and the existing
+backup/TTL migration procedure. Inspect availability first; this plan does not
+start services, install schemas, change roles or authorize destructive resets.
+Use test accounts/isolated schemas for mutation checks. If an environment is
+unavailable, finish independent checks and record the specific unresolved gap.
+
+## Proposed next implementation
+
+The benchmark workstream is tracked separately in
+[benchmarks/README.md](benchmarks/README.md), preserving its upstream A/B task
+IDs and evidence requirements. The tracker is documentation only; SQL deliverables
+and benchmark execution remain pending. Its latest upstream scope depends on
+schema tooling absent from this checkout. Begin with review of A-01's setup
+dependency and A-02's aggregate report before the isolated dataset/parity work.
+The management-page proposal below remains pending as a separate workstream.
+
+Review FR-12 management-page access-loss handling, starting with FR-14 tariffs,
+for parity with the central administrator workspace. The tariff page currently
+checks the administrator at entry; failed later requests show errors while the
+previous workspace remains displayed. Audit the other module pages before
+choosing shared code or page-specific changes.
+
+The proposed increment should clear private records, identity, draft fields and
+assignment choices after confirmed session expiry or role denial; ignore late
+responses from the previous access state; and revalidate on returning to the
+page. Ordinary transient service failures should preserve drafts and identify
+retained data. Existing server-side authorization, CSRF and revision controls
+remain authoritative. Acceptance checks should cover expired/revoked sessions,
+role changes, pending requests, unsaved drafts and transient errors. This is
+proposed work, not an implemented or newly numbered requirement.
+
+## Deferred scope and dependencies
+
+- Start/cancel/restart ingestion controls need an execution model, concurrency
+  and cancellation semantics, permissions, audit behavior and partial-write
+  recovery requirements before implementation. Monitoring remains read-only.
+- OneMap geocoding and pedestrian routing need agreed providers, credentials,
+  request limits and failure behavior. Current lookup/distance labels remain.
+- Carpark-specific verified tariffs and holiday rules need authoritative sources
+  and supported-rule definitions. Existing tariffs remain explicitly qualified.
+- TinyTimeMixer remains optional until baseline backtesting demonstrates a
+  concrete accuracy gap and a model evaluation/deployment plan is agreed.
+
+For each selected increment, finish focused implementation/tests, appropriate
+regression checks and README/architecture/verification updates together. Do not
+auto-commit or push as part of the plan.
+
+## Implemented increments — verification pending
 FR-14 tariff draft protection is implemented with dirty-state feedback, explicit
 discard, confirmation before replacement, archive/assignment guards and late
 detail-response invalidation. Failed saves retain drafts. No API or schema change

@@ -8,7 +8,7 @@ Types, defaults, nullability and constraints below are database-enforced. SQL fo
 
 ## operator
 
-Reference operator names.
+Reference operator names (HDB, URA).
 
 | Column | SQL type | Nullable | Default | Key |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ Indexes (including indexes backing keys):
 
 ## vehicle_category
 
-Vehicle categories; current application uses C (cars).
+Vehicle categories: C (car) and M (motorcycle; HDB lot type Y and URA lot type M).
 
 | Column | SQL type | Nullable | Default | Key |
 |---|---|---|---|---|
@@ -46,17 +46,19 @@ Tariff rules stored in JSONB and shared by car parks.
 
 | Column | SQL type | Nullable | Default | Key |
 |---|---|---|---|---|
-| `id` | `text` | no | `—` | PK |
-| `vehicle_category_id` | `text` | yes | `—` | FK |
+| `id` | `text` | no | `—` | PK, UK |
+| `vehicle_category_id` | `text` | yes | `—` | FK, UK |
 | `rules` | `jsonb` | no | `—` | — |
 
 Constraints:
 
+- `rate_schedule_id_vehicle_category_key`: `UNIQUE (id, vehicle_category_id)`.
 - `rate_schedule_pkey`: `PRIMARY KEY (id)`.
 - `rate_schedule_vehicle_category_id_fkey`: `FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)`.
 
 Indexes (including indexes backing keys):
 
+- `CREATE UNIQUE INDEX rate_schedule_id_vehicle_category_key ON rate_schedule USING btree (id, vehicle_category_id)`.
 - `CREATE UNIQUE INDEX rate_schedule_pkey ON rate_schedule USING btree (id)`.
 
 ## carpark
@@ -213,7 +215,7 @@ Optional management metadata for a car park.
 
 | Column | SQL type | Nullable | Default | Key |
 |---|---|---|---|---|
-| `carpark_id` | `text` | no | `—` | FK, PK |
+| `carpark_id` | `text` | no | `—` | PK, FK |
 | `active` | `boolean` | no | `true` | — |
 | `reference_locked` | `boolean` | no | `false` | — |
 | `revision` | `integer` | no | `1` | — |
@@ -263,3 +265,72 @@ Indexes (including indexes backing keys):
 Triggers:
 
 - `CREATE TRIGGER admin_event_immutable BEFORE DELETE OR UPDATE OR TRUNCATE ON admin_event FOR EACH STATEMENT EXECUTE FUNCTION reject_admin_event_change()`. Enabled: `O`.
+
+## carpark_tariff
+
+Junction between car parks and tariffs for non-car vehicle categories (many-to-many); cars use carpark.rate_id.
+
+| Column | SQL type | Nullable | Default | Key |
+|---|---|---|---|---|
+| `carpark_id` | `text` | no | `—` | PK, FK |
+| `vehicle_category_id` | `text` | no | `—` | PK, FK |
+| `rate_id` | `text` | no | `—` | FK |
+
+Constraints:
+
+- `carpark_tariff_carpark_id_fkey`: `FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE`.
+- `carpark_tariff_not_car`: `CHECK ((vehicle_category_id <> 'C'::text))`.
+- `carpark_tariff_pkey`: `PRIMARY KEY (carpark_id, vehicle_category_id)`.
+- `carpark_tariff_rate_fkey`: `FOREIGN KEY (rate_id, vehicle_category_id) REFERENCES rate_schedule(id, vehicle_category_id)`.
+- `carpark_tariff_vehicle_category_id_fkey`: `FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)`.
+
+Indexes (including indexes backing keys):
+
+- `CREATE UNIQUE INDEX carpark_tariff_pkey ON carpark_tariff USING btree (carpark_id, vehicle_category_id)`.
+- `CREATE INDEX carpark_tariff_rate ON carpark_tariff USING btree (rate_id)`.
+
+## planning_area
+
+URA Master Plan 2019 planning areas.
+
+| Column | SQL type | Nullable | Default | Key |
+|---|---|---|---|---|
+| `id` | `text` | no | `—` | PK |
+| `name` | `text` | no | `—` | UK |
+| `region` | `text` | no | `—` | — |
+| `central_area` | `boolean` | no | `false` | — |
+| `boundary` | `jsonb` | no | `—` | — |
+
+Constraints:
+
+- `planning_area_boundary_check`: `CHECK (((jsonb_typeof(boundary) = 'array'::text) AND (jsonb_array_length(boundary) > 0)))`.
+- `planning_area_id_check`: `CHECK ((id ~ '^[A-Z0-9]{1,8}$'::text))`.
+- `planning_area_name_check`: `CHECK (((length(name) >= 1) AND (length(name) <= 80)))`.
+- `planning_area_name_key`: `UNIQUE (name)`.
+- `planning_area_pkey`: `PRIMARY KEY (id)`.
+- `planning_area_region_check`: `CHECK (((length(region) >= 1) AND (length(region) <= 80)))`.
+
+Indexes (including indexes backing keys):
+
+- `CREATE UNIQUE INDEX planning_area_name_key ON planning_area USING btree (name)`.
+- `CREATE UNIQUE INDEX planning_area_pkey ON planning_area USING btree (id)`.
+
+## carpark_area
+
+The planning area containing each car park (zero or one row per car park).
+
+| Column | SQL type | Nullable | Default | Key |
+|---|---|---|---|---|
+| `carpark_id` | `text` | no | `—` | PK, FK |
+| `planning_area_id` | `text` | no | `—` | FK |
+
+Constraints:
+
+- `carpark_area_carpark_id_fkey`: `FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE`.
+- `carpark_area_pkey`: `PRIMARY KEY (carpark_id)`.
+- `carpark_area_planning_area_id_fkey`: `FOREIGN KEY (planning_area_id) REFERENCES planning_area(id)`.
+
+Indexes (including indexes backing keys):
+
+- `CREATE UNIQUE INDEX carpark_area_pkey ON carpark_area USING btree (carpark_id)`.
+- `CREATE INDEX carpark_area_planning_area ON carpark_area USING btree (planning_area_id)`.

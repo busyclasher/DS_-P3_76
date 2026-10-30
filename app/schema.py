@@ -15,15 +15,16 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pymongo import MongoClient, timeout
 
-from . import accounts, audit, carparks, locations, plans
+from . import accounts, areas, audit, carparks, locations, plans, vehicle_tariffs
 from .history import SUMMARY_COLLECTION
 from .schema_indexes import MONGO_INDEXES, ensure_indexes
 from .store import DEFAULT_RATE, SCHEMA
 
 TABLES = ('operator', 'vehicle_category', 'rate_schedule', 'carpark', 'app_user',
-          'auth_session', 'saved_location', 'parking_plan', 'carpark_management', 'admin_event')
+          'auth_session', 'saved_location', 'parking_plan', 'carpark_management', 'admin_event',
+          'carpark_tariff', 'planning_area', 'carpark_area')
 DDL = (SCHEMA, accounts.ACCOUNT_SCHEMA, locations.LOCATION_SCHEMA, plans.PLAN_SCHEMA,
-       carparks.MANAGEMENT_SCHEMA, audit.SCHEMA)
+       carparks.MANAGEMENT_SCHEMA, audit.SCHEMA, vehicle_tariffs.TARIFF_LINK_SCHEMA, areas.AREA_SCHEMA)
 CONTRACT = Path(__file__).with_name('schema_contract.json')
 
 

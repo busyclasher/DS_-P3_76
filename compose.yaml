@@ -34,6 +34,7 @@ services:
       DATABASE_URL: postgresql://parksmart:local-dev-only@postgres:5432/parksmart
       MONGO_URL: mongodb://mongo:27017/
       DATA_GOV_API_KEY: ${DATA_GOV_API_KEY:-}
+      URA_ACCESS_KEY: ${URA_ACCESS_KEY:-}
       POLL_SECONDS: "300"
     depends_on:
       postgres: {condition: service_healthy}

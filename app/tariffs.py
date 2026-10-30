@@ -69,6 +69,12 @@ def _load(conn, ident, lock=False):
     return row
 
 
+def _editable(row):
+    # Imported time-band tariffs (URA) cannot be expressed in this per-minute form.
+    if row[2].get('kind'):
+        raise TariffError(409, 'Imported tariffs are updated by re-running their import, not edited here')
+
+
 def _count(conn, ident):
     return conn.execute('SELECT count(*) FROM carpark WHERE rate_id=%s', (ident,)).fetchone()[0]
 
@@ -97,7 +103,7 @@ def list_tariffs(connect):
     with connect() as conn:
         rows = conn.execute('SELECT r.id,r.vehicle_category_id,r.rules,count(c.id) '
                             'FROM rate_schedule r LEFT JOIN carpark c ON c.rate_id=r.id '
-                            "WHERE r.vehicle_category_id='C' GROUP BY r.id ORDER BY r.id").fetchall()
+                            "WHERE r.vehicle_category_id='C' AND NOT r.rules ? 'kind' GROUP BY r.id ORDER BY r.id").fetchall()
     return [public_tariff(row[:3], row[3]) for row in rows]
 
 
@@ -121,6 +127,7 @@ def create_tariff(connect, payload, actor):
 def update_tariff(connect, ident, payload, actor):
     with connect() as conn:
         row = _load(conn, ident, lock=True)
+        _editable(row)
         _revision(row[2], payload.revision)
         if row[2].get('archived'):
             raise TariffError(409, 'Restore this tariff before editing it')
@@ -134,6 +141,7 @@ def update_tariff(connect, ident, payload, actor):
 def archive_tariff(connect, ident, payload, actor):
     with connect() as conn:
         row = _load(conn, ident, lock=True)
+        _editable(row)
         _revision(row[2], payload.revision)
         count = _count(conn, ident)
         if payload.archived and (ident == 'standard' or count):

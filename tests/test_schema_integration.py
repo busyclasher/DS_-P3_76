@@ -59,8 +59,8 @@ def test_fresh_readonly_check_apply_and_repeat(databases):
     connect, db, name, commands = databases
     expected = schema.load_contract()
     initial = schema.check(connect, db, expected, name)
-    assert sum(item.startswith('table:') for item in initial['postgres']['missing']) == 10
-    assert len(initial['mongo']['missing']) == 5
+    assert sum(item.startswith('table:') for item in initial['postgres']['missing']) == 13
+    assert len(initial['mongo']['missing']) == 6
     assert not set(commands.names) & {'create', 'createIndexes', 'insert', 'update', 'delete', 'drop', 'collMod'}
     assert apply(databases)['status'] == 'ready'
     with connect() as conn:

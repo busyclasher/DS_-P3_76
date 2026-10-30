@@ -1,4 +1,7 @@
-"""Bounded history calculations and MongoDB pipelines for car-lot readings."""
+"""Bounded history calculations and MongoDB pipelines for car and motorcycle lot readings.
+
+Every function defaults to car lots (lot_type "C"); pass lot_type="M" for motorcycles.
+"""
 from collections import defaultdict
 from datetime import timedelta
 from statistics import mean
@@ -15,20 +18,20 @@ def bounds(now, days):
     return now - timedelta(days=days), now
 
 
-def valid_readings(readings, ids, start, end):
+def valid_readings(readings, ids, start, end, lot_type="C"):
     return (
         row for row in readings
-        if row["carpark_id"] in ids and row["lot_type"] == "C"
+        if row["carpark_id"] in ids and row["lot_type"] == lot_type
         and start <= parse_time(row["timestamp"]) < end
         and row["total"] > 0 and 0 <= row["available"] <= row["total"]
     )
 
 
-def forecast_summary(readings, ids, arrival, start, end):
+def forecast_summary(readings, ids, arrival, start, end, lot_type="C"):
     """Reference calculation for the demo and MongoDB parity checks."""
     arrival = parse_time(arrival)
     days = defaultdict(lambda: defaultdict(list))
-    for row in valid_readings(readings, ids, start, end):
+    for row in valid_readings(readings, ids, start, end, lot_type):
         stamp = parse_time(row["timestamp"])
         if stamp.weekday() == arrival.weekday() and stamp.hour == arrival.hour:
             days[row["carpark_id"]][stamp.date()].append(row["available"] / row["total"])
@@ -36,9 +39,9 @@ def forecast_summary(readings, ids, arrival, start, end):
                     "sample_days": len(dates)} for ident, dates in days.items()}
 
 
-def history_profile(readings, ident, weekday, start, end):
+def history_profile(readings, ident, weekday, start, end, lot_type="C"):
     days = defaultdict(list)
-    for row in valid_readings(readings, {ident}, start, end):
+    for row in valid_readings(readings, {ident}, start, end, lot_type):
         stamp = parse_time(row["timestamp"])
         if stamp.weekday() == weekday:
             days[(stamp.date(), stamp.hour)].append(row["available"] / row["total"])
@@ -95,9 +98,9 @@ def analyze_profile(points, weekday, start, end, hour_start_window=False):
                 "insight_minimum_sample_days": 2}}
 
 
-def reading_match(ids, start, end):
+def reading_match(ids, start, end, lot_type="C"):
     return [
-        {"$match": {"carpark_id": {"$in": sorted(ids)}, "lot_type": "C",
+        {"$match": {"carpark_id": {"$in": sorted(ids)}, "lot_type": lot_type,
                     "timestamp": {"$gte": start, "$lt": end},
                     "total": {"$gt": 0}, "available": {"$gte": 0}}},
         {"$match": {"$expr": {"$lte": ["$available", "$total"]}}},
@@ -186,6 +189,10 @@ def profile_from_hourly(rows, weekday):
 # ---------------------------------------------------------------------------
 
 SUMMARY_COLLECTION = "hourly_summaries"
+# Motorcycle summaries use a separate collection with the same document shape
+# and indexes, so the existing car summaries and their unique index stay valid.
+MOTORCYCLE_SUMMARY_COLLECTION = "hourly_summaries_motorcycle"
+SUMMARY_COLLECTIONS = {"C": SUMMARY_COLLECTION, "M": MOTORCYCLE_SUMMARY_COLLECTION}
 
 
 def hour_start(stamp):
@@ -193,13 +200,13 @@ def hour_start(stamp):
     return parse_time(stamp).replace(minute=0, second=0, microsecond=0)
 
 
-def summary_build_pipeline(ids, start, end, into=SUMMARY_COLLECTION):
+def summary_build_pipeline(ids, start, end, into=SUMMARY_COLLECTION, lot_type="C"):
     """Recompute summaries for these car parks and [start, end) from raw readings.
 
     Whole hours should be passed so every summary is rebuilt from all of its
     readings. The result is merged into the summary collection, replacing any
     existing document for the same car park, day and hour."""
-    return reading_match(ids, start, end) + [
+    return reading_match(ids, start, end, lot_type) + [
         {"$group": {"_id": {"carpark_id": "$carpark_id",
                             "hour_start": {"$dateTrunc": {"date": "$timestamp", "unit": "hour",
                                                           "timezone": SG_TIMEZONE}}},

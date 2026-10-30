@@ -43,19 +43,26 @@ def test_backfill_loads_files_and_is_safe_to_rerun(tmp_path):
         payload = snapshot(f'2025-09-15T18:{minute:02d}:30+08:00', [
             ('A1', f'2025-09-15T18:{minute:02d}:10', 'C', 100, 40 + n),
             ('A2', '2025-09-15T18:10:05', 'C', 50, 10),                 # unchanged sensor: stored once
-            ('A3', f'2025-09-15T18:{minute:02d}:10', 'Y', 20, 5)])      # motorcycles are skipped
+            ('A3', f'2025-09-15T18:{minute:02d}:10', 'Y', 20, 5),       # HDB motorcycle lots: stored as M
+            ('A4', f'2025-09-15T18:{minute:02d}:10', 'H', 10, 2)])      # heavy vehicles are skipped
         with gzip.open(folder / f'snapshot-20250915T18{minute:02d}00.json.gz', 'wt') as f:
             json.dump(payload, f)
     (folder / 'snapshot-broken.json.gz').write_bytes(b'not gzip')
     store = FakeStore()
     progress = []
     totals = load_backfill(store, tmp_path, progress=progress.append)
-    assert totals['inserted'] == 4 and totals['unreadable_files'] == 1
+    assert totals['inserted'] == 7 and totals['unreadable_files'] == 1
+    assert sorted({key[1] for key in store.rows}) == ['C', 'M']
+    assert {key[0] for key in store.rows if key[1] == 'M'} == {'A3'}
     assert progress[0]['files_processed'] == 0 and progress[-1]['files_processed'] == 4
     assert progress[-1]['inserted'] == totals['inserted']
     assert all(type(value) is int for item in progress for value in item.values())
     again = load_backfill(store, tmp_path)
-    assert again['inserted'] == 0 and again['duplicates'] == 6
+    assert again['inserted'] == 0 and again['duplicates'] == 9
+    # --vehicle motorcycle loads only motorcycle readings.
+    bikes = FakeStore()
+    assert load_backfill(bikes, tmp_path, lot_types=('M',))['inserted'] == 3
+    assert {key[1] for key in bikes.rows} == {'M'}
 
 
 def test_backfill_requires_snapshot_files(tmp_path):

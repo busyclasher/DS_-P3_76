@@ -1,8 +1,11 @@
 # Database schema and setup
 
-ParkSmart uses **10 PostgreSQL tables and 5 MongoDB collections**. The four original
-reference tables retain their baseline definitions. Six additional tables support
-accounts, saved destinations/plans, car-park management and administrator history.
+ParkSmart uses **13 PostgreSQL tables and 6 MongoDB collections**. The four original
+reference tables retain their baseline definitions, except that `rate_schedule` gains
+a unique `(id, vehicle_category_id)` key for the tariff junction. Six additional tables support
+accounts, saved destinations/plans, car-park management and administrator history;
+three more support per-vehicle tariffs (`carpark_tariff`) and planning areas
+(`planning_area`, `carpark_area`).
 No new business tables or REST endpoints are introduced by the schema tooling.
 
 ## Schema artefacts
@@ -13,19 +16,25 @@ No new business tables or REST endpoints are introduced by the schema tooling.
 - [PostgreSQL setup SQL](schema.sql), generated from the existing application DDL.
 - [MongoDB document dictionary](SCHEMA_MONGO.md), including incomplete job states.
 
-![Ten-table PostgreSQL ERD](schema.svg)
+![Thirteen-table PostgreSQL ERD](schema.svg)
 
 The diagram shows actual foreign keys. A dotted connector is non-identifying; the
 solid car-park/management connector is identifying. A circle means optional. The
 three nullable reference FKs permit a car park without an operator/tariff or a
 tariff without a vehicle category, even though normal application writes supply
-those references. There is no invented many-to-many relationship.
+those references. The one many-to-many relationship is real: `carpark_tariff` links
+car parks to the tariffs for vehicles other than cars (one HDB motorcycle tariff is
+shared by many car parks, and one car park can have tariffs for several vehicles).
 
-**View `carpark_search`.** Search reads one view that joins `carpark`, `operator` and
-`rate_schedule`, exposing each car park with its operator name and tariff rules. It is
+**View `carpark_search`.** Car search reads one view that joins `carpark`, `operator` and
+`rate_schedule`, exposing each car park with its operator name and car tariff rules. It is
 created with the other reference DDL (only when missing), so start-up, `apply` and
 fresh installs all get it. Because the view depends on those columns, PostgreSQL
 rejects type changes to them until the view is dropped in an explicit migration.
+Motorcycle search reads the same columns from `carpark_tariff` instead, since the view
+follows `carpark.rate_id` and URA motorcycle-only car parks have no car tariff. Planning
+areas and management are joined onto either at query time, so the view depends only on
+the core reference tables and never on the optional ones.
 
 ## Ownership and design decisions
 
@@ -37,6 +46,8 @@ rejects type changes to them until the view is dropped in an explicit migration.
 | Saved locations | User FK ON DELETE CASCADE; unique `(user_id, lower(name))`; coordinate/name/revision checks | Owner-only reads/writes and optimistic revision checks. UUIDs generated in Python, not by a SQL default. |
 | Parking plans | Same ownership and name uniqueness, checked search parameters | Coordinates and destination text are independent of saved locations. No saved-location FK, car-park reservation, stored quote or stored prediction. Arrival is TIMESTAMPTZ, not constrained to the future in SQL; rerunning requires arrival review. |
 | Management | `carpark_id` is both PK and cascading FK: each car park has zero or one metadata row | Missing metadata means active/unprotected. Text creator/updater names are snapshots, not user FKs. Revisions and a version hash protect edits; imports respect `reference_locked`. |
+| Vehicle tariffs | `carpark_tariff` PK `(carpark_id, vehicle_category_id)`; car park FK ON DELETE CASCADE; composite FK `(rate_id, vehicle_category_id)` → `rate_schedule(id, vehicle_category_id)`; CHECK excludes cars | Cars keep `carpark.rate_id`, so the existing tariff screens and a car park's single car rate are unchanged. The composite FK stops a car tariff being linked as a motorcycle tariff. Imports take Gin's locks in the same order as assignments and skip protected car parks. |
+| Planning areas | `planning_area` keyed by URA code, unique name, JSONB boundary polygons; `carpark_area` PK and cascading FK on `carpark_id` (zero or one area per car park), FK to `planning_area` | Same zero-or-one extension pattern as management, so `carpark` needs no new column. Placement is a point-in-polygon test in Python; no GIS extension is required. |
 | Audit | BIGSERIAL PK, checked entity/action, JSONB before/after snapshots; UPDATE/DELETE/TRUNCATE rejected by trigger | `actor_id`, `actor_username` and entity IDs are historical text, not FKs. Account deletion retains attribution. A privileged DB owner can alter triggers: append-only is an application integrity control, not tamper-proof storage. |
 
 PostgreSQL handles reference relationships, ownership, uniqueness, cascades and
@@ -146,7 +157,7 @@ An initial `check` exit 1 is expected for missing objects. Do not ignore a block
 or unavailable result. Wait for the database health checks before applying.
 `run --no-deps` works even when the API cannot start because of legacy TTL indexes.
 The default application startup still installs only the original reference schema
-and observation/summary indexes; use explicit setup for all ten tables.
+and observation/summary indexes; use explicit setup for all thirteen tables.
 
 Import reference data and rebuild historical summaries as separate operational
 steps after schema readiness. Setup does not create accounts, promote admins,

@@ -23,8 +23,8 @@ function renderAvailability(a, failed = false) {
     timeZone:'Asia/Singapore', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false
   }).format(new Date(a.updated_at)) + ` SGT · ${Math.floor(age/60)} min ago`;
   const percent = unknown ? null : Math.max(0, Math.min(100, a.available/a.total*100));
-  return `<div class="availability"><span>${unknown ? 'Availability unknown' : `${a.available} of ${a.total} car lots available`}</span><span class="availability-state ${state}">${label}</span></div>
-    ${unknown ? '' : `<div class="meter ${state}" role="meter" aria-label="Available car lots${stale ? ' (stale reading)' : ''}" aria-valuemin="0" aria-valuemax="${a.total}" aria-valuenow="${a.available}"><span style="width:${percent}%"></span></div>`}
+  return `<div class="availability"><span>${unknown ? 'Availability unknown' : `${a.available} of ${a.total} ${lotWord()} lots available`}</span><span class="availability-state ${state}">${label}</span></div>
+    ${unknown ? '' : `<div class="meter ${state}" role="meter" aria-label="Available ${lotWord()} lots${stale ? ' (stale reading)' : ''}" aria-valuemin="0" aria-valuemax="${a.total}" aria-valuenow="${a.available}"><span style="width:${percent}%"></span></div>`}
     <p class="freshness">${failed ? 'Refresh unavailable · ' : ''}${esc(timestamp)}${state === 'stale' ? '<br>Current availability is unconfirmed.' : ''}</p>`;
 }
 function costTime(value) {
@@ -33,11 +33,12 @@ function costTime(value) {
 }
 function renderCost(cost) {
   const tariff = cost.tariff;
-  const rules = [`Standard: ${money(tariff.standard_cents_per_minute/100)} per minute`];
-  if (tariff.peak_cents_per_minute !== null) rules.push(`Peak: ${money(tariff.peak_cents_per_minute/100)} per minute, Mon–Sat 07:00–17:00`);
-  if (tariff.night_cap_amount !== null) rules.push(`Overnight cap: ${money(tariff.night_cap_amount)}, 22:30–07:00 each night`);
+  // Session and time-band tariffs (motorcycles, URA) describe themselves.
+  const rules = tariff.summary ? [...tariff.summary] : [`Standard: ${money(tariff.standard_cents_per_minute/100)} per minute`];
+  if (!tariff.summary && tariff.peak_cents_per_minute !== null) rules.push(`Peak: ${money(tariff.peak_cents_per_minute/100)} per minute, Mon–Sat 07:00–17:00`);
+  if (!tariff.summary && tariff.night_cap_amount !== null) rules.push(`Overnight cap: ${money(tariff.night_cap_amount)}, 22:30–07:00 each night`);
   if (tariff.free_sunday_daytime) rules.push('Sunday daytime free: 07:00–22:30');
-  return `<details class="cost-details"><summary>Cost breakdown · ${money(cost.amount)}</summary>
+  return `<details class="cost-details"><summary>Cost breakdown · ${cost.amount == null ? 'price not published' : money(cost.amount)}</summary>
     <p>${esc(cost.basis)} · ${cost.verified ? 'Verified configured tariff' : 'Unverified estimate'}</p>
     <p>${esc(costTime(cost.arrival))} – ${esc(costTime(cost.departure))} SGT · ${cost.duration_minutes} minutes</p>
     <ul class="tariff-rules">${rules.map(rule=>`<li>${esc(rule)}</li>`).join('')}</ul>
@@ -46,12 +47,17 @@ function renderCost(cost) {
       if (period.standard_minutes) minutes.push(`${period.standard_minutes} standard`);
       if (period.peak_minutes) minutes.push(`${period.peak_minutes} peak`);
       if (period.free_minutes) minutes.push(`${period.free_minutes} free`);
-      return `<tr><th scope="row">${period.period === 'overnight' ? 'Overnight' : 'Daytime'}<small>${esc(costTime(period.start))}<br>– ${esc(costTime(period.end))}</small></th><td>${period.minutes}<small>${esc(minutes.join(' · '))}</small></td><td>${money(period.amount)}${period.cap_applied ? `<small>Cap applied<br>Saved ${money(period.cap_savings)}</small>` : ''}</td></tr>`;
-    }).join('')}</tbody><tfoot><tr><th scope="row" colspan="2">Estimated total</th><td>${money(cost.amount)}</td></tr></tfoot></table>
+      if (period.unpublished_minutes) minutes.push(`${period.unpublished_minutes} no published rate`);
+      return `<tr><th scope="row">${period.period === 'overnight' ? 'Overnight' : 'Daytime'}<small>${esc(costTime(period.start))}<br>– ${esc(costTime(period.end))}</small></th><td>${period.minutes}<small>${esc(minutes.join(' · '))}</small></td><td>${period.amount == null ? 'Not published' : money(period.amount)}${period.cap_applied ? `<small>Cap applied<br>Saved ${money(period.cap_savings)}</small>` : ''}</td></tr>`;
+    }).join('')}</tbody><tfoot><tr><th scope="row" colspan="2">Estimated total</th><td>${cost.amount == null ? 'Unknown' : money(cost.amount)}</td></tr></tfoot></table>
     <p class="fine">${esc(cost.caveat)} Starts at the selected minute.</p></details>`;
 }
 function forecastLabel(prediction) {
   return prediction.method==='latest-reading fallback'?'recent lots · fallback':prediction.available==null?'arrival estimate unavailable':'estimated lots at arrival';
+}
+function lotWord() {
+  // Set by search(); absent before the first search, which defaults to cars.
+  return globalThis.window?.parkingVehicle === 'M' ? 'motorcycle' : 'car';
 }
 function renderForecast(prediction) {
   const evidence=prediction.evidence;
@@ -66,7 +72,7 @@ function renderForecast(prediction) {
     <details><summary>Why this estimate?</summary><p>${esc(evidence.explanation)}</p>
     <dl><dt>Historical match</dt><dd>${weekday} ${esc(hour)}:00–${esc(hour)}:59 SGT</dd>
     <dt>Observed matching dates</dt><dd>${days} · minimum ${evidence.minimum_sample_days} for the historical baseline</dd>
-    <dt>Capacity used</dt><dd>${evidence.capacity_total==null?'Unavailable':`${evidence.capacity_total} car lots · ${evidence.capacity_stale?'stale reading':'recent reading'}`}<br>${evidence.capacity_updated_at?esc(costTime(evidence.capacity_updated_at))+' SGT':'No valid capacity timestamp'}</dd>
+    <dt>Capacity used</dt><dd>${evidence.capacity_total==null?'Unavailable':`${evidence.capacity_total} ${lotWord()} lots · ${evidence.capacity_stale?'stale reading':'recent reading'}`}<br>${evidence.capacity_updated_at?esc(costTime(evidence.capacity_updated_at))+' SGT':'No valid capacity timestamp'}</dd>
     <dt>Calculated</dt><dd>${esc(costTime(evidence.generated_at))} SGT · arrival ${evidence.lead_minutes} min ahead</dd>
     <dt>History interval</dt><dd>${esc(costTime(evidence.window_start))} – ${esc(costTime(evidence.window_end))} SGT<br>${evidence.window_basis==='hour_start'?'Selects hourly summaries by hour start.':'Selects readings by timestamp.'}</dd></dl>
     <ul>${evidence.warnings.map(warning=>`<li>${esc(warning)}</li>`).join('')}</ul>
@@ -80,7 +86,7 @@ function renderRanking(park) {
   return `<details class="ranking-explanation"><summary>Why this rank?</summary>
     <p>${esc(labels[evidence.preference]??evidence.preference)} priority · ${esc(park.score)}/100 comparative score.</p>
     <table><caption>Weighted score contributions</caption><thead><tr><th scope="col">Factor</th><th scope="col">Weight</th><th scope="col">Points</th></tr></thead><tbody>${Object.entries(factors).map(([key,label])=>`<tr><th scope="row">${label}</th><td>${esc(Math.round(evidence.weights[key]*100))}%</td><td>${esc(evidence.points[key].toFixed(2))}</td></tr>`).join('')}</tbody></table>
-    <p>Availability uses the arrival estimate’s available-capacity fraction.${evidence.availability_missing?' Availability is unknown and contributes zero points; this does not mean the car park is full.':''}</p>
+    <p>Availability uses the arrival estimate’s available-capacity fraction.${evidence.availability_missing?' Availability is unknown and contributes zero points; this does not mean the car park is full.':''}</p>${evidence.cost_missing?'<p>The operator publishes no price for part of this stay, so cost contributes zero points; this does not mean the car park is expensive or free.</p>':''}
     <p>Cost points = weight × (1 − estimated cost / ${esc(money(evidence.cost_scale))}) × 100. Distance points = weight × (1 − distance / ${esc(evidence.distance_scale_m)} m) × 100. Scales use this search’s largest cost and distance, with minimums of $1 and 1 m.</p>
     <p class="fine">All priorities use all three factors. Scores depend on the returned options and are not probabilities or guarantees. Points are rounded for display; the total is rounded to one decimal. Equal scores use shorter distance, then car park ID. Current-reading refreshes do not recalculate ranking; run a new search to update it.</p></details>`;
 }
@@ -97,7 +103,7 @@ async function refreshAvailability() {
   $('availability-refresh').disabled = true;
   try {
     for (let offset=0; offset<ids.length; offset+=100) {
-      const data = await request('/api/availability?' + new URLSearchParams({ids:ids.slice(offset, offset+100).join(',')}));
+      const data = await request('/api/availability?' + new URLSearchParams({ids:ids.slice(offset, offset+100).join(','),vehicle:window.parkingVehicle??'C'}));
       if (generation !== searchId) return;
       for (const [ident, reading] of Object.entries(data.availability)) currentReadings.set(ident, reading);
     }
@@ -118,7 +124,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 function showMode(mode) {
   $('mode').textContent = mode === 'demo' ? 'DEMO EXPERIENCE' : 'LIVE DATA';
   $('notice').hidden = false;
-  $('notice').textContent = mode === 'demo' ? 'You’re exploring the demo. Car parks, availability, history and prices are synthetic examples — not live parking advice.' : 'Live HDB availability · Cost estimates use unverified default tariffs until car park-specific rates are configured. Distances are straight-line, not walking routes.';
+  $('notice').textContent = mode === 'demo' ? 'You’re exploring the demo. Car parks, availability, history and prices are synthetic examples — not live parking advice.' : 'Live HDB and URA availability · Costs use HDB\'s and URA\'s published rates where imported; each result shows whether its tariff is verified. Distances are straight-line, not walking routes.';
   $('account-open').hidden = mode !== 'live' || !accountReady;
 }
 let accountUser = null, registering = false, accountReady = false, accountWrites = 0;
@@ -222,13 +228,14 @@ async function search(event) {
   $('results').replaceChildren();
   currentReadings.clear();
   $('availability-controls').hidden = true;
-  const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value,history_days:$('history-days').value});
+  const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value,history_days:$('history-days').value,vehicle:$('vehicle').value});
   const savedCoordinates = window.savedLocations?.coordinates($('destination').value);
   if (savedCoordinates) { params.set('lat',savedCoordinates.lat); params.set('lon',savedCoordinates.lon); }
   try {
     const data = await request('/api/search?'+params);
     if (id !== searchId) return;
     showMode(data.mode);
+    window.parkingVehicle = data.vehicle;
     latestDestination = data.destination;
     latestParkingSearch = {destination:data.destination.name,lat:data.destination.lat,lon:data.destination.lon,arrival:data.arrival,
       duration:data.duration,radius:Number(params.get('radius')),preference:params.get('preference'),history_days:data.history_days};
@@ -236,14 +243,14 @@ async function search(event) {
     window.savedLocations?.searchCompleted(data.destination);
     $('results-title').textContent = `Parking near ${data.destination.label??data.destination.name}`;
     $('results-subtitle').textContent = `${data.results.length} options · ${data.duration/60} hour${data.duration===60?'':'s'} · ${data.history_days}-day history window · Straight-line distance`;
-    $('status').textContent = data.results.length ? '' : 'No eligible car parks in this area at this time. Try a larger radius or another destination.';
+    $('status').textContent = data.results.length ? '' : (data.vehicle === 'M' ? 'No car parks with motorcycle lots in this area at this time.' : 'No eligible car parks in this area at this time.') + ' Try a larger radius or another destination.';
     currentReadings = new Map(data.results.map(p => [p.id, p.availability]));
     $('availability-controls').hidden = !data.results.length;
     $('availability-status').textContent = 'Current availability refreshes every 60 seconds.';
     $('results').innerHTML = data.results.map((p,i)=> {
       const a=p.availability, f=p.prediction;
       const direction = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`;
-      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}</p><div class="metrics"><div class="metric"><strong>${money(p.cost.amount)}</strong><small>estimated total</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>${forecastLabel(f)}</small></div></div><div data-availability="${esc(p.id)}">${renderAvailability(a)}</div>${renderForecast(f)}<div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div>${renderCost(p.cost)}<p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p>${renderRanking(p)}</article>`;
+      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}${p.planning_area ? ' · ' + esc(p.planning_area) : ''}</p><div class="metrics"><div class="metric"><strong>${p.cost.amount==null?'—':money(p.cost.amount)}</strong><small>${p.cost.amount==null?'price not published':'estimated total'}</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>${forecastLabel(f)}</small></div></div><div data-availability="${esc(p.id)}">${renderAvailability(a)}</div>${renderForecast(f)}<div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div>${renderCost(p.cost)}<p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p>${renderRanking(p)}</article>`;
     }).join('');
   } catch (error) {
     if (id !== searchId) return;
@@ -257,6 +264,7 @@ $('preference').addEventListener('change', search);
 $('arrival').addEventListener('change', search);
 $('duration').addEventListener('change', search);
 $('radius').addEventListener('change', search);
+$('vehicle').addEventListener('change', search);
 $('history-days').addEventListener('change', () => { search(); if ($('history-dialog').open) { $('history-window').value = $('history-days').value; loadHistory(); } });
 $('results').addEventListener('click', event=>{
   const button = event.target.closest('[data-park]');
@@ -307,7 +315,7 @@ async function loadHistory() {
   $('history-data').hidden=true;
   $('chart-status').textContent='Loading historical pattern…';
   try {
-    const data=await request(`/api/carparks/${encodeURIComponent(selectedPark)}/history?weekday=${$('weekday').value}&history_days=${$('history-window').value}`);
+    const data=await request(`/api/carparks/${encodeURIComponent(selectedPark)}/history?weekday=${$('weekday').value}&history_days=${$('history-window').value}&vehicle=${encodeURIComponent(window.parkingVehicle??'C')}`);
     if (id !== historyId) return;
     const summary = data.summary;
     $('chart-status').textContent=summary.status === 'no_data' ? `No matching history in the last ${data.history_days} days. Keep the importer running to build a pattern.` :

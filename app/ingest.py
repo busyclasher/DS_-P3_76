@@ -1,4 +1,8 @@
-"""Run with python -m app.ingest init|reference FILE|reference-auto|once|poll|backfill [DIR]|summaries."""
+"""Run with python -m app.ingest COMMAND. Commands:
+
+init, reference FILE, reference-auto, once, poll, backfill [DIR], summaries,
+ura (URA car parks and rates), planning-areas [FILE], tariffs (HDB tariffs).
+"""
 import argparse
 import io
 import csv
@@ -16,12 +20,16 @@ from urllib.parse import urlencode, urlparse
 from .domain import SG, parse_time
 from .store import LiveStore
 from .monitoring import collect_once, track_job
+from . import areas, ura, vehicle_tariffs
 
 API = "https://api.data.gov.sg/v1/transport/carpark-availability"
 # A sensor whose last update is this much older than the snapshot has stopped
 # reporting; the feed keeps repeating its last value (some date back to 2018).
 STALE_MINUTES = 30
 BATCH_ROWS = 20000
+# HDB lot types: C car, Y motorcycle (stored as M, like URA), H heavy vehicle (not used).
+HDB_LOT_TYPES = {"C": "C", "Y": "M"}
+VEHICLE_OPTIONS = {"car": ("C",), "motorcycle": ("M",), "all": ("C", "M")}
 log = logging.getLogger(__name__)
 
 def fetch_availability(at=None):
@@ -30,7 +38,7 @@ def fetch_availability(at=None):
     with urlopen(Request(API + ("?" + urlencode({"date_time": at}) if at else ""), headers=headers), timeout=25, context=ssl.create_default_context(cafile=certifi.where())) as response:
         return json.load(response)
 
-def normalize(payload):
+def normalize(payload, lot_types=("C", "M")):
     if not isinstance(payload.get("items"), list) or not payload["items"]:
         raise ValueError("Availability response contains no items")
     rows, rejected = [], 0
@@ -38,7 +46,8 @@ def normalize(payload):
         snapshot = parse_time(item["timestamp"]) if item.get("timestamp") else None
         for park in item.get("carpark_data", []):
             for info in park.get("carpark_info", []):
-                if info.get("lot_type") != "C": continue
+                lot_type = HDB_LOT_TYPES.get(info.get("lot_type"))
+                if lot_type not in lot_types: continue
                 try:
                     available, total = int(info["lots_available"]), int(info["total_lots"])
                     stamp = parse_time(park["update_datetime"])
@@ -47,13 +56,41 @@ def normalize(payload):
                         raise ValueError("Invalid availability record")
                     if snapshot and snapshot - stamp > timedelta(minutes=STALE_MINUTES):
                         raise ValueError("Stale sensor reading")
-                    rows.append({"carpark_id": ident, "timestamp": stamp, "available": available, "total": total, "lot_type": "C", "source": "data.gov.sg"})
+                    rows.append({"carpark_id": ident, "timestamp": stamp, "available": available, "total": total, "lot_type": lot_type, "source": "data.gov.sg"})
                 except (KeyError, TypeError, ValueError): rejected += 1
-    if not rows: raise ValueError("No valid car availability records")
+    if not rows: raise ValueError("No valid availability records")
     return rows, rejected
 
-def download_reference():
-    endpoint = "https://api-open.data.gov.sg/v1/public/api/datasets/d_23f946fa557947f93a8043bbef41dd09"
+class LiveFeed:
+    """HDB availability plus, when URA_ACCESS_KEY is set, URA availability.
+
+    URA is optional: a URA failure is logged and the HDB readings are still stored."""
+    def __init__(self):
+        self.ura = None
+        if ura.access_key():
+            self.ura = ura.UraFeed()
+        else:
+            log.info("URA_ACCESS_KEY not set; collecting HDB availability only")
+
+    def fetch(self):
+        payload = {"hdb": fetch_availability(), "ura": None}
+        if self.ura:
+            try:
+                payload["ura"] = self.ura.readings()
+            except Exception:
+                log.exception("URA availability update failed; HDB readings are still stored")
+        return payload
+
+    @staticmethod
+    def normalize(payload):
+        rows, rejected = normalize(payload["hdb"])
+        if payload.get("ura"):
+            extra, extra_rejected = payload["ura"]
+            rows, rejected = rows + extra, rejected + extra_rejected
+        return rows, rejected
+
+def download_reference(dataset="d_23f946fa557947f93a8043bbef41dd09"):
+    endpoint = f"https://api-open.data.gov.sg/v1/public/api/datasets/{dataset}"
     context = ssl.create_default_context(cafile=certifi.where())
     headers = {"User-Agent": "ParkSmartSG/0.1", "Accept": "application/json"}
     if os.environ.get("DATA_GOV_API_KEY"): headers["x-api-key"] = os.environ["DATA_GOV_API_KEY"]
@@ -88,7 +125,7 @@ def load_reference(path=None, text=None):
     if not parks: raise ValueError("Reference CSV is empty")
     return parks
 
-def load_backfill(store, root, progress=None):
+def load_backfill(store, root, progress=None, lot_types=("C", "M")):
     """Load saved API snapshots (*.json.gz, as written by backfill.py) into MongoDB.
 
     Reads local files only; it makes no API requests. Each snapshot goes through
@@ -109,7 +146,7 @@ def load_backfill(store, root, progress=None):
     for n, path in enumerate(files, 1):
         try:
             with gzip.open(path, "rt", encoding="utf-8") as source:
-                rows, rejected = normalize(json.load(source))
+                rows, rejected = normalize(json.load(source), lot_types)
             batch.extend(rows)
             totals["rejected"] += rejected
         except (ValueError, OSError, EOFError) as error:
@@ -126,32 +163,96 @@ def load_backfill(store, root, progress=None):
     if progress: progress(dict(totals, files_processed=len(files), files_total=len(files)))
     return totals
 
-def rebuild_summaries(store, report_progress=None):
-    started = time.time()
-    def progress(n, total):
-        if n % 100 == 0 or n == total:
-            elapsed = time.time() - started
-            log.info("Summaries: %s/%s car parks | about %.0f min left", n, total, elapsed/n*(total-n)/60)
-            if report_progress: report_progress(n, total)
-    parks = store.rebuild_summaries(progress=progress)
-    log.info("Rebuilt hourly summaries for %s car parks in %.0f min", parks, (time.time()-started)/60)
-    return parks
+def rebuild_summaries(store, report_progress=None, lot_types=("C", "M")):
+    total_parks = 0
+    for vehicle in lot_types:
+        started, name = time.time(), vehicle_tariffs.VEHICLES[vehicle].lower()
+        def progress(n, total):
+            if n % 100 == 0 or n == total:
+                elapsed = time.time() - started
+                log.info("Summaries (%s): %s/%s car parks | about %.0f min left", name, n, total, elapsed/n*(total-n)/60)
+                if report_progress: report_progress(n, total)
+        parks = store.rebuild_summaries(progress=progress, vehicle=vehicle)
+        log.info("Rebuilt %s hourly summaries for %s car parks in %.0f min", name, parks, (time.time()-started)/60)
+        total_parks += parks
+    return total_parks
+
+def apply_tariffs(store):
+    """HDB's published tariffs, the Central Area assignment and HDB motorcycle links."""
+    motorcycle_ids = store.motorcycle_carparks()
+    with store.connect() as conn:
+        counts = vehicle_tariffs.apply_hdb_tariffs(conn, motorcycle_ids)
+    log.info("HDB tariffs: %s car park tariffs changed, %s motorcycle links added",
+             counts["car_tariffs_changed"], counts["motorcycle_links_added"])
+    return counts
+
+def place_new_carparks(store):
+    with store.connect() as conn:
+        counts = areas.place_new_carparks(conn)
+    if counts:
+        log.info("Planning areas: placed %s new car parks (%s outside every boundary)",
+                 counts["carparks_placed"], counts["carparks_unplaced"])
+
+def import_ura(store, job):
+    job.update('read_reference')
+    parks, tariffs, links, _, skipped = ura.parse_details(ura.UraClient().service("Car_Park_Details"))
+    if not parks:
+        raise ValueError("URA returned no usable car parks")
+    job.update('write_reference')
+    with store.connect() as conn:
+        counts = ura.import_details(conn, parks, tariffs, links)
+    job.update('write_reference', reference_rows=counts["carparks"])
+    log.info("URA: %s car parks, %s distinct tariffs, %s motorcycle links; %s rows skipped",
+             counts["carparks"], counts["tariffs"], counts["motorcycle_links"], skipped)
+    place_new_carparks(store)
+
+def import_planning_areas(store, job, path=None):
+    job.update('read_reference')
+    if path:
+        with open(path, encoding="utf-8-sig") as source:
+            text = source.read()
+    else:
+        text = download_reference(areas.DATASET)
+    parsed = areas.parse_planning_areas(text)
+    job.update('write_reference')
+    with store.connect() as conn:
+        if not areas.areas_ready(conn):
+            raise RuntimeError("Planning area tables are missing; run python -m app.schema apply first")
+        counts = areas.assign_areas(conn, parsed)
+    job.update('write_reference', reference_rows=counts["planning_areas"])
+    log.info("Planning areas: %s areas; %s car parks placed, %s outside every boundary",
+             counts["planning_areas"], counts["carparks_placed"], counts["carparks_unplaced"])
 
 
 def run_managed_job(store, args):
     with track_job(store, args.command.replace('-', '_')) as job:
+        lot_types = VEHICLE_OPTIONS[getattr(args, 'vehicle', 'all')]
+        if args.command == 'ura':
+            import_ura(store, job)
+            return
+        if args.command == 'planning-areas':
+            import_planning_areas(store, job, args.file)
+            return
+        if args.command == 'tariffs':
+            job.update('write_reference')
+            apply_tariffs(store)
+            return
         if args.command == 'backfill':
             job.update('load_files', summaries_skipped=args.no_summaries)
             totals = load_backfill(store, args.file or '/data/raw',
-                                  progress=lambda counts: job.update('load_files', **counts))
+                                  progress=lambda counts: job.update('load_files', **counts),
+                                  **({} if lot_types == ("C", "M") else {"lot_types": lot_types}))
             job.update('load_files', **totals)
             log.info('Backfill done: %s inserted, %s already stored, %s rejected rows, %s unreadable files',
                      totals['inserted'], totals['duplicates'], totals['rejected'], totals['unreadable_files'])
+            if 'M' in lot_types:
+                apply_tariffs(store)   # Link HDB car parks that report motorcycle lots.
             if args.no_summaries: return
         if args.command in {'backfill', 'summaries'}:
             job.update('summaries')
             parks = rebuild_summaries(store, report_progress=lambda n, total:
-                                      job.update('summaries', carparks_processed=n, carparks_total=total))
+                                      job.update('summaries', carparks_processed=n, carparks_total=total),
+                                      **({} if lot_types == ("C", "M") else {"lot_types": lot_types}))
             job.update('summaries', carparks_processed=parks, carparks_total=parks)
         else:
             job.update('read_reference')
@@ -160,12 +261,18 @@ def run_managed_job(store, args):
             store.upsert_parks(rows)
             job.update('write_reference', reference_rows=len(rows))
             log.info('Imported %s carparks', len(rows))
+            apply_tariffs(store)
+            place_new_carparks(store)
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["init", "reference", "reference-auto", "once", "poll", "backfill", "summaries"])
-    parser.add_argument("file", nargs="?", help="reference: HDB CSV path; backfill: folder of snapshots (default /data/raw)")
+    parser.add_argument("command", choices=["init", "reference", "reference-auto", "once", "poll", "backfill", "summaries",
+                                            "ura", "planning-areas", "tariffs"])
+    parser.add_argument("file", nargs="?", help="reference: HDB CSV path; backfill: folder of snapshots (default /data/raw); "
+                                                "planning-areas: optional GeoJSON file instead of downloading")
+    parser.add_argument("--vehicle", choices=sorted(VEHICLE_OPTIONS), default="all",
+                        help="backfill/summaries: which lot types to load and summarise (default all)")
     parser.add_argument("--no-summaries", action="store_true", help="backfill: skip rebuilding hourly summaries afterwards")
     parser.add_argument("--at", help="Historical Singapore ISO timestamp; only with once")
     args = parser.parse_args()
@@ -178,18 +285,18 @@ def main():
     try:
         store.initialize()
         if args.command == "init": return
-        if args.command in {'backfill', 'summaries', 'reference', 'reference-auto'}:
+        if args.command in {'backfill', 'summaries', 'reference', 'reference-auto', 'ura', 'planning-areas', 'tariffs'}:
             run_managed_job(store, args)
             return
         interval = max(60, int(os.environ.get("POLL_SECONDS", "60")))
-        failures = 0
+        failures, feed = 0, None if args.at else LiveFeed()
         while True:
             try:
                 if args.at:
                     rows, rejected = normalize(fetch_availability(args.at))
                     store.write_readings(rows)
                 else:
-                    rows, rejected = collect_once(store, fetch_availability, normalize)
+                    rows, rejected = collect_once(store, feed.fetch, feed.normalize)
                 log.info("Upserted %s readings; skipped %s invalid rows", len(rows), rejected)
                 failures = 0
             except Exception:

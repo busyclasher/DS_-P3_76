@@ -6,7 +6,7 @@ __pycache__/
 *.db-*
 .DS_Store
 raw/
-# Local agent guidance
+# Local agent instructions and installed skills
 AGENTS.md
 SKILLS.md
 /.agents/
