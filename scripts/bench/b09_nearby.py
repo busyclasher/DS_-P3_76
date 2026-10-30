@@ -51,7 +51,7 @@ def run():
                                            ("SQL box and Haversine", "forced off", sql_off)):
                     st = timed(fn)
                     rows.append({"table": table, "table_rows": count, "case": case, "variant": variant, "index": index,
-                                 "found": len(found), **{k: st.get(k) for k in ("runs", "p50_ms", "p95_ms", "mean_ms", "stdev_ms")}})
+                                 "found": len(found), **{k: st.get(k) for k in ("runs", "p50_ms", "p95_ms", "mean_ms", "stdev_ms", "samples_ms")}})
                 plans[f"{table} | {case}"] = {"index": pg_plan(conn, near_sql, params, True), "forced_off": pg_plan(conn, near_sql, params, False)}
         conn.execute("DROP TABLE bench.carpark_scaled")
         conn.commit()

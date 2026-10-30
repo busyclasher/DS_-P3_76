@@ -145,7 +145,8 @@ def write_both(report, stream, expected):
         t1 = time.perf_counter()
         conn.execute("VACUUM (ANALYZE) bench.readings")
         report["pg_vacuum_s"] = round(time.perf_counter() - t1, 1)
-        pg_count = conn.execute("SELECT count(*), sum(available) FROM bench.readings").fetchone()
+        pg_count = conn.execute("SELECT count(*), sum(available), min(ts), max(ts), count(DISTINCT carpark_id) "
+                                "FROM bench.readings").fetchone()
 
     # MongoDB: same rows in the same order, then the application's own indexes.
     client = MongoClient(c.MONGO_URL, tz_aware=True)
@@ -169,11 +170,16 @@ def write_both(report, stream, expected):
     ensure_indexes(db.hourly_summaries)
     report["mongo_index_s"] = round(time.perf_counter() - t1, 1)
     mongo_count = list(db.availability_readings.aggregate([
-        {"$group": {"_id": None, "n": {"$sum": 1}, "available": {"$sum": "$available"}}}], allowDiskUse=True))[0]
+        {"$group": {"_id": None, "n": {"$sum": 1}, "available": {"$sum": "$available"},
+                    "first": {"$min": "$timestamp"}, "last": {"$max": "$timestamp"}}}], allowDiskUse=True))[0]
     client.close()
 
     report["pg_rows"], report["mongo_rows"] = pg_count[0], mongo_count["n"]
-    report["identical"] = pg_count[0] == mongo_count["n"] == expected and pg_count[1] == mongo_count["available"]
+    # Observed coverage, read back from the database: first and last timestamp and car parks present.
+    report["observed"] = {"first": pg_count[2].isoformat(), "last": pg_count[3].isoformat(), "carparks": pg_count[4],
+                          "mongo_first": mongo_count["first"].isoformat(), "mongo_last": mongo_count["last"].isoformat()}
+    report["identical"] = (pg_count[0] == mongo_count["n"] == expected and pg_count[1] == mongo_count["available"]
+                           and pg_count[2] == mongo_count["first"] and pg_count[3] == mongo_count["last"])
     if not report["identical"]:
         sys.exit(f"datasets differ: {report}")
     Path(c.RESULTS).mkdir(parents=True, exist_ok=True)

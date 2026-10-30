@@ -2,6 +2,7 @@
 import csv
 import json
 import math
+import re
 import statistics
 import time
 from datetime import datetime, timedelta, timezone
@@ -51,12 +52,14 @@ def nearest_ids(n):
 
 
 def stats(samples_ms):
+    """Summary statistics, plus every sample in run order (written to results/raw by write_csv)."""
     ordered = sorted(samples_ms)
     pick = lambda q: ordered[max(0, math.ceil(len(ordered) * q) - 1)]
     return {"runs": len(ordered), "min_ms": round(ordered[0], 2), "p50_ms": round(pick(.5), 2),
             "p95_ms": round(pick(.95), 2), "max_ms": round(ordered[-1], 2),
             "mean_ms": round(statistics.fmean(ordered), 2),
-            "stdev_ms": round(statistics.stdev(ordered), 2) if len(ordered) > 1 else 0.0}
+            "stdev_ms": round(statistics.stdev(ordered), 2) if len(ordered) > 1 else 0.0,
+            "samples_ms": [round(x, 3) for x in samples_ms]}
 
 
 def measure(fn, warmups=5, runs=30, slow_s=2.0):
@@ -77,13 +80,15 @@ def measure(fn, warmups=5, runs=30, slow_s=2.0):
     return stats(samples)
 
 
-def write_csv(name, rows):
-    """Append rows (dicts) to docs/benchmarks/results/<name>.csv.
+STAT_KEYS = ("runs", "min_ms", "p50_ms", "p95_ms", "max_ms", "mean_ms", "stdev_ms", "timeout")
+
+
+def append_csv(path, rows):
+    """Append rows (dicts) to a CSV file.
 
     Columns are the union of every row's keys, in first-seen order, so rows may carry
     extra fields; if new columns appear, the existing file is rewritten with the wider header."""
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    path = RESULTS / f"{name}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
     existing = list(csv.DictReader(path.open(newline=""))) if path.exists() else []
     fields = []
     for row in existing + rows:
@@ -93,6 +98,19 @@ def write_csv(name, rows):
         writer.writeheader()
         writer.writerows(existing + rows)
     return path
+
+
+def write_csv(name, rows):
+    """Append rows to docs/benchmarks/results/<name>.csv, and every timed run behind them
+    to results/raw/<name>.csv: one line per run, with the row's identifying columns."""
+    raw = []
+    for row in rows:
+        samples = row.pop("samples_ms", None) or []
+        ident = {k: v for k, v in row.items() if k not in STAT_KEYS and k != "plan"}
+        raw.extend(ident | {"run": i, "ms": ms} for i, ms in enumerate(samples, 1))
+    if raw:
+        append_csv(RESULTS / "raw" / f"{name}.csv", raw)
+    return append_csv(RESULTS / f"{name}.csv", rows)
 
 
 def write_json(name, data):
@@ -160,6 +178,7 @@ def result_row(size, case, database, variant, indexed, stats, **extra):
     row.update(extra)
     row.update({k: stats.get(k) for k in ("runs", "min_ms", "p50_ms", "p95_ms", "max_ms", "mean_ms", "stdev_ms")})
     row["timeout"] = bool(stats.get("timeout"))
+    row["samples_ms"] = stats.get("samples_ms")
     return row
 
 
@@ -180,4 +199,7 @@ def mongo_plan_summary(db, collection, pipeline, indexed):
                 r = find(v, key)
                 if r is not None: return r
         return None
-    return {"stages": stages, "docs_examined": find(explained, "totalDocsExamined"), "keys_examined": find(explained, "totalKeysExamined")}
+    # Whether any stage spilled to disk because it outgrew its memory limit (usedDisk or a spill count).
+    spilled = '"usedDisk": true' in text or any(int(n) > 0 for n in re.findall(r'"(?:spills|spilledRecords)": (\d+)', text))
+    return {"stages": stages, "docs_examined": find(explained, "totalDocsExamined"), "keys_examined": find(explained, "totalKeysExamined"),
+            "spilled_to_disk": spilled}

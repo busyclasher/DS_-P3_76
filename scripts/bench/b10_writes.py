@@ -86,7 +86,7 @@ def batch_tests(conn, db, rows):
             st = stats(times)
             out.append({"test": "30 batches of 2,000 readings", "database": database, "method": method,
                         "index": "yes" if indexed else "none", "rows": 60_000, **{k: st[k] for k in ("p50_ms", "p95_ms", "mean_ms")},
-                        "rows_per_second": round(2000 / (st["p50_ms"] / 1000))})
+                        "rows_per_second": round(2000 / (st["p50_ms"] / 1000)), "samples_ms": st["samples_ms"]})
     conn.execute("DROP TABLE IF EXISTS bench.write_batch"); conn.commit()
     db.drop_collection("write_batch")
     return out

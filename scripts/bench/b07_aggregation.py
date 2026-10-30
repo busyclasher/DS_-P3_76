@@ -9,7 +9,7 @@ Run: python -m scripts.bench.b07_aggregation --size 1M
 """
 import argparse
 
-from .common import (TIMEOUT_MS, mongo, mongo_hint, mongo_plan_summary, nearest_ids, pg, pg_plan, pg_rows,
+from .common import (RESULTS, TIMEOUT_MS, append_csv, mongo, mongo_hint, mongo_plan_summary, nearest_ids, pg, pg_plan, pg_rows,
                      result_row, timed, window, write_csv, write_json, dataset)
 from . import a03_occupancy as a03, a07_matview as a07
 
@@ -56,6 +56,11 @@ def precompute(size, db):
            "mongo_summary_rebuild_s": round(mongo_s, 2), "mongo_summary_docs": stats["count"],
            "mongo_summary_mb": round((stats["storageSize"] + stats["totalIndexSize"]) / 2**20, 1)}
     write_csv("B-07-precompute", [row])
+    append_csv(RESULTS / "raw" / "B-07-precompute.csv",
+               [{"size": size, "readings": row["readings"], "measure": measure, "repeat": i, "seconds": round(s, 3)}
+                for measure, runs in (("postgres_matview_create_s", create), ("postgres_refresh_s", refresh),
+                                      ("postgres_refresh_concurrently_s", concurrent), ("mongo_summary_rebuild_s", rebuild))
+                for i, s in enumerate(runs, 1)])
     return row
 
 

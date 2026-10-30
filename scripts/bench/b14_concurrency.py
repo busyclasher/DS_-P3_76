@@ -83,8 +83,8 @@ def run(size):
                 rows.append({"size": size, "readings": info["readings"], "mode": mode, "users": users,
                              "requests": len(times), "errors": errors, "requests_per_second": round(len(times) / elapsed, 1),
                              "p50_ms": st["p50_ms"], "p95_ms": st["p95_ms"], "max_ms": st["max_ms"],
-                             "readings_written": sum(written)})
-                print(rows[-1])
+                             "readings_written": sum(written), "samples_ms": st["samples_ms"]})
+                print({k: v for k, v in rows[-1].items() if k != "samples_ms"})
     write_csv("B-14-concurrency", rows)
 
 

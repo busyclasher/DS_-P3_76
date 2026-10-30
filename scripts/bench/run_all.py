@@ -1,18 +1,22 @@
-"""B-16: run the whole benchmark suite with one command and regenerate every result.
+"""B-16: run the whole benchmark suite with one command and regenerate every result and chart.
 
   python -m scripts.bench.run_all                 # all sizes, then the application benchmarks
   python -m scripts.bench.run_all --sizes 1M 5M   # quicker partial run
   python -m scripts.bench.run_all --skip-app      # database benchmarks only
   python -m scripts.bench.run_all --source real --raw-dir /path/to/raw   # the real one-year archive
 
-Order: start the databases, install the schema and reference data, then for each size load
-the data from scratch and run B-06, B-07, B-08, B-11 and B-12. After the last size it runs the
-size-independent B-09 and B-10, then B-13 and B-14 at the largest size. Last, it reloads the
-harness size (5M by default) and runs B-05, the team's benchmark_history.py. That harness insists
-on 30 timed runs of every strategy and a 60-second limit per MongoDB aggregation, and at full size
-its raw-reading strategies exceed that limit on this resource budget (B-07 measured 45 s for 20
-car parks; the harness uses 70), so it cannot complete there. Previous B results are replaced;
-the A parity results are left as they are.
+Order: start the databases, install the schema and reference data, record the application
+schema inventory, write the run manifest, and run the reference-data checks A-02, A-05 and A-06.
+Then for each size load the data from scratch and run B-06, B-07, B-08, B-11 and B-12; the first
+size also runs the reading parity checks A-07, A-03 and A-04 before any timing. After the last
+size it runs the size-independent B-09 and B-10, then B-13 and B-14 at the largest size. Next it
+reloads the harness size (5M by default) and runs B-05, the team's benchmark_history.py. That
+harness insists on 30 timed runs of every strategy and a 60-second limit per MongoDB aggregation,
+and at full size its raw-reading strategies exceed that limit on this resource budget (B-07
+measured 45 s for 20 car parks; the harness uses 70), so it cannot complete there. Last, it takes
+the inventory again and compares it with the first, completes the manifest, redraws the charts
+and rewrites the README results table. Every previous result is replaced, including the raw
+per-run timings in results/raw.
 """
 import argparse
 import json
@@ -23,7 +27,8 @@ import time
 from datetime import datetime
 
 from . import b06_history, b07_aggregation, b08_latest, b09_nearby, b10_writes, b11_storage, b12_timeseries
-from . import a07_matview, b13_api, b14_concurrency, config as c, data, infra
+from . import a02_carpark_mix, a03_occupancy, a04_latest, a05_nearby, a06_cost, a07_matview
+from . import b13_api, b14_concurrency, charts, config as c, data, infra, manifest, summary
 from .common import RESULTS
 from .server import api
 
@@ -36,12 +41,14 @@ def log(message):
 
 
 def clear():
-    for path in RESULTS.glob("B-*"):
-        if path.name.startswith("B-01"):
+    for path in [*RESULTS.glob("A-0*"), *RESULTS.glob("B-*")]:
+        if path.name.startswith(("A-01", "B-01")):   # taken on the live stack, not by this run
             continue
         path.unlink()
-    shutil.rmtree(RESULTS / "plans", ignore_errors=True)
-    (RESULTS / "datasets.jsonl").unlink(missing_ok=True)
+    for folder in ("plans", "raw"):
+        shutil.rmtree(RESULTS / folder, ignore_errors=True)
+    for name in ("datasets.jsonl", "manifest.json", "inventory-before.json", "inventory-after.json"):
+        (RESULTS / name).unlink(missing_ok=True)
 
 
 def harness(size):
@@ -78,8 +85,15 @@ def main():
     if args.source == "real" and args.raw_dir:
         step("import archive", data.import_archive, args.raw_dir)
     clear()
-    for size in args.sizes:
+    step("inventory before", manifest.inventory, "before")
+    step("manifest", manifest.write, args.sizes, args.source)
+    for name, fn in (("A-02", a02_carpark_mix.main), ("A-05", a05_nearby.main), ("A-06", a06_cost.main)):
+        step(name, fn)
+    for n, size in enumerate(args.sizes):
         step(f"load {size}", data.load, size, args.source)
+        if n == 0:   # reading parity before any timing; A-07 also builds the summaries A-03 compares
+            for name, fn in (("A-07", a07_matview.main), ("A-03", a03_occupancy.main), ("A-04", a04_latest.main)):
+                step(f"{name} {size}", fn)
         for name, fn in PER_SIZE:
             step(f"{name} {size}", fn, size)
     step("B-09", b09_nearby.run)
@@ -92,10 +106,18 @@ def main():
         step(f"load {size} for B-05", data.load, size, args.source)
         step(f"summaries {size}", a07_matview.mongo_rebuild_seconds)
         step(f"B-05 {size}", harness, size)
+    step("inventory after", manifest.inventory, "after")
     timings["total"] = round(time.perf_counter() - started, 1)
-    (RESULTS / "B-16-run-log.json").write_text(json.dumps({"finished": datetime.now().isoformat(), "sizes": args.sizes,
-                                                           "source": args.source,
-                                                           "step_seconds": timings}, indent=2) + "\n")
+    run_log = {"finished": datetime.now().isoformat(), "sizes": args.sizes, "source": args.source, "step_seconds": timings}
+    (RESULTS / "B-16-run-log.json").write_text(json.dumps(run_log, indent=2) + "\n")
+    first = json.loads((RESULTS / "manifest.json").read_text())
+    manifest.write(args.sizes, args.source, {"run_id": first["run_id"], "written": first["written"],
+                                             "finished": run_log["finished"],
+                                             "step_seconds": timings,
+                                             "app_schema_unchanged": json.loads((RESULTS / "inventory-after.json")
+                                                                                .read_text())["compared_with_before"]})
+    charts.main()
+    summary.write_readme(summary.table(summary.run_date()))
     log(f"all benchmarks finished in {timings['total'] / 60:.1f} min")
 
 
