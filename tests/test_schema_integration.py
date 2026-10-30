@@ -104,7 +104,8 @@ def test_baseline_upgrade_preserves_data_and_summaries(databases):
 
 
 @pytest.mark.parametrize('mutation', [
-    'ALTER TABLE operator ALTER COLUMN name TYPE varchar(80)',
+    # carpark_search depends on operator.name, so this drift fixture drops the view first.
+    'DROP VIEW carpark_search; ALTER TABLE operator ALTER COLUMN name TYPE varchar(80)',
     "ALTER TABLE operator ALTER COLUMN name SET DEFAULT 'unexpected'",
     'ALTER TABLE admin_event DISABLE TRIGGER admin_event_immutable',
     'ALTER TABLE auth_session DROP CONSTRAINT auth_session_user_id_fkey; ALTER TABLE auth_session ADD CONSTRAINT auth_session_user_id_fkey FOREIGN KEY (user_id) REFERENCES app_user(id)',

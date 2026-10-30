@@ -21,6 +21,12 @@ three nullable reference FKs permit a car park without an operator/tariff or a
 tariff without a vehicle category, even though normal application writes supply
 those references. There is no invented many-to-many relationship.
 
+**View `carpark_search`.** Search reads one view that joins `carpark`, `operator` and
+`rate_schedule`, exposing each car park with its operator name and tariff rules. It is
+created with the other reference DDL (only when missing), so start-up, `apply` and
+fresh installs all get it. Because the view depends on those columns, PostgreSQL
+rejects type changes to them until the view is dropped in an explicit migration.
+
 ## Ownership and design decisions
 
 | Area | Database behaviour | Application behaviour / rationale |

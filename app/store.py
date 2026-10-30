@@ -71,6 +71,16 @@ CREATE TABLE IF NOT EXISTS carpark (
 CREATE INDEX IF NOT EXISTS carpark_coordinates ON carpark(lat, lon);
 INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('C','Car') ON CONFLICT DO NOTHING;
+DO $$ BEGIN
+ -- Search and cost read model: each car park with its operator name and tariff rules.
+ -- Created only when missing, like the tables above; change it with an explicit migration.
+ IF to_regclass('carpark_search') IS NULL THEN
+  CREATE VIEW carpark_search AS
+   SELECT c.id, c.address, c.lat, c.lon, o.name AS operator, c.type, c.night_parking, c.short_term,
+          c.rate_id, r.rules AS rate
+   FROM carpark c JOIN operator o ON o.id = c.operator_id JOIN rate_schedule r ON r.id = c.rate_id;
+ END IF;
+END $$;
 """
 
 class LiveStore:
@@ -103,8 +113,8 @@ class LiveStore:
         with self.connect() as conn:
             managed = management_ready(conn)
             with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute("SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,r.rules AS rate FROM carpark c JOIN operator o ON o.id=c.operator_id JOIN rate_schedule r ON r.id=c.rate_id" +
-                            (" LEFT JOIN carpark_management m ON m.carpark_id=c.id WHERE COALESCE(m.active,TRUE)" if managed else ""))
+                cur.execute("SELECT v.id,v.address,v.lat,v.lon,v.operator,v.type,v.night_parking,v.short_term,v.rate FROM carpark_search v" +
+                            (" LEFT JOIN carpark_management m ON m.carpark_id=v.id WHERE COALESCE(m.active,TRUE)" if managed else ""))
                 return cur.fetchall()
     def has_carpark(self, ident):
         with self.connect() as conn:

@@ -12,6 +12,16 @@ CREATE TABLE IF NOT EXISTS carpark (
 CREATE INDEX IF NOT EXISTS carpark_coordinates ON carpark(lat, lon);
 INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('C','Car') ON CONFLICT DO NOTHING;
+DO $$ BEGIN
+ -- Search and cost read model: each car park with its operator name and tariff rules.
+ -- Created only when missing, like the tables above; change it with an explicit migration.
+ IF to_regclass('carpark_search') IS NULL THEN
+  CREATE VIEW carpark_search AS
+   SELECT c.id, c.address, c.lat, c.lon, o.name AS operator, c.type, c.night_parking, c.short_term,
+          c.rate_id, r.rules AS rate
+   FROM carpark c JOIN operator o ON o.id = c.operator_id JOIN rate_schedule r ON r.id = c.rate_id;
+ END IF;
+END $$;
 
 INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES ('standard','C','{"label": "Unverified standard assumption · S$0.02/min", "cents_per_minute": 2, "peak_cents_per_minute": 4, "night_cap_cents": 500, "central": false, "free_sunday": false, "verified": false}'::jsonb) ON CONFLICT DO NOTHING;
 

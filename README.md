@@ -10,7 +10,7 @@ Branch `dev-hasif-benchmark`. Covers two Gantt rows: **cost, ranking and occupan
 
 | ID | Task | What to do (done when) | Needs | Status |
 |---|---|---|---|---|
-| A-01 | SQL view for search and cost | One view joining `carpark`, `operator`, active `carpark_management` and `rate_schedule`, used by search. Added to the schema setup (`app/schema.py` and its contract) so `python -m app.schema apply` creates it on every database. | Team review, as it changes shared search and setup code | `TODO` |
+| A-01 | SQL view for search and cost | One view joining `carpark`, `operator`, active `carpark_management` and `rate_schedule`, used by search. Added to the schema setup (`app/schema.py` and its contract) so `python -m app.schema apply` creates it on every database. Done as `carpark_search`: contract regenerated on PostgreSQL 16, all tests pass with real databases, and search returns identical car parks, distances and costs for all five presets on live data. | Team review, as it changes shared search and setup code | `DONE` |
 | A-02 | Aggregate query | A `GROUP BY` and `HAVING` query, for example tariff usage by verification status. Result saved. | None | `TODO` |
 | A-03 | Occupancy by weekday and hour in SQL | Same output as the MongoDB hourly summaries, on the same car parks and window. Results match. | B-03 | `TODO` |
 | A-04 | Latest reading per car park in SQL | Two versions, `DISTINCT ON` and `ROW_NUMBER()`. Both match the MongoDB result. | B-03 | `TODO` |
