@@ -1,63 +1,64 @@
 {
   "1 car park, 365 days": {
     "postgres_raw": [
-      "GroupAggregate  (cost=108517.25..109694.54 rows=1160 width=28) (actual time=220.425..221.503 rows=168 loops=1)",
+      "GroupAggregate  (cost=108753.44..109933.97 rows=1163 width=28) (actual time=222.600..223.543 rows=168 loops=1)",
       "  Group Key: hourly.carpark_id, ((EXTRACT(isodow FROM hourly.local_hour))::integer), ((EXTRACT(hour FROM hourly.local_hour))::integer)",
-      "  Buffers: shared hit=35175",
-      "  ->  Incremental Sort  (cost=108517.25..109523.49 rows=11596 width=20) (actual time=220.363..220.612 rows=8760 loops=1)",
+      "  Buffers: shared hit=35178",
+      "  ->  Incremental Sort  (cost=108753.44..109762.48 rows=11626 width=20) (actual time=222.579..222.790 rows=8760 loops=1)",
       "        Sort Key: hourly.carpark_id, ((EXTRACT(isodow FROM hourly.local_hour))::integer), ((EXTRACT(hour FROM hourly.local_hour))::integer)",
       "        Presorted Key: hourly.carpark_id",
       "        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB",
       "        Pre-sorted Groups: 1  Sort Method: quicksort  Average Memory: 795kB  Peak Memory: 795kB",
-      "        Buffers: shared hit=35175",
-      "        ->  Subquery Scan on hourly  (cost=108512.94..109034.92 rows=11596 width=20) (actual time=209.977..217.620 rows=8760 loops=1)",
-      "              Buffers: shared hit=35175",
-      "              ->  GroupAggregate  (cost=108512.94..108918.96 rows=11596 width=20) (actual time=209.947..215.594 rows=8760 loops=1)",
+      "        Buffers: shared hit=35178",
+      "        ->  Subquery Scan on hourly  (cost=108749.12..109272.44 rows=11626 width=20) (actual time=213.418..220.085 rows=8760 loops=1)",
+      "              Buffers: shared hit=35178",
+      "              ->  GroupAggregate  (cost=108749.12..109156.18 rows=11626 width=20) (actual time=213.399..218.341 rows=8760 loops=1)",
       "                    Group Key: readings.carpark_id, (date_trunc('hour'::text, (readings.ts AT TIME ZONE 'Asia/Singapore'::text)))",
-      "                    Buffers: shared hit=35175",
-      "                    ->  Sort  (cost=108512.94..108541.96 rows=11605 width=20) (actual time=209.819..210.741 rows=35037 loops=1)",
+      "                    Buffers: shared hit=35178",
+      "                    ->  Sort  (cost=108749.12..108778.20 rows=11635 width=20) (actual time=213.328..214.137 rows=35040 loops=1)",
       "                          Sort Key: readings.carpark_id, (date_trunc('hour'::text, (readings.ts AT TIME ZONE 'Asia/Singapore'::text)))",
       "                          Sort Method: quicksort  Memory: 3179kB",
-      "                          Buffers: shared hit=35175",
-      "                          ->  Bitmap Heap Scan on readings  (cost=1065.75..107729.46 rows=11605 width=20) (actual time=32.458..203.000 rows=35037 loops=1)",
-      "                                Recheck Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-10-30 15:00:00+00'::timestamp with time zone) AND (ts < '2026-10-30 15:00:00+00'::timestamp with time zone))",
+      "                          Buffers: shared hit=35178",
+      "                          ->  Bitmap Heap Scan on readings  (cost=1067.12..107963.39 rows=11635 width=20) (actual time=34.172..205.948 rows=35040 loops=1)",
+      "                                Recheck Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-10-30 21:00:00+00'::timestamp with time zone) AND (ts < '2026-10-30 21:00:00+00'::timestamp with time zone))",
       "                                Filter: ((total > 0) AND (available >= 0) AND (available <= total))",
-      "                                Heap Blocks: exact=35037",
-      "                                Buffers: shared hit=35175",
-      "                                ->  Bitmap Index Scan on readings_pkey  (cost=0.00..1062.85 rows=34819 width=0) (actual time=7.952..7.953 rows=35037 loops=1)",
-      "                                      Index Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-10-30 15:00:00+00'::timestamp with time zone) AND (ts < '2026-10-30 15:00:00+00'::timestamp with time zone))",
+      "                                Heap Blocks: exact=35040",
+      "                                Buffers: shared hit=35178",
+      "                                ->  Bitmap Index Scan on readings_pkey  (cost=0.00..1064.22 rows=34910 width=0) (actual time=15.505..15.505 rows=35040 loops=1)",
+      "                                      Index Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-10-30 21:00:00+00'::timestamp with time zone) AND (ts < '2026-10-30 21:00:00+00'::timestamp with time zone))",
       "                                      Buffers: shared hit=138",
-      "Planning Time: 0.374 ms",
+      "Planning Time: 1.434 ms",
       "JIT:",
       "  Functions: 17",
       "  Options: Inlining false, Optimization false, Expressions true, Deforming true",
-      "  Timing: Generation 4.069 ms, Inlining 0.000 ms, Optimization 8.642 ms, Emission 11.994 ms, Total 24.706 ms",
-      "Execution Time: 226.938 ms"
+      "  Timing: Generation 10.153 ms, Inlining 0.000 ms, Optimization 1.346 ms, Emission 13.490 ms, Total 24.989 ms",
+      "Execution Time: 235.113 ms"
     ],
     "postgres_matview": [
-      "HashAggregate  (cost=28033.20..28140.58 rows=8590 width=28) (actual time=44.552..44.605 rows=168 loops=1)",
+      "HashAggregate  (cost=28062.58..28170.09 rows=8601 width=28) (actual time=44.583..44.633 rows=168 loops=1)",
       "  Group Key: carpark_id, weekday, hour",
       "  Batches: 1  Memory Usage: 433kB",
       "  Buffers: shared hit=8536",
-      "  ->  Bitmap Heap Scan on hourly_occupancy  (cost=247.55..27924.39 rows=8705 width=20) (actual time=1.900..42.215 rows=8760 loops=1)",
-      "        Recheck Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (hour_start >= '2025-10-30 15:00:00+00'::timestamp with time zone) AND (hour_start < '2026-10-30 15:00:00+00'::timestamp with time zone))",
-      "        Heap Blocks: exact=8499",
+      "  ->  Bitmap Heap Scan on hourly_occupancy  (cost=247.69..27953.63 rows=8716 width=20) (actual time=3.134..42.476 rows=8760 loops=1)",
+      "        Recheck Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (hour_start >= '2025-10-30 21:00:00+00'::timestamp with time zone) AND (hour_start < '2026-10-30 21:00:00+00'::timestamp with time zone))",
+      "        Heap Blocks: exact=8498",
       "        Buffers: shared hit=8536",
-      "        ->  Bitmap Index Scan on hourly_occupancy_key  (cost=0.00..245.37 rows=8705 width=0) (actual time=1.186..1.187 rows=8760 loops=1)",
-      "              Index Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (hour_start >= '2025-10-30 15:00:00+00'::timestamp with time zone) AND (hour_start < '2026-10-30 15:00:00+00'::timestamp with time zone))",
-      "              Buffers: shared hit=37",
+      "        ->  Bitmap Index Scan on hourly_occupancy_key  (cost=0.00..245.51 rows=8716 width=0) (actual time=2.260..2.260 rows=8760 loops=1)",
+      "              Index Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (hour_start >= '2025-10-30 21:00:00+00'::timestamp with time zone) AND (hour_start < '2026-10-30 21:00:00+00'::timestamp with time zone))",
+      "              Buffers: shared hit=38",
       "Planning:",
       "  Buffers: shared hit=2",
-      "Planning Time: 0.139 ms",
-      "Execution Time: 44.767 ms"
+      "Planning Time: 0.264 ms",
+      "Execution Time: 44.819 ms"
     ],
     "mongo_raw": {
       "stages": [
         "IXSCAN",
         "FETCH"
       ],
-      "docs_examined": 35037,
-      "keys_examined": 35037
+      "docs_examined": 35040,
+      "keys_examined": 35040,
+      "spilled_to_disk": false
     },
     "mongo_summaries": {
       "stages": [
@@ -65,64 +66,66 @@
         "FETCH"
       ],
       "docs_examined": 8760,
-      "keys_examined": 8760
+      "keys_examined": 8760,
+      "spilled_to_disk": false
     }
   },
   "20 car parks, 365 days": {
     "postgres_raw": [
-      "HashAggregate  (cost=498527.40..499041.54 rows=22851 width=28) (actual time=2459.057..2459.443 rows=3360 loops=1)",
+      "HashAggregate  (cost=498496.71..499012.16 rows=22909 width=28) (actual time=2390.875..2391.199 rows=3360 loops=1)",
       "  Group Key: hourly.carpark_id, (EXTRACT(isodow FROM hourly.local_hour))::integer, (EXTRACT(hour FROM hourly.local_hour))::integer",
       "  Batches: 1  Memory Usage: 1297kB",
-      "  Buffers: shared hit=22245 read=19796",
-      "  ->  Subquery Scan on hourly  (cost=489387.16..495671.07 rows=228506 width=20) (actual time=2365.699..2428.667 rows=175200 loops=1)",
-      "        Buffers: shared hit=22245 read=19796",
-      "        ->  HashAggregate  (cost=489387.16..493386.01 rows=228506 width=20) (actual time=2365.654..2389.502 rows=175200 loops=1)",
+      "  Buffers: shared hit=26444 read=15600",
+      "  ->  Subquery Scan on hourly  (cost=489333.03..495633.06 rows=229092 width=20) (actual time=2316.097..2365.244 rows=175200 loops=1)",
+      "        Buffers: shared hit=26444 read=15600",
+      "        ->  HashAggregate  (cost=489333.03..493342.14 rows=229092 width=20) (actual time=2316.080..2331.701 rows=175200 loops=1)",
       "              Group Key: readings.carpark_id, date_trunc('hour'::text, (readings.ts AT TIME ZONE 'Asia/Singapore'::text))",
       "              Batches: 1  Memory Usage: 30737kB",
-      "              Buffers: shared hit=22245 read=19796",
-      "              ->  Bitmap Heap Scan on readings  (cost=21259.07..485905.72 rows=232096 width=20) (actual time=116.384..2188.533 rows=700740 loops=1)",
-      "                    Recheck Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-10-30 15:00:00+00'::timestamp with time zone) AND (ts < '2026-10-30 15:00:00+00'::timestamp with time zone))",
+      "              Buffers: shared hit=26444 read=15600",
+      "              ->  Bitmap Heap Scan on readings  (cost=21286.53..485842.50 rows=232702 width=20) (actual time=107.168..2163.984 rows=700800 loops=1)",
+      "                    Recheck Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-10-30 21:00:00+00'::timestamp with time zone) AND (ts < '2026-10-30 21:00:00+00'::timestamp with time zone))",
       "                    Filter: ((total > 0) AND (available >= 0) AND (available <= total))",
-      "                    Heap Blocks: exact=39277",
-      "                    Buffers: shared hit=22245 read=19796",
-      "                    ->  Bitmap Index Scan on readings_pkey  (cost=0.00..21201.00 rows=696377 width=0) (actual time=103.317..103.319 rows=700740 loops=1)",
-      "                          Index Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-10-30 15:00:00+00'::timestamp with time zone) AND (ts < '2026-10-30 15:00:00+00'::timestamp with time zone))",
-      "                          Buffers: shared hit=188 read=2576",
-      "Planning Time: 0.298 ms",
+      "                    Heap Blocks: exact=39280",
+      "                    Buffers: shared hit=26444 read=15600",
+      "                    ->  Bitmap Index Scan on readings_pkey  (cost=0.00..21228.30 rows=698197 width=0) (actual time=86.161..86.161 rows=700800 loops=1)",
+      "                          Index Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-10-30 21:00:00+00'::timestamp with time zone) AND (ts < '2026-10-30 21:00:00+00'::timestamp with time zone))",
+      "                          Buffers: shared hit=2523 read=241",
+      "Planning Time: 0.445 ms",
       "JIT:",
       "  Functions: 15",
       "  Options: Inlining false, Optimization false, Expressions true, Deforming true",
-      "  Timing: Generation 1.754 ms, Inlining 0.000 ms, Optimization 0.830 ms, Emission 8.579 ms, Total 11.163 ms",
-      "Execution Time: 2465.112 ms"
+      "  Timing: Generation 2.474 ms, Inlining 0.000 ms, Optimization 3.124 ms, Emission 14.002 ms, Total 19.600 ms",
+      "Execution Time: 2396.974 ms"
     ],
     "postgres_matview": [
-      "HashAggregate  (cost=157366.68..159052.73 rows=134884 width=28) (actual time=640.387..641.384 rows=3360 loops=1)",
+      "HashAggregate  (cost=157380.49..159068.07 rows=135006 width=28) (actual time=483.208..484.105 rows=3360 loops=1)",
       "  Group Key: carpark_id, weekday, hour",
       "  Batches: 1  Memory Usage: 6673kB",
-      "  Buffers: shared hit=100675",
-      "  ->  Bitmap Heap Scan on hourly_occupancy  (cost=4939.03..155190.34 rows=174107 width=20) (actual time=32.469..574.526 rows=175200 loops=1)",
-      "        Recheck Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (hour_start >= '2025-10-30 15:00:00+00'::timestamp with time zone) AND (hour_start < '2026-10-30 15:00:00+00'::timestamp with time zone))",
-      "        Heap Blocks: exact=99923",
-      "        Buffers: shared hit=100675",
-      "        ->  Bitmap Index Scan on hourly_occupancy_key  (cost=0.00..4895.45 rows=174107 width=0) (actual time=21.279..21.280 rows=175200 loops=1)",
-      "              Index Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (hour_start >= '2025-10-30 15:00:00+00'::timestamp with time zone) AND (hour_start < '2026-10-30 15:00:00+00'::timestamp with time zone))",
+      "  Buffers: shared hit=100656",
+      "  ->  Bitmap Heap Scan on hourly_occupancy  (cost=4941.83..155201.54 rows=174316 width=20) (actual time=26.728..427.078 rows=175200 loops=1)",
+      "        Recheck Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (hour_start >= '2025-10-30 21:00:00+00'::timestamp with time zone) AND (hour_start < '2026-10-30 21:00:00+00'::timestamp with time zone))",
+      "        Heap Blocks: exact=99904",
+      "        Buffers: shared hit=100656",
+      "        ->  Bitmap Index Scan on hourly_occupancy_key  (cost=0.00..4898.20 rows=174316 width=0) (actual time=16.882..16.883 rows=175200 loops=1)",
+      "              Index Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (hour_start >= '2025-10-30 21:00:00+00'::timestamp with time zone) AND (hour_start < '2026-10-30 21:00:00+00'::timestamp with time zone))",
       "              Buffers: shared hit=752",
       "Planning:",
       "  Buffers: shared hit=2",
-      "Planning Time: 0.228 ms",
+      "Planning Time: 0.164 ms",
       "JIT:",
       "  Functions: 8",
       "  Options: Inlining false, Optimization false, Expressions true, Deforming true",
-      "  Timing: Generation 0.884 ms, Inlining 0.000 ms, Optimization 0.443 ms, Emission 5.050 ms, Total 6.377 ms",
-      "Execution Time: 644.047 ms"
+      "  Timing: Generation 0.370 ms, Inlining 0.000 ms, Optimization 0.328 ms, Emission 4.783 ms, Total 5.480 ms",
+      "Execution Time: 485.472 ms"
     ],
     "mongo_raw": {
       "stages": [
         "IXSCAN",
         "FETCH"
       ],
-      "docs_examined": 700740,
-      "keys_examined": 700759
+      "docs_examined": 700800,
+      "keys_examined": 700808,
+      "spilled_to_disk": false
     },
     "mongo_summaries": {
       "stages": [
@@ -130,7 +133,8 @@
         "FETCH"
       ],
       "docs_examined": 175200,
-      "keys_examined": 175228
+      "keys_examined": 175208,
+      "spilled_to_disk": false
     }
   }
 }
