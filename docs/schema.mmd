@@ -1,0 +1,100 @@
+erDiagram
+    direction LR
+    accTitle: ParkSmart PostgreSQL schema
+    accDescr: Ten tables. Audit attribution is retained as text, without a foreign key to users.
+    operator {
+        text id PK "NOT NULL"
+        text name  "NOT NULL"
+    }
+    vehicle_category {
+        text id PK "NOT NULL"
+        text name  "NOT NULL"
+    }
+    rate_schedule {
+        text id PK "NOT NULL"
+        text vehicle_category_id FK "nullable"
+        jsonb rules  "NOT NULL"
+    }
+    carpark {
+        text id PK "NOT NULL"
+        text address  "NOT NULL"
+        double lat  "NOT NULL"
+        double lon  "NOT NULL"
+        text operator_id FK "nullable"
+        text rate_id FK "nullable"
+        text type  "NOT NULL"
+        text night_parking  "NOT NULL"
+        text short_term  "NOT NULL"
+    }
+    app_user {
+        uuid id PK "NOT NULL"
+        text username UK "NOT NULL"
+        text password_hash  "NOT NULL"
+        text display_name  "NOT NULL"
+        text role  "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+        timestamptz updated_at  "NOT NULL"
+        integer failed_logins  "NOT NULL"
+        timestamptz locked_until  "nullable"
+    }
+    auth_session {
+        bytea token_hash PK "NOT NULL"
+        bytea csrf_hash  "NOT NULL"
+        uuid user_id FK "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+        timestamptz expires_at  "NOT NULL"
+    }
+    saved_location {
+        uuid id PK "NOT NULL"
+        uuid user_id FK "NOT NULL"
+        text name  "NOT NULL"
+        double lat  "NOT NULL"
+        double lon  "NOT NULL"
+        integer revision  "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+        timestamptz updated_at  "NOT NULL"
+    }
+    parking_plan {
+        uuid id PK "NOT NULL"
+        uuid user_id FK "NOT NULL"
+        text name  "NOT NULL"
+        text destination  "NOT NULL"
+        double lat  "NOT NULL"
+        double lon  "NOT NULL"
+        timestamptz arrival  "NOT NULL"
+        integer duration  "NOT NULL"
+        integer radius  "NOT NULL"
+        text preference  "NOT NULL"
+        integer history_days  "NOT NULL"
+        integer revision  "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+        timestamptz updated_at  "NOT NULL"
+    }
+    carpark_management {
+        text carpark_id FK, PK "NOT NULL"
+        boolean active  "NOT NULL"
+        boolean reference_locked  "NOT NULL"
+        integer revision  "NOT NULL"
+        text created_by  "NOT NULL"
+        text updated_by  "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+        timestamptz updated_at  "NOT NULL"
+    }
+    admin_event {
+        bigint id PK "NOT NULL"
+        timestamptz occurred_at  "NOT NULL"
+        text actor_id  "nullable"
+        text actor_username  "NOT NULL"
+        text entity_type  "NOT NULL"
+        text entity_id  "NOT NULL"
+        text action  "NOT NULL"
+        jsonb before_state  "nullable"
+        jsonb after_state  "NOT NULL"
+    }
+    vehicle_category |o..o{ rate_schedule : vehicle_category_id
+    operator |o..o{ carpark : operator_id
+    rate_schedule |o..o{ carpark : rate_id
+    app_user ||..o{ auth_session : user_id
+    app_user ||..o{ saved_location : user_id
+    app_user ||..o{ parking_plan : user_id
+    carpark ||--o| carpark_management : carpark_id

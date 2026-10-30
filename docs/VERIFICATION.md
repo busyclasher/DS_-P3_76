@@ -1,5 +1,11 @@
 # Baseline verification — 20 September 2026
 
+See [SCHEMA_VERIFICATION.md](SCHEMA_VERIFICATION.md) for the 30 October 2026
+schema implementation and real isolated PostgreSQL 16/MongoDB 7 results. This
+later record supersedes earlier pending-database statements for the checks it
+actually ran. It also records fresh local setup; it does not claim migration of an
+existing dataset or visual browser validation.
+
 ## Completed
 
 - 18 unit/API tests passed on Python 3.14.4. Two dependency deprecation warnings are emitted by Starlette's test client; no test failures.
