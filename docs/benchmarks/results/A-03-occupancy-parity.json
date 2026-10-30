@@ -34,9 +34,9 @@
       "days": 365,
       "groups": 3360,
       "sql_vs_raw_match": true,
-      "sql_vs_raw_max_diff": 6.661338147750939e-16,
+      "sql_vs_raw_max_diff": 5.551115123125783e-16,
       "sql_vs_summaries_match": true,
-      "sql_vs_summaries_max_diff": 6.661338147750939e-16
+      "sql_vs_summaries_max_diff": 5.551115123125783e-16
     }
   ]
 }
