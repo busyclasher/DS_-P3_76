@@ -32,7 +32,7 @@ Branch `dev-hasif-benchmark`. Covers two Gantt rows: **cost, ranking and occupan
 | B-13 | API latency | `/api/search` and the history chart at 30, 90 and 365 days. Is the 95th percentile under one second? Done. Full size, on the merged code: search's 95th percentile is at most 124 ms across five destinations and three windows (a daytime arrival, so up to 104 car parks per search), the history chart at most 13 ms, so the one-second target is met. [Results](docs/benchmarks/results/B-13-api.csv), [chart](docs/benchmarks/charts/B-13-api.png) | B-02 | `DONE` |
 | B-14 | Concurrent users | 1, 5, 10 and 20 users on `/api/search`, idle and while the collector is inserting. Requests per second and 95th percentile. Done. Throughput levels off at about 21 requests per second from 5 users (one application process), and latency then grows with the queue: 10 users stay under one second at the 95th percentile (0.56 s), 20 users do not (1.16 s). Writing at 60 times the collector's rate made no measurable difference; 0 errors. [Results](docs/benchmarks/results/B-14-concurrency.csv), [chart](docs/benchmarks/charts/B-14-concurrency.png) | B-13 | `DONE` |
 | B-15 | Findings | Latency against data size charts, and for each benchmark which database wins, by how much, why (query plan evidence) and when to choose which. Written in `docs/benchmarks/FINDINGS.md`. Done: [findings](docs/benchmarks/FINDINGS.md) with a when-to-choose-which summary, a result table and conclusion for every benchmark, the explanation for MongoDB's per-car-park slowdown backed by query plans, and caveats. Nine [charts](docs/benchmarks/charts) from `python -m scripts.bench.charts`. Rewritten from the full rerun on the merged code: the plans show neither engine spilled to disk, so MongoDB's per-car-park slowdown comes from reads through its cache, not working memory; search returns more car parks for a daytime arrival, and 20 concurrent users now exceed one second at the 95th percentile. [Evidence index](docs/benchmarks/README.md) | All B tasks | `DONE` |
-| B-16 | One-command rerun | One script that runs every benchmark and regenerates all CSVs and charts, so anyone can reproduce the results. Done: `python -m scripts.bench.run_all` starts the databases, loads every size and runs every benchmark in order, rewriting all results (about 3 hours here; an end-to-end check at 1M ran all 14 steps in 23.5 minutes without errors). `--source real --raw-dir <folder>` runs the same suite on the real archive, tested on a sample of real readings; `--sizes`, `--skip-app` and `--harness-size` give partial runs. Redraw charts with `python -m scripts.bench.charts`. | All B tasks | `DONE` |
+| B-16 | One-command rerun | One script that runs every benchmark and regenerates all CSVs and charts, so anyone can reproduce the results. Done: `python -m scripts.bench.run_all` starts the databases, loads every size and runs every benchmark in order, rewriting all results. It also runs the A parity checks before any timing, writes a [run manifest](docs/benchmarks/results/manifest.json) (commit, machine, memory settings read back from the servers, datasets, IDs, windows and indexes), keeps every timed run in [results/timings](docs/benchmarks/results/timings), takes application schema inventories [before](docs/benchmarks/results/inventory-before.json) and [after](docs/benchmarks/results/inventory-after.json) (both environments unchanged), redraws the charts and rewrites the results table below with `python -m scripts.bench.summary`. The full rerun on the merged code took 153 minutes without errors ([run log](docs/benchmarks/results/B-16-run-log.json)). `--source real --raw-dir <folder>` runs the same suite on the real archive, tested on a sample of real readings; `--sizes`, `--skip-app` and `--harness-size` give partial runs. | All B tasks | `DONE` |
 
 Benchmark copies (A-03, A-04, A-07 and every B task) live only in the `bench` schema and the separate MongoDB database. Never add or drop indexes on the app's own tables or collections, and run `python -m app.schema check` after benchmark work to confirm the app schema is untouched.
 
@@ -44,30 +44,30 @@ Headline results, generated from the CSVs. Full detail and the reasoning are in 
 
 | Date | Task | Database | Data size | Index | Median | p95 | Notes |
 |---|---|---|---|---|---|---|---|
-| 31 Oct 2026 | B-05 | MongoDB | 5M | yes | 104.4 ms | 177.9 ms | Summaries, 70 car parks, 365-day forecast; raw strategy 11.4 s |
-| 31 Oct 2026 | B-06 | PostgreSQL | 66.9M | yes | 50.2 ms | 57.8 ms | History, 1 car park, 365 days |
-| 31 Oct 2026 | B-06 | MongoDB | 66.9M | yes | 1.8 s | 2.2 s | History, 1 car park, 365 days |
-| 31 Oct 2026 | B-07 | PostgreSQL | 66.9M | yes | 457.1 ms | 543.1 ms | Weekday and hour profile, 20 car parks, 365 days: GROUP BY on raw readings |
-| 31 Oct 2026 | B-07 | PostgreSQL | 66.9M | yes | 134.2 ms | 237.1 ms | Weekday and hour profile, 20 car parks, 365 days: materialized view |
-| 31 Oct 2026 | B-07 | MongoDB | 66.9M | yes | 45.0 s | 45.0 s | Weekday and hour profile, 20 car parks, 365 days: pipeline on raw readings |
-| 31 Oct 2026 | B-07 | MongoDB | 66.9M | yes | 270.3 ms | 291.3 ms | Weekday and hour profile, 20 car parks, 365 days: pipeline on hourly summaries |
+| 31 Oct 2026 | B-05 | MongoDB | 5M | yes | 98.7 ms | 135.4 ms | Summaries, 70 car parks, 365-day forecast; raw strategy 11.1 s |
+| 31 Oct 2026 | B-06 | PostgreSQL | 66.9M | yes | 50.6 ms | 62.0 ms | History, 1 car park, 365 days |
+| 31 Oct 2026 | B-06 | MongoDB | 66.9M | yes | 2.3 s | 2.6 s | History, 1 car park, 365 days |
+| 31 Oct 2026 | B-07 | PostgreSQL | 66.9M | yes | 400.3 ms | 518.3 ms | Weekday and hour profile, 20 car parks, 365 days: GROUP BY on raw readings |
+| 31 Oct 2026 | B-07 | PostgreSQL | 66.9M | yes | 117.8 ms | 158.1 ms | Weekday and hour profile, 20 car parks, 365 days: materialized view |
+| 31 Oct 2026 | B-07 | MongoDB | 66.9M | yes | 46.2 s | 46.2 s | Weekday and hour profile, 20 car parks, 365 days: pipeline on raw readings |
+| 31 Oct 2026 | B-07 | MongoDB | 66.9M | yes | 236.1 ms | 331.3 ms | Weekday and hour profile, 20 car parks, 365 days: pipeline on hourly summaries |
 | 31 Oct 2026 | B-08 | PostgreSQL | 66.9M | yes | 2.3 s | 2.4 s | Latest reading, 70 car parks: distinct_on |
-| 31 Oct 2026 | B-08 | PostgreSQL | 66.9M | yes | 2.6 ms | 3.3 ms | Latest reading, 70 car parks: lateral |
-| 31 Oct 2026 | B-08 | MongoDB | 66.9M | yes | 1.1 ms | 1.3 ms | Latest reading, 70 car parks: $sort + $group $first |
-| 31 Oct 2026 | B-09 | PostgreSQL | 2,273 car parks | not used | 3.5 ms | 4.7 ms | Nearby search, 1.5 km: Python filter over all rows (current app) |
-| 31 Oct 2026 | B-09 | PostgreSQL | 2,273 car parks | yes | 1.3 ms | 2.6 ms | Nearby search, 1.5 km: SQL box and Haversine |
-| 31 Oct 2026 | B-09 | PostgreSQL | 227,300 car parks | not used | 217.7 ms | 233.4 ms | Nearby search, 1.5 km: Python filter over all rows (current app) |
-| 31 Oct 2026 | B-09 | PostgreSQL | 227,300 car parks | yes | 8.8 ms | 13.6 ms | Nearby search, 1.5 km: SQL box and Haversine |
-| 31 Oct 2026 | B-10 | PostgreSQL | 2,000 per batch | yes | 22.8 ms | 29.0 ms | executemany INSERT: 87,604 rows/s |
-| 31 Oct 2026 | B-10 | PostgreSQL | 2,000 per batch | yes | 6.1 ms | 6.9 ms | COPY: 328,407 rows/s |
-| 31 Oct 2026 | B-10 | PostgreSQL | 2,000 per batch | yes | 41.2 ms | 44.0 ms | INSERT ... ON CONFLICT DO UPDATE (upsert): 48,579 rows/s |
-| 31 Oct 2026 | B-10 | MongoDB | 2,000 per batch | yes | 23.4 ms | 50.0 ms | insert_many: 85,288 rows/s |
-| 31 Oct 2026 | B-10 | MongoDB | 2,000 per batch | yes | 62.3 ms | 79.7 ms | bulk_write UpdateOne upserts (collector path): 32,113 rows/s |
-| 31 Oct 2026 | B-11 | Both | 66.9M | yes | - | - | Storage: PostgreSQL 83.7 bytes per reading (5342.0 MB), MongoDB 51.1 (3262.5 MB) |
-| 31 Oct 2026 | B-12 | PostgreSQL | 66.9M | yes | 17.7 ms | 18.6 ms | All car parks, one day: B-tree on ts |
-| 31 Oct 2026 | B-12 | PostgreSQL | 66.9M | yes | 24.0 ms | 30.7 ms | All car parks, one day: BRIN on ts |
-| 31 Oct 2026 | B-12 | MongoDB | 66.9M | yes | 132.8 ms | 166.6 ms | All car parks, one day: normal collection + timestamp index |
-| 31 Oct 2026 | B-12 | MongoDB | 66.9M | yes | 343.4 ms | 363.2 ms | All car parks, one day: native time-series collection |
-| 31 Oct 2026 | B-13 | Both | 66.9M | yes | 66.0 ms | 82.8 ms | Slowest search (Tampines Central, 90 days); one-second target met |
-| 31 Oct 2026 | B-14 | Both | 66.9M | yes | 716.5 ms | 867.1 ms | 20 users, idle: 27.8 requests/s, 0 errors |
-| 31 Oct 2026 | B-14 | Both | 66.9M | yes | 726.1 ms | 900.8 ms | 20 users, while writing: 27.7 requests/s, 0 errors |
+| 31 Oct 2026 | B-08 | PostgreSQL | 66.9M | yes | 2.1 ms | 3.0 ms | Latest reading, 70 car parks: lateral |
+| 31 Oct 2026 | B-08 | MongoDB | 66.9M | yes | 1.0 ms | 1.9 ms | Latest reading, 70 car parks: $sort + $group $first |
+| 31 Oct 2026 | B-09 | PostgreSQL | 2,273 car parks | not used | 3.5 ms | 5.7 ms | Nearby search, 1.5 km: Python filter over all rows (current app) |
+| 31 Oct 2026 | B-09 | PostgreSQL | 2,273 car parks | yes | 1.6 ms | 2.0 ms | Nearby search, 1.5 km: SQL box and Haversine |
+| 31 Oct 2026 | B-09 | PostgreSQL | 227,300 car parks | not used | 223.0 ms | 239.4 ms | Nearby search, 1.5 km: Python filter over all rows (current app) |
+| 31 Oct 2026 | B-09 | PostgreSQL | 227,300 car parks | yes | 9.3 ms | 15.2 ms | Nearby search, 1.5 km: SQL box and Haversine |
+| 31 Oct 2026 | B-10 | PostgreSQL | 2,000 per batch | yes | 27.0 ms | 43.1 ms | executemany INSERT: 74,184 rows/s |
+| 31 Oct 2026 | B-10 | PostgreSQL | 2,000 per batch | yes | 6.0 ms | 8.8 ms | COPY: 330,579 rows/s |
+| 31 Oct 2026 | B-10 | PostgreSQL | 2,000 per batch | yes | 40.4 ms | 42.3 ms | INSERT ... ON CONFLICT DO UPDATE (upsert): 49,480 rows/s |
+| 31 Oct 2026 | B-10 | MongoDB | 2,000 per batch | yes | 15.3 ms | 28.9 ms | insert_many: 130,976 rows/s |
+| 31 Oct 2026 | B-10 | MongoDB | 2,000 per batch | yes | 56.5 ms | 71.8 ms | bulk_write UpdateOne upserts (collector path): 35,430 rows/s |
+| 31 Oct 2026 | B-11 | Both | 66.9M | yes | - | - | Storage: PostgreSQL 83.7 bytes per reading (5342.0 MB), MongoDB 51.1 (3262.1 MB) |
+| 31 Oct 2026 | B-12 | PostgreSQL | 66.9M | yes | 19.2 ms | 27.9 ms | All car parks, one day: B-tree on ts |
+| 31 Oct 2026 | B-12 | PostgreSQL | 66.9M | yes | 23.0 ms | 30.6 ms | All car parks, one day: BRIN on ts |
+| 31 Oct 2026 | B-12 | MongoDB | 66.9M | yes | 132.0 ms | 141.2 ms | All car parks, one day: normal collection + timestamp index |
+| 31 Oct 2026 | B-12 | MongoDB | 66.9M | yes | 343.6 ms | 371.1 ms | All car parks, one day: native time-series collection |
+| 31 Oct 2026 | B-13 | Both | 66.9M | yes | 82.3 ms | 123.9 ms | Slowest search (Toa Payoh Central, 365 days); one-second target met |
+| 31 Oct 2026 | B-14 | Both | 66.9M | yes | 944.4 ms | 1.2 s | 20 users, idle: 21.0 requests/s, 0 errors |
+| 31 Oct 2026 | B-14 | Both | 66.9M | yes | 948.2 ms | 1.2 s | 20 users, while writing: 21.2 requests/s, 0 errors |
