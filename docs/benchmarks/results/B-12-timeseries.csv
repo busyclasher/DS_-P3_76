@@ -1,57 +1,57 @@
 size,readings,carparks_in_dataset,case,database,variant,index,rows_matched,runs,min_ms,p50_ms,p95_ms,max_ms,mean_ms,stdev_ms,timeout
-1M,1016160,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,30,13.03,13.67,15.2,22.43,14.17,1.68,False
-1M,1016160,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2784,30,12.77,13.7,15.42,18.09,13.89,0.99,False
-1M,1016160,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,30,0.84,1.26,1.64,4.02,1.35,0.56,False
-1M,1016160,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2784,30,1.28,1.64,1.91,1.98,1.64,0.18,False
-1M,1016160,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,30,1.96,2.28,3.45,3.74,2.39,0.41,False
-1M,1016160,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2784,30,2.09,2.35,2.66,2.8,2.39,0.17,False
-1M,1016160,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,30,274.14,279.21,285.41,297.82,279.1,4.6,False
-1M,1016160,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2784,30,268.44,272.4,297.55,306.22,275.86,8.25,False
-1M,1016160,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,30,0.4,0.46,0.51,0.54,0.46,0.03,False
-1M,1016160,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2784,30,2.3,2.49,3.28,3.39,2.55,0.24,False
-1M,1016160,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,30,5.82,6.05,6.56,7.12,6.18,0.27,False
-1M,1016160,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2784,30,6.15,6.65,11.34,11.37,7.06,1.27,False
-1M,1016160,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,3.84,4.2,9.16,16.35,5.09,2.4,False
-1M,1016160,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,4.41,4.94,10.81,12.36,5.89,2.14,False
-5M,5010720,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,572,30,50.34,54.97,67.66,138.2,58.46,15.7,False
-5M,5010720,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13728,30,50.25,51.04,52.65,54.06,51.27,0.83,False
-5M,5010720,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,572,30,0.9,1.17,1.42,2.04,1.19,0.21,False
-5M,5010720,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13728,30,2.55,2.78,3.92,4.17,2.93,0.42,False
-5M,5010720,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,572,30,1.71,2.04,4.23,5.42,2.27,0.76,False
-5M,5010720,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13728,30,3.4,3.58,4.8,5.24,3.74,0.45,False
-5M,5010720,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,572,30,1352.94,1395.76,1605.0,1677.13,1417.22,70.87,False
-5M,5010720,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13728,30,1343.86,1400.36,1511.77,1513.87,1414.5,44.06,False
-5M,5010720,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,572,30,0.77,0.85,0.98,1.0,0.87,0.06,False
-5M,5010720,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13728,30,9.81,9.99,11.65,12.46,10.18,0.55,False
-5M,5010720,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,572,30,27.38,29.45,30.65,31.34,29.38,0.79,False
-5M,5010720,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13728,30,28.97,30.67,36.29,42.85,31.39,2.7,False
-5M,5010720,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,4.0,4.29,6.15,6.33,4.68,0.71,False
-5M,5010720,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,5.03,5.44,7.04,8.25,5.72,0.69,False
-20M,20007840,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2284,30,215.94,222.09,276.18,408.09,237.0,36.8,False
-20M,20007840,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,54816,30,216.82,225.89,256.16,302.19,230.69,16.68,False
-20M,20007840,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2284,30,1.26,1.4,2.76,8.84,1.69,1.37,False
-20M,20007840,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,54816,30,6.88,7.35,8.94,12.13,7.59,0.99,False
-20M,20007840,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2284,30,2.13,2.28,3.15,4.79,2.5,0.52,False
-20M,20007840,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,54816,30,11.03,13.79,17.41,17.83,13.91,1.91,False
-20M,20007840,571,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,2284,5,7190.28,7827.93,8789.59,8789.59,7798.23,646.27,False
-20M,20007840,571,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,54816,5,7351.13,7570.0,7940.08,7940.08,7603.59,214.6,False
-20M,20007840,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2284,30,2.06,2.26,2.65,3.45,2.3,0.26,False
-20M,20007840,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,54816,30,40.18,40.79,53.25,61.38,42.81,4.68,False
-20M,20007840,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2284,30,102.49,104.77,109.7,121.94,106.12,3.89,False
-20M,20007840,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,54816,30,107.12,109.73,119.74,129.18,111.42,4.84,False
-20M,20007840,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,3.93,4.21,9.18,12.74,5.0,1.84,False
-20M,20007840,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,5.66,6.63,10.69,33.8,7.83,5.0,False
-full,66891360,1909,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,7636,30,1860.63,2095.9,2578.44,3284.96,2144.12,271.57,False
-full,66891360,1909,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,183264,5,1979.27,2200.04,2394.67,2394.67,2192.51,156.9,False
-full,66891360,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7636,30,1.87,2.34,2.68,3.83,2.32,0.35,False
-full,66891360,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,183264,30,17.23,17.71,18.57,19.1,17.83,0.4,False
-full,66891360,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7636,30,2.53,2.69,3.03,3.68,2.73,0.21,False
-full,66891360,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,183264,30,22.41,24.01,30.67,31.5,25.16,2.52,False
-full,66891360,1909,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,7636,5,23641.54,24267.01,24612.56,24612.56,24133.96,439.17,False
-full,66891360,1909,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,183264,5,24198.4,24751.84,25325.52,25325.52,24736.05,502.48,False
-full,66891360,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7636,30,5.65,5.9,7.47,8.8,6.12,0.64,False
-full,66891360,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,183264,30,129.64,132.75,166.61,178.71,138.28,12.75,False
-full,66891360,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7636,30,322.78,328.09,345.08,378.4,331.27,10.46,False
-full,66891360,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,183264,30,339.29,343.42,363.23,425.09,347.81,15.64,False
-full,66891360,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,4.12,4.83,5.89,15.53,5.2,2.02,False
-full,66891360,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,6.13,8.29,18.37,22.35,9.74,4.0,False
+1M,1016160,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,30,14.42,14.77,16.03,16.36,14.97,0.48,False
+1M,1016160,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2784,30,14.42,14.93,17.33,17.76,15.1,0.72,False
+1M,1016160,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,30,1.1,1.18,1.49,1.8,1.27,0.17,False
+1M,1016160,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2784,30,1.22,1.57,1.84,1.99,1.58,0.18,False
+1M,1016160,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,30,1.6,2.03,3.16,3.32,2.09,0.4,False
+1M,1016160,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2784,30,2.24,2.35,3.64,3.94,2.54,0.45,False
+1M,1016160,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,30,287.28,310.05,342.14,350.89,312.58,10.9,False
+1M,1016160,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2784,30,290.94,314.77,326.07,345.89,314.98,8.71,False
+1M,1016160,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,30,0.7,0.82,0.95,0.98,0.83,0.07,False
+1M,1016160,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2784,30,2.66,2.93,3.04,3.06,2.92,0.09,False
+1M,1016160,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,30,7.29,7.51,7.79,7.84,7.55,0.15,False
+1M,1016160,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2784,30,7.62,7.92,8.18,8.29,7.92,0.15,False
+1M,1016160,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,4.43,4.96,6.8,7.02,5.28,0.65,False
+1M,1016160,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,5.31,5.79,8.81,11.61,6.18,1.26,False
+5M,5010720,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,572,30,52.6,58.26,104.11,156.52,67.33,21.95,False
+5M,5010720,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13728,30,52.89,54.74,58.69,58.79,54.94,1.77,False
+5M,5010720,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,572,30,0.98,1.25,4.36,6.82,1.6,1.17,False
+5M,5010720,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13728,30,2.53,2.65,3.65,3.72,2.76,0.29,False
+5M,5010720,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,572,30,2.07,2.34,2.77,2.8,2.43,0.23,False
+5M,5010720,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13728,30,3.53,4.14,5.01,5.13,4.11,0.41,False
+5M,5010720,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,572,30,1319.91,1361.29,1466.51,1493.29,1373.08,43.53,False
+5M,5010720,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13728,30,1278.55,1335.28,1428.81,1451.29,1345.74,38.94,False
+5M,5010720,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,572,30,0.91,1.14,1.32,2.16,1.15,0.21,False
+5M,5010720,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13728,30,9.99,10.21,11.01,13.68,10.4,0.65,False
+5M,5010720,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,572,30,26.82,28.4,37.13,38.73,29.23,2.85,False
+5M,5010720,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13728,30,28.41,29.74,35.92,37.82,30.45,2.28,False
+5M,5010720,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,4.01,4.27,5.4,5.57,4.46,0.46,False
+5M,5010720,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,4.97,6.36,17.89,21.02,7.58,3.69,False
+20M,20007840,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2284,30,227.01,245.22,286.94,369.11,250.6,27.04,False
+20M,20007840,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,54816,30,224.0,230.59,345.75,565.61,254.04,64.71,False
+20M,20007840,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2284,30,1.25,1.39,4.15,7.12,1.8,1.18,False
+20M,20007840,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,54816,30,6.89,7.35,9.21,9.69,7.64,0.72,False
+20M,20007840,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2284,30,2.2,2.43,4.04,5.94,2.78,0.76,False
+20M,20007840,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,54816,30,10.27,10.69,13.88,17.21,11.38,1.58,False
+20M,20007840,571,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,2284,5,6445.46,6662.97,6821.76,6821.76,6649.38,140.58,False
+20M,20007840,571,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,54816,5,6591.12,7205.69,7973.69,7973.69,7287.06,551.52,False
+20M,20007840,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2284,30,1.94,2.28,3.92,4.04,2.41,0.48,False
+20M,20007840,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,54816,30,40.28,43.14,64.47,79.73,47.92,9.63,False
+20M,20007840,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2284,30,93.65,100.17,133.7,136.65,104.02,11.01,False
+20M,20007840,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,54816,30,97.45,107.76,125.68,128.94,109.38,7.44,False
+20M,20007840,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,3.94,4.77,6.04,6.35,4.8,0.67,False
+20M,20007840,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,5.94,7.19,19.4,37.85,8.9,6.05,False
+full,66891360,1909,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,7636,5,1966.15,2084.61,2708.56,2708.56,2193.63,301.75,False
+full,66891360,1909,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,183264,5,1997.33,2220.74,2494.65,2494.65,2219.25,194.22,False
+full,66891360,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7636,30,1.84,2.23,5.81,8.31,2.58,1.32,False
+full,66891360,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,183264,30,17.72,19.25,27.9,29.36,20.5,3.13,False
+full,66891360,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7636,30,2.92,3.06,3.81,3.84,3.14,0.23,False
+full,66891360,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,183264,30,22.05,23.01,30.64,33.33,23.93,2.48,False
+full,66891360,1909,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,7636,5,23918.41,24242.3,24629.11,24629.11,24226.91,270.76,False
+full,66891360,1909,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,183264,5,24501.34,24868.39,25715.67,25715.67,25041.32,558.41,False
+full,66891360,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7636,30,5.73,6.85,14.22,14.34,7.86,2.56,False
+full,66891360,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,183264,30,130.32,131.99,141.17,144.83,133.17,3.43,False
+full,66891360,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7636,30,325.57,327.34,356.68,413.87,333.63,17.06,False
+full,66891360,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,183264,30,339.78,343.65,371.11,398.61,348.88,12.71,False
+full,66891360,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,3.91,5.02,17.19,48.22,7.33,8.32,False
+full,66891360,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,6.82,8.31,15.92,17.84,9.01,2.48,False
