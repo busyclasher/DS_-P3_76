@@ -1,0 +1,13 @@
+{
+  "all_match": true,
+  "cases": 1096,
+  "random_cases": 1000,
+  "boundary_cases": 96,
+  "mismatches": [],
+  "set_based_matches": true,
+  "timing_ms": {
+    "python_total": 1354.9,
+    "sql_one_call_per_stay": 886.6,
+    "sql_one_query_for_all": 487.0
+  }
+}
