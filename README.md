@@ -2,6 +2,16 @@
 
 A working parking decision-support baseline for Singapore: destination search, current availability, estimated cost, historical patterns, arrival-time estimates and adjustable ranking.
 
+The complete schema is **10 PostgreSQL tables and 5 MongoDB collections**. See the
+[schema/setup guide](docs/SCHEMA.md), [editable ERD](docs/schema.mmd),
+[SVG diagram](docs/schema.svg), [SQL dictionary](docs/SCHEMA_SQL.md) and
+[MongoDB dictionary](docs/SCHEMA_MONGO.md). `python -m app.schema check` inspects
+without writes; `apply` installs missing compatible objects after checking both
+databases; `export-sql` prints the ordered PostgreSQL script. Existing feature-specific
+setup commands still work. [Isolated verification results](docs/SCHEMA_VERIFICATION.md)
+supersede older pending-database notes below. Each group member must apply setup
+to their own local databases after pulling; Git does not synchronise database state.
+
 ## Run the demo
 
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
@@ -209,14 +219,25 @@ deferred. Existing live-volume preservation rules still apply.
 Requires Docker Desktop/Engine with Compose. **For an existing MongoDB volume, preserve and migrate the legacy 90-day TTL index first** as described in `docs/ARCHITECTURE.md`. Starting the updated Compose stack disables TTL monitoring locally, and the API refuses to run until the old index is removed. For a fresh volume, start Docker and run:
 
 ```sh
-docker compose up -d --build
+docker compose up -d postgres mongo
+docker compose build api
+docker compose run --rm --no-deps api python -m app.schema check
+docker compose run --rm --no-deps api python -m app.schema apply
+docker compose run --rm --no-deps api python -m app.schema check
+docker compose up -d api ingestor
 docker compose exec api python -m app.ingest reference-auto
 docker compose exec api python -m app.ingest once
 ```
 
 Open http://localhost:8765. Live mode uses a separate port from the demo. The app binds only to localhost. Databases are isolated on the Compose network and use named persistent volumes; they are not published to the host. The included credentials are local-development defaults. `docker compose down` stops the services without deleting stored data.
 
-To enable live registration and sign-in, take a PostgreSQL backup, then install the additive account tables explicitly:
+The combined setup above includes accounts, saved locations/plans, management and
+audit tables. A fresh database's first `check` reports missing objects (exit 1);
+blocked/unavailable results require investigation. For upgrades, verify a backup
+restore and follow the [rollout procedure](docs/SCHEMA.md#existing-database-rollout)
+before applying. Rebuild the API image after pulling code so setup uses the new
+version. Each member runs these steps for their own local installation. The older
+account-only setup remains available:
 
 ```sh
 docker compose exec -T postgres pg_dump -U parksmart -d parksmart -Fc > parksmart-before-accounts.dump

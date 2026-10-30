@@ -1,0 +1,99 @@
+# Schema verification — 30 October 2026
+
+Implementation reviewed against application baseline `08367d3`. The original four
+reference table definitions and all six existing feature table definitions remain
+unchanged. This work adds schema inspection/setup, shared Mongo index declarations,
+generated review artefacts and reproducible integration checks.
+
+## Executed
+
+The Docker engine was available for this run. Verification used newly created,
+disposable **PostgreSQL 16.15** (`postgres:16-alpine`) and **MongoDB 7.0.45** (`mongo:7`)
+containers, random ports bound only to `127.0.0.1`, and no application-volume mounts.
+Mongo TTL monitoring was disabled before loading legacy TTL fixtures. Each pytest
+case used a separate UUID-named SQL schema/Mongo database and cleaned it up.
+The initial disposable containers were removed after verification. A second pair
+was used for the complete pre-push run, including the HTTP integration check below.
+These test instances are separate from the normal local application databases.
+
+| Check | Actual result |
+|---|---|
+| Full Python suite with integration URLs configured, final pre-push run | **424 passed**, two dependency deprecation warnings, 30.08 seconds; includes all **35 schema checks** and the HTTP integration test. No integration cases skipped. |
+| Existing JavaScript suite, `node --test tests/*.test.cjs` | **74 passed**, no failures or skips. |
+| Existing `python -m tests.integration_check` on disposable stores | Passed SQL upsert, raw-reading idempotency, latest lookup, history/forecast summaries, backfill, summary rebuild and health checks. |
+| `python -m app.schema apply` then `check` on disposable stores | `ready`; all ten tables/five collections present, no missing/incompatible objects or warnings. |
+| Generated SQL execution | Installed the same PostgreSQL catalogue as the CLI and canonical DDL. |
+| Mermaid source/SVG | Exported with Mermaid CLI 12.0.0; PNG preview visually checked for all ten entities, readable fields, optionality and cardinality. |
+| Source consistency | Contract hash and SQL export match existing DDL; `git diff --check` passed. |
+| Locked dependencies and container build | `uv sync --frozen` checked 28 packages; `docker compose build api` succeeded with the locked runtime dependencies. |
+| Normal local Compose startup | Fresh schema applied successfully; PostgreSQL, MongoDB and API containers healthy. `/api/health` reports accounts, locations, plans, management, audit and summaries ready. |
+| Running container HTTP smoke check | Home, all five administrator pages and `/api/destinations` returned HTTP 200. This checks serving/startup, not visual interactions. |
+
+The full suite includes 389 pre-existing Python tests and 35 schema checks, all
+run together against the final implementation. The two warnings
+concern the existing Starlette/httpx TestClient integration and AnyIO's deprecated
+BlockingPortal alias; no dependency migration was attempted here.
+
+### Database behaviour exercised
+
+- Fresh setup creates ten tables, five collections, expected indexes, default
+  reference records and the audit function/trigger.
+- Baseline upgrade from the original four tables preserves a reference car park,
+  a customised standard tariff and an observation older than 90 days.
+- Repeat setup preserves customised rules and monitoring records. Missing SQL
+  checks/indexes/triggers are restored. Missing seed-table primary keys are
+  restored before seeding, without duplicate defaults.
+- Inspection uses a PostgreSQL read-only transaction and performs no Mongo write
+  commands. It leaves an empty schema empty. Both unavailable stores prevent setup.
+- Altered column types/defaults, foreign-key deletion behaviour, index definitions,
+  audit function bodies and disabled audit triggers block application of changes.
+  Index-name collisions with unrelated tables also block before writes.
+- Invalid existing rows cause missing-check installation to fail and the entire
+  PostgreSQL transaction to roll back. No new feature tables survive that failure.
+- Existing database verifier functions were executed in separate isolated schemas:
+  `verify_account_deletion`, `verify_locations`, `verify_plans`, `verify_tariffs`,
+  `verify_audit` (which also runs `verify_carparks`) and `verify_admin_workspace`.
+  They cover owner access, case-insensitive saved-name uniqueness, stale revisions,
+  FKs, account deletion cascades, retained audit attribution, append-only history,
+  transactional audit rollback, import protection and feature readiness.
+- Duplicate observations fail the compound unique index; summary refresh/rebuild
+  produces the expected values. Minimal running and failed monitoring records are
+  accepted without strict validators.
+- Legacy TTL and conflicting Mongo unique-index fixtures block setup before SQL
+  changes. The TTL index remains in place; no migration code removes it.
+- Equivalent custom Mongo index names survive both explicit setup and normal
+  `LiveStore.initialize()` startup.
+- A simulated Mongo outage after SQL commit produces explicit `partial` completion;
+  rerunning after restoring access completes setup without deleting SQL additions.
+- A missing target SQL namespace cannot fall back through the search path, and
+  malformed Mongo configuration returns a sanitised configuration error.
+- A real HTTP-to-database integration test exercises registration/session cookies,
+  CSRF rejection, saved-location creation and case-insensitive duplicates, revision
+  conflicts, independent saved plans, administrator permissions and feature readiness,
+  tariff creation with an audit event, monitoring, and account deletion. It verifies
+  that sessions/locations/plans cascade while the audit actor survives. Fixtures
+  and administrator promotion are confined to the isolated test schema.
+
+## Local installation and remaining scope
+
+Before the pre-push local installation, this Docker engine had no containers or
+volumes. The normal `parksmart-baseline` Compose database volumes were created
+fresh, so there was no pre-existing dataset to back up or migrate. The built image
+ran `check` (missing objects only), `apply` (ready) and `check` (ready). The local API
+is available at `http://localhost:8765`; the two databases and API remain running.
+
+This installs schema and default reference records only. No car-park reference
+import, availability download, continuous collector, historical backfill or full
+summary rebuild was run. No normal local account or administrator was created.
+Parking searches require reference/history data before they can show useful results.
+Visual browser flows and backup restoration of the team's dataset remain untested.
+
+Fresh setup and baseline upgrade passed on real isolated databases. Each group
+member must pull the implementation and apply it to their own local database.
+Existing datasets still require verified backups/restores, current inspection and
+any required legacy TTL-index approval. Follow [SCHEMA.md](SCHEMA.md) and the
+existing retention runbook. Fixture success does not establish data coverage,
+production query performance or forecast accuracy.
+
+See the schema guide for exact test provisioning commands and environment variables.
+Test containers are disposable and must not be reused as application storage.

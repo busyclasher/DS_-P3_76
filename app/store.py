@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from .domain import SG
 from .carparks import lock_changes, management_ready
+from .schema_indexes import ensure_indexes
 from .history import (SUMMARY_COLLECTION, forecast_summary, history_profile, hour_start, profile_points,
                       summary_build_pipeline, summary_forecast_pipeline, summary_profile_pipeline)
 
@@ -92,10 +93,8 @@ class LiveStore:
         # Never recreate the old deletion rule or silently serve incomplete 365-day history.
         if any("expireAfterSeconds" in index for index in self.collection.list_indexes()):
             raise RuntimeError("Availability TTL index is active; preserve and migrate the live volume before starting")
-        self.collection.create_index([("carpark_id", 1), ("lot_type", 1), ("timestamp", -1)], unique=True)
-        # One summary per car park and hour; the second index serves searches and charts.
-        self.summaries.create_index([("carpark_id", 1), ("hour_start", 1)], unique=True)
-        self.summaries.create_index([("carpark_id", 1), ("weekday", 1), ("hour", 1), ("hour_start", 1)])
+        for collection in (self.collection, self.summaries):
+            ensure_indexes(collection)
         if self.summaries.estimated_document_count() == 0 and self.collection.estimated_document_count() > 0:
             log.warning("Hourly summaries are empty; forecasts and charts show no history until "
                         "'python -m app.ingest summaries' has been run")
