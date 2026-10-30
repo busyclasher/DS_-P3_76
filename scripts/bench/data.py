@@ -43,13 +43,18 @@ def bench_env():
 
 
 def setup():
-    """Install the app schema and import the official HDB reference file into the bench databases."""
-    for args in (["-m", "app.schema", "apply"], ["-m", "app.ingest", "reference-auto"]):
+    """Install the app schema and the reference data the app's own setup loads into the bench databases:
+    the official HDB car park file (which also installs HDB's published tariffs) and URA's planning
+    areas. URA car parks are not loaded, because that import needs a URA access key."""
+    for args in (["-m", "app.schema", "apply"], ["-m", "app.ingest", "reference-auto"],
+                 ["-m", "app.ingest", "planning-areas"]):
         result = subprocess.run([sys.executable, *args], cwd=ROOT, env=bench_env(), capture_output=True, text=True)
         if result.returncode != 0:
             sys.exit(f"{' '.join(args)} failed:\n{result.stdout}\n{result.stderr}")
     with psycopg.connect(c.PG_URL) as conn:
         print("reference car parks:", conn.execute("SELECT count(*) FROM carpark").fetchone()[0])
+        print("car tariffs:", dict(conn.execute("SELECT rate_id, count(*) FROM carpark GROUP BY rate_id").fetchall()))
+        print("car parks in a planning area:", conn.execute("SELECT count(*) FROM carpark_area").fetchone()[0])
 
 
 def ordered_carparks():
