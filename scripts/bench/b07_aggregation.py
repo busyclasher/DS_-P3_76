@@ -56,7 +56,7 @@ def precompute(size, db):
            "mongo_summary_rebuild_s": round(mongo_s, 2), "mongo_summary_docs": stats["count"],
            "mongo_summary_mb": round((stats["storageSize"] + stats["totalIndexSize"]) / 2**20, 1)}
     write_csv("B-07-precompute", [row])
-    append_csv(RESULTS / "raw" / "B-07-precompute.csv",
+    append_csv(RESULTS / "timings" / "B-07-precompute.csv",
                [{"size": size, "readings": row["readings"], "measure": measure, "repeat": i, "seconds": round(s, 3)}
                 for measure, runs in (("postgres_matview_create_s", create), ("postgres_refresh_s", refresh),
                                       ("postgres_refresh_concurrently_s", concurrent), ("mongo_summary_rebuild_s", rebuild))

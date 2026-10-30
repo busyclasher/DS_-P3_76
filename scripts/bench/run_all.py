@@ -16,7 +16,7 @@ and at full size its raw-reading strategies exceed that limit on this resource b
 measured 45 s for 20 car parks; the harness uses 70), so it cannot complete there. Last, it takes
 the inventory again and compares it with the first, completes the manifest, redraws the charts
 and rewrites the README results table. Every previous result is replaced, including the raw
-per-run timings in results/raw.
+per-run timings in results/timings.
 """
 import argparse
 import json
@@ -45,7 +45,7 @@ def clear():
         if path.name.startswith(("A-01", "B-01")):   # taken on the live stack, not by this run
             continue
         path.unlink()
-    for folder in ("plans", "raw"):
+    for folder in ("plans", "timings", "raw"):   # raw: the old name of timings
         shutil.rmtree(RESULTS / folder, ignore_errors=True)
     for name in ("datasets.jsonl", "manifest.json", "inventory-before.json", "inventory-after.json"):
         (RESULTS / name).unlink(missing_ok=True)

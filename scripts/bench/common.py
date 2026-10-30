@@ -52,7 +52,7 @@ def nearest_ids(n):
 
 
 def stats(samples_ms):
-    """Summary statistics, plus every sample in run order (written to results/raw by write_csv)."""
+    """Summary statistics, plus every sample in run order (written to results/timings by write_csv)."""
     ordered = sorted(samples_ms)
     pick = lambda q: ordered[max(0, math.ceil(len(ordered) * q) - 1)]
     return {"runs": len(ordered), "min_ms": round(ordered[0], 2), "p50_ms": round(pick(.5), 2),
@@ -102,14 +102,14 @@ def append_csv(path, rows):
 
 def write_csv(name, rows):
     """Append rows to docs/benchmarks/results/<name>.csv, and every timed run behind them
-    to results/raw/<name>.csv: one line per run, with the row's identifying columns."""
+    to results/timings/<name>.csv: one line per run, with the row's identifying columns."""
     raw = []
     for row in rows:
         samples = row.pop("samples_ms", None) or []
         ident = {k: v for k, v in row.items() if k not in STAT_KEYS and k != "plan"}
         raw.extend(ident | {"run": i, "ms": ms} for i, ms in enumerate(samples, 1))
     if raw:
-        append_csv(RESULTS / "raw" / f"{name}.csv", raw)
+        append_csv(RESULTS / "timings" / f"{name}.csv", raw)
     return append_csv(RESULTS / f"{name}.csv", rows)
 
 

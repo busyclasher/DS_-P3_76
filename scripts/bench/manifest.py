@@ -53,11 +53,17 @@ def sh(*cmd):
         return ""
 
 
+CODE_PATHS = ("app", "scripts", "tests", "compose.yaml", "Dockerfile", "requirements.txt", "pyproject.toml")
+
+
 def git():
+    """The commit, and whether any code differs from it. Other changed files are listed, not counted."""
     root = str(data.ROOT)
-    status = sh("git", "-C", root, "status", "--porcelain", "--", ".", ":!docs/benchmarks")
+    code = sh("git", "-C", root, "status", "--porcelain", "--", *CODE_PATHS)
+    other = sh("git", "-C", root, "status", "--porcelain", "--", ".", ":!docs/benchmarks", *(f":!{p}" for p in CODE_PATHS))
     return {"commit": sh("git", "-C", root, "rev-parse", "HEAD"), "branch": sh("git", "-C", root, "branch", "--show-current"),
-            "uncommitted_code_changes": bool(status)}
+            "uncommitted_code_changes": bool(code),
+            "other_uncommitted_files": [line.split(None, 1)[1] for line in other.splitlines() if line.strip()]}
 
 
 def machine():
