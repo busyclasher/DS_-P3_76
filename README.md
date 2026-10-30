@@ -784,6 +784,11 @@ docker compose exec -e PYTHONPATH=/app api python /tmp/benchmark_history.py --ap
 
 It uses five warmups and 30 timed runs per case. The default Compose databases are not published to the host. No one-second performance target has been verified yet.
 
+The [benchmark task tracker](docs/benchmarks/README.md) records the SQL aggregation
+and PostgreSQL/MongoDB comparison work, dependencies and required evidence.
+The current harness still compares raw-reading strategies; direct stored-summary
+benchmarking and the broader comparison matrix remain pending.
+
 ## Project layout
 
 ```text

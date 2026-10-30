@@ -480,6 +480,21 @@ in page memory only, with no autosave or recovery after reload. No API/schema or
 application database records changed. README, architecture and plan notes describe
 the behavior and conflict-recovery limits.
 
+## Benchmark tracker preparation — 30 October 2026
+
+Added `docs/benchmarks/README.md` from the locally available benchmark branch
+snapshot `9c8ace5`, retaining its seven A tasks and sixteen B tasks, source
+statuses and acceptance criteria. The tracker records missing upstream schema
+tooling, archive dependencies, isolated benchmark storage and evidence layout.
+README and plan links retain the shared project setup guidance. Existing
+uncommitted `.gitignore` and plan changes were preserved.
+
+Documentation checks confirmed all 23 task IDs occur once in order and local
+Markdown link targets in the tracker, README and plan exist. `git diff --check`
+passes. Application tests were not rerun for this documentation-only change.
+No benchmark, database availability check, service startup, schema/index change
+or data load was performed. No new latency or persistence evidence is claimed.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.
