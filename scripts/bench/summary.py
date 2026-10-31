@@ -1,7 +1,7 @@
 """Headline results table for the README, generated from the result CSVs.
 
   python -m scripts.bench.summary            # print the table
-  python -m scripts.bench.summary --readme   # replace the table under "## Results" in README.md
+  python -m scripts.bench.summary --readme   # replace the results table in README.md (Benchmarks section)
 
 Each row picks one headline case per benchmark at the largest size measured; the CSVs hold
 every case and the findings explain them.
