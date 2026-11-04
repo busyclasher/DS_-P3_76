@@ -118,3 +118,10 @@ CREATE TABLE IF NOT EXISTS carpark_area (
 CREATE INDEX IF NOT EXISTS carpark_area_planning_area ON carpark_area(planning_area_id);
 
 COMMIT;
+
+
+-- =============================================================================
+-- Performance Optimization Indexes
+-- =============================================================================
+CREATE INDEX IF NOT EXISTS idx_admin_event_lookup ON admin_event(entity_type, entity_id, id DESC);
+CREATE INDEX IF NOT EXISTS idx_saved_location_spatial ON saved_location(user_id, lat, lon);
