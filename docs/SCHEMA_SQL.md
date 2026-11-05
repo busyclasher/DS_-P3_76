@@ -88,7 +88,9 @@ Constraints:
 Indexes (including indexes backing keys):
 
 - `CREATE INDEX carpark_coordinates ON carpark USING btree (lat, lon)`.
+- `CREATE INDEX carpark_operator_id_idx ON carpark USING btree (operator_id)`.
 - `CREATE UNIQUE INDEX carpark_pkey ON carpark USING btree (id)`.
+- `CREATE INDEX carpark_rate_id_idx ON carpark USING btree (rate_id)`.
 
 ## app_user
 

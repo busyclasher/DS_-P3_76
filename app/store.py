@@ -151,6 +151,9 @@ CREATE TABLE IF NOT EXISTS carpark (
  rate_id TEXT REFERENCES rate_schedule(id), type TEXT NOT NULL, night_parking TEXT NOT NULL, short_term TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS carpark_coordinates ON carpark(lat, lon);
+-- Indexes on foreign keys, so joins and administrator updates avoid sequential scans.
+CREATE INDEX IF NOT EXISTS carpark_operator_id_idx ON carpark(operator_id);
+CREATE INDEX IF NOT EXISTS carpark_rate_id_idx ON carpark(rate_id);
 INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO NOTHING;
 INSERT INTO operator VALUES ('URA','Urban Redevelopment Authority') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('C','Car') ON CONFLICT DO NOTHING;
@@ -202,9 +205,6 @@ class LiveStore:
                 "INSERT INTO rate_schedule VALUES ('standard','C',%s) ON CONFLICT DO NOTHING",
                 (Jsonb(DEFAULT_RATE),),
             )
-            # Add indexes on foreign keys to eliminate sequential scans in joins and admin updates
-            conn.execute("CREATE INDEX IF NOT EXISTS carpark_operator_id_idx ON carpark(operator_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS carpark_rate_id_idx ON carpark(rate_id)")
 
         if any("expireAfterSeconds" in index for index in self.collection.list_indexes()):
             raise RuntimeError(
