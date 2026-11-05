@@ -481,7 +481,13 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
     # 2. Optimized spatial bounding-box pruning via indexed lat/lon
     d_deg = (radius + 150) / 111000.0
     bbox = (target["lat"] - d_deg, target["lat"] + d_deg, target["lon"] - d_deg, target["lon"] + d_deg)
-    candidates = store.carparks(**by_vehicle(vehicle), bbox=bbox)
+    if lat is not None and lon is not None:
+        candidates = store.carparks(**by_vehicle(vehicle), bbox=bbox)
+    else:
+        # The car parks were already read to resolve the destination; prune that list with the
+        # same box rather than reading them again.
+        min_lat, max_lat, min_lon, max_lon = bbox
+        candidates = [p for p in parks if min_lat <= p["lat"] <= max_lat and min_lon <= p["lon"] <= max_lon]
 
     # 3. Precise Haversine distance verification and eligibility filter
     nearby = []
