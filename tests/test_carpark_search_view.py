@@ -24,7 +24,7 @@ def test_search_reads_the_view(managed):
     class Cursor:
         def __enter__(self): return self
         def __exit__(self, *_): pass
-        def execute(self, query): reads.append(query)
+        def execute(self, query, params=None): reads.append((query, params))
         def fetchall(self): return []
     class Connection:
         def __enter__(self): return self
@@ -32,8 +32,13 @@ def test_search_reads_the_view(managed):
         def execute(self, *_): return SimpleNamespace(fetchone=lambda: (managed,))
         def cursor(self, **_): return Cursor()
     LiveStore.carparks(SimpleNamespace(connect=Connection))
-    assert 'FROM carpark_search v' in reads[0]
-    assert ('WHERE COALESCE(m.active,TRUE)' in reads[0]) is managed
+    LiveStore.carparks(SimpleNamespace(connect=Connection), bbox=(1.2, 1.3, 103.7, 103.9))
+    query, _ = reads[0]
+    assert 'FROM carpark_search v' in query
+    assert ('WHERE COALESCE(m.active,TRUE)' in query) is managed
+    boxed, params = reads[1]   # search's bounding box filters the view's coordinates
+    assert 'FROM carpark_search v' in boxed and 'v.lat BETWEEN %(min_lat)s' in boxed
+    assert params == {'min_lat': 1.2, 'max_lat': 1.3, 'min_lon': 103.7, 'max_lon': 103.9}
 
 
 @pytest.mark.skipif(not PG, reason='Isolated schema database URL not configured')

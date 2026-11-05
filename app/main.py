@@ -380,7 +380,6 @@ def park_destination(park):
 VEHICLE = Query("C", pattern="^(C|M)$", description="C for car lots, M for motorcycle lots")
 
 def by_vehicle(vehicle):
-    """Store keyword arguments; cars use each store method's default signature."""
     return {} if vehicle == "C" else {"vehicle": vehicle}
 
 @app.get("/api/availability")
@@ -409,7 +408,6 @@ def resolve_destination(parks, destination, lat, lon):
         if not (1.15 <= a <= 1.5 and 103.55 <= b <= 104.15): raise HTTPException(422, "Use coordinates within Singapore")
         return {"name": destination, "lat": a, "lon": b}
     except ValueError: pass
-    # An explicit ID wins over another car park's address with the same text.
     identifiers = [p for p in parks if p["id"].casefold() == query]
     if identifiers:
         return park_destination(identifiers[0])
@@ -427,7 +425,7 @@ def permits(park, arrival, minutes):
     window = None
     if restriction != "WHOLEDAY":
         match = re.fullmatch(r"(\d{1,2})(?:\.(\d{2}))?(AM|PM)-(\d{1,2})(?:\.(\d{2}))?(AM|PM)", restriction)
-        if not match: return False  # Unknown schedules are not assumed accessible.
+        if not match: return False
         a, b, c, d, e, f = match.groups()
         window = ((int(a)%12+(12 if c=="PM" else 0))*60+int(b or 0), (int(d)%12+(12 if f=="PM" else 0))*60+int(e or 0))
     for n in range(minutes):
@@ -471,14 +469,27 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
     when = arrival_time(arrival)
     now = datetime.now(SG)
     store = request.app.state.store
-    parks = store.carparks(**by_vehicle(vehicle))
-    # A destination may be any car park, including one without lots for this vehicle.
-    places = parks if vehicle == "C" else parks + [p for p in store.carparks() if p["id"] not in {q["id"] for q in parks}]
-    target = resolve_destination(places, destination, lat, lon)
+
+    # 1. Resolve destination
+    if lat is not None and lon is not None:
+        target = resolve_destination([], destination, lat, lon)
+    else:
+        parks = store.carparks(**by_vehicle(vehicle))
+        places = parks if vehicle == "C" else parks + [p for p in store.carparks() if p["id"] not in {q["id"] for q in parks}]
+        target = resolve_destination(places, destination, lat, lon)
+
+    # 2. Optimized spatial bounding-box pruning via indexed lat/lon
+    d_deg = (radius + 150) / 111000.0
+    bbox = (target["lat"] - d_deg, target["lat"] + d_deg, target["lon"] - d_deg, target["lon"] + d_deg)
+    candidates = store.carparks(**by_vehicle(vehicle), bbox=bbox)
+
+    # 3. Precise Haversine distance verification and eligibility filter
     nearby = []
-    for park in parks:
+    for park in candidates:
         distance = distance_m(target["lat"], target["lon"], park["lat"], park["lon"])
-        if distance <= radius and permits(park, when, duration): nearby.append(dict(park, distance_m=round(distance)))
+        if distance <= radius and permits(park, when, duration):
+            nearby.append(dict(park, distance_m=round(distance)))
+
     ids = {p["id"] for p in nearby}
     start, end = bounds(now.astimezone(timezone.utc), history_days)
     summaries = store.forecast_summary(ids, when, start, end, **by_vehicle(vehicle)) if ids else {}

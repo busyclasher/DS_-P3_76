@@ -1,5 +1,5 @@
 {
-  "source_sha256": "9929238927bf94f3f0f66e75fcc90c15d612a5dc08f08c2cf09625105712d216",
+  "source_sha256": "617674f1eb6ec209deeffb08c6c5ac8e3207e7bd87cf13bba95f2f00eb8712bd",
   "postgres_major": 16,
   "catalogue": {
     "tables": {

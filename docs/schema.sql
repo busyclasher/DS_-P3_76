@@ -86,20 +86,21 @@ CREATE TABLE IF NOT EXISTS carpark_management (
 CREATE TABLE IF NOT EXISTS admin_event (
  id BIGSERIAL PRIMARY KEY,
  occurred_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
- actor_id TEXT, actor_username TEXT NOT NULL,
- entity_type TEXT NOT NULL CHECK (entity_type IN ('carpark','tariff')),
+ actor_id TEXT,
+ actor_username TEXT NOT NULL,
+ entity_type TEXT NOT NULL CHECK (entity_type IN ('carpark', 'tariff')),
  entity_id TEXT NOT NULL,
- action TEXT NOT NULL CHECK (action IN ('create','edit','deactivate','reactivate','archive','restore','assign_tariff')),
- before_state JSONB, after_state JSONB NOT NULL
+ action TEXT NOT NULL CHECK (action IN ('create', 'edit', 'deactivate', 'reactivate', 'archive', 'restore', 'assign_tariff')),
+ before_state JSONB,
+ after_state JSONB NOT NULL
 );
-CREATE INDEX IF NOT EXISTS admin_event_entity ON admin_event(entity_type,entity_id,id DESC);
-CREATE INDEX IF NOT EXISTS admin_event_actor ON admin_event(actor_username,id DESC);
+CREATE INDEX IF NOT EXISTS admin_event_actor ON admin_event USING btree (actor_username, id DESC);
+CREATE INDEX IF NOT EXISTS admin_event_entity ON admin_event USING btree (entity_type, entity_id, id DESC);
+
 CREATE OR REPLACE FUNCTION reject_admin_event_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN RAISE EXCEPTION 'Administrator events are append-only'; END;
 $$;
-DROP TRIGGER IF EXISTS admin_event_immutable ON admin_event;
-CREATE TRIGGER admin_event_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON admin_event
- FOR EACH STATEMENT EXECUTE FUNCTION reject_admin_event_change();
+CREATE OR REPLACE TRIGGER admin_event_immutable BEFORE DELETE OR UPDATE OR TRUNCATE ON admin_event FOR EACH STATEMENT EXECUTE FUNCTION reject_admin_event_change();
 
 
 CREATE TABLE IF NOT EXISTS carpark_tariff (
