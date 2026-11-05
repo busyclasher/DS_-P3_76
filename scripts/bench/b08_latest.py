@@ -1,9 +1,16 @@
-"""B-08: latest reading per car park, three SQL versions against the application's MongoDB pipeline.
+"""B-08: latest reading per car park, three SQL versions against two MongoDB methods.
 
+MongoDB: the $sort + $group pipeline the application used until 4 November 2026, and the
+application's current method (app.store.LiveStore.latest), one indexed find_one per car park,
+called directly so the benchmark always times the application's own code. The current method
+has no forced-off-index variant, because the application gives it no hint.
 Run: python -m scripts.bench.b08_latest --size 1M
 """
 import argparse
 from datetime import datetime, timezone
+from types import SimpleNamespace
+
+from app.store import LiveStore
 
 from .common import (TIMEOUT_MS, data_end, dataset, mongo, mongo_hint, mongo_plan_summary, nearest_ids, pg, pg_plan,
                      pg_rows, result_row, timed, write_csv, write_json)
@@ -13,6 +20,12 @@ from . import a04_latest as a04
 def mongo_latest(db, ids, now, indexed):
     rows = db.availability_readings.aggregate(a04.mongo_pipeline(ids, now), maxTimeMS=TIMEOUT_MS, **mongo_hint(indexed))
     return {r["_id"]: (r["row"]["timestamp"], r["row"]["available"], r["row"]["total"]) for r in rows}
+
+
+def app_latest(db, ids, now):
+    """The application's current method: LiveStore.latest, one find_one per car park."""
+    rows = LiveStore.latest(SimpleNamespace(collection=db.availability_readings), set(ids), now)
+    return {ident: (r["timestamp"], r["available"], r["total"]) for ident, r in rows.items()}
 
 
 def sql_latest(conn, variant, ids, now, indexed=True):
@@ -33,12 +46,16 @@ def run(size):
             for variant in a04.SQL:
                 if sql_latest(conn, variant, ids, now) != reference:
                     raise SystemExit(f"{name}: {variant} differs from MongoDB")
+            if app_latest(db, ids, now) != reference:
+                raise SystemExit(f"{name}: the application's find_one method differs from the pipeline")
             for indexed in ((True, False) if unindexed else (True,)):
                 for variant in a04.SQL:
                     stats = timed(lambda: sql_latest(conn, variant, ids, now, indexed))
                     rows.append(result_row(size, name, "PostgreSQL", variant, indexed, stats))
                 stats = timed(lambda: mongo_latest(db, ids, now, indexed))
                 rows.append(result_row(size, name, "MongoDB", "$sort + $group $first", indexed, stats))
+            stats = timed(lambda: app_latest(db, ids, now))
+            rows.append(result_row(size, name, "MongoDB", "find_one per car park (current app)", True, stats))
             params = {"ids": list(ids), "now": now}
             plans[name] = {variant: pg_plan(conn, a04.SQL[variant], params) for variant in a04.SQL}
             plans[name]["mongo"] = mongo_plan_summary(db, "availability_readings", a04.mongo_pipeline(ids, now), True)
