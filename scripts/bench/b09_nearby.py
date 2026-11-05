@@ -1,4 +1,9 @@
-"""B-09: nearby search. The application's Python filter against SQL with and without the index.
+"""B-09: nearby search. Python filtering against SQL with and without the index.
+
+Since 4 November 2026 the application takes two paths: a destination given by name reads every
+car park (to resolve the name) and filters that list in Python, and a destination given by
+coordinates selects a bounding box in SQL (the app's own box: radius plus 150 m) and checks the
+exact distance in Python. Both are measured, next to the box and distance done entirely in SQL.
 
 Runs on the real 2,273 HDB car parks and on a 100x scaled copy (227,300 rows, each real car park
 jittered within about 500 m), to show at what size the coordinate index starts to matter.
@@ -42,11 +47,16 @@ def run():
                 python = lambda: a05.python_nearby(pg_rows(conn, all_sql), dest["lat"], dest["lon"], radius)
                 sql_idx = lambda: {r[0] for r in pg_rows(conn, near_sql, params, True)}
                 sql_off = lambda: {r[0] for r in pg_rows(conn, near_sql, params, False)}
+                d = (radius + 150) / 111000.0   # the application's box (app/main.py search)
+                app_box = {"lat_lo": dest["lat"] - d, "lat_hi": dest["lat"] + d, "lon_lo": dest["lon"] - d, "lon_hi": dest["lon"] + d}
+                box_sql = all_sql + " WHERE lat BETWEEN %(lat_lo)s AND %(lat_hi)s AND lon BETWEEN %(lon_lo)s AND %(lon_hi)s"
+                box_python = lambda: a05.python_nearby(pg_rows(conn, box_sql, app_box), dest["lat"], dest["lon"], radius)
                 found = python()
-                if not (found == sql_idx() == sql_off()):
+                if not (found == sql_idx() == sql_off() == box_python()):
                     raise SystemExit(f"{table} {radius} m: methods disagree")
                 case = f"Tiong Bahru, {radius / 1000:g} km"
-                for variant, index, fn in (("Python filter over all rows (current app)", "not used", python),
+                for variant, index, fn in (("Python filter over all rows (app, destination by name)", "not used", python),
+                                           ("SQL box, then Python distance (app, destination by coordinates)", "yes", box_python),
                                            ("SQL box and Haversine", "yes", sql_idx),
                                            ("SQL box and Haversine", "forced off", sql_off)):
                     st = timed(fn)
