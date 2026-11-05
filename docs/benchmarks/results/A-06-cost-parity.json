@@ -1,0 +1,35 @@
+{
+  "all_match": true,
+  "cases": 3548,
+  "cases_by_tariff_kind": {
+    "minute": 1384,
+    "session": 588,
+    "bands (electronic)": 760,
+    "bands (coupon)": 816
+  },
+  "unknown_cost_cases_by_kind": {
+    "bands (electronic)": 181,
+    "bands (coupon)": 255
+  },
+  "random_minute_rate_cases": 1000,
+  "minute_rate_boundary_cases": 96,
+  "real_hdb_tariffs": [
+    "hdb-standard",
+    "hdb-central",
+    "hdb-motorcycle"
+  ],
+  "mismatches": [],
+  "set_based_matches": true,
+  "deliberate_faults_mismatches": {
+    "coupon blocks rounded down": 468,
+    "electronic periods truncated": 157,
+    "last matching band used": 161,
+    "coupon stretches ignore the day type": 34,
+    "night cap ignored": 542
+  },
+  "timing_ms": {
+    "python_total": 10514.7,
+    "sql_one_call_per_stay": 6550.5,
+    "sql_one_query_for_all": 4829.0
+  }
+}

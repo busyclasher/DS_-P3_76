@@ -1,0 +1,59 @@
+{
+  "all_match": true,
+  "checks": [
+    {
+      "carparks": 1,
+      "variant": "distinct_on",
+      "rows": 1,
+      "matches_mongo": true
+    },
+    {
+      "carparks": 1,
+      "variant": "row_number",
+      "rows": 1,
+      "matches_mongo": true
+    },
+    {
+      "carparks": 1,
+      "variant": "lateral",
+      "rows": 1,
+      "matches_mongo": true
+    },
+    {
+      "carparks": 20,
+      "variant": "distinct_on",
+      "rows": 20,
+      "matches_mongo": true
+    },
+    {
+      "carparks": 20,
+      "variant": "row_number",
+      "rows": 20,
+      "matches_mongo": true
+    },
+    {
+      "carparks": 20,
+      "variant": "lateral",
+      "rows": 20,
+      "matches_mongo": true
+    },
+    {
+      "carparks": 29,
+      "variant": "distinct_on",
+      "rows": 29,
+      "matches_mongo": true
+    },
+    {
+      "carparks": 29,
+      "variant": "row_number",
+      "rows": 29,
+      "matches_mongo": true
+    },
+    {
+      "carparks": 29,
+      "variant": "lateral",
+      "rows": 29,
+      "matches_mongo": true
+    }
+  ]
+}

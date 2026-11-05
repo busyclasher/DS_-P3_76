@@ -1,0 +1,13 @@
+table,table_rows,case,variant,index,found,runs,p50_ms,p95_ms,mean_ms,stdev_ms
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,30,3.54,5.65,3.95,1.24
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,30,1.63,2.04,1.65,0.18
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,30,2.4,3.63,2.58,0.56
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,30,3.49,4.29,3.58,0.34
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,30,1.89,3.19,2.05,0.43
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,30,2.83,4.12,3.0,0.45
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,30,222.99,239.37,223.54,7.25
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,30,9.28,15.2,10.09,1.94
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,30,12.64,17.15,13.37,2.07
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,30,223.98,257.63,229.05,16.39
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,30,15.46,21.62,16.47,2.36
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,30,16.14,22.54,17.34,2.64

@@ -1,0 +1,65 @@
+"""B-13: end-to-end API latency, and whether the one-second 95th-percentile target holds.
+
+Times the real search and history-chart endpoints over the benchmark databases for the
+30, 90 and 365-day windows: search from all five preset destinations, and the chart for the
+car park nearest Tiong Bahru. 5 warm-up and 30 timed requests per case.
+Run: python -m scripts.bench.b13_api --size full
+"""
+import argparse
+import json
+import time
+from datetime import datetime, timedelta
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
+from app.domain import SG
+from app.store import DESTINATIONS
+from .common import dataset, nearest_ids, stats, write_csv
+from .server import api
+
+
+def get(url):
+    with urlopen(url, timeout=60) as response:
+        return json.load(response)
+
+
+def sample(url, warmups=5, runs=30):
+    for _ in range(warmups):
+        body = get(url)
+    times = []
+    for _ in range(runs):
+        t0 = time.perf_counter(); body = get(url); times.append((time.perf_counter() - t0) * 1000)
+    return stats(times), body
+
+
+def run(size):
+    info = dataset(size)
+    arrival = (datetime.now(SG) + timedelta(hours=1)).replace(second=0, microsecond=0).isoformat()
+    chart_id = nearest_ids(1)[0]
+    rows = []
+    with api() as base:
+        for days in (30, 90, 365):
+            search_all = []
+            for dest in DESTINATIONS:
+                url = base + "/api/search?" + urlencode({"destination": dest["name"], "arrival": arrival, "duration": 120,
+                                                          "radius": 1500, "history_days": days})
+                st, body = sample(url)
+                with_history = sum(1 for r in body["results"] if r["prediction"].get("sample_days", 0) >= 2)
+                rows.append({"size": size, "readings": info["readings"], "endpoint": "/api/search", "case": dest["name"],
+                             "history_days": days, "results": len(body["results"]), "results_with_history": with_history, **st,
+                             "meets_1s_p95": st["p95_ms"] < 1000})
+                search_all.append(st["p95_ms"])
+            url = base + f"/api/carparks/{chart_id}/history?" + urlencode({"weekday": datetime.now(SG).weekday(), "history_days": days})
+            st, body = sample(url)
+            rows.append({"size": size, "readings": info["readings"], "endpoint": "/api/carparks/{ident}/history",
+                         "case": chart_id, "history_days": days, "results": len(body.get("points", [])), **st,
+                         "meets_1s_p95": st["p95_ms"] < 1000})
+    write_csv("B-13-api", rows)
+    for r in rows:
+        print(r["endpoint"], "|", r["case"], "|", r["history_days"], "days | results", r["results"], "| p50", r["p50_ms"], "| p95", r["p95_ms"], "| under 1 s:", r["meets_1s_p95"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--size", required=True)
+    run(parser.parse_args().size)

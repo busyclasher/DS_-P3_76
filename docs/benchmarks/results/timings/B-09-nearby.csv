@@ -1,0 +1,361 @@
+table,table_rows,case,variant,index,found,run,ms
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,1,3.506
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,2,3.528
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,3,3.456
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,4,4.57
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,5,3.573
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,6,3.55
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,7,3.52
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,8,3.838
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,9,3.55
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,10,3.563
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,11,3.449
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,12,4.405
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,13,4.581
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,14,3.56
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,15,3.448
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,16,3.5
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,17,3.54
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,18,3.473
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,19,5.16
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,20,9.798
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,21,3.55
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,22,5.649
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,23,3.782
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,24,3.46
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,25,3.53
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,26,3.716
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,27,3.403
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,28,3.2
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,29,3.073
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,78,30,3.453
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,1,1.701
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,2,1.489
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,3,1.477
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,4,1.462
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,5,1.443
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,6,1.472
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,7,1.489
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,8,1.419
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,9,1.518
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,10,1.493
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,11,1.483
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,12,1.507
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,13,1.565
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,14,1.922
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,15,2.038
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,16,1.841
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,17,1.63
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,18,2.195
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,19,1.58
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,20,1.628
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,21,1.706
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,22,1.742
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,23,1.749
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,24,1.685
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,25,1.708
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,26,1.713
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,27,1.72
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,28,1.632
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,29,1.713
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,30,1.642
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,1,2.452
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,2,2.389
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,3,2.421
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,4,2.41
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,5,2.383
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,6,3.634
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,7,2.346
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,8,3.089
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,9,2.38
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,10,2.432
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,11,2.374
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,12,2.397
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,13,2.36
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,14,2.405
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,15,2.363
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,16,2.354
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,17,2.258
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,18,2.397
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,19,2.407
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,20,3.54
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,21,2.338
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,22,2.531
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,23,5.014
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,24,2.484
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,25,2.368
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,26,2.466
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,27,2.411
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,28,2.394
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,29,2.355
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,30,2.372
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,1,3.467
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,2,3.403
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,3,3.329
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,4,3.365
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,5,4.754
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,6,3.489
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,7,3.321
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,8,3.584
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,9,4.194
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,10,3.458
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,11,3.453
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,12,3.444
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,13,3.502
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,14,3.352
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,15,4.285
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,16,3.507
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,17,3.335
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,18,3.523
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,19,3.316
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,20,3.486
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,21,3.436
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,22,3.501
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,23,3.479
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,24,3.487
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,25,4.271
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,26,3.59
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,27,3.515
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,28,3.538
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,29,3.549
+real HDB car parks,2273,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,274,30,3.56
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,1,1.883
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,2,1.797
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,3,1.894
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,4,1.908
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,5,3.187
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,6,1.92
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,7,1.855
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,8,1.948
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,9,1.888
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,10,3.265
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,11,1.846
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,12,1.941
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,13,1.823
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,14,1.909
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,15,1.843
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,16,1.899
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,17,1.892
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,18,1.842
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,19,2.213
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,20,1.849
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,21,1.886
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,22,1.86
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,23,1.862
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,24,1.845
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,25,2.962
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,26,1.874
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,27,3.053
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,28,1.753
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,29,1.908
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,30,1.92
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,1,2.7
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,2,2.704
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,3,3.598
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,4,2.719
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,5,2.718
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,6,4.057
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,7,2.679
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,8,2.628
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,9,4.32
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,10,2.718
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,11,3.417
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,12,3.113
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,13,2.847
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,14,2.772
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,15,2.833
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,16,2.778
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,17,2.816
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,18,2.775
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,19,2.785
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,20,4.12
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,21,2.964
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,22,3.04
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,23,3.045
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,24,2.923
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,25,2.777
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,26,2.83
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,27,2.829
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,28,2.876
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,29,2.849
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,30,2.768
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,1,223.776
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,2,223.694
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,3,226.098
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,4,243.691
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,5,214.571
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,6,224.625
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,7,226.518
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,8,227.346
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,9,238.909
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,10,221.052
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,11,222.557
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,12,216.701
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,13,227.785
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,14,219.585
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,15,229.636
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,16,221.326
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,17,226.628
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,18,217.674
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,19,213.794
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,20,213.891
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,21,239.368
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,22,217.458
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,23,218.552
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,24,225.462
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,25,223.662
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,26,216.642
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,27,222.993
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,28,218.753
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,29,224.344
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",Python filter over all rows (current app),not used,7767,30,219.053
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,1,11.175
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,2,10.103
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,3,9.674
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,4,9.552
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,5,9.279
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,6,9.751
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,7,8.999
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,8,8.837
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,9,8.819
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,10,8.866
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,11,9.139
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,12,9.211
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,13,9.575
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,14,9.075
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,15,8.941
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,16,8.782
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,17,8.984
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,18,9.864
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,19,10.304
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,20,16.573
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,21,10.811
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,22,11.143
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,23,14.455
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,24,15.199
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,25,9.713
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,26,9.183
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,27,8.887
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,28,8.86
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,29,9.849
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,30,8.995
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,1,12.967
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,2,14.16
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,3,14.121
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,4,15.78
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,5,14.81
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,6,13.658
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,7,17.148
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,8,16.177
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,9,20.353
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,10,10.805
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,11,13.047
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,12,12.394
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,13,11.632
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,14,11.432
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,15,12.03
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,16,12.077
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,17,12.397
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,18,11.484
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,19,12.381
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,20,12.641
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,21,13.411
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,22,13.486
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,23,13.024
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,24,14.437
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,25,15.942
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,26,12.195
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,27,11.847
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,28,12.006
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,29,12.034
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,30,11.276
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,1,228.415
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,2,228.174
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,3,242.347
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,4,223.793
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,5,219.471
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,6,223.737
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,7,224.743
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,8,221.564
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,9,226.869
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,10,215.901
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,11,228.126
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,12,222.763
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,13,223.47
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,14,223.977
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,15,223.95
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,16,223.765
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,17,246.561
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,18,215.707
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,19,226.097
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,20,213.023
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,21,295.724
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,22,257.626
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,23,230.392
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,24,226.047
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,25,254.033
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,26,220.282
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,27,220.098
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,28,224.196
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,29,226.941
+100x scaled copy,227300,"Tiong Bahru, 5 km",Python filter over all rows (current app),not used,27662,30,213.856
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,1,15.205
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,2,14.785
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,3,16.639
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,4,21.622
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,5,15.343
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,6,14.882
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,7,15.457
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,8,14.848
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,9,15.089
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,10,15.91
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,11,16.618
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,12,21.121
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,13,15.573
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,14,14.919
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,15,15.757
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,16,15.692
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,17,14.626
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,18,15.428
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,19,19.992
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,20,22.887
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,21,16.624
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,22,14.733
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,23,15.325
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,24,15.286
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,25,14.522
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,26,14.986
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,27,16.814
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,28,21.338
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,29,15.533
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,30,16.436
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,1,22.302
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,2,16.027
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,3,16.532
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,4,15.737
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,5,15.545
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,6,16.56
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,7,15.613
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,8,20.351
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,9,22.543
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,10,16.257
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,11,16.688
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,12,16.004
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,13,16.141
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,14,16.143
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,15,15.654
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,16,18.531
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,17,22.243
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,18,15.871
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,19,15.893
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,20,15.524
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,21,15.732
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,22,16.809
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,23,15.858
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,24,19.227
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,25,25.774
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,26,16.011
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,27,16.864
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,28,15.565
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,29,16.399
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,30,15.8

@@ -34,12 +34,13 @@ unavailable, finish independent checks and record the specific unresolved gap.
 
 ## Proposed next implementation
 
-The benchmark workstream is tracked separately in
-[benchmarks/README.md](benchmarks/README.md), preserving its upstream A/B task
-IDs and evidence requirements. The tracker is documentation only; SQL deliverables
-and benchmark execution remain pending. Its latest upstream scope depends on
-schema tooling absent from this checkout. Begin with review of A-01's setup
-dependency and A-02's aggregate report before the isolated dataset/parity work.
+The benchmark workstream is tracked in [benchmarks/README.md](benchmarks/README.md),
+with its A/B task IDs, evidence links and evidence rules. Every task except B-02 is
+done: the SQL deliverables (A-01 to A-07) match the application's results, and the
+PostgreSQL/MongoDB comparison ran at 1M to 66.9M synthetic readings with a run
+manifest, raw timings, query plans and before/after schema inventories. Item 4
+above is covered for stored summaries on synthetic data (B-05, B-13); the same
+checks on the real full year wait on the archive (B-02).
 The management-page proposal below remains pending as a separate workstream.
 
 Review FR-12 management-page access-loss handling, starting with FR-14 tariffs,

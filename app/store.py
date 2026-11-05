@@ -155,6 +155,16 @@ INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO
 INSERT INTO operator VALUES ('URA','Urban Redevelopment Authority') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('C','Car') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('M','Motorcycle') ON CONFLICT DO NOTHING;
+DO $$ BEGIN
+ -- Search and cost read model: each car park with its operator name and tariff rules.
+ -- Created only when missing, like the tables above; change it with an explicit migration.
+ IF to_regclass('carpark_search') IS NULL THEN
+  CREATE VIEW carpark_search AS
+   SELECT c.id, c.address, c.lat, c.lon, o.name AS operator, c.type, c.night_parking, c.short_term,
+          c.rate_id, r.rules AS rate
+   FROM carpark c JOIN operator o ON o.id = c.operator_id JOIN rate_schedule r ON r.id = c.rate_id;
+ END IF;
+END $$;
 """
 
 
@@ -209,7 +219,10 @@ class LiveStore:
             )
 
     def carparks(self, vehicle="C", bbox=None):
-        """Active car parks with the tariff for this vehicle category, with optional spatial bounding-box pruning."""
+        """Active car parks with the tariff for this vehicle category, with optional bounding-box pruning.
+
+        Cars use carpark.rate_id through the carpark_search view; other vehicles use the
+        carpark_tariff junction, so only car parks with a tariff for that vehicle are returned."""
         from psycopg.rows import dict_row
         from .areas import areas_ready
         from .vehicle_tariffs import links_ready
@@ -219,11 +232,15 @@ class LiveStore:
             if vehicle != "C" and not links_ready(conn):
                 return []
             area = areas_ready(conn)
-            tariff = (
-                "JOIN rate_schedule r ON r.id=c.rate_id"
+            # Cars read the carpark_search view; other vehicles take their tariff from carpark_tariff,
+            # in a derived table of the same shape, so both share the area, management and box filters.
+            source = (
+                "carpark_search v"
                 if vehicle == "C"
-                else "JOIN carpark_tariff t ON t.carpark_id=c.id AND t.vehicle_category_id=%(vehicle)s "
-                "JOIN rate_schedule r ON r.id=t.rate_id"
+                else "(SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,r.rules AS rate"
+                " FROM carpark c JOIN operator o ON o.id=c.operator_id"
+                " JOIN carpark_tariff t ON t.carpark_id=c.id AND t.vehicle_category_id=%(vehicle)s"
+                " JOIN rate_schedule r ON r.id=t.rate_id) v"
             )
 
             params = {}
@@ -233,7 +250,7 @@ class LiveStore:
             bbox_clause = ""
             if bbox:
                 min_lat, max_lat, min_lon, max_lon = bbox
-                bbox_clause = " AND c.lat BETWEEN %(min_lat)s AND %(max_lat)s AND c.lon BETWEEN %(min_lon)s AND %(max_lon)s"
+                bbox_clause = " AND v.lat BETWEEN %(min_lat)s AND %(max_lat)s AND v.lon BETWEEN %(min_lon)s AND %(max_lon)s"
                 params.update(min_lat=min_lat, max_lat=max_lat, min_lon=min_lon, max_lon=max_lon)
 
             where_clause = " WHERE COALESCE(m.active,TRUE)" if managed else " WHERE TRUE"
@@ -241,16 +258,16 @@ class LiveStore:
 
             with conn.cursor(row_factory=dict_row) as cur:
                 cur.execute(
-                    "SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,r.rules AS rate"
+                    "SELECT v.id,v.address,v.lat,v.lon,v.operator,v.type,v.night_parking,v.short_term,v.rate"
                     + (",p.name AS planning_area" if area else "")
-                    + " FROM carpark c JOIN operator o ON o.id=c.operator_id "
-                    + tariff
+                    + " FROM "
+                    + source
                     + (
-                        " LEFT JOIN carpark_area a ON a.carpark_id=c.id LEFT JOIN planning_area p ON p.id=a.planning_area_id"
+                        " LEFT JOIN carpark_area a ON a.carpark_id=v.id LEFT JOIN planning_area p ON p.id=a.planning_area_id"
                         if area
                         else ""
                     )
-                    + (" LEFT JOIN carpark_management m ON m.carpark_id=c.id" if managed else "")
+                    + (" LEFT JOIN carpark_management m ON m.carpark_id=v.id" if managed else "")
                     + where_clause,
                     params,
                 )

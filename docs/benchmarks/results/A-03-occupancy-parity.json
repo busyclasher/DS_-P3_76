@@ -1,0 +1,42 @@
+{
+  "all_match": true,
+  "tolerance": 1e-09,
+  "checks": [
+    {
+      "carparks": 1,
+      "days": 30,
+      "groups": 168,
+      "sql_vs_raw_match": true,
+      "sql_vs_raw_max_diff": 1.1102230246251565e-16,
+      "sql_vs_summaries_match": true,
+      "sql_vs_summaries_max_diff": 1.1102230246251565e-16
+    },
+    {
+      "carparks": 1,
+      "days": 365,
+      "groups": 168,
+      "sql_vs_raw_match": true,
+      "sql_vs_raw_max_diff": 3.3306690738754696e-16,
+      "sql_vs_summaries_match": true,
+      "sql_vs_summaries_max_diff": 3.3306690738754696e-16
+    },
+    {
+      "carparks": 20,
+      "days": 30,
+      "groups": 3360,
+      "sql_vs_raw_match": true,
+      "sql_vs_raw_max_diff": 2.220446049250313e-16,
+      "sql_vs_summaries_match": true,
+      "sql_vs_summaries_max_diff": 2.220446049250313e-16
+    },
+    {
+      "carparks": 20,
+      "days": 365,
+      "groups": 3360,
+      "sql_vs_raw_match": true,
+      "sql_vs_raw_max_diff": 5.551115123125783e-16,
+      "sql_vs_summaries_match": true,
+      "sql_vs_summaries_max_diff": 5.551115123125783e-16
+    }
+  ]
+}

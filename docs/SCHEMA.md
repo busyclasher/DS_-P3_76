@@ -26,6 +26,16 @@ those references. The one many-to-many relationship is real: `carpark_tariff` li
 car parks to the tariffs for vehicles other than cars (one HDB motorcycle tariff is
 shared by many car parks, and one car park can have tariffs for several vehicles).
 
+**View `carpark_search`.** Car search reads one view that joins `carpark`, `operator` and
+`rate_schedule`, exposing each car park with its operator name and car tariff rules. It is
+created with the other reference DDL (only when missing), so start-up, `apply` and
+fresh installs all get it. Because the view depends on those columns, PostgreSQL
+rejects type changes to them until the view is dropped in an explicit migration.
+Motorcycle search reads the same columns from `carpark_tariff` instead, since the view
+follows `carpark.rate_id` and URA motorcycle-only car parks have no car tariff. Planning
+areas and management are joined onto either at query time, so the view depends only on
+the core reference tables and never on the optional ones.
+
 ## Ownership and design decisions
 
 | Area | Database behaviour | Application behaviour / rationale |

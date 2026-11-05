@@ -15,6 +15,16 @@ INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO
 INSERT INTO operator VALUES ('URA','Urban Redevelopment Authority') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('C','Car') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('M','Motorcycle') ON CONFLICT DO NOTHING;
+DO $$ BEGIN
+ -- Search and cost read model: each car park with its operator name and tariff rules.
+ -- Created only when missing, like the tables above; change it with an explicit migration.
+ IF to_regclass('carpark_search') IS NULL THEN
+  CREATE VIEW carpark_search AS
+   SELECT c.id, c.address, c.lat, c.lon, o.name AS operator, c.type, c.night_parking, c.short_term,
+          c.rate_id, r.rules AS rate
+   FROM carpark c JOIN operator o ON o.id = c.operator_id JOIN rate_schedule r ON r.id = c.rate_id;
+ END IF;
+END $$;
 
 INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES ('standard','C','{"label": "Unverified standard assumption · S$0.02/min", "cents_per_minute": 2, "peak_cents_per_minute": 4, "night_cap_cents": 500, "central": false, "free_sunday": false, "verified": false}'::jsonb) ON CONFLICT DO NOTHING;
 
@@ -76,20 +86,21 @@ CREATE TABLE IF NOT EXISTS carpark_management (
 CREATE TABLE IF NOT EXISTS admin_event (
  id BIGSERIAL PRIMARY KEY,
  occurred_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
- actor_id TEXT, actor_username TEXT NOT NULL,
- entity_type TEXT NOT NULL CHECK (entity_type IN ('carpark','tariff')),
+ actor_id TEXT,
+ actor_username TEXT NOT NULL,
+ entity_type TEXT NOT NULL CHECK (entity_type IN ('carpark', 'tariff')),
  entity_id TEXT NOT NULL,
- action TEXT NOT NULL CHECK (action IN ('create','edit','deactivate','reactivate','archive','restore','assign_tariff')),
- before_state JSONB, after_state JSONB NOT NULL
+ action TEXT NOT NULL CHECK (action IN ('create', 'edit', 'deactivate', 'reactivate', 'archive', 'restore', 'assign_tariff')),
+ before_state JSONB,
+ after_state JSONB NOT NULL
 );
-CREATE INDEX IF NOT EXISTS admin_event_entity ON admin_event(entity_type,entity_id,id DESC);
-CREATE INDEX IF NOT EXISTS admin_event_actor ON admin_event(actor_username,id DESC);
+CREATE INDEX IF NOT EXISTS admin_event_actor ON admin_event USING btree (actor_username, id DESC);
+CREATE INDEX IF NOT EXISTS admin_event_entity ON admin_event USING btree (entity_type, entity_id, id DESC);
+
 CREATE OR REPLACE FUNCTION reject_admin_event_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN RAISE EXCEPTION 'Administrator events are append-only'; END;
 $$;
-DROP TRIGGER IF EXISTS admin_event_immutable ON admin_event;
-CREATE TRIGGER admin_event_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON admin_event
- FOR EACH STATEMENT EXECUTE FUNCTION reject_admin_event_change();
+CREATE OR REPLACE TRIGGER admin_event_immutable BEFORE DELETE OR UPDATE OR TRUNCATE ON admin_event FOR EACH STATEMENT EXECUTE FUNCTION reject_admin_event_change();
 
 
 CREATE TABLE IF NOT EXISTS carpark_tariff (
@@ -118,10 +129,3 @@ CREATE TABLE IF NOT EXISTS carpark_area (
 CREATE INDEX IF NOT EXISTS carpark_area_planning_area ON carpark_area(planning_area_id);
 
 COMMIT;
-
-
--- =============================================================================
--- Performance Optimization Indexes
--- =============================================================================
-CREATE INDEX IF NOT EXISTS idx_admin_event_lookup ON admin_event(entity_type, entity_id, id DESC);
-CREATE INDEX IF NOT EXISTS idx_saved_location_spatial ON saved_location(user_id, lat, lon);

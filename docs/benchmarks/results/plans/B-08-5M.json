@@ -1,0 +1,136 @@
+{
+  "20 car parks": {
+    "distinct_on": [
+      "Unique  (cost=132544.42..136031.11 rows=143 width=20) (actual time=845.698..927.841 rows=20 loops=1)",
+      "  Buffers: shared hit=34661",
+      "  ->  Sort  (cost=132544.42..134287.77 rows=697338 width=20) (actual time=845.696..898.567 rows=700800 loops=1)",
+      "        Sort Key: carpark_id, ts DESC",
+      "        Sort Method: quicksort  Memory: 54696kB",
+      "        Buffers: shared hit=34661",
+      "        ->  Bitmap Heap Scan on readings  (cost=18995.78..64862.54 rows=697338 width=20) (actual time=84.704..288.216 rows=700800 loops=1)",
+      "              Recheck Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts <= '2026-10-30 20:00:00+00'::timestamp with time zone))",
+      "              Heap Blocks: exact=31915",
+      "              Buffers: shared hit=34661",
+      "              ->  Bitmap Index Scan on readings_pkey  (cost=0.00..18821.40 rows=697338 width=0) (actual time=67.689..67.689 rows=700800 loops=1)",
+      "                    Index Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts <= '2026-10-30 20:00:00+00'::timestamp with time zone))",
+      "                    Buffers: shared hit=2746",
+      "Planning Time: 0.276 ms",
+      "JIT:",
+      "  Functions: 5",
+      "  Options: Inlining false, Optimization false, Expressions true, Deforming true",
+      "  Timing: Generation 1.471 ms, Inlining 0.000 ms, Optimization 0.833 ms, Emission 13.195 ms, Total 15.499 ms",
+      "Execution Time: 933.376 ms"
+    ],
+    "row_number": [
+      "Subquery Scan on ranked  (cost=132544.42..155207.91 rows=3487 width=20) (actual time=573.480..650.301 rows=20 loops=1)",
+      "  Filter: (ranked.rn = 1)",
+      "  Buffers: shared hit=34661",
+      "  ->  WindowAgg  (cost=132544.42..146491.18 rows=697338 width=28) (actual time=573.477..650.293 rows=20 loops=1)",
+      "        Run Condition: (row_number() OVER (?) <= 1)",
+      "        Buffers: shared hit=34661",
+      "        ->  Sort  (cost=132544.42..134287.77 rows=697338 width=20) (actual time=573.449..621.346 rows=700800 loops=1)",
+      "              Sort Key: readings.carpark_id, readings.ts DESC",
+      "              Sort Method: quicksort  Memory: 54696kB",
+      "              Buffers: shared hit=34661",
+      "              ->  Bitmap Heap Scan on readings  (cost=18995.78..64862.54 rows=697338 width=20) (actual time=52.127..114.278 rows=700800 loops=1)",
+      "                    Recheck Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts <= '2026-10-30 20:00:00+00'::timestamp with time zone))",
+      "                    Heap Blocks: exact=31915",
+      "                    Buffers: shared hit=34661",
+      "                    ->  Bitmap Index Scan on readings_pkey  (cost=0.00..18821.40 rows=697338 width=0) (actual time=45.568..45.568 rows=700800 loops=1)",
+      "                          Index Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts <= '2026-10-30 20:00:00+00'::timestamp with time zone))",
+      "                          Buffers: shared hit=2746",
+      "Planning Time: 0.095 ms",
+      "JIT:",
+      "  Functions: 11",
+      "  Options: Inlining false, Optimization false, Expressions true, Deforming true",
+      "  Timing: Generation 0.676 ms, Inlining 0.000 ms, Optimization 0.228 ms, Emission 3.401 ms, Total 4.305 ms",
+      "Execution Time: 653.129 ms"
+    ],
+    "lateral": [
+      "Nested Loop  (cost=0.43..61.46 rows=20 width=48) (actual time=0.030..0.237 rows=20 loops=1)",
+      "  Buffers: shared hit=80",
+      "  ->  Function Scan on unnest p  (cost=0.00..0.20 rows=20 width=32) (actual time=0.009..0.009 rows=20 loops=1)",
+      "  ->  Limit  (cost=0.43..3.05 rows=1 width=16) (actual time=0.011..0.011 rows=1 loops=20)",
+      "        Buffers: shared hit=80",
+      "        ->  Index Scan Backward using readings_pkey on readings  (cost=0.43..91806.50 rows=35037 width=16) (actual time=0.011..0.011 rows=1 loops=20)",
+      "              Index Cond: ((carpark_id = p.id) AND (lot_type = 'C'::text) AND (ts <= '2026-10-30 20:00:00+00'::timestamp with time zone))",
+      "              Buffers: shared hit=80",
+      "Planning Time: 0.100 ms",
+      "Execution Time: 0.265 ms"
+    ],
+    "mongo": {
+      "stages": [
+        "DISTINCT_SCAN",
+        "FETCH"
+      ],
+      "docs_examined": 20,
+      "keys_examined": 27,
+      "spilled_to_disk": false
+    }
+  },
+  "70 car parks": {
+    "distinct_on": [
+      "Unique  (cost=2693.81..421857.37 rows=143 width=20) (actual time=30.962..1705.801 rows=70 loops=1)",
+      "  Buffers: shared hit=2243661",
+      "  ->  Incremental Sort  (cost=2693.81..415740.53 rows=2446735 width=20) (actual time=30.961..1609.235 rows=2452800 loops=1)",
+      "        Sort Key: carpark_id, ts DESC",
+      "        Presorted Key: carpark_id",
+      "        Full-sort Groups: 70  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB",
+      "        Pre-sorted Groups: 70  Sort Method: quicksort  Average Memory: 3179kB  Peak Memory: 3179kB",
+      "        Buffers: shared hit=2243661",
+      "        ->  Index Scan using readings_pkey on readings  (cost=0.43..213116.76 rows=2446735 width=20) (actual time=3.205..1227.647 rows=2452800 loops=1)",
+      "              Index Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18,HVM,JKM,JMB3,H6,TE25,JBM,TE4,TE3,JKS,JBM2,TE14,TE2,H12,BVM2,CSM,BMVM,HE4,PRM,SPS,EPL,HE3,EPM,SLS,HE1,KAML,KAS,KAM,HE9,SPM,HRM,HE24,DUXM,HCM,BP2,CM1,HE19,HLM,TPL,TBCM,TPM,BM20,BM19,RHM,BP1,HE12,TBC2,TB6,TB2,TB3,TB1}'::text[])) AND (lot_type = 'C'::text) AND (ts <= '2026-10-30 20:00:00+00'::timestamp with time zone))",
+      "              Buffers: shared hit=2243661",
+      "Planning Time: 0.097 ms",
+      "JIT:",
+      "  Functions: 5",
+      "  Options: Inlining false, Optimization false, Expressions true, Deforming true",
+      "  Timing: Generation 0.595 ms, Inlining 0.000 ms, Optimization 0.158 ms, Emission 3.002 ms, Total 3.755 ms",
+      "Execution Time: 1706.652 ms"
+    ],
+    "row_number": [
+      "Subquery Scan on ranked  (cost=2693.81..489142.58 rows=12234 width=20) (actual time=24.406..1685.462 rows=70 loops=1)",
+      "  Filter: (ranked.rn = 1)",
+      "  Buffers: shared hit=2243661",
+      "  ->  WindowAgg  (cost=2693.81..458558.40 rows=2446735 width=28) (actual time=24.402..1685.413 rows=70 loops=1)",
+      "        Run Condition: (row_number() OVER (?) <= 1)",
+      "        Buffers: shared hit=2243661",
+      "        ->  Incremental Sort  (cost=2693.81..415740.53 rows=2446735 width=20) (actual time=24.369..1587.392 rows=2452800 loops=1)",
+      "              Sort Key: readings.carpark_id, readings.ts DESC",
+      "              Presorted Key: readings.carpark_id",
+      "              Full-sort Groups: 70  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB",
+      "              Pre-sorted Groups: 70  Sort Method: quicksort  Average Memory: 3179kB  Peak Memory: 3179kB",
+      "              Buffers: shared hit=2243661",
+      "              ->  Index Scan using readings_pkey on readings  (cost=0.43..213116.76 rows=2446735 width=20) (actual time=5.214..1209.309 rows=2452800 loops=1)",
+      "                    Index Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18,HVM,JKM,JMB3,H6,TE25,JBM,TE4,TE3,JKS,JBM2,TE14,TE2,H12,BVM2,CSM,BMVM,HE4,PRM,SPS,EPL,HE3,EPM,SLS,HE1,KAML,KAS,KAM,HE9,SPM,HRM,HE24,DUXM,HCM,BP2,CM1,HE19,HLM,TPL,TBCM,TPM,BM20,BM19,RHM,BP1,HE12,TBC2,TB6,TB2,TB3,TB1}'::text[])) AND (lot_type = 'C'::text) AND (ts <= '2026-10-30 20:00:00+00'::timestamp with time zone))",
+      "                    Buffers: shared hit=2243661",
+      "Planning Time: 0.151 ms",
+      "JIT:",
+      "  Functions: 11",
+      "  Options: Inlining false, Optimization false, Expressions true, Deforming true",
+      "  Timing: Generation 0.781 ms, Inlining 0.000 ms, Optimization 0.450 ms, Emission 4.742 ms, Total 5.973 ms",
+      "Execution Time: 1686.440 ms"
+    ],
+    "lateral": [
+      "Nested Loop  (cost=0.43..215.10 rows=70 width=48) (actual time=0.029..0.758 rows=70 loops=1)",
+      "  Buffers: shared hit=280",
+      "  ->  Function Scan on unnest p  (cost=0.00..0.70 rows=70 width=32) (actual time=0.011..0.015 rows=70 loops=1)",
+      "  ->  Limit  (cost=0.43..3.05 rows=1 width=16) (actual time=0.010..0.010 rows=1 loops=70)",
+      "        Buffers: shared hit=280",
+      "        ->  Index Scan Backward using readings_pkey on readings  (cost=0.43..91806.50 rows=35037 width=16) (actual time=0.010..0.010 rows=1 loops=70)",
+      "              Index Cond: ((carpark_id = p.id) AND (lot_type = 'C'::text) AND (ts <= '2026-10-30 20:00:00+00'::timestamp with time zone))",
+      "              Buffers: shared hit=280",
+      "Planning Time: 0.110 ms",
+      "Execution Time: 0.780 ms"
+    ],
+    "mongo": {
+      "stages": [
+        "DISTINCT_SCAN",
+        "FETCH"
+      ],
+      "docs_examined": 70,
+      "keys_examined": 80,
+      "spilled_to_disk": false
+    }
+  }
+}

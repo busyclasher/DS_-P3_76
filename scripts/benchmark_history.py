@@ -1,4 +1,4 @@
-"""Read-only comparison of raw, hourly and final history queries.
+"""Read-only comparison of raw, hourly, final and stored-summary history queries.
 
 Run only against a preserved test copy or a live database after the TTL migration.
 The script never creates indexes, deletes documents or calls LiveStore.initialize().
@@ -17,7 +17,8 @@ from bson import BSON
 from app.domain import SG, distance_m
 from app.history import (WINDOWS, bounds, forecast_pipeline, forecast_summary,
                          history_profile, hourly_pipeline, profile_from_hourly,
-                         profile_pipeline, profile_points, summary_from_hourly)
+                         profile_pipeline, profile_points, summary_forecast_pipeline,
+                         summary_from_hourly, summary_profile_pipeline)
 from app.store import DESTINATIONS, LiveStore
 
 
@@ -53,6 +54,13 @@ def run_candidate(store, strategy, task, ids, arrival, weekday, start, end):
         readings = rows_with_size(cursor, stats)
         value = (forecast_summary(readings, ids, arrival, start, end) if task == "forecast"
                  else history_profile(readings, next(iter(ids)), weekday, start, end))
+    elif strategy == "summary":
+        # The path the application now uses: averages over the stored hourly summaries.
+        pipeline = (summary_forecast_pipeline(ids, arrival, start, end) if task == "forecast"
+                    else summary_profile_pipeline(next(iter(ids)), weekday, start, end))
+        rows = list(rows_with_size(store.summaries.aggregate(pipeline, maxTimeMS=60000), stats))
+        value = ({row["_id"]: {"fraction": row["fraction"], "sample_days": row["sample_days"]} for row in rows}
+                 if task == "forecast" else profile_points(rows))
     else:
         if strategy == "hourly":
             pipeline = hourly_pipeline(ids, start, end)
@@ -87,6 +95,10 @@ def explain(store, strategy, task, ids, arrival, weekday, start, end):
         command = {"find": "availability_readings", "filter": raw_query(ids, start, end),
                    "projection": {"carpark_id": 1, "lot_type": 1, "timestamp": 1,
                                   "available": 1, "total": 1}}
+    elif strategy == "summary":
+        pipeline = (summary_forecast_pipeline(ids, arrival, start, end) if task == "forecast"
+                    else summary_profile_pipeline(next(iter(ids)), weekday, start, end))
+        command = {"aggregate": "hourly_summaries", "pipeline": pipeline, "cursor": {}}
     else:
         pipeline = (hourly_pipeline(ids, start, end) if strategy == "hourly" else
                     forecast_pipeline(ids, arrival, start, end) if task == "forecast" else
@@ -106,19 +118,19 @@ def explain(store, strategy, task, ids, arrival, weekday, start, end):
 
 
 def benchmark_case(store, task, ids, arrival, weekday, start, end, warmups, runs):
-    strategies = ("raw", "hourly", "final")
+    strategies = ("raw", "hourly", "final", "summary")
     reference = run_candidate(store, "raw", task, ids, arrival, weekday, start, end)[0]
     for strategy in strategies[1:]:
         value = run_candidate(store, strategy, task, ids, arrival, weekday, start, end)[0]
         if not same(reference, value, task):
             raise AssertionError(f"{task}: {strategy} differs from raw result")
     for i in range(warmups):
-        for strategy in strategies[i % 3:] + strategies[:i % 3]:
+        for strategy in strategies[i % len(strategies):] + strategies[:i % len(strategies)]:
             run_candidate(store, strategy, task, ids, arrival, weekday, start, end)
     times = {strategy: [] for strategy in strategies}
     transfers = {}
     for i in range(runs):
-        for strategy in strategies[i % 3:] + strategies[:i % 3]:
+        for strategy in strategies[i % len(strategies):] + strategies[:i % len(strategies)]:
             _, stats, ms = run_candidate(store, strategy, task, ids, arrival, weekday, start, end)
             times[strategy].append(ms)
             transfers[strategy] = stats
@@ -172,7 +184,9 @@ def main():
         parks.sort(key=lambda p: distance_m(target["lat"], target["lon"], p["lat"], p["lon"]))
         ids = [p["id"] for p in parks[:70]]
         if len(ids) < 70: raise RuntimeError("At least 70 reference carparks are required")
-        now = datetime.now(timezone.utc)
+        # Summaries are selected by hour start, so hour-aligned windows give raw and summary
+        # strategies exactly the same readings and the parity check can be exact.
+        now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
         arrival = (now + timedelta(hours=1)).astimezone(SG)
         samples = list(store.collection.find({}, limit=100))
         collection_stats = store.db.command("collStats", "availability_readings")
