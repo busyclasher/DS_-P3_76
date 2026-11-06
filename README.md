@@ -2,15 +2,35 @@
 
 A working parking decision-support baseline for Singapore: destination search, current availability, estimated cost, historical patterns, arrival-time estimates and adjustable ranking.
 
-The complete schema is **13 PostgreSQL tables, one view and 6 MongoDB collections**. See the
+The schema contains **18 business tables plus one migration-history table in
+PostgreSQL (19 total), and six MongoDB collections**. See the
 [schema/setup guide](docs/SCHEMA.md), [editable ERD](docs/schema.mmd),
 [SVG diagram](docs/schema.svg), [SQL dictionary](docs/SCHEMA_SQL.md) and
-[MongoDB dictionary](docs/SCHEMA_MONGO.md). `python -m app.schema check` inspects
-without writes; `apply` installs missing compatible objects after checking both
-databases; `export-sql` prints the ordered PostgreSQL script. Existing feature-specific
-setup commands still work. [Isolated verification results](docs/SCHEMA_VERIFICATION.md)
-supersede older pending-database notes below. Each group member must apply setup
-to their own local databases after pulling; Git does not synchronise database state.
+[MongoDB dictionary](docs/SCHEMA_MONGO.md).
+
+`python -m app.schema check` inspects without writes. `apply` creates fresh or
+missing compatible objects; `migrate --dry-run` previews a recognised historical
+upgrade, and `migrate` applies it. `export-sql` prints fresh PostgreSQL setup SQL.
+Existing feature-specific setup commands remain available. Each group member
+must migrate their own local databases after pulling; Git does not synchronise
+stored data. The [verification record](docs/SCHEMA_VERIFICATION.md) separates
+executed checks from pending checks.
+
+## Schema compatibility release
+
+- Current capacity and favourite membership tables are installed, with database
+  checks, foreign keys and owner-scoped favourite storage helpers.
+- Official reference imports populate nullable source codes, unique per operator.
+  Existing car-park IDs, historical observations and custom assignments remain.
+- Typed tariff tables are synchronised by a one-way trigger from
+  `rate_schedule.rules`. JSONB stays authoritative during this bridge; existing
+  routes continue using Python pricing. Managed SQL pricing is ready for a
+  separate API integration, not automatically used by search.
+- Favourites routes/UI, full relational tariff authority and a unified
+  car/motorcycle tariff assignment model remain unfinished. See the
+  [integration hand-off](docs/SCHEMA_HANDOFF.md).
+- MongoDB keeps timestamp-based observations and derived summaries. New
+  timestamps can contain unchanged values; summaries do not replace raw history.
 
 ## Run the demo
 
@@ -40,7 +60,8 @@ for 15 minutes, sharing the existing sign-in failure counter. Locked accounts
 must wait before password confirmation succeeds.
 
 Successful deletion permanently removes that user's profile, every session and
-all their saved locations/plans through existing PostgreSQL foreign-key cascades.
+all their saved locations/plans and installed favourites through PostgreSQL
+foreign-key cascades.
 Other accounts, parking reference/history data and administrator event history
 are retained. Browser cookies and private saved-data state are cleared. Existing
 audit events retain the original actor ID and username, even if the username is
@@ -220,7 +241,7 @@ Requires Docker Desktop/Engine with Compose. **For an existing MongoDB volume, p
 
 ```sh
 docker compose up -d postgres mongo
-docker compose build api
+docker compose build api ingestor
 docker compose run --rm --no-deps api python -m app.schema check
 docker compose run --rm --no-deps api python -m app.schema apply
 docker compose run --rm --no-deps api python -m app.schema check
@@ -231,12 +252,13 @@ docker compose exec api python -m app.ingest once
 
 Open http://localhost:8765. Live mode uses a separate port from the demo. The app binds only to localhost. Databases are isolated on the Compose network and use named persistent volumes; they are not published to the host. The included credentials are local-development defaults. `docker compose down` stops the services without deleting stored data.
 
-The combined setup above includes accounts, saved locations/plans, management and
-audit tables. A fresh database's first `check` reports missing objects (exit 1);
+The combined setup includes accounts, saved locations/plans, management, audit,
+capacity, favourite and tariff-projection tables. A fresh database's first `check` reports missing objects (exit 1);
 blocked/unavailable results require investigation. For upgrades, verify a backup
 restore and follow the [rollout procedure](docs/SCHEMA.md#existing-database-rollout)
-before applying. Rebuild the API image after pulling code so setup uses the new
-version. Each member runs these steps for their own local installation. The older
+before running `migrate --dry-run` and `migrate`. Stop API/ingestion writers and
+rebuild both images with `docker compose build api ingestor` so neither service
+uses stale setup code. Each member runs these steps for their own local installation. The older
 account-only setup remains available:
 
 ```sh
@@ -274,7 +296,7 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 - Latest availability and selectable 7, 30, 90 or 365-day historical weekday/hour averages (30 days by default). Forecasts need at least two matching dates; otherwise a reading no older than 10 minutes is a low-confidence fallback. Otherwise availability remains unknown. A selected window may contain fewer observed days than its length.
 - Each historical day contributes equally. Rankings use available-capacity fraction (45%), relative cost (30%) and relative distance (25%), with alternative weights for each preference. Missing availability scores zero. Scores are comparative, not probabilities.
 - Car and motorcycle availability (HDB lot type `Y` and URA motorcycle lots are both stored as `M`; heavy-vehicle lots are skipped). Idempotent MongoDB upserts, invalid-row rejection, and a unique compound index. Raw readings are retained without automatic expiry. Searches and charts read the `hourly_summaries` collection (one average per car park and hour), which live polling keeps current, and motorcycles use `hourly_summaries_motorcycle`; see **Hourly summaries** below.
-- PostgreSQL reference tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`, plus `carpark_tariff` (tariffs for vehicles other than cars), `planning_area` and `carpark_area`. Car search reads car parks, operators and car tariffs through the `carpark_search` view. Reference imports preserve any custom rate assignments.
+- PostgreSQL reference tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`, plus `carpark_tariff` (tariffs for vehicles other than cars), `planning_area`, `carpark_area`, `carpark_capacity` and the three typed tariff-projection tables. Car search reads car parks, operators and car tariffs through the `carpark_search` view. Reference imports preserve any custom rate assignments.
 - URA car parks, rates and live availability, HDB's published charges (including the Central Area tariff) and URA Master Plan 2019 planning areas; see **Motorcycles, URA car parks and planning areas** below.
 - Optional live-mode PostgreSQL accounts: registration, sign-in, profile name update and sign-out. Hashed passwords and session tokens, account lockout, same-site cookies and CSRF checks protect the local flow. Registration grants only the `user` role. Account tables require the explicit setup above.
 - FastAPI validation and interactive API documentation at `/docs`.
@@ -667,8 +689,8 @@ remain authoritative; this increment needs no migration or API change.
 
 The existing `rate_schedule.rules` JSONB stores the rules, archive status,
 verification source/notes, verifier/time, revision and creation/update metadata.
-Tariff rules need no additional schema; FR-16 now requires the additive audit
-table for administrator writes (see setup above). Public registration always grants `user`.
+The tariff bridge maintains checked relational pricing rows from this object;
+FR-16 also requires the audit table for administrator writes (see setup above). Public registration always grants `user`.
 The database owner can provision an existing administrator explicitly, after the
 account setup/backup procedure above, using PostgreSQL:
 
@@ -715,9 +737,9 @@ Use an arrival between now and seven days ahead and a duration of 1–1440 minut
 Unknown car parks return 404; invalid inputs or a stay outside permitted parking
 hours return 422. Estimates charge from the selected minute, ignoring seconds.
 
-**All imported carparks start with an unverified standard tariff assumption**: S$0.02/minute and a S$5 overnight cap (22:30–07:00). This is not a verified per-carpark quotation. Rates differ for central areas, special facilities and payment systems. Configure the appropriate rate record and assign it to the relevant carparks before using prices for real travel decisions. The `verified` field is never automatically set by an import.
+The fallback `standard` record is an **unverified assumption** of S$0.02/minute and a S$5 overnight cap (22:30–07:00). HDB tariff imports provide published standard/Central Area car rates and motorcycle sessions; URA imports provide scheduled bands. Existing custom assignments are preserved. Review each tariff's verification metadata and coverage rather than treating every imported car park as having the fallback rate.
 
-Rate rules are JSON in `rate_schedule.rules`: `cents_per_minute`, `peak_cents_per_minute`, `central`, `night_cap_cents`, `free_sunday`, `verified`, `label`. Supported central peak hours are Monday–Saturday 07:00–17:00. Sunday exemptions are optional and must be enabled only for eligible sites. Grace periods, public holidays, daily caps and special tariffs are not implemented. Arrival minutes are charged starting at the selected minute. No prediction guarantees a space, and the baseline has not been accuracy-backtested.
+Rate rules remain authoritative JSONB in `rate_schedule.rules`, with a synchronised relational projection. Supported schemes are minute rates, motorcycle sessions and ordered URA bands. Central peak hours are Monday–Saturday 07:00–17:00. Sunday exemptions must be enabled only for eligible sites. A missing band produces an unknown price; a covered free band produces zero. Grace periods, a public-holiday calendar and general daily caps remain unimplemented. Arrival minutes are charged starting at the selected minute. See the [pricing contract](docs/SCHEMA.md#tariff-jsonb-and-relational-bridge); no prediction guarantees a space.
 
 Live history starts empty. The selected window does not imply that all its days are populated. To add an individual historical snapshot (official API coverage permitting):
 
@@ -733,7 +755,8 @@ The search form has a **Vehicle** choice (Car or Motorcycle). The API takes the 
 
 Cars keep their tariff in `carpark.rate_id`, which the tariff administration screens edit. Other vehicles are linked through the `carpark_tariff` junction table, keyed by car park and vehicle category, whose composite foreign key makes sure a linked tariff belongs to that vehicle category. Imported URA and HDB motorcycle tariffs use rule formats the administration screens cannot edit, so those screens list them as read-only and refuse changes (HTTP 409).
 
-After `python -m app.schema apply` has reported `ready`, load the data in this order:
+After fresh `apply` or an existing-database `migrate`, and a subsequent `check`,
+have reported `ready`, load the data in this order:
 
 ```sh
 docker compose exec api python -m app.ingest backfill --vehicle motorcycle   # motorcycle history, then HDB tariffs
@@ -828,6 +851,12 @@ It uses five warmups and 30 timed runs per case, and also times the stored-summa
 
 ## Benchmarks
 
+The table below records the benchmark work and its linked evidence at the recorded
+benchmark revisions. It is not a claim that this schema release has completed all
+progress-report features. The current schema adds checked view/index setup,
+capacities, favourite storage, source codes and the tariff bridge. Live SQL-pricing
+integration, favourites routes/UI and final tariff cutover remain outstanding.
+
 The SQL aggregation work (A tasks) and the PostgreSQL/MongoDB performance comparison (B tasks). The [evidence index](docs/benchmarks/README.md) links every result file; the [findings](docs/benchmarks/FINDINGS.md) explain the results and the [environment](docs/benchmarks/ENVIRONMENT.md) records the machine and memory budget.
 
 ```sh
@@ -848,7 +877,7 @@ The benchmarks run in their own containers (`python -m scripts.bench.infra up`, 
 | A-03 | Occupancy by weekday and hour in SQL | Same output as the MongoDB hourly summaries, on the same car parks and window. Results match. Done: two-level `GROUP BY` with equal day weighting; identical keys and sample-day counts against MongoDB raw readings and summaries, largest difference 5.6e-16. [Parity](docs/benchmarks/results/A-03-occupancy-parity.json) | B-03 | `DONE` |
 | A-04 | Latest reading per car park in SQL | Two versions, `DISTINCT ON` and `ROW_NUMBER()`. Both match the MongoDB result. Done, plus a third version (`LATERAL ... LIMIT 1`); all three match MongoDB for 1, 20 and 29 car parks. [Parity](docs/benchmarks/results/A-04-latest-parity.json) | B-03 | `DONE` |
 | A-05 | Nearby search in SQL | Bounding box on the indexed `(lat, lon)` columns. Same car parks as the current Python filter for the five presets. Done: identical car parks for all 5 presets at 500 m, 1.5 km and 5 km; the bounding box reaches the `carpark_coordinates` index through the view. [Parity](docs/benchmarks/results/A-05-nearby-parity.json) | None | `DONE` |
-| A-06 | Cost estimate as a SQL function | Expand the stay per minute with `generate_series`, classify normal, peak and night minutes, cap each night with `GROUP BY` and `LEAST`, then sum. Matches the Python estimator on 1,000 random stays. If the app calls it, add it to the schema setup like A-01. Done as `bench.estimate_cost_cents`, now covering every tariff kind the app has: HDB minute rates, motorcycle sessions (`count(DISTINCT ...)` over sessions) and URA time bands (electronic charged pro rata and summed exactly over an `lcm` aggregate, coupon charged per started block over each stretch found with a gaps-and-islands window query, and NULL when a minute has no published rate). 0 mismatches over 3,548 stays, including HDB's real tariffs and 436 unknown-cost stays; five deliberate faults each cause between 34 and 542 mismatches, so the check catches errors. Not called by the app, so it stays in `bench`. [Parity](docs/benchmarks/results/A-06-cost-parity.json) | None | `DONE` |
+| A-06 | Cost estimate as a SQL function | Expand the stay per minute with `generate_series`, classify normal, peak and night minutes, cap each night with `GROUP BY` and `LEAST`, then sum. Matches the Python estimator on 1,000 random stays. If the app calls it, add it to the schema setup like A-01. Done as `bench.estimate_cost_cents`, now covering every tariff kind the app has: HDB minute rates, motorcycle sessions (`count(DISTINCT ...)` over sessions) and URA time bands (electronic charged pro rata and summed exactly over an `lcm` aggregate, coupon charged per started block over each stretch found with a gaps-and-islands window query, and NULL when a minute has no published rate). 0 mismatches over 3,548 stays, including HDB's real tariffs and 436 unknown-cost stays; five deliberate faults each cause between 34 and 542 mismatches, so the check catches errors. The recorded benchmark function stays in `bench`; this schema release separately provides managed relational SQL pricing, with live route integration still pending. [Parity](docs/benchmarks/results/A-06-cost-parity.json) | None | `DONE` |
 | A-07 | Hourly occupancy materialized view | PostgreSQL materialized view, refreshed with `REFRESH MATERIALIZED VIEW CONCURRENTLY`. Matches the MongoDB summaries. Done as `bench.hourly_occupancy`: identical to MongoDB `hourly_summaries` row for row (254,040 rows at 1M, largest difference 1.1e-16). [Parity and timings](docs/benchmarks/results/A-07-matview-parity.json) | B-03 | `DONE` |
 | B-01 | Run the latest `main` locally | Back up both databases, drop the old 90-day expiry index, stop the app and collector, rebuild **both** images (`docker compose build api ingestor`), run `python -m app.schema check`, `apply`, `check`, restart, then `python -m app.ingest summaries`. `/api/health` reports everything ready. Redone after main's motorcycle and URA merge: backups restore-checked, schema check found the 5 new PostgreSQL objects and the motorcycle summary collection, `apply` and the recheck report `ready`, HDB tariffs and planning areas loaded, both summaries built, and health is ready for every component. [Evidence](docs/benchmarks/results/B-01-local-setup.md) | None | `DONE` |
 | B-02 | Load the full year | Load the one-year archive with `python -m app.ingest backfill` and rebuild the summaries. Counts recorded. | The raw archive (about 870 MB, not in Git), B-01 | `BLOCKED` |

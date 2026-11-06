@@ -79,7 +79,13 @@ def test_id_search_returns_the_selected_coordinates_and_identity(client, monkeyp
     rows = [dict(store.carparks()[0]), dict(store.carparks()[1])]
     for entry in rows:
         entry["address"] = "SHARED ADDRESS"
-    monkeypatch.setattr(store, "carparks", lambda: rows)
+    def carparks(*, bbox=None):
+        if bbox is None:
+            return rows
+        low_lat, high_lat, low_lon, high_lon = bbox
+        return [row for row in rows if low_lat <= row['lat'] <= high_lat
+                and low_lon <= row['lon'] <= high_lon]
+    monkeypatch.setattr(store, "carparks", carparks)
     selected = rows[1]
     response = client.get("/api/search", params={"destination": selected["id"].lower(),
         "arrival": (datetime.now(SG)+timedelta(hours=1)).isoformat()})

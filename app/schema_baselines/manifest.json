@@ -1,0 +1,32 @@
+{
+  "postgres_major": 16,
+  "profiles": [
+    {
+      "id": "original_four",
+      "commit": "283e82ed20dff1fffaf98586aacbd0209925ace6",
+      "source": "app/store.py",
+      "sql": "original_four_283e82e.sql",
+      "sql_sha256": "33556906b880002a4fb3a251239b7e082e429ff35cb2b8086f8f27f99c7b3ef8",
+      "tables": 4,
+      "contract": "original_four_283e82e.json"
+    },
+    {
+      "id": "schema_ten",
+      "commit": "638a10d58397360f9a5fc143186c6efe74f59feb",
+      "source": "docs/schema.sql",
+      "sql": "schema_ten_638a10d.sql",
+      "sql_sha256": "b879e1a24bc4ca2873c30ac159c5b94ffb2e22238ba70ce88e17283fa8cc5e00",
+      "tables": 10,
+      "contract": "schema_ten_638a10d.json"
+    },
+    {
+      "id": "schema_thirteen",
+      "commit": "8ba1de815540a5cfaae479766ec4aeb8f66c3edb",
+      "source": "docs/schema.sql",
+      "sql": "schema_thirteen_8ba1de8.sql",
+      "sql_sha256": "fba8cfd1648a0667d384e4f5d61fbe9fb58c8cd1d9bc9e2aa868436612290302",
+      "tables": 13,
+      "contract": "schema_thirteen_8ba1de8.json"
+    }
+  ]
+}

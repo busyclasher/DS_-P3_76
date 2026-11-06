@@ -118,7 +118,7 @@ def test_filtered_keyset_query_is_bounded_and_parameterized():
     assert [item['id'] for item in result['items']]==[8,7] and result['next_cursor']==7
     query,params=queries[-1]
     assert "A' OR true" not in query and params==('carpark',"A' OR true--",'operator','edit',9,3)
-    assert 'id<%s' in query and 'ORDER BY id DESC LIMIT %s' in query
+    assert 'id<%s' in query.replace(' ', '') and 'ORDER BY id DESC LIMIT %s' in query
 
 
 def test_api_permissions_filters_and_setup_failure(monkeypatch):

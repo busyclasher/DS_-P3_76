@@ -13,7 +13,7 @@ import os
 import time
 import ssl
 import certifi
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode, urlparse
@@ -64,11 +64,11 @@ def normalize(payload, lot_types=("C", "M")):
 class LiveFeed:
     """HDB availability plus, when URA_ACCESS_KEY is set, URA availability.
 
-    URA is optional: a URA failure is logged and the HDB readings are still stored."""
-    def __init__(self):
+    URA API failures are optional. SQL capacity failures reach the job monitor."""
+    def __init__(self, connect=None):
         self.ura = None
         if ura.access_key():
-            self.ura = ura.UraFeed()
+            self.ura = ura.UraFeed(connect=connect)
         else:
             log.info("URA_ACCESS_KEY not set; collecting HDB availability only")
 
@@ -80,6 +80,11 @@ class LiveFeed:
             except Exception:
                 log.exception("URA availability update failed; HDB readings are still stored")
         return payload
+
+    def persist_capacities(self):
+        """Run after accepted raw readings are stored; SQL failures reach monitoring."""
+        if self.ura:
+            self.ura.persist_capacities()
 
     @staticmethod
     def normalize(payload):
@@ -117,10 +122,14 @@ def load_reference(path=None, text=None):
     parks = []
     with (io.StringIO(text) if text is not None else open(path, encoding="utf-8-sig", newline="")) as source:
         for row in csv.DictReader(source):
+            source_code = row["car_park_no"].strip().upper()
+            if not source_code or len(source_code) > 20:
+                raise ValueError("Invalid HDB source code")
             lon, lat = transform.transform(float(row["x_coord"]), float(row["y_coord"]))
             if not (1.15 < lat < 1.5 and 103.55 < lon < 104.15):
                 raise ValueError(f"Coordinates outside Singapore: {row['car_park_no']}")
-            parks.append({"id": row["car_park_no"], "address": row["address"], "lat": lat, "lon": lon,
+            parks.append({"id": row["car_park_no"], "source_code": source_code,
+                          "address": row["address"], "lat": lat, "lon": lon,
                           "type": row["car_park_type"], "night_parking": row["night_parking"], "short_term": row["short_term_parking"]})
     if not parks: raise ValueError("Reference CSV is empty")
     return parks
@@ -195,12 +204,14 @@ def place_new_carparks(store):
 
 def import_ura(store, job):
     job.update('read_reference')
-    parks, tariffs, links, _, skipped = ura.parse_details(ura.UraClient().service("Car_Park_Details"))
+    details = ura.UraClient().service("Car_Park_Details")
+    fetched_at = datetime.now(timezone.utc)
+    parks, tariffs, links, capacity, skipped = ura.parse_details(details)
     if not parks:
         raise ValueError("URA returned no usable car parks")
     job.update('write_reference')
     with store.connect() as conn:
-        counts = ura.import_details(conn, parks, tariffs, links)
+        counts = ura.import_details(conn, parks, tariffs, links, capacity=capacity, fetched_at=fetched_at)
     job.update('write_reference', reference_rows=counts["carparks"])
     log.info("URA: %s car parks, %s distinct tariffs, %s motorcycle links; %s rows skipped",
              counts["carparks"], counts["tariffs"], counts["motorcycle_links"], skipped)
@@ -289,14 +300,15 @@ def main():
             run_managed_job(store, args)
             return
         interval = max(60, int(os.environ.get("POLL_SECONDS", "60")))
-        failures, feed = 0, None if args.at else LiveFeed()
+        failures, feed = 0, None if args.at else LiveFeed(connect=store.connect)
         while True:
             try:
                 if args.at:
                     rows, rejected = normalize(fetch_availability(args.at))
                     store.write_readings(rows)
                 else:
-                    rows, rejected = collect_once(store, feed.fetch, feed.normalize)
+                    rows, rejected = collect_once(store, feed.fetch, feed.normalize,
+                                                   after_write=feed.persist_capacities)
                 log.info("Upserted %s readings; skipped %s invalid rows", len(rows), rejected)
                 failures = 0
             except Exception:

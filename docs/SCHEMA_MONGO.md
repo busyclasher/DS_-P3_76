@@ -1,6 +1,6 @@
 # MongoDB document dictionary
 
-Database name: `MONGO_DATABASE`, default `parksmart`. There are five ordinary
+Database name: `MONGO_DATABASE`, default `parksmart`. There are six ordinary
 collections. The current application has **no MongoDB schema validators**: required
 fields below describe application writers/readers, not server-side enforcement.
 Setup creates collections and indexes, not documents or synthetic production data.
@@ -19,16 +19,30 @@ uses `Asia/Singapore`. SQL and MongoDB do not enforce cross-database references.
 | `timestamp` | Date | Required sensor update time, not ingestion arrival time. |
 | `available`, `total` | Integer | Required; normalisation requires `total > 0` and `0 <= available <= total`. |
 | `source` | String | Official ingestion writes `data.gov.sg` (HDB) or `ura`; legacy/test records can omit it. |
+| `location` | GeoJSON object | Optional reserved field for the existing `2dsphere` index. Current ingestion does not populate it, and application search uses SQL coordinates. |
 
 ```json
 {"_id":{"$oid":"690300000000000000000001"},"carpark_id":"A1","lot_type":"C","timestamp":{"$date":"2026-10-30T02:15:00Z"},"available":40,"total":100,"source":"data.gov.sg"}
 ```
 
-Unique index: `(carpark_id ASC, lot_type ASC, timestamp DESC)`, plus `_id_`.
-Live polling upserts by this compound identity and refreshes affected summaries.
+Indexes: unique `(carpark_id ASC, lot_type ASC, timestamp DESC)`, non-unique
+`(carpark_id ASC, timestamp DESC)`, `location: 2dsphere`, and `_id_`. The spatial
+index is retained for compatibility; it is not evidence of a populated spatial
+dataset or a live MongoDB proximity-search feature.
+
+Live polling upserts by the compound identity and refreshes affected summaries.
+An upsert can replace values at an existing timestamp. An unchanged availability
+value at a new timestamp still creates another observation. The unique index
+prevents duplicate identities; it does not implement change-only recording or
+immutable history.
 Local backfill inserts new observations and skips existing identities without
 overwriting them. Normalisation rejects readings over 30 minutes older than the
 feed snapshot and timestamps more than five minutes in the future.
+
+The PostgreSQL `carpark_capacity` table holds a current reference snapshot. It does
+not replace or rewrite these historical `total` values. Capacity synchronisation
+may fail after observations have been saved; retry/reconciliation repairs SQL
+without deleting the MongoDB records.
 
 **Retention:** no TTL index is desired. The old 90-day `timestamp` TTL must be
 migrated separately after preservation/restore checks. Neither setup nor normal
@@ -56,6 +70,11 @@ Indexes: unique `(carpark_id, hour_start)` and non-unique
 Aggregation recomputes full affected hours and `$merge`s by car park/hour. Searches
 average matching dates equally. Summary queries exclude the first partial hour of
 the selected history window; they select by `hour_start`.
+
+These are derived summary documents alongside retained raw observations, not
+hourly buckets replacing the raw collection. There is no guaranteed twelvefold
+reduction in total storage. The hourly fraction is an observation average, not a
+duration-weighted average of change events.
 
 `python -m app.ingest summaries` explicitly rebuilds from raw observations. Current
 rebuilds merge matching rows; they do not remove obsolete summaries whose raw rows
@@ -117,7 +136,7 @@ stored. The latest-25 UI limit is **not a retention policy**; no automatic delet
 | Field | BSON type | Presence and meaning |
 |---|---|---|
 | `_id` | ObjectId | Job identity; newest 25 read by descending `_id`. |
-| `kind` | String | `backfill`, `reference`, `reference_auto` or `summaries`. |
+| `kind` | String | Administrative job type, including `backfill`, `reference`, `reference_auto`, `summaries`, `ura`, `planning_areas` and `tariffs`. |
 | `started_at` | Date | Initial metadata. |
 | `result` | String | `running`, `success`, `failed`, `completed_with_gaps`. |
 | `stage` | String or null | Initial null, then `load_files`, `read_reference`, `write_reference` or `summaries`. |

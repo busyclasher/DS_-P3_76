@@ -1,7 +1,7 @@
 erDiagram
     direction LR
     accTitle: ParkSmart PostgreSQL schema
-    accDescr: Thirteen tables. Audit attribution is retained as text, without a foreign key to users.
+    accDescr: Nineteen tables. Audit attribution is retained as text, without a foreign key to users.
     operator {
         text id PK "NOT NULL"
         text name  "NOT NULL"
@@ -20,11 +20,12 @@ erDiagram
         text address  "NOT NULL"
         double lat  "NOT NULL"
         double lon  "NOT NULL"
-        text operator_id FK "nullable"
+        text operator_id FK, UK "nullable"
         text rate_id FK "nullable"
         text type  "NOT NULL"
         text night_parking  "NOT NULL"
         text short_term  "NOT NULL"
+        varchar source_code UK "nullable"
     }
     app_user {
         uuid id PK "NOT NULL"
@@ -107,6 +108,48 @@ erDiagram
         text carpark_id PK, FK "NOT NULL"
         text planning_area_id FK "NOT NULL"
     }
+    carpark_capacity {
+        text carpark_id PK, FK "NOT NULL"
+        text vehicle_category_id PK, FK "NOT NULL"
+        integer total_lots  "NOT NULL"
+        timestamptz observed_at  "NOT NULL"
+        text source  "NOT NULL"
+        timestamptz updated_at  "NOT NULL"
+    }
+    favourite {
+        uuid user_id PK, FK "NOT NULL"
+        text carpark_id PK, FK "NOT NULL"
+        timestamptz created_at  "NOT NULL"
+    }
+    tariff_pricing {
+        text rate_id PK, FK "NOT NULL"
+        text kind  "NOT NULL"
+        bigint cents_per_minute  "nullable"
+        bigint peak_cents_per_minute  "nullable"
+        boolean central  "NOT NULL"
+        bigint night_cap_cents  "nullable"
+        boolean free_sunday  "NOT NULL"
+        bigint session_cents  "nullable"
+        text system  "nullable"
+    }
+    tariff_band {
+        text rate_id PK, FK "NOT NULL"
+        integer ordinal PK "NOT NULL"
+        smallint start_minute  "NOT NULL"
+        smallint end_minute  "NOT NULL"
+    }
+    tariff_band_price {
+        text rate_id PK, FK "NOT NULL"
+        integer ordinal PK, FK "NOT NULL"
+        text day_type PK "NOT NULL"
+        bigint cents  "nullable"
+        integer block_minutes  "nullable"
+    }
+    schema_migration {
+        text id PK "NOT NULL"
+        text checksum  "NOT NULL"
+        timestamptz applied_at  "NOT NULL"
+    }
     vehicle_category |o..o{ rate_schedule : vehicle_category_id
     operator |o..o{ carpark : operator_id
     rate_schedule |o..o{ carpark : rate_id
@@ -119,3 +162,10 @@ erDiagram
     vehicle_category ||--o{ carpark_tariff : vehicle_category_id
     carpark ||--o| carpark_area : carpark_id
     planning_area ||..o{ carpark_area : planning_area_id
+    carpark ||--o{ carpark_capacity : carpark_id
+    vehicle_category ||--o{ carpark_capacity : vehicle_category_id
+    carpark ||--o{ favourite : carpark_id
+    app_user ||--o{ favourite : user_id
+    rate_schedule ||--o| tariff_pricing : rate_id
+    tariff_pricing ||--o{ tariff_band : rate_id
+    tariff_band ||--o{ tariff_band_price : "rate_id, ordinal"

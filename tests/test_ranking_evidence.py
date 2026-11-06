@@ -77,11 +77,16 @@ def test_search_exposes_ranking_without_additional_storage_reads(monkeypatch, pr
     with TestClient(app) as client:
         store = client.app.state.store
         calls = {name: 0 for name in ("carparks", "latest", "forecast_summary")}
+        park_queries, batch_ids = [], {}
         for name in calls:
             original = getattr(store, name)
-            def counted(*args, _name=name, _original=original):
+            def counted(*args, _name=name, _original=original, **kwargs):
                 calls[_name] += 1
-                return _original(*args)
+                if _name == 'carparks':
+                    park_queries.append(kwargs)
+                else:
+                    batch_ids[_name] = set(args[0])
+                return _original(*args, **kwargs)
             monkeypatch.setattr(store, name, counted)
         response = client.get("/api/search", params={
             "destination": "Tiong Bahru Market", "preference": preference,
@@ -89,7 +94,10 @@ def test_search_exposes_ranking_without_additional_storage_reads(monkeypatch, pr
         })
         assert response.status_code == 200
         rows = response.json()["results"]
-        assert rows and calls == {name: 1 for name in calls}
+        assert rows and calls == {'carparks': 2, 'latest': 1, 'forecast_summary': 1}
+        assert park_queries[0] == {} and set(park_queries[1]) == {'bbox'}
+        assert len(park_queries[1]['bbox']) == 4
+        assert batch_ids['latest'] == batch_ids['forecast_summary'] == {row['id'] for row in rows}
         for row in rows:
             evidence = row["ranking_evidence"]
             assert evidence["preference"] == preference

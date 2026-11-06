@@ -100,7 +100,7 @@ def checkpoint(store, values, failed=False):
         log.warning('Could not persist collector monitoring checkpoint')
 
 
-def collect_once(store, fetch, normalize):
+def collect_once(store, fetch, normalize, *, after_write=None):
     started = datetime.now(timezone.utc)
     clock = perf_counter()
     ident = ObjectId()
@@ -113,6 +113,8 @@ def collect_once(store, fetch, normalize):
         rows, rejected = normalize(payload)
         stage = 'write'
         store.write_readings(rows)
+        if after_write is not None:
+            after_write()
     except Exception:
         finished = datetime.now(timezone.utc)
         record_attempt(store, ident, {'started_at': started, 'finished_at': finished, 'result': 'failed',

@@ -59,7 +59,7 @@ def test_fresh_readonly_check_apply_and_repeat(databases):
     connect, db, name, commands = databases
     expected = schema.load_contract()
     initial = schema.check(connect, db, expected, name)
-    assert sum(item.startswith('table:') for item in initial['postgres']['missing']) == 13
+    assert sum(item.startswith('table:') for item in initial['postgres']['missing']) == 19
     assert len(initial['mongo']['missing']) == 6
     assert not set(commands.names) & {'create', 'createIndexes', 'insert', 'update', 'delete', 'drop', 'collMod'}
     assert apply(databases)['status'] == 'ready'
@@ -111,6 +111,8 @@ def test_baseline_upgrade_preserves_data_and_summaries(databases):
     'ALTER TABLE auth_session DROP CONSTRAINT auth_session_user_id_fkey; ALTER TABLE auth_session ADD CONSTRAINT auth_session_user_id_fkey FOREIGN KEY (user_id) REFERENCES app_user(id)',
     'DROP INDEX carpark_coordinates; CREATE INDEX carpark_coordinates ON carpark(lon,lat)',
     "CREATE OR REPLACE FUNCTION reject_admin_event_change() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END; $$",
+    "CREATE OR REPLACE AGGREGATE tariff_lcm_agg(NUMERIC) "
+    "(SFUNC=tariff_lcm, STYPE=NUMERIC, INITCOND='1', COMBINEFUNC=tariff_lcm, PARALLEL=SAFE)",
 ])
 def test_incompatible_sql_is_not_repaired_automatically(databases, mutation):
     connect, db, name, _ = databases

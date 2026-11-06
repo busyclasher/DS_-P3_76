@@ -1,4 +1,71 @@
-# Schema verification — 30 October 2026
+# Schema verification — 6 November 2026
+
+Implemented on `codex/schema-completion`, based on `8ba1de8`. The target is
+**18 business tables plus `schema_migration` (19 SQL tables), and six MongoDB
+collections**. The current release is an additive tariff bridge: JSON remains
+authoritative and the live API retains Python pricing.
+
+## Executed for this release
+
+Verification used dedicated PostgreSQL **16.15** and MongoDB **7.0.45** containers,
+bound to loopback ports 55436/57076, with no project database-volume mounts. Each
+database test used its own random SQL schema and MongoDB database. MongoDB TTL
+monitoring was disabled before exercising the legacy-index fixtures.
+The three disposable database/API containers, their test volumes/network and the
+separately tagged test image were removed after verification.
+
+| Check | Actual result |
+|---|---|
+| Full Python suite with both integration URLs configured | **509 passed**, no skips or failures, two existing dependency deprecation warnings; final run 94.14 seconds. |
+| JavaScript suite, `node --test tests/*.test.cjs` | **77 passed**, no failures or skips. |
+| SQL tariff parity | Full response equality for **3,548 benchmark stays**, including **436 unknown totals**; prices, breakdowns, rounding, caps and metadata compared with the existing Python estimator. |
+| Historical upgrades | Actual pinned four-table `283e82e`, ten-table `638a10d` and thirteen-table `8ba1de8` fixtures upgraded and repeated successfully on PostgreSQL 16/MongoDB 7. Existing IDs, custom tariffs, account data, audit records and readings were preserved. |
+| Inspection and failure handling | Read-only previews, unknown drift, wrong views/indexes/functions/aggregate definitions, unsupported tariff rules, SQL rollback, TTL preservation and explicit post-commit partial completion exercised. |
+| Capacity/favourites | Negative/zero capacity, timestamp/source ordering, source-code uniqueness, protected imports, read-only reconciliation, concurrent duplicate favourites and deletion cascades passed. |
+| Cross-database ingestion | Injected URA SQL failure retained HDB/URA raw observations, reported a write failure, and retried using the original details-fetch timestamp. |
+| Existing feature verifiers | Account deletion, locations, plans, audit/car-park management, tariffs and partial admin workspace verification ran within the database suite. The HTTP-to-database test also passed. |
+| Existing `python -m tests.integration_check` | Passed upsert, raw idempotency, latest lookup, history/forecast summaries, insert-only backfill, scoped summary rebuild and health checks on disposable restored stores. |
+| Packaged deployment | Built a separate `parksmart-schema-check:20261106` image using the unchanged locked dependencies. Fresh CLI setup reported `ready`. Final-image `check` reported `ready`; `migrate --dry-run` reported `planned` without commits. |
+| Running image smoke check | Home, all five actual administrator pages, destination lookup and `/api/health` returned HTTP 200. Health reported `status: ok`. The synthetic fixture intentionally had raw observations without historical summaries, so `build required` was expected. |
+| Backup/restore rehearsal | PostgreSQL `pg_dump`/`pg_restore` and MongoDB `mongodump`/`mongorestore` restored synthetic records into separate disposable databases. Counts and content hashes matched across all 19 SQL tables and six collections; restored-schema inspection reported `ready`. |
+| Generated artefacts | SQL export and contract hash matched canonical DDL. Dictionary/Mermaid source regenerated; SVG rendered with Mermaid CLI 12.0.0 and installed headless Chrome. PNG preview inspected for all 19 entities and relationships. |
+
+The two warnings concern Starlette/httpx TestClient integration and AnyIO's
+deprecated BlockingPortal alias. No dependency upgrade was needed.
+
+The first full run exposed outdated tests from the benchmark merge: bounding-box
+arguments/query counts, a SQL-whitespace assertion, and a clock-dependent
+motorcycle session assertion. Test doubles now model the current query contract
+and retain batching checks. An actual history-response regression from that merge
+was also repaired: the documented `timezone` and `method` fields were restored.
+The new startup catalogue query required updating its existing TTL-test stub.
+
+The backup rehearsal used a synthetic custom tariff, car park, owner, favourite,
+capacity, audit event, raw observation and incomplete monitoring record. The
+PostgreSQL restore needed its newly created, empty default `public` schema removed
+before restoring the schema-containing archive. No existing project schema was
+dropped. An initial smoke probe used the nonexistent `/admin/events` page; the
+actual `/admin/history` page was subsequently checked successfully.
+
+## Remaining deployment and feature work
+
+No normal project database or teammate database was migrated. The disposable
+restore is evidence about the migration mechanics, not a verified backup of the
+team's real dataset. Each teammate must inspect and back up their own database,
+verify restoration, rebuild both images and run the explicit migration described
+in [SCHEMA.md](SCHEMA.md).
+
+Live URA/HDB downloads, the team's full archive, production-scale performance,
+full historical rebuilding and visual browser interactions were not exercised in
+this run. No TTL index was removed. Favourites routes/UI, switching live endpoints
+to SQL pricing, making relational tariffs authoritative and unifying car/motorcycle
+assignments remain separate work; see [SCHEMA_HANDOFF.md](SCHEMA_HANDOFF.md).
+
+---
+
+# Archived verification — 30 October 2026
+
+The following sections record earlier releases and are not the current schema count.
 
 Implementation reviewed against application baseline `08367d3`. The original four
 reference table definitions and all six existing feature table definitions remain

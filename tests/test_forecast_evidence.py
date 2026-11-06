@@ -82,12 +82,18 @@ def test_search_embeds_evidence_with_no_extra_store_queries(monkeypatch,mode,day
     with TestClient(app) as client:
         store=client.app.state.store;store.mode=mode
         calls={'carparks':0,'summary':0,'latest':0};original=store.carparks
-        def parks():calls['carparks']+=1;return original()
+        park_queries, batch_ids = [], {}
+        def parks(*args, **kwargs):
+            calls['carparks']+=1
+            park_queries.append(kwargs)
+            return original(*args, **kwargs)
         def summaries(ids,when,start,end):
             calls['summary']+=1
+            batch_ids['summary'] = set(ids)
             return {ident:{'sample_days':3,'fraction':.5} for ident in ids if ident not in {'DEMO-12','DEMO-13'}}
         def latest(ids,now):
             calls['latest']+=1
+            batch_ids['latest'] = set(ids)
             return {ident:{'available':0 if ident=='DEMO-12' else 40,'total':100,
                            'timestamp':now-timedelta(seconds=601 if ident in {'DEMO-11','DEMO-13'} else 10)}
                     for ident in ids if ident!='DEMO-14'}
@@ -96,7 +102,10 @@ def test_search_embeds_evidence_with_no_extra_store_queries(monkeypatch,mode,day
         response=client.get('/api/search',params={'destination':'Tiong Bahru Market','arrival':arrival.isoformat(),'history_days':days})
         assert response.status_code==200
         data=response.json();results={row['id']:row['prediction'] for row in data['results']}
-        assert calls=={'carparks':1,'summary':1,'latest':1}
+        assert calls=={'carparks':2,'summary':1,'latest':1}
+        assert park_queries[0] == {} and set(park_queries[1]) == {'bbox'}
+        assert len(park_queries[1]['bbox']) == 4
+        assert batch_ids['summary'] == batch_ids['latest'] == set(results)
         assert results['DEMO-11']['evidence']['source']=='historical' and results['DEMO-11']['evidence']['capacity_stale']
         assert results['DEMO-12']['evidence']['source']=='latest' and results['DEMO-12']['available']==0
         assert results['DEMO-13']['evidence']['source']=='unavailable' and results['DEMO-13']['available'] is None

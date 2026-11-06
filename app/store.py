@@ -148,9 +148,15 @@ CREATE TABLE IF NOT EXISTS rate_schedule (id TEXT PRIMARY KEY, vehicle_category_
 CREATE TABLE IF NOT EXISTS carpark (
  id TEXT PRIMARY KEY, address TEXT NOT NULL, lat DOUBLE PRECISION NOT NULL CHECK (lat BETWEEN -90 AND 90),
  lon DOUBLE PRECISION NOT NULL CHECK (lon BETWEEN -180 AND 180), operator_id TEXT REFERENCES operator(id),
- rate_id TEXT REFERENCES rate_schedule(id), type TEXT NOT NULL, night_parking TEXT NOT NULL, short_term TEXT NOT NULL
+ rate_id TEXT REFERENCES rate_schedule(id), type TEXT NOT NULL, night_parking TEXT NOT NULL, short_term TEXT NOT NULL,
+ source_code VARCHAR(20),
+ CONSTRAINT carpark_source_code_check CHECK (source_code IS NULL OR (source_code <> '' AND source_code = btrim(source_code))),
+ CONSTRAINT carpark_source_operator_check CHECK (source_code IS NULL OR operator_id IS NOT NULL),
+ CONSTRAINT carpark_operator_source_key UNIQUE (operator_id, source_code)
 );
 CREATE INDEX IF NOT EXISTS carpark_coordinates ON carpark(lat, lon);
+CREATE INDEX IF NOT EXISTS carpark_operator_id_idx ON carpark(operator_id);
+CREATE INDEX IF NOT EXISTS carpark_rate_id_idx ON carpark(rate_id);
 INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO NOTHING;
 INSERT INTO operator VALUES ('URA','Urban Redevelopment Authority') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('C','Car') ON CONFLICT DO NOTHING;
@@ -197,14 +203,16 @@ class LiveStore:
         from psycopg.types.json import Jsonb
 
         with self.connect() as conn:
+            if conn.execute("SELECT to_regclass('carpark')").fetchone()[0] is not None:
+                if not conn.execute("SELECT 1 FROM pg_attribute WHERE attrelid='carpark'::regclass "
+                                    "AND attname='source_code' AND NOT attisdropped").fetchone():
+                    raise RuntimeError('Schema migration required: run python -m app.schema migrate --dry-run, '
+                                       'then python -m app.schema migrate before starting writers')
             conn.execute(SCHEMA)
             conn.execute(
                 "INSERT INTO rate_schedule VALUES ('standard','C',%s) ON CONFLICT DO NOTHING",
                 (Jsonb(DEFAULT_RATE),),
             )
-            # Add indexes on foreign keys to eliminate sequential scans in joins and admin updates
-            conn.execute("CREATE INDEX IF NOT EXISTS carpark_operator_id_idx ON carpark(operator_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS carpark_rate_id_idx ON carpark(rate_id)")
 
         if any("expireAfterSeconds" in index for index in self.collection.list_indexes()):
             raise RuntimeError(
@@ -348,16 +356,17 @@ class LiveStore:
                 conn.execute("SELECT id FROM rate_schedule WHERE id='standard' FOR KEY SHARE")
             with conn.cursor() as cur:
                 cur.executemany(
-                    """INSERT INTO carpark (id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term)
-                    VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'HDB','standard',%(type)s,%(night_parking)s,%(short_term)s)
+                    """INSERT INTO carpark (id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term,source_code)
+                    VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'HDB','standard',%(type)s,%(night_parking)s,%(short_term)s,%(source_code)s)
                     ON CONFLICT (id) DO UPDATE SET address=EXCLUDED.address,lat=EXCLUDED.lat,lon=EXCLUDED.lon,
-                    type=EXCLUDED.type,night_parking=EXCLUDED.night_parking,short_term=EXCLUDED.short_term"""
+                    type=EXCLUDED.type,night_parking=EXCLUDED.night_parking,short_term=EXCLUDED.short_term,
+                    source_code=COALESCE(EXCLUDED.source_code,carpark.source_code)"""
                     + (
                         " WHERE NOT EXISTS (SELECT 1 FROM carpark_management m WHERE m.carpark_id=carpark.id AND m.reference_locked)"
                         if managed
                         else ""
                     ),
-                    parks,
+                    [park | {"source_code": park.get("source_code")} for park in parks],
                 )
 
     def insert_readings(self, rows):
@@ -366,12 +375,37 @@ class LiveStore:
         if not rows:
             return 0, 0
         try:
-            return len(self.collection.insert_many(rows, ordered=False).inserted_ids), 0
+            inserted, duplicates = len(self.collection.insert_many(rows, ordered=False).inserted_ids), 0
         except BulkWriteError as error:
             details = error.details
-            if any(e["code"] != 11000 for e in details["writeErrors"]):
+            if details.get("writeConcernErrors") or any(e["code"] != 11000 for e in details["writeErrors"]):
                 raise
-            return details["nInserted"], len(details["writeErrors"])
+            inserted, duplicates = details["nInserted"], len(details["writeErrors"])
+        self._sync_capacities(rows, stored=True)
+        return inserted, duplicates
+
+    def _sync_capacities(self, rows, *, stored=False):
+        from .capacities import CapacitySyncError, from_readings, upsert_capacities
+
+        # Collapse before probing so historical batches do not cause a SQL write
+        # per reading. Duplicate inserts must use the original persisted totals.
+        candidates = from_readings(rows)
+        if stored and candidates:
+            persisted = [self.collection.find_one({"carpark_id": row["carpark_id"],
+                "lot_type": row["vehicle_category_id"], "timestamp": row["observed_at"]}) for row in candidates]
+            candidates = from_readings([row for row in persisted if row is not None])
+        if not candidates:
+            return
+        try:
+            with self.connect() as conn:
+                result = upsert_capacities(conn, candidates)
+            self.last_capacity_sync = result
+            if any(result[key] for key in ('unknown_carparks', 'unknown_categories', 'operator_mismatch')):
+                log.warning('Capacity synchronisation skipped unmatched references: %s', result)
+            if result['conflicts']:
+                raise CapacitySyncError('Conflicting capacities at the same observation timestamp')
+        except Exception as exc:
+            raise CapacitySyncError('MongoDB readings saved; current SQL capacities need reconciliation') from exc
 
     def write_readings(self, rows):
         from pymongo import UpdateOne
@@ -389,6 +423,7 @@ class LiveStore:
                 ordered=False,
             )
             self.refresh_summaries(rows)
+            self._sync_capacities(rows)
 
     def motorcycle_carparks(self):
         return set(self.collection.distinct("carpark_id", {"lot_type": "M"}))

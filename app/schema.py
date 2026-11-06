@@ -16,22 +16,31 @@ from psycopg.types.json import Jsonb
 from pymongo import MongoClient, timeout
 
 from . import accounts, areas, audit, carparks, locations, plans, vehicle_tariffs
+from . import capacities, favourites, schema_migrations, tariff_pricing, sql_pricing
 from .history import SUMMARY_COLLECTION
 from .schema_indexes import MONGO_INDEXES, ensure_indexes
 from .store import DEFAULT_RATE, SCHEMA
 
 TABLES = ('operator', 'vehicle_category', 'rate_schedule', 'carpark', 'app_user',
           'auth_session', 'saved_location', 'parking_plan', 'carpark_management', 'admin_event',
-          'carpark_tariff', 'planning_area', 'carpark_area')
+          'carpark_tariff', 'planning_area', 'carpark_area', 'carpark_capacity', 'favourite',
+          *tariff_pricing.TABLES, 'schema_migration')
 DDL = (SCHEMA, accounts.ACCOUNT_SCHEMA, locations.LOCATION_SCHEMA, plans.PLAN_SCHEMA,
-       carparks.MANAGEMENT_SCHEMA, audit.SCHEMA, vehicle_tariffs.TARIFF_LINK_SCHEMA, areas.AREA_SCHEMA)
+       carparks.MANAGEMENT_SCHEMA, audit.SCHEMA, vehicle_tariffs.TARIFF_LINK_SCHEMA, areas.AREA_SCHEMA,
+       capacities.CAPACITY_SCHEMA, favourites.FAVOURITE_SCHEMA, tariff_pricing.SCHEMA,
+       sql_pricing.SCHEMA, schema_migrations.SCHEMA)
 CONTRACT = Path(__file__).with_name('schema_contract.json')
+VIEWS = ('carpark_search',)
+FUNCTIONS = ('reject_admin_event_change', *tariff_pricing.FUNCTION_NAMES, *sql_pricing.FUNCTION_NAMES)
 
 
 def export_sql():
     seed = json.dumps(DEFAULT_RATE, ensure_ascii=False).replace("'", "''")
     chunks = [DDL[0], "INSERT INTO rate_schedule (id,vehicle_category_id,rules) "
-              f"VALUES ('standard','C','{seed}'::jsonb) ON CONFLICT DO NOTHING;", *DDL[1:]]
+              f"VALUES ('standard','C','{seed}'::jsonb) ON CONFLICT DO NOTHING;", *DDL[1:],
+              'SELECT tariff_project_rules(id) FROM rate_schedule ORDER BY id;',
+              'INSERT INTO schema_migration (id,checksum) VALUES '
+              f"('{schema_migrations.MIGRATION_ID}','{schema_migrations.checksum(DDL)}') ON CONFLICT DO NOTHING;"]
     return '-- Generated from app schema constants; review before use.\nBEGIN;\n' + '\n'.join(chunks) + '\nCOMMIT;\n'
 
 
@@ -91,9 +100,37 @@ def catalogue(conn, namespace='public'):
                 'WHERE n.nspname=%s AND c.relname=%s AND NOT t.tgisinternal ORDER BY t.tgname', params)
         result['functions'] = rows("SELECT p.proname AS name,pg_get_function_identity_arguments(p.oid) AS arguments,"
             "p.prosrc AS body,l.lanname AS language,pg_get_function_result(p.oid) AS result,"
-            "p.prosecdef AS security_definer,p.proconfig AS config "
+            "p.prosecdef AS security_definer,p.proconfig AS config,p.provolatile AS volatility,"
+            "p.proisstrict AS strict,p.proparallel AS parallel,p.proretset AS returns_set,"
+            "pg_get_expr(p.proargdefaults,0) AS argument_defaults "
             "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang "
-            "WHERE n.nspname=%s AND p.proname='reject_admin_event_change' ORDER BY arguments", (namespace,))
+            "WHERE n.nspname=%s AND p.proname=ANY(%s) AND p.prokind<>'a' ORDER BY p.proname,arguments", (namespace, list(FUNCTIONS)))
+        result['views'] = {}
+        for view in rows('SELECT c.relname AS name,c.relkind AS kind,c.reloptions AS options,'
+                         "CASE WHEN c.relkind='v' THEN pg_get_viewdef(c.oid,true) END AS definition "
+                         'FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace '
+                         'WHERE n.nspname=%s AND c.relname=ANY(%s) ORDER BY c.relname', (namespace, list(VIEWS))):
+            name = view.pop('name')
+            view['columns'] = rows('SELECT a.attname AS name,format_type(a.atttypid,a.atttypmod) AS type '
+                'FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid '
+                'JOIN pg_namespace n ON n.oid=c.relnamespace '
+                'WHERE n.nspname=%s AND c.relname=%s AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum',
+                (namespace, name))
+            result['views'][name] = view
+        result['aggregates'] = rows('SELECT p.proname AS name,pg_get_function_identity_arguments(p.oid) AS arguments,'
+            'a.aggtransfn::regprocedure::text AS transition,a.aggfinalfn::regprocedure::text AS final,'
+            'a.aggcombinefn::regprocedure::text AS combine,a.aggserialfn::regprocedure::text AS serial,'
+            'a.aggdeserialfn::regprocedure::text AS deserial,a.aggsortop::regoperator::text AS sort_operator,'
+            'a.aggmtransfn::regprocedure::text AS moving_transition,a.aggminvtransfn::regprocedure::text AS moving_inverse,'
+            'a.aggmfinalfn::regprocedure::text AS moving_final,a.aggfinalextra AS final_extra,'
+            'a.aggmfinalextra AS moving_final_extra,a.aggfinalmodify AS final_modify,'
+            'a.aggmfinalmodify AS moving_final_modify,a.aggnumdirectargs AS direct_args,p.proparallel AS parallel,'
+            'format_type(a.aggtranstype,NULL) AS state_type,a.aggtransspace AS state_space,'
+            'format_type(a.aggmtranstype,NULL) AS moving_state_type,a.aggmtransspace AS moving_state_space,'
+            'a.aggminitval AS moving_initial,a.agginitval AS initial,a.aggkind AS kind '
+            'FROM pg_aggregate a JOIN pg_proc p ON p.oid=a.aggfnoid '
+            'JOIN pg_namespace n ON n.oid=p.pronamespace '
+            'WHERE n.nspname=%s AND p.proname=ANY(%s) ORDER BY p.proname,arguments', (namespace, list(FUNCTIONS)))
         return result
 
 
@@ -124,10 +161,21 @@ def compare_catalogues(actual, expected):
                     # Extra non-unique indexes do not change data acceptance.
                     bucket = 'warnings' if group == 'indexes' and not item['unique'] and item['valid'] else 'incompatible'
                     result[bucket].append(f'extra {group}:{name}:{ident}')
-    if not actual['functions']:
-        result['missing'].append('function:reject_admin_event_change')
-    elif actual['functions'] != expected['functions']:
-        result['incompatible'].append('function:reject_admin_event_change')
+    for name, wanted in expected.get('views', {}).items():
+        if name not in actual.get('views', {}):
+            result['missing'].append(f'view:{name}')
+        elif actual['views'][name] != wanted:
+            result['incompatible'].append(f'view:{name}')
+    for group, label in (('functions', 'function'), ('aggregates', 'aggregate')):
+        present = {(f['name'], f['arguments']): f for f in actual.get(group, [])}
+        required = {(f['name'], f['arguments']): f for f in expected.get(group, [])}
+        for key, wanted in required.items():
+            if key not in present:
+                result['missing'].append(f'{label}:{key[0]}')
+            elif present[key] != wanted:
+                result['incompatible'].append(f'{label}:{key[0]}')
+        for key in present.keys() - required.keys():
+            result['incompatible'].append(f'extra {label}:{key[0]}({key[1]})')
     return result
 
 
@@ -144,10 +192,24 @@ def inspect_postgres(conn, expected, namespace='public'):
                                   (namespace, sorted(required_names))).fetchall():
         if kind != 'i' or owner != required_names[name]:
             result['incompatible'].append(f'index name occupied:{name}')
-    for table, ident in [('operator', 'HDB'), ('vehicle_category', 'C'), ('rate_schedule', 'standard')]:
+    for table, ident in [('operator', 'HDB'), ('operator', 'URA'), ('vehicle_category', 'C'),
+                         ('vehicle_category', 'M'), ('rate_schedule', 'standard')]:
         if table in catalogue_tables(expected, result):
             if not conn.execute(sql.SQL('SELECT 1 FROM {} WHERE id=%s').format(sql.Identifier(table)), (ident,)).fetchone():
                 result['missing'].append(f'seed:{table}:{ident}')
+    from . import schema_migrations, tariff_pricing
+    compatible = catalogue_tables(expected, result)
+    if 'schema_migration' in compatible:
+        missing, errors = schema_migrations.inspect_ledger(conn, DDL)
+        if missing:
+            result['missing'].append('migration:' + schema_migrations.MIGRATION_ID)
+        result['incompatible'].extend(errors)
+    if 'rate_schedule' in compatible:
+        result['tariff_errors'] = tariff_pricing.validate_existing(conn)
+        result['incompatible'].extend('tariff:' + item['rate_id'] for item in result['tariff_errors'])
+        if all(name in compatible for name in tariff_pricing.TABLES) and not result['tariff_errors']:
+            result['projection_errors'] = tariff_pricing.projection_errors(conn)
+            result['incompatible'].extend(result['projection_errors'])
     return result
 
 
@@ -203,7 +265,7 @@ def inspect_mongo(db):
 
 def configure(conn, namespace, read_only=False):
     if read_only:
-        conn.execute('SET TRANSACTION READ ONLY')
+        conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
     conn.execute(sql.SQL('SET LOCAL search_path TO {}, pg_catalog').format(sql.Identifier(namespace)))
     conn.execute('SET LOCAL statement_timeout = 15000')
     conn.execute('SET LOCAL lock_timeout = 5000')
@@ -238,6 +300,45 @@ def add_missing_constraints(conn, expected, namespace, keys_only=False):
                     sql.Identifier(name), sql.Identifier(item['name'])) + sql.SQL(item['definition']))
 
 
+def install_postgres(conn, expected, namespace):
+    """Install only after a successful preflight, inside the caller's transaction."""
+    from . import schema_migrations, tariff_pricing
+    add_missing_constraints(conn, expected, namespace, keys_only=True)
+    conn.execute(DDL[0])
+    conn.execute("INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES ('standard','C',%s) "
+                 'ON CONFLICT DO NOTHING', (Jsonb(DEFAULT_RATE),))
+    for ddl in DDL[1:]:
+        conn.execute(ddl)
+    add_missing_constraints(conn, expected, namespace)
+    tariff_pricing.backfill(conn)
+    schema_migrations.record(conn, DDL)
+    final = inspect_postgres(conn, expected, namespace)
+    if final['missing'] or final['incompatible']:
+        raise ValueError('PostgreSQL postflight failed: ' + ', '.join(final['missing'] + final['incompatible']))
+
+
+def install_mongo(db, outcome):
+    current = inspect_mongo(db)
+    if current['incompatible']:
+        raise ValueError('MongoDB schema changed during preflight')
+    outcome['mongo_started'] = True
+    with timeout(60):
+        present = set(db.list_collection_names())
+        for name in MONGO_INDEXES:
+            if name not in present:
+                db.create_collection(name)
+            ensure_indexes(db[name])
+
+
+def result_status(checks, incomplete='missing'):
+    return 'blocked' if blocked(checks) else incomplete if any(item['missing'] for item in checks.values()) else 'ready'
+
+
+def migrate(connect, db, expected, namespace='public', dry_run=False):
+    from .schema_migrations import migrate as run
+    return run(connect, db, expected, namespace, dry_run)
+
+
 def apply(connect, db, expected, namespace='public'):
     results = check(connect, db, expected, namespace)
     outcome = {'operation': 'apply', 'postgres_committed': False, 'mongo_started': False, 'checks': results}
@@ -252,32 +353,10 @@ def apply(connect, db, expected, namespace='public'):
             again = inspect_postgres(conn, expected, namespace)
             if again['incompatible']:
                 raise ValueError('PostgreSQL schema changed during preflight')
-            # Restore missing keys before the canonical seeds use ON CONFLICT.
-            # Otherwise an existing seed without its PK could be inserted twice.
-            add_missing_constraints(conn, expected, namespace, keys_only=True)
-            # Reuse canonical DDL, including audit trigger/function and idempotent seeds.
-            conn.execute(DDL[0])
-            conn.execute("INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES ('standard','C',%s) "
-                         'ON CONFLICT DO NOTHING', (Jsonb(DEFAULT_RATE),))
-            for ddl in DDL[1:]:
-                conn.execute(ddl)
-            # CREATE TABLE IF NOT EXISTS cannot repair missing constraints on existing tables.
-            add_missing_constraints(conn, expected, namespace)
-            final = inspect_postgres(conn, expected, namespace)
-            if final['missing'] or final['incompatible']:
-                raise ValueError('PostgreSQL postflight failed')
+            install_postgres(conn, expected, namespace)
         outcome['postgres_committed'] = True
         stage = 'mongo'
-        current = inspect_mongo(db)
-        if current['incompatible']:
-            raise ValueError('MongoDB schema changed during preflight')
-        outcome['mongo_started'] = True
-        with timeout(60):
-            present = set(db.list_collection_names())
-            for name in MONGO_INDEXES:
-                if name not in present:
-                    db.create_collection(name)
-                ensure_indexes(db[name])
+        install_mongo(db, outcome)
         outcome['checks'] = check(connect, db, expected, namespace)
         outcome['status'] = 'ready' if not blocked(outcome['checks']) and not any(
             item['missing'] for item in outcome['checks'].values()) else 'partial'
@@ -294,8 +373,11 @@ def apply(connect, db, expected, namespace='public'):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=('check', 'apply', 'export-sql'))
+    parser.add_argument('operation', choices=('check', 'apply', 'migrate', 'export-sql'))
+    parser.add_argument('--dry-run', action='store_true', help='Read-only migration preflight')
     args = parser.parse_args()
+    if args.dry_run and args.operation != 'migrate':
+        parser.error('--dry-run is only supported for migrate')
     if args.operation == 'export-sql':
         print(export_sql(), end='')
         return 0
@@ -318,12 +400,14 @@ def main():
     with client:
         if args.operation == 'apply':
             result = apply(connect, db, expected)
+        elif args.operation == 'migrate':
+            result = migrate(connect, db, expected, dry_run=args.dry_run)
         else:
             checks = check(connect, db, expected)
             status = 'blocked' if blocked(checks) else 'missing' if any(item['missing'] for item in checks.values()) else 'ready'
             result = {'operation': 'check', 'status': status, 'checks': checks}
         print(json.dumps(result, indent=2))
-        return 0 if result['status'] == 'ready' else 1
+        return 0 if result['status'] in ('ready', 'planned') else 1
 
 
 if __name__ == '__main__':

@@ -433,6 +433,8 @@ def analyze_profile(
         },
         "window_start": start_dt.isoformat(),
         "window_end": end_dt.isoformat(),
+        "timezone": "Asia/Singapore",
+        "method": "Average within each Singapore date/hour, then weight matching dates equally.",
         "window_basis": "hour_start" if hour_start_window else "reading_timestamp",
     }
 

@@ -11,9 +11,8 @@ from app import schema
 def test_generated_contract_and_sql_match_canonical_definitions():
     expected = schema.load_contract()
     assert set(expected['tables']) == set(schema.TABLES)
-    # 10 original tables + carpark_tariff, planning_area, carpark_area; 5 original
-    # collections + hourly_summaries_motorcycle.
-    assert len(expected['tables']) == 13 and len(schema.MONGO_INDEXES) == 6
+    # 18 business tables plus one technical migration ledger; six collections.
+    assert len(expected['tables']) == 19 and len(schema.MONGO_INDEXES) == 6
     assert Path('docs/schema.sql').read_text(encoding='utf-8') == schema.export_sql()
     assert not schema.compare_catalogues(expected, expected)['incompatible']
 
@@ -34,7 +33,7 @@ def test_missing_objects_and_altered_audit_protection_are_distinct():
     actual = deepcopy(expected)
     del actual['tables']['saved_location']
     actual['tables']['admin_event']['triggers'][0]['enabled'] = 'D'
-    actual['functions'][0]['body'] = 'BEGIN RETURN NULL; END;'
+    next(item for item in actual['functions'] if item['name'] == 'reject_admin_event_change')['body'] = 'BEGIN RETURN NULL; END;'
     result = schema.compare_catalogues(actual, expected)
     assert 'table:saved_location' in result['missing']
     assert 'triggers:admin_event:admin_event_immutable' in result['incompatible']
