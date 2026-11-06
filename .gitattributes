@@ -1,0 +1,3 @@
+# Historical migration SQL has pinned byte-level SHA-256 checksums.
+# Preserve LF on Windows as well as Linux when checking these fixtures out.
+/app/schema_baselines/*.sql text eol=lf
