@@ -1,241 +1,301 @@
 test,database,method,index,rows,rows_per_second,run,ms
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,1,37.758
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,2,22.105
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,3,23.579
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,4,22.38
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,5,23.577
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,6,32.289
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,7,33.525
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,8,32.467
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,9,44.862
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,10,43.149
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,11,39.678
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,12,39.055
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,13,38.18
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,14,33.912
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,15,29.699
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,16,26.963
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,17,25.674
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,18,25.253
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,19,33.168
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,20,22.759
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,21,24.194
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,22,27.645
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,23,30.55
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,24,22.96
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,25,21.758
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,26,21.535
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,27,23.962
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,28,24.226
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,29,32.003
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,74184,30,23.518
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,1,22.307
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,2,19.894
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,3,20.68
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,4,25.52
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,5,18.899
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,6,18.427
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,7,17.657
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,8,18.529
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,9,19.067
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,10,18.87
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,11,22.767
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,12,18.919
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,13,18.901
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,14,18.583
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,15,18.224
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,16,18.394
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,17,17.961
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,18,19.157
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,19,19.033
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,20,17.751
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,21,21.692
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,22,18.08
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,23,18.549
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,24,18.518
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,25,21.747
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,26,22.194
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,27,18.519
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,28,20.066
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,29,20.449
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,105820,30,19.616
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,1,11.648
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,2,6.792
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,3,6.862
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,4,5.904
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,5,6.16
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,6,6.216
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,7,6.943
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,8,6.224
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,9,6.51
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,10,5.887
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,11,8.759
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,12,7.23
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,13,5.903
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,14,6.191
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,15,5.632
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,16,6.178
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,17,5.721
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,18,6.048
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,19,5.804
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,20,7.18
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,21,5.717
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,22,5.732
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,23,5.543
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,24,6.422
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,25,5.701
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,26,5.527
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,27,5.839
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,28,5.711
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,29,5.646
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,330579,30,6.205
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,1,3.885
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,2,4.147
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,3,4.762
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,4,3.474
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,5,4.314
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,6,4.459
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,7,4.873
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,8,4.737
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,9,3.705
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,10,4.847
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,11,3.935
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,12,3.775
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,13,5.374
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,14,3.993
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,15,3.943
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,16,5.112
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,17,4.015
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,18,3.874
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,19,5.16
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,20,4.802
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,21,3.903
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,22,4.135
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,23,4.878
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,24,4.12
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,25,3.848
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,26,5.682
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,27,3.878
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,28,3.894
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,29,4.438
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,484262,30,4.712
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,1,40.859
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,2,40.781
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,3,39.93
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,4,40.543
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,5,39.696
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,6,39.849
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,7,39.919
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,8,40.108
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,9,41.939
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,10,40.087
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,11,39.477
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,12,40.215
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,13,41.029
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,14,38.96
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,15,40.847
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,16,42.285
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,17,39.841
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,18,40.026
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,19,39.658
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,20,41.265
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,21,40.134
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,22,41.086
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,23,41.441
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,24,40.417
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,25,40.755
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,26,39.766
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,27,40.793
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,28,40.973
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,29,41.246
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,49480,30,44.073
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,1,19.369
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,2,17.147
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,3,29.733
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,4,15.745
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,5,15.087
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,6,14.736
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,7,14.774
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,8,15.086
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,9,21.851
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,10,26.336
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,11,13.73
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,12,13.297
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,13,14.562
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,14,14.343
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,15,13.956
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,16,15.271
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,17,23.667
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,18,15.198
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,19,15.754
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,20,15.882
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,21,23.166
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,22,14.598
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,23,16.071
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,24,13.871
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,25,14.797
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,26,21.113
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,27,28.894
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,28,22.481
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,29,16.163
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,130976,30,14.277
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,1,9.448
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,2,9.937
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,3,7.705
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,4,9.246
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,5,9.052
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,6,9.801
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,7,10.275
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,8,9.802
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,9,19.386
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,10,9.794
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,11,10.069
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,12,9.323
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,13,10.643
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,14,9.511
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,15,12.638
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,16,11.562
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,17,10.863
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,18,10.18
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,19,10.752
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,20,10.447
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,21,10.641
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,22,10.868
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,23,10.426
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,24,14.964
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,25,11.874
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,26,12.047
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,27,20.542
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,28,10.234
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,29,10.408
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,192123,30,10.634
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,1,56.446
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,2,50.73
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,3,66.153
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,4,52.611
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,5,53.003
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,6,67.296
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,7,52.678
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,8,53.302
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,9,65.808
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,10,61.8
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,11,57.342
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,12,67.018
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,13,51.573
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,14,56.707
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,15,69.351
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,16,53.427
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,17,49.718
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,18,71.824
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,19,52.333
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,20,53.874
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,21,70.918
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,22,52.182
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,23,53.804
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,24,69.735
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,25,52.963
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,26,60.767
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,27,69.437
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,28,52.974
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,29,69.632
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,35430,30,80.937
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,1,29.219
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,2,28.519
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,3,40.311
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,4,27.24
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,5,34.883
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,6,27.54
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,7,40.759
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,8,31.923
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,9,34.659
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,10,29.779
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,11,33.795
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,12,35.835
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,13,28.764
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,14,25.17
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,15,25.193
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,16,29.098
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,17,28.234
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,18,29.113
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,19,25.243
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,20,31.507
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,21,28.979
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,22,25.99
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,23,24.202
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,24,28.685
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,25,27.193
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,26,26.836
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,27,34.19
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,28,26.887
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,29,30.525
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,69541,30,27.104
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,1,20.967
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,2,18.78
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,3,19.368
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,4,18.984
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,5,19.34
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,6,22.95
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,7,21.429
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,8,32.908
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,9,19.313
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,10,20.764
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,11,20.444
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,12,23.029
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,13,20.719
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,14,21.781
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,15,20.815
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,16,17.941
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,17,19.262
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,18,18.531
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,19,21.645
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,20,19.861
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,21,23.977
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,22,18.643
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,23,20.391
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,24,21.734
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,25,20.676
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,26,19.052
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,27,19.93
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,28,19.171
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,29,41.67
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,97847,30,43.56
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,1,9.068
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,2,7.222
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,3,6.441
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,4,6.056
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,5,5.926
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,6,5.638
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,7,6.693
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,8,7.296
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,9,7.817
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,10,7.509
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,11,7.196
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,12,7.011
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,13,6.443
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,14,6.291
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,15,5.963
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,16,6.185
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,17,6.356
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,18,6.184
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,19,6.762
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,20,7.005
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,21,6.348
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,22,6.198
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,23,5.835
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,24,7.616
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,25,6.705
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,26,7.919
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,27,8.012
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,28,6.616
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,29,6.808
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,298954,30,7.017
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,1,4.599
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,2,3.932
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,3,4.95
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,4,4.236
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,5,3.933
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,6,3.577
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,7,4.221
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,8,4.018
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,9,4.253
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,10,3.575
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,11,3.59
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,12,3.704
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,13,4.505
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,14,4.666
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,15,3.708
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,16,4.289
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,17,4.748
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,18,3.854
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,19,5.35
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,20,4.482
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,21,5.59
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,22,5.01
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,23,3.649
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,24,3.956
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,25,4.593
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,26,4.472
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,27,3.877
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,28,3.656
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,29,4.491
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,471698,30,5.371
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,1,44.644
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,2,50.004
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,3,42.711
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,4,41.974
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,5,43.148
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,6,55.032
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,7,53.234
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,8,46.798
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,9,47.792
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,10,48.835
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,11,46.391
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,12,42.416
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,13,42.681
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,14,44.416
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,15,48.183
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,16,43.352
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,17,41.696
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,18,42.632
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,19,41.583
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,20,42.809
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,21,42.738
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,22,46.774
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,23,46.719
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,24,50.234
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,25,52.098
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,26,52.212
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,27,59.379
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,28,50.665
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,29,51.081
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,42808,30,61.212
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,1,31.334
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,2,41.912
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,3,32.873
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,4,26.798
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,5,30.272
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,6,29.761
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,7,28.951
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,8,25.699
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,9,28.713
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,10,36.174
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,11,19.071
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,12,31.536
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,13,22.678
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,14,23.312
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,15,22.901
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,16,21.895
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,17,27.578
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,18,37.872
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,19,34.197
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,20,31.091
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,21,38.345
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,22,33.281
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,23,33.758
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,24,40.788
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,25,36.779
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,26,28.677
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,27,26.707
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,28,20.93
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,29,18.7
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,69085,30,24.669
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,1,11.202
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,2,10.96
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,3,10.478
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,4,11.212
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,5,10.374
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,6,10.715
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,7,11.391
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,8,10.757
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,9,11.288
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,10,9.51
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,11,11.021
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,12,10.553
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,13,16.115
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,14,14.151
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,15,11.384
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,16,11.927
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,17,12.487
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,18,24.142
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,19,10.489
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,20,21.352
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,21,24.826
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,22,25.481
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,23,23.707
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,24,20.928
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,25,21.33
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,26,13.178
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,27,12.299
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,28,14.11
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,29,14.384
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,167645,30,17.731
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,1,32.381
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,2,26.596
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,3,20.113
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,4,25.564
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,5,26.385
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,6,32.697
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,7,38.685
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,8,18.362
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,9,18.959
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,10,25.492
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,11,17.472
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,12,17.221
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,13,17.625
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,14,17.567
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,15,19.035
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,16,18.641
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,17,18.344
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,18,19.231
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,19,18.361
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,20,18.55
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,21,18.334
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,22,19.579
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,23,20.499
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,24,32.587
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,25,18.773
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,26,17.372
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,27,19.062
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,28,18.279
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,29,20.774
+"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,105485,30,18.573
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,1,92.4
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,2,97.387
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,3,66.205
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,4,65.802
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,5,60.61
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,6,81.81
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,7,70.759
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,8,105.694
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,9,69.944
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,10,60.005
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,11,69.487
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,12,65.603
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,13,58.566
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,14,60.76
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,15,87.714
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,16,114.571
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,17,97.862
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,18,89.177
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,19,62.593
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,20,60.325
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,21,66.378
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,22,65.369
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,23,102.189
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,24,73.424
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,25,78.713
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,26,102.709
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,27,69.961
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,28,59.404
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,29,62.179
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,28596,30,77.709
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,1,59.359
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,2,62.795
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,3,70.688
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,4,58.525
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,5,62.814
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,6,70.473
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,7,66.595
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,8,63.685
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,9,65.037
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,10,67.626
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,11,66.888
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,12,75.264
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,13,101.17
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,14,112.517
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,15,95.357
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,16,80.239
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,17,77.042
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,18,79.577
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,19,72.672
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,20,108.518
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,21,79.658
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,22,62.464
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,23,66.329
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,24,71.007
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,25,62.395
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,26,66.731
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,27,78.398
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,28,59.707
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,29,67.043
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,29573,30,72.041
