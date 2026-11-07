@@ -1,49 +1,57 @@
 size,readings,carparks_in_dataset,case,database,variant,index,runs,min_ms,p50_ms,p95_ms,max_ms,mean_ms,stdev_ms,timeout
-1M,1016160,29,20 car parks,PostgreSQL,distinct_on,yes,30,621.4,663.34,710.6,713.71,667.22,20.5,False
-1M,1016160,29,20 car parks,PostgreSQL,row_number,yes,30,646.82,669.32,740.49,823.88,677.44,32.34,False
-1M,1016160,29,20 car parks,PostgreSQL,lateral,yes,30,1.15,1.42,2.15,3.93,1.56,0.5,False
-1M,1016160,29,20 car parks,MongoDB,$sort + $group $first,yes,30,0.51,0.6,0.8,0.87,0.61,0.08,False
-1M,1016160,29,20 car parks,PostgreSQL,distinct_on,forced off,30,616.63,656.93,673.97,677.81,654.56,13.72,False
-1M,1016160,29,20 car parks,PostgreSQL,row_number,forced off,30,636.58,670.62,706.66,749.69,672.16,24.76,False
-1M,1016160,29,20 car parks,PostgreSQL,lateral,forced off,30,944.35,991.33,1027.57,1285.56,1004.05,55.35,False
-1M,1016160,29,20 car parks,MongoDB,$sort + $group $first,forced off,30,1438.75,1482.73,1692.57,1880.23,1530.38,100.87,False
-1M,1016160,29,29 car parks,PostgreSQL,distinct_on,yes,30,953.25,979.1,1015.34,1027.41,980.95,18.92,False
-1M,1016160,29,29 car parks,PostgreSQL,row_number,yes,30,920.2,970.18,1032.19,1061.6,978.79,28.37,False
-1M,1016160,29,29 car parks,PostgreSQL,lateral,yes,30,1.38,1.46,2.09,13.03,2.0,2.1,False
-1M,1016160,29,29 car parks,MongoDB,$sort + $group $first,yes,30,0.6,0.76,2.47,2.65,0.94,0.5,False
-5M,5010720,143,20 car parks,PostgreSQL,distinct_on,yes,30,571.61,588.69,727.68,729.38,610.29,44.24,False
-5M,5010720,143,20 car parks,PostgreSQL,row_number,yes,30,572.31,582.38,605.04,632.07,586.05,12.08,False
-5M,5010720,143,20 car parks,PostgreSQL,lateral,yes,30,1.29,1.51,2.91,3.28,1.72,0.54,False
-5M,5010720,143,20 car parks,MongoDB,$sort + $group $first,yes,30,0.5,0.64,1.5,1.78,0.78,0.31,False
-5M,5010720,143,20 car parks,PostgreSQL,distinct_on,forced off,30,350.11,358.56,381.82,390.68,361.72,10.3,False
-5M,5010720,143,20 car parks,PostgreSQL,row_number,forced off,30,353.28,369.21,413.59,430.91,374.35,18.9,False
-5M,5010720,143,20 car parks,PostgreSQL,lateral,forced off,5,2706.8,2791.37,2916.56,2916.56,2791.29,82.75,False
-5M,5010720,143,20 car parks,MongoDB,$sort + $group $first,forced off,5,2431.33,2497.85,2821.87,2821.87,2602.67,194.84,False
-5M,5010720,143,70 car parks,PostgreSQL,distinct_on,yes,30,1229.12,1272.0,1415.93,1512.36,1291.62,61.06,False
-5M,5010720,143,70 car parks,PostgreSQL,row_number,yes,30,1246.69,1301.4,1687.48,1825.35,1345.56,126.42,False
-5M,5010720,143,70 car parks,PostgreSQL,lateral,yes,30,1.45,1.7,2.66,2.81,1.75,0.32,False
-5M,5010720,143,70 car parks,MongoDB,$sort + $group $first,yes,30,0.64,0.81,0.99,1.24,0.83,0.12,False
-20M,20007840,571,20 car parks,PostgreSQL,distinct_on,yes,30,581.17,603.38,658.85,691.32,606.96,24.07,False
-20M,20007840,571,20 car parks,PostgreSQL,row_number,yes,30,580.06,592.19,657.83,687.24,601.49,25.37,False
-20M,20007840,571,20 car parks,PostgreSQL,lateral,yes,30,1.39,1.95,3.02,3.1,1.96,0.41,False
-20M,20007840,571,20 car parks,MongoDB,$sort + $group $first,yes,30,0.82,1.11,1.23,1.24,1.09,0.1,False
-20M,20007840,571,20 car parks,PostgreSQL,distinct_on,forced off,30,742.41,801.79,1069.49,1219.94,826.82,107.03,False
-20M,20007840,571,20 car parks,PostgreSQL,row_number,forced off,30,734.84,805.53,974.36,1004.47,825.36,70.51,False
-20M,20007840,571,20 car parks,PostgreSQL,lateral,forced off,5,13673.5,14775.04,15741.16,15741.16,14762.66,759.07,False
-20M,20007840,571,20 car parks,MongoDB,$sort + $group $first,forced off,5,8367.91,9102.23,9299.85,9299.85,8889.72,400.12,False
-20M,20007840,571,70 car parks,PostgreSQL,distinct_on,yes,5,2322.69,2355.51,2529.58,2529.58,2407.25,91.26,False
-20M,20007840,571,70 car parks,PostgreSQL,row_number,yes,5,2273.24,2399.92,2441.54,2441.54,2368.08,69.51,False
-20M,20007840,571,70 car parks,PostgreSQL,lateral,yes,30,1.91,2.43,10.5,13.78,3.08,2.53,False
-20M,20007840,571,70 car parks,MongoDB,$sort + $group $first,yes,30,0.67,0.78,1.31,2.22,0.87,0.29,False
-full,66891360,1909,20 car parks,PostgreSQL,distinct_on,yes,30,581.34,598.49,706.42,708.31,618.19,39.98,False
-full,66891360,1909,20 car parks,PostgreSQL,row_number,yes,30,593.43,620.39,719.41,969.13,640.07,69.05,False
-full,66891360,1909,20 car parks,PostgreSQL,lateral,yes,30,1.26,1.43,2.77,2.87,1.63,0.45,False
-full,66891360,1909,20 car parks,MongoDB,$sort + $group $first,yes,30,0.44,0.54,0.65,0.91,0.55,0.09,False
-full,66891360,1909,20 car parks,PostgreSQL,distinct_on,forced off,5,2873.86,3042.14,3163.45,3163.45,3014.21,126.25,False
-full,66891360,1909,20 car parks,PostgreSQL,row_number,forced off,5,2878.78,3237.31,3360.43,3360.43,3174.63,189.53,False
-full,66891360,1909,20 car parks,PostgreSQL,lateral,forced off,1,87007.02,87007.02,87007.02,87007.02,87007.02,0.0,False
-full,66891360,1909,20 car parks,MongoDB,$sort + $group $first,forced off,5,27146.54,28404.15,29411.89,29411.89,28392.46,812.03,False
-full,66891360,1909,70 car parks,PostgreSQL,distinct_on,yes,5,2303.02,2340.1,2399.82,2399.82,2348.92,44.23,False
-full,66891360,1909,70 car parks,PostgreSQL,row_number,yes,5,2345.32,2358.97,2426.96,2426.96,2376.83,33.39,False
-full,66891360,1909,70 car parks,PostgreSQL,lateral,yes,30,2.01,2.13,3.01,5.85,2.37,0.7,False
-full,66891360,1909,70 car parks,MongoDB,$sort + $group $first,yes,30,0.75,0.96,1.85,1.9,1.09,0.31,False
+1M,1016160,29,20 car parks,PostgreSQL,distinct_on,yes,30,544.9,562.49,596.43,599.73,563.77,14.04,False
+1M,1016160,29,20 car parks,PostgreSQL,row_number,yes,30,553.46,573.76,619.82,620.47,578.15,16.85,False
+1M,1016160,29,20 car parks,PostgreSQL,lateral,yes,30,1.34,1.41,1.59,1.7,1.44,0.09,False
+1M,1016160,29,20 car parks,MongoDB,$sort + $group $first,yes,30,0.59,0.68,0.77,0.81,0.69,0.06,False
+1M,1016160,29,20 car parks,PostgreSQL,distinct_on,forced off,30,552.04,566.28,610.49,747.96,576.22,36.16,False
+1M,1016160,29,20 car parks,PostgreSQL,row_number,forced off,30,557.75,574.04,601.45,641.31,577.58,17.62,False
+1M,1016160,29,20 car parks,PostgreSQL,lateral,forced off,30,855.34,874.08,911.92,1036.03,882.45,32.81,False
+1M,1016160,29,20 car parks,MongoDB,$sort + $group $first,forced off,30,1267.31,1302.74,1355.84,1358.72,1306.77,23.74,False
+1M,1016160,29,20 car parks,MongoDB,find_one per car park (current app),yes,30,7.28,9.85,11.05,11.11,9.8,1.01,False
+1M,1016160,29,29 car parks,PostgreSQL,distinct_on,yes,30,812.47,841.35,915.46,927.53,852.45,29.73,False
+1M,1016160,29,29 car parks,PostgreSQL,row_number,yes,30,834.6,852.96,896.0,913.25,858.69,19.66,False
+1M,1016160,29,29 car parks,PostgreSQL,lateral,yes,30,1.33,1.47,1.87,1.96,1.49,0.14,False
+1M,1016160,29,29 car parks,MongoDB,$sort + $group $first,yes,30,0.77,0.85,1.06,1.21,0.89,0.1,False
+1M,1016160,29,29 car parks,MongoDB,find_one per car park (current app),yes,30,11.54,13.0,15.75,16.09,13.29,1.12,False
+5M,5010720,143,20 car parks,PostgreSQL,distinct_on,yes,30,584.48,599.91,650.86,670.31,607.8,22.51,False
+5M,5010720,143,20 car parks,PostgreSQL,row_number,yes,30,575.32,605.77,676.71,718.59,617.87,35.24,False
+5M,5010720,143,20 car parks,PostgreSQL,lateral,yes,30,1.39,1.66,2.52,2.58,1.72,0.26,False
+5M,5010720,143,20 car parks,MongoDB,$sort + $group $first,yes,30,0.69,0.74,1.01,1.36,0.78,0.13,False
+5M,5010720,143,20 car parks,PostgreSQL,distinct_on,forced off,30,354.09,364.17,409.15,409.79,371.0,16.96,False
+5M,5010720,143,20 car parks,PostgreSQL,row_number,forced off,30,351.41,360.34,427.62,512.36,370.01,30.57,False
+5M,5010720,143,20 car parks,PostgreSQL,lateral,forced off,5,2677.05,2727.15,2858.55,2858.55,2750.43,78.6,False
+5M,5010720,143,20 car parks,MongoDB,$sort + $group $first,forced off,5,2525.06,2599.69,2727.89,2727.89,2620.52,79.09,False
+5M,5010720,143,20 car parks,MongoDB,find_one per car park (current app),yes,30,9.97,10.93,12.12,14.32,11.13,0.79,False
+5M,5010720,143,70 car parks,PostgreSQL,distinct_on,yes,30,1319.2,1372.63,1452.56,1457.28,1378.51,36.94,False
+5M,5010720,143,70 car parks,PostgreSQL,row_number,yes,30,1337.98,1397.19,1483.14,1498.84,1399.51,39.27,False
+5M,5010720,143,70 car parks,PostgreSQL,lateral,yes,30,1.9,1.98,2.2,3.15,2.04,0.22,False
+5M,5010720,143,70 car parks,MongoDB,$sort + $group $first,yes,30,1.04,1.13,1.47,1.59,1.18,0.14,False
+5M,5010720,143,70 car parks,MongoDB,find_one per car park (current app),yes,30,22.04,38.33,43.27,65.19,38.19,6.82,False
+20M,20007840,571,20 car parks,PostgreSQL,distinct_on,yes,30,667.22,686.24,738.02,845.65,697.57,32.87,False
+20M,20007840,571,20 car parks,PostgreSQL,row_number,yes,30,676.93,692.37,750.86,764.84,704.83,25.62,False
+20M,20007840,571,20 car parks,PostgreSQL,lateral,yes,30,1.18,1.29,2.08,2.3,1.43,0.28,False
+20M,20007840,571,20 car parks,MongoDB,$sort + $group $first,yes,30,0.6,0.71,0.94,1.32,0.74,0.13,False
+20M,20007840,571,20 car parks,PostgreSQL,distinct_on,forced off,30,812.44,868.56,1050.45,1357.12,907.0,104.65,False
+20M,20007840,571,20 car parks,PostgreSQL,row_number,forced off,30,835.0,1002.18,1212.48,1283.59,1007.71,119.23,False
+20M,20007840,571,20 car parks,PostgreSQL,lateral,forced off,5,15084.2,15557.64,17190.21,17190.21,15940.92,887.99,False
+20M,20007840,571,20 car parks,MongoDB,$sort + $group $first,forced off,5,8401.88,8560.08,11484.54,11484.54,9613.97,1583.31,False
+20M,20007840,571,20 car parks,MongoDB,find_one per car park (current app),yes,30,8.36,9.77,10.98,11.46,9.76,0.81,False
+20M,20007840,571,70 car parks,PostgreSQL,distinct_on,yes,5,2249.46,2281.65,2336.11,2336.11,2285.6,31.73,False
+20M,20007840,571,70 car parks,PostgreSQL,row_number,yes,5,2325.64,2763.91,3448.9,3448.9,2792.27,455.06,False
+20M,20007840,571,70 car parks,PostgreSQL,lateral,yes,30,1.97,2.17,2.97,3.01,2.29,0.28,False
+20M,20007840,571,70 car parks,MongoDB,$sort + $group $first,yes,30,0.75,0.99,1.7,2.02,1.12,0.34,False
+20M,20007840,571,70 car parks,MongoDB,find_one per car park (current app),yes,30,20.66,33.24,47.65,73.84,34.63,10.11,False
+full,66891360,1909,20 car parks,PostgreSQL,distinct_on,yes,30,637.06,670.95,763.36,788.11,688.2,39.87,False
+full,66891360,1909,20 car parks,PostgreSQL,row_number,yes,30,635.29,740.39,932.05,947.1,747.29,73.35,False
+full,66891360,1909,20 car parks,PostgreSQL,lateral,yes,30,1.56,1.74,2.58,2.74,1.84,0.3,False
+full,66891360,1909,20 car parks,MongoDB,$sort + $group $first,yes,30,0.73,0.82,1.25,3.41,0.96,0.48,False
+full,66891360,1909,20 car parks,PostgreSQL,distinct_on,forced off,5,3481.11,3788.74,4510.29,4510.29,3911.68,448.91,False
+full,66891360,1909,20 car parks,PostgreSQL,row_number,forced off,5,3614.63,3749.73,3943.14,3943.14,3749.84,126.69,False
+full,66891360,1909,20 car parks,PostgreSQL,lateral,forced off,1,85126.07,85126.07,85126.07,85126.07,85126.07,0.0,False
+full,66891360,1909,20 car parks,MongoDB,$sort + $group $first,forced off,1,35799.05,35799.05,35799.05,35799.05,35799.05,0.0,False
+full,66891360,1909,20 car parks,MongoDB,find_one per car park (current app),yes,30,6.23,8.04,13.13,34.47,9.41,5.0,False
+full,66891360,1909,70 car parks,PostgreSQL,distinct_on,yes,5,2550.69,2763.61,2887.02,2887.02,2738.3,144.46,False
+full,66891360,1909,70 car parks,PostgreSQL,row_number,yes,5,2637.0,2797.92,3153.89,3153.89,2814.73,202.9,False
+full,66891360,1909,70 car parks,PostgreSQL,lateral,yes,30,2.01,2.38,3.36,3.55,2.46,0.41,False
+full,66891360,1909,70 car parks,MongoDB,$sort + $group $first,yes,30,1.01,1.15,3.15,5.9,1.62,1.02,False
+full,66891360,1909,70 car parks,MongoDB,find_one per car park (current app),yes,30,24.11,31.93,44.33,47.79,32.36,6.37,False

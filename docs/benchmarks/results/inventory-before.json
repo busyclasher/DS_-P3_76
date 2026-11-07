@@ -1,14 +1,11 @@
 {
   "label": "before",
-  "taken": "2026-10-31T04:10:59.588844+08:00",
+  "taken": "2026-11-05T14:44:02.196184+08:00",
   "git": {
-    "commit": "fb89d97576097985e2a767377716a5019d6fef20",
+    "commit": "ef58f99f98f61cf227313a103be928c4e27802e1",
     "branch": "dev-hasif-benchmark",
     "uncommitted_code_changes": false,
-    "other_uncommitted_files": [
-      "docs/PLAN.md"
-    ],
-    "note": "Corrected after the run: the first version of this check counted any changed file. At the start of the run the code (app, scripts, tests, compose.yaml) was exactly commit fb89d97; the only other uncommitted file outside docs/benchmarks was docs/PLAN.md."
+    "other_uncommitted_files": []
   },
   "benchmark_databases": {
     "app_schema_check": "ready",
@@ -868,8 +865,18 @@
         },
         {
           "table": "carpark",
+          "name": "carpark_operator_id_idx",
+          "definition": "CREATE INDEX carpark_operator_id_idx ON public.carpark USING btree (operator_id)"
+        },
+        {
+          "table": "carpark",
           "name": "carpark_pkey",
           "definition": "CREATE UNIQUE INDEX carpark_pkey ON public.carpark USING btree (id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_rate_id_idx",
+          "definition": "CREATE INDEX carpark_rate_id_idx ON public.carpark USING btree (rate_id)"
         },
         {
           "table": "carpark_area",
@@ -972,6 +979,23 @@
               "timestamp": -1
             },
             "unique": true,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_timestamp_-1",
+            "key": {
+              "carpark_id": 1,
+              "timestamp": -1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "location_2dsphere",
+            "key": {
+              "location": "2dsphere"
+            },
+            "unique": false,
             "expireAfterSeconds": null
           }
         ]
@@ -2016,8 +2040,18 @@
         },
         {
           "table": "carpark",
+          "name": "carpark_operator_id_idx",
+          "definition": "CREATE INDEX carpark_operator_id_idx ON public.carpark USING btree (operator_id)"
+        },
+        {
+          "table": "carpark",
           "name": "carpark_pkey",
           "definition": "CREATE UNIQUE INDEX carpark_pkey ON public.carpark USING btree (id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_rate_id_idx",
+          "definition": "CREATE INDEX carpark_rate_id_idx ON public.carpark USING btree (rate_id)"
         },
         {
           "table": "carpark_area",
@@ -2120,6 +2154,23 @@
               "timestamp": -1
             },
             "unique": true,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_timestamp_-1",
+            "key": {
+              "carpark_id": 1,
+              "timestamp": -1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "location_2dsphere",
+            "key": {
+              "location": "2dsphere"
+            },
+            "unique": false,
             "expireAfterSeconds": null
           }
         ]

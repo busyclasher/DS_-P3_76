@@ -1,5 +1,5 @@
 {
- "run": "2026-10-30T19:50:32.247068+00:00",
+ "run": "2026-11-05T06:43:12.904795+00:00",
  "query_level": {
   "C": {
    "rows": 2272,
@@ -15,7 +15,7 @@
    "destination": "Tiong Bahru Market",
    "vehicle": "C",
    "history_days": 30,
-   "results": 60,
+   "results": 71,
    "identical": true,
    "attempts": 1,
    "control_candidate_vs_itself_identical": true
@@ -24,7 +24,7 @@
    "destination": "Tiong Bahru Market",
    "vehicle": "C",
    "history_days": 365,
-   "results": 60,
+   "results": 71,
    "identical": true,
    "attempts": 1,
    "control_candidate_vs_itself_identical": true
@@ -33,7 +33,7 @@
    "destination": "Tiong Bahru Market",
    "vehicle": "M",
    "history_days": 30,
-   "results": 25,
+   "results": 28,
    "identical": true,
    "attempts": 1,
    "control_candidate_vs_itself_identical": true
@@ -42,16 +42,16 @@
    "destination": "Tiong Bahru Market",
    "vehicle": "M",
    "history_days": 365,
-   "results": 25,
+   "results": 28,
    "identical": true,
    "attempts": 1,
-   "control_candidate_vs_itself_identical": true
+   "control_candidate_vs_itself_identical": false
   },
   {
    "destination": "Chinatown",
    "vehicle": "C",
    "history_days": 30,
-   "results": 27,
+   "results": 29,
    "identical": true,
    "attempts": 1,
    "control_candidate_vs_itself_identical": true
@@ -60,7 +60,7 @@
    "destination": "Chinatown",
    "vehicle": "C",
    "history_days": 365,
-   "results": 27,
+   "results": 29,
    "identical": true,
    "attempts": 1,
    "control_candidate_vs_itself_identical": true
@@ -69,7 +69,7 @@
    "destination": "Chinatown",
    "vehicle": "M",
    "history_days": 30,
-   "results": 10,
+   "results": 11,
    "identical": true,
    "attempts": 1,
    "control_candidate_vs_itself_identical": true
@@ -78,7 +78,7 @@
    "destination": "Chinatown",
    "vehicle": "M",
    "history_days": 365,
-   "results": 10,
+   "results": 11,
    "identical": true,
    "attempts": 1,
    "control_candidate_vs_itself_identical": true
@@ -87,88 +87,88 @@
    "destination": "Toa Payoh Central",
    "vehicle": "C",
    "history_days": 30,
-   "results": 85,
-   "identical": true,
-   "attempts": 1,
-   "control_candidate_vs_itself_identical": true
-  },
-  {
-   "destination": "Toa Payoh Central",
-   "vehicle": "C",
-   "history_days": 365,
-   "results": 85,
-   "identical": true,
-   "attempts": 1,
-   "control_candidate_vs_itself_identical": true
-  },
-  {
-   "destination": "Toa Payoh Central",
-   "vehicle": "M",
-   "history_days": 30,
-   "results": 0,
-   "identical": true,
-   "attempts": 1,
-   "control_candidate_vs_itself_identical": true
-  },
-  {
-   "destination": "Toa Payoh Central",
-   "vehicle": "M",
-   "history_days": 365,
-   "results": 0,
-   "identical": true,
-   "attempts": 1,
-   "control_candidate_vs_itself_identical": true
-  },
-  {
-   "destination": "Tampines Central",
-   "vehicle": "C",
-   "history_days": 30,
-   "results": 85,
-   "identical": true,
-   "attempts": 1,
-   "control_candidate_vs_itself_identical": true
-  },
-  {
-   "destination": "Tampines Central",
-   "vehicle": "C",
-   "history_days": 365,
-   "results": 85,
-   "identical": true,
-   "attempts": 1,
-   "control_candidate_vs_itself_identical": true
-  },
-  {
-   "destination": "Tampines Central",
-   "vehicle": "M",
-   "history_days": 30,
-   "results": 0,
-   "identical": true,
-   "attempts": 1,
-   "control_candidate_vs_itself_identical": true
-  },
-  {
-   "destination": "Tampines Central",
-   "vehicle": "M",
-   "history_days": 365,
-   "results": 0,
-   "identical": true,
-   "attempts": 1,
-   "control_candidate_vs_itself_identical": true
-  },
-  {
-   "destination": "Jurong East",
-   "vehicle": "C",
-   "history_days": 30,
-   "results": 40,
+   "results": 94,
    "identical": true,
    "attempts": 2,
    "control_candidate_vs_itself_identical": true
   },
   {
+   "destination": "Toa Payoh Central",
+   "vehicle": "C",
+   "history_days": 365,
+   "results": 94,
+   "identical": true,
+   "attempts": 1,
+   "control_candidate_vs_itself_identical": true
+  },
+  {
+   "destination": "Toa Payoh Central",
+   "vehicle": "M",
+   "history_days": 30,
+   "results": 0,
+   "identical": true,
+   "attempts": 1,
+   "control_candidate_vs_itself_identical": true
+  },
+  {
+   "destination": "Toa Payoh Central",
+   "vehicle": "M",
+   "history_days": 365,
+   "results": 0,
+   "identical": true,
+   "attempts": 1,
+   "control_candidate_vs_itself_identical": true
+  },
+  {
+   "destination": "Tampines Central",
+   "vehicle": "C",
+   "history_days": 30,
+   "results": 103,
+   "identical": true,
+   "attempts": 1,
+   "control_candidate_vs_itself_identical": true
+  },
+  {
+   "destination": "Tampines Central",
+   "vehicle": "C",
+   "history_days": 365,
+   "results": 103,
+   "identical": true,
+   "attempts": 1,
+   "control_candidate_vs_itself_identical": true
+  },
+  {
+   "destination": "Tampines Central",
+   "vehicle": "M",
+   "history_days": 30,
+   "results": 0,
+   "identical": true,
+   "attempts": 1,
+   "control_candidate_vs_itself_identical": true
+  },
+  {
+   "destination": "Tampines Central",
+   "vehicle": "M",
+   "history_days": 365,
+   "results": 0,
+   "identical": true,
+   "attempts": 1,
+   "control_candidate_vs_itself_identical": true
+  },
+  {
+   "destination": "Jurong East",
+   "vehicle": "C",
+   "history_days": 30,
+   "results": 41,
+   "identical": true,
+   "attempts": 1,
+   "control_candidate_vs_itself_identical": true
+  },
+  {
    "destination": "Jurong East",
    "vehicle": "C",
    "history_days": 365,
-   "results": 40,
+   "results": 41,
    "identical": true,
    "attempts": 1,
    "control_candidate_vs_itself_identical": true
@@ -192,7 +192,7 @@
    "control_candidate_vs_itself_identical": true
   }
  ],
- "arrival": "2026-10-31T05:00:00+08:00",
+ "arrival": "2026-11-05T16:00:00+08:00",
  "ignored_fields": [
   "generated_at",
   "window_end",

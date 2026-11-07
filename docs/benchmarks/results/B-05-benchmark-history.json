@@ -18,6 +18,22 @@
         },
         "name": "carpark_id_1_lot_type_1_timestamp_-1",
         "unique": true
+      },
+      {
+        "v": 2,
+        "key": {
+          "carpark_id": 1,
+          "timestamp": -1
+        },
+        "name": "carpark_id_1_timestamp_-1"
+      },
+      {
+        "v": 2,
+        "key": {
+          "location": "2dsphere"
+        },
+        "name": "location_2dsphere",
+        "2dsphereIndexVersion": 3
       }
     ],
     "sample_bson_bytes": [
@@ -127,16 +143,16 @@
       "7": 96096,
       "30": 411840,
       "90": 1235520,
-      "365": 5010577
+      "365": 5010434
     },
     "average_document_bytes": 125,
     "data_bytes": 628407360,
-    "storage_bytes": 137420800,
-    "index_bytes": 116879360,
+    "storage_bytes": 137441280,
+    "index_bytes": 178933760,
     "observed_span": {
       "_id": null,
-      "oldest": "2025-10-30 22:15:00+00:00",
-      "newest": "2026-10-30 22:00:00+00:00",
+      "oldest": "2025-11-07 12:30:00+00:00",
+      "newest": "2026-11-07 12:15:00+00:00",
       "distinct_carparks": 143
     },
     "invalid_count": 0,
@@ -152,11 +168,11 @@
       "forecast": {
         "1": {
           "raw": {
-            "p50_ms": 4.43,
-            "p95_ms": 6.47,
+            "p50_ms": 5.48,
+            "p95_ms": 8.45,
             "rows": 672,
             "bytes": 69216,
-            "python_peak_bytes_separate_run": 501842,
+            "python_peak_bytes_separate_run": 500834,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -210,7 +226,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1792792800000)]"
+                        "(new Date(1794052800000), new Date(1793448000000)]"
                       ]
                     }
                   }
@@ -224,11 +240,11 @@
             }
           },
           "hourly": {
-            "p50_ms": 3.0,
-            "p95_ms": 3.9,
+            "p50_ms": 3.22,
+            "p95_ms": 6.96,
             "rows": 168,
             "bytes": 12768,
-            "python_peak_bytes_separate_run": 121987,
+            "python_peak_bytes_separate_run": 122037,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -290,7 +306,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1792792800000)]"
+                        "(new Date(1794052800000), new Date(1793448000000)]"
                       ]
                     }
                   }
@@ -299,13 +315,13 @@
               "keys_examined": 672,
               "docs_examined": 672,
               "n_returned": 672,
-              "execution_ms": 1,
+              "execution_ms": 2,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 1.39,
-            "p95_ms": 1.87,
+            "p50_ms": 1.61,
+            "p95_ms": 4.19,
             "rows": 1,
             "bytes": 53,
             "python_peak_bytes_separate_run": 5311,
@@ -360,7 +376,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 7
+                                  "$const": 21
                                 }
                               ]
                             }
@@ -406,7 +422,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1792792800000)]"
+                        "(new Date(1794052800000), new Date(1793448000000)]"
                       ]
                     }
                   }
@@ -421,7 +437,7 @@
           },
           "summary": {
             "p50_ms": 0.43,
-            "p95_ms": 1.1,
+            "p95_ms": 2.05,
             "rows": 1,
             "bytes": 53,
             "python_peak_bytes_separate_run": 4577,
@@ -464,10 +480,10 @@
                         "[6, 6]"
                       ],
                       "hour": [
-                        "[7, 7]"
+                        "[21, 21]"
                       ],
                       "hour_start": [
-                        "[new Date(1792792800000), new Date(1793397600000))"
+                        "[new Date(1793448000000), new Date(1794052800000))"
                       ]
                     }
                   }
@@ -483,11 +499,11 @@
         },
         "20": {
           "raw": {
-            "p50_ms": 33.72,
-            "p95_ms": 38.77,
+            "p50_ms": 28.64,
+            "p95_ms": 33.22,
             "rows": 6720,
             "bytes": 693504,
-            "python_peak_bytes_separate_run": 5872369,
+            "python_peak_bytes_separate_run": 5865561,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -560,7 +576,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1792792800000)]"
+                        "(new Date(1794052800000), new Date(1793448000000)]"
                       ]
                     }
                   }
@@ -569,473 +585,16 @@
               "keys_examined": 6742,
               "docs_examined": 6720,
               "n_returned": 6720,
-              "execution_ms": 7,
-              "used_disk": false
-            }
-          },
-          "hourly": {
-            "p50_ms": 21.79,
-            "p95_ms": 29.42,
-            "rows": 1680,
-            "bytes": 128016,
-            "python_peak_bytes_separate_run": 1353813,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "available": 1,
-                  "carpark_id": 1,
-                  "timestamp": 1,
-                  "total": 1,
-                  "_id": 0
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "filter": {
-                    "$and": [
-                      {
-                        "$expr": {
-                          "$lte": [
-                            "$available",
-                            "$total"
-                          ]
-                        }
-                      },
-                      {
-                        "available": {
-                          "$gte": 0
-                        }
-                      },
-                      {
-                        "total": {
-                          "$gt": 0
-                        }
-                      }
-                    ]
-                  },
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "lot_type": 1,
-                      "timestamp": -1
-                    },
-                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "lot_type": [],
-                      "timestamp": []
-                    },
-                    "isUnique": true,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"BTM\", \"BTM\"]",
-                        "[\"BTM2\", \"BTM2\"]",
-                        "[\"BTM3\", \"BTM3\"]",
-                        "[\"H14\", \"H14\"]",
-                        "[\"H4\", \"H4\"]",
-                        "[\"H8\", \"H8\"]",
-                        "[\"KTM\", \"KTM\"]",
-                        "[\"KTM5\", \"KTM5\"]",
-                        "[\"KTM6\", \"KTM6\"]",
-                        "[\"TE13\", \"TE13\"]",
-                        "[\"TE21\", \"TE21\"]",
-                        "[\"TE22\", \"TE22\"]",
-                        "[\"TE23\", \"TE23\"]",
-                        "[\"TE24\", \"TE24\"]",
-                        "[\"TE26\", \"TE26\"]",
-                        "[\"TE27\", \"TE27\"]",
-                        "[\"TE28\", \"TE28\"]",
-                        "[\"TE29\", \"TE29\"]",
-                        "[\"TE30\", \"TE30\"]",
-                        "[\"TE9\", \"TE9\"]"
-                      ],
-                      "lot_type": [
-                        "[\"C\", \"C\"]"
-                      ],
-                      "timestamp": [
-                        "(new Date(1793397600000), new Date(1792792800000)]"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 6742,
-              "docs_examined": 6720,
-              "n_returned": 6720,
-              "execution_ms": 23,
-              "used_disk": false
-            }
-          },
-          "final": {
-            "p50_ms": 9.09,
-            "p95_ms": 12.39,
-            "rows": 10,
-            "bytes": 532,
-            "python_peak_bytes_separate_run": 7925,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "available": 1,
-                  "carpark_id": 1,
-                  "timestamp": 1,
-                  "total": 1,
-                  "_id": 0
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "filter": {
-                    "$and": [
-                      {
-                        "$expr": {
-                          "$lte": [
-                            "$available",
-                            "$total"
-                          ]
-                        }
-                      },
-                      {
-                        "$expr": {
-                          "$and": [
-                            {
-                              "$eq": [
-                                {
-                                  "$isoDayOfWeek": {
-                                    "date": "$timestamp",
-                                    "timezone": {
-                                      "$const": "Asia/Singapore"
-                                    }
-                                  }
-                                },
-                                {
-                                  "$const": 6
-                                }
-                              ]
-                            },
-                            {
-                              "$eq": [
-                                {
-                                  "$hour": {
-                                    "date": "$timestamp",
-                                    "timezone": {
-                                      "$const": "Asia/Singapore"
-                                    }
-                                  }
-                                },
-                                {
-                                  "$const": 7
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "available": {
-                          "$gte": 0
-                        }
-                      },
-                      {
-                        "total": {
-                          "$gt": 0
-                        }
-                      }
-                    ]
-                  },
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "lot_type": 1,
-                      "timestamp": -1
-                    },
-                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "lot_type": [],
-                      "timestamp": []
-                    },
-                    "isUnique": true,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"BTM\", \"BTM\"]",
-                        "[\"BTM2\", \"BTM2\"]",
-                        "[\"BTM3\", \"BTM3\"]",
-                        "[\"H14\", \"H14\"]",
-                        "[\"H4\", \"H4\"]",
-                        "[\"H8\", \"H8\"]",
-                        "[\"KTM\", \"KTM\"]",
-                        "[\"KTM5\", \"KTM5\"]",
-                        "[\"KTM6\", \"KTM6\"]",
-                        "[\"TE13\", \"TE13\"]",
-                        "[\"TE21\", \"TE21\"]",
-                        "[\"TE22\", \"TE22\"]",
-                        "[\"TE23\", \"TE23\"]",
-                        "[\"TE24\", \"TE24\"]",
-                        "[\"TE26\", \"TE26\"]",
-                        "[\"TE27\", \"TE27\"]",
-                        "[\"TE28\", \"TE28\"]",
-                        "[\"TE29\", \"TE29\"]",
-                        "[\"TE30\", \"TE30\"]",
-                        "[\"TE9\", \"TE9\"]"
-                      ],
-                      "lot_type": [
-                        "[\"C\", \"C\"]"
-                      ],
-                      "timestamp": [
-                        "(new Date(1793397600000), new Date(1792792800000)]"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 6742,
-              "docs_examined": 6720,
-              "n_returned": 40,
               "execution_ms": 8,
               "used_disk": false
             }
           },
-          "summary": {
-            "p50_ms": 0.68,
-            "p95_ms": 1.14,
-            "rows": 10,
-            "bytes": 532,
-            "python_peak_bytes_separate_run": 7223,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "carpark_id": 1,
-                  "fraction": 1,
-                  "_id": 0
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "weekday": 1,
-                      "hour": 1,
-                      "hour_start": 1
-                    },
-                    "indexName": "carpark_id_1_weekday_1_hour_1_hour_start_1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "weekday": [],
-                      "hour": [],
-                      "hour_start": []
-                    },
-                    "isUnique": false,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"BTM\", \"BTM\"]",
-                        "[\"BTM2\", \"BTM2\"]",
-                        "[\"BTM3\", \"BTM3\"]",
-                        "[\"H14\", \"H14\"]",
-                        "[\"H4\", \"H4\"]",
-                        "[\"H8\", \"H8\"]",
-                        "[\"KTM\", \"KTM\"]",
-                        "[\"KTM5\", \"KTM5\"]",
-                        "[\"KTM6\", \"KTM6\"]",
-                        "[\"TE13\", \"TE13\"]",
-                        "[\"TE21\", \"TE21\"]",
-                        "[\"TE22\", \"TE22\"]",
-                        "[\"TE23\", \"TE23\"]",
-                        "[\"TE24\", \"TE24\"]",
-                        "[\"TE26\", \"TE26\"]",
-                        "[\"TE27\", \"TE27\"]",
-                        "[\"TE28\", \"TE28\"]",
-                        "[\"TE29\", \"TE29\"]",
-                        "[\"TE30\", \"TE30\"]",
-                        "[\"TE9\", \"TE9\"]"
-                      ],
-                      "weekday": [
-                        "[6, 6]"
-                      ],
-                      "hour": [
-                        "[7, 7]"
-                      ],
-                      "hour_start": [
-                        "[new Date(1792792800000), new Date(1793397600000))"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 41,
-              "docs_examined": 10,
-              "n_returned": 10,
-              "execution_ms": 0,
-              "used_disk": false
-            }
-          }
-        },
-        "70": {
-          "raw": {
-            "p50_ms": 173.88,
-            "p95_ms": 204.92,
-            "rows": 34944,
-            "bytes": 3608640,
-            "python_peak_bytes_separate_run": 30971295,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "carpark_id": 1,
-                  "lot_type": 1,
-                  "timestamp": 1,
-                  "available": 1,
-                  "total": 1
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "filter": {
-                    "$and": [
-                      {
-                        "available": {
-                          "$gte": 0
-                        }
-                      },
-                      {
-                        "total": {
-                          "$gt": 0
-                        }
-                      }
-                    ]
-                  },
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "lot_type": 1,
-                      "timestamp": -1
-                    },
-                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "lot_type": [],
-                      "timestamp": []
-                    },
-                    "isUnique": true,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"BMVM\", \"BMVM\"]",
-                        "[\"BTM\", \"BTM\"]",
-                        "[\"BTM2\", \"BTM2\"]",
-                        "[\"BTM3\", \"BTM3\"]",
-                        "[\"BVM2\", \"BVM2\"]",
-                        "[\"CSM\", \"CSM\"]",
-                        "[\"DUXM\", \"DUXM\"]",
-                        "[\"EPL\", \"EPL\"]",
-                        "[\"EPM\", \"EPM\"]",
-                        "[\"H11\", \"H11\"]",
-                        "[\"H12\", \"H12\"]",
-                        "[\"H14\", \"H14\"]",
-                        "[\"H15\", \"H15\"]",
-                        "[\"H17\", \"H17\"]",
-                        "[\"H18\", \"H18\"]",
-                        "[\"H3\", \"H3\"]",
-                        "[\"H4\", \"H4\"]",
-                        "[\"H6\", \"H6\"]",
-                        "[\"H6M\", \"H6M\"]",
-                        "[\"H8\", \"H8\"]",
-                        "[\"HE1\", \"HE1\"]",
-                        "[\"HE14\", \"HE14\"]",
-                        "[\"HE22\", \"HE22\"]",
-                        "[\"HE24\", \"HE24\"]",
-                        "[\"HE3\", \"HE3\"]",
-                        "[\"HE4\", \"HE4\"]",
-                        "[\"HE9\", \"HE9\"]",
-                        "[\"HRM\", \"HRM\"]",
-                        "[\"HVM\", \"HVM\"]",
-                        "[\"JBM\", \"JBM\"]",
-                        "[\"JBM2\", \"JBM2\"]",
-                        "[\"JKM\", \"JKM\"]",
-                        "[\"JKS\", \"JKS\"]",
-                        "[\"JMB1\", \"JMB1\"]",
-                        "[\"JMB2\", \"JMB2\"]",
-                        "[\"JMB3\", \"JMB3\"]",
-                        "[\"JMS\", \"JMS\"]",
-                        "[\"KAB\", \"KAB\"]",
-                        "[\"KAM\", \"KAM\"]",
-                        "[\"KAML\", \"KAML\"]",
-                        "[\"KAS\", \"KAS\"]",
-                        "[\"KTM\", \"KTM\"]",
-                        "[\"KTM2\", \"KTM2\"]",
-                        "[\"KTM3\", \"KTM3\"]",
-                        "[\"KTM4\", \"KTM4\"]",
-                        "[\"KTM5\", \"KTM5\"]",
-                        "[\"KTM6\", \"KTM6\"]",
-                        "[\"PRM\", \"PRM\"]",
-                        "[\"SLS\", \"SLS\"]",
-                        "[\"SPM\", \"SPM\"]",
-                        "[\"SPS\", \"SPS\"]",
-                        "[\"TE1\", \"TE1\"]",
-                        "[\"TE13\", \"TE13\"]",
-                        "[\"TE14\", \"TE14\"]",
-                        "[\"TE2\", \"TE2\"]",
-                        "[\"TE21\", \"TE21\"]",
-                        "[\"TE22\", \"TE22\"]",
-                        "[\"TE23\", \"TE23\"]",
-                        "[\"TE24\", \"TE24\"]",
-                        "[\"TE25\", \"TE25\"]",
-                        "[\"TE26\", \"TE26\"]",
-                        "[\"TE27\", \"TE27\"]",
-                        "[\"TE28\", \"TE28\"]",
-                        "[\"TE29\", \"TE29\"]",
-                        "[\"TE3\", \"TE3\"]",
-                        "[\"TE30\", \"TE30\"]",
-                        "[\"TE4\", \"TE4\"]",
-                        "[\"TE9\", \"TE9\"]",
-                        "[\"UCS\", \"UCS\"]",
-                        "[\"YHS\", \"YHS\"]"
-                      ],
-                      "lot_type": [
-                        "[\"C\", \"C\"]"
-                      ],
-                      "timestamp": [
-                        "(new Date(1793397600000), new Date(1792792800000)]"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 35051,
-              "docs_examined": 34944,
-              "n_returned": 34944,
-              "execution_ms": 51,
-              "used_disk": false
-            }
-          },
           "hourly": {
-            "p50_ms": 118.75,
-            "p95_ms": 154.62,
-            "rows": 8736,
-            "bytes": 666288,
-            "python_peak_bytes_separate_run": 7116996,
+            "p50_ms": 22.21,
+            "p95_ms": 28.02,
+            "rows": 1680,
+            "bytes": 128016,
+            "python_peak_bytes_separate_run": 1354162,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -1091,1233 +650,47 @@
                     "direction": "forward",
                     "indexBounds": {
                       "carpark_id": [
-                        "[\"BMVM\", \"BMVM\"]",
                         "[\"BTM\", \"BTM\"]",
                         "[\"BTM2\", \"BTM2\"]",
                         "[\"BTM3\", \"BTM3\"]",
-                        "[\"BVM2\", \"BVM2\"]",
-                        "[\"CSM\", \"CSM\"]",
-                        "[\"DUXM\", \"DUXM\"]",
-                        "[\"EPL\", \"EPL\"]",
-                        "[\"EPM\", \"EPM\"]",
-                        "[\"H11\", \"H11\"]",
-                        "[\"H12\", \"H12\"]",
                         "[\"H14\", \"H14\"]",
-                        "[\"H15\", \"H15\"]",
-                        "[\"H17\", \"H17\"]",
-                        "[\"H18\", \"H18\"]",
-                        "[\"H3\", \"H3\"]",
                         "[\"H4\", \"H4\"]",
-                        "[\"H6\", \"H6\"]",
-                        "[\"H6M\", \"H6M\"]",
                         "[\"H8\", \"H8\"]",
-                        "[\"HE1\", \"HE1\"]",
-                        "[\"HE14\", \"HE14\"]",
-                        "[\"HE22\", \"HE22\"]",
-                        "[\"HE24\", \"HE24\"]",
-                        "[\"HE3\", \"HE3\"]",
-                        "[\"HE4\", \"HE4\"]",
-                        "[\"HE9\", \"HE9\"]",
-                        "[\"HRM\", \"HRM\"]",
-                        "[\"HVM\", \"HVM\"]",
-                        "[\"JBM\", \"JBM\"]",
-                        "[\"JBM2\", \"JBM2\"]",
-                        "[\"JKM\", \"JKM\"]",
-                        "[\"JKS\", \"JKS\"]",
-                        "[\"JMB1\", \"JMB1\"]",
-                        "[\"JMB2\", \"JMB2\"]",
-                        "[\"JMB3\", \"JMB3\"]",
-                        "[\"JMS\", \"JMS\"]",
-                        "[\"KAB\", \"KAB\"]",
-                        "[\"KAM\", \"KAM\"]",
-                        "[\"KAML\", \"KAML\"]",
-                        "[\"KAS\", \"KAS\"]",
                         "[\"KTM\", \"KTM\"]",
-                        "[\"KTM2\", \"KTM2\"]",
-                        "[\"KTM3\", \"KTM3\"]",
-                        "[\"KTM4\", \"KTM4\"]",
                         "[\"KTM5\", \"KTM5\"]",
                         "[\"KTM6\", \"KTM6\"]",
-                        "[\"PRM\", \"PRM\"]",
-                        "[\"SLS\", \"SLS\"]",
-                        "[\"SPM\", \"SPM\"]",
-                        "[\"SPS\", \"SPS\"]",
-                        "[\"TE1\", \"TE1\"]",
                         "[\"TE13\", \"TE13\"]",
-                        "[\"TE14\", \"TE14\"]",
-                        "[\"TE2\", \"TE2\"]",
                         "[\"TE21\", \"TE21\"]",
                         "[\"TE22\", \"TE22\"]",
                         "[\"TE23\", \"TE23\"]",
                         "[\"TE24\", \"TE24\"]",
-                        "[\"TE25\", \"TE25\"]",
                         "[\"TE26\", \"TE26\"]",
                         "[\"TE27\", \"TE27\"]",
                         "[\"TE28\", \"TE28\"]",
                         "[\"TE29\", \"TE29\"]",
-                        "[\"TE3\", \"TE3\"]",
                         "[\"TE30\", \"TE30\"]",
-                        "[\"TE4\", \"TE4\"]",
-                        "[\"TE9\", \"TE9\"]",
-                        "[\"UCS\", \"UCS\"]",
-                        "[\"YHS\", \"YHS\"]"
+                        "[\"TE9\", \"TE9\"]"
                       ],
                       "lot_type": [
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1792792800000)]"
+                        "(new Date(1794052800000), new Date(1793448000000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 35051,
-              "docs_examined": 34944,
-              "n_returned": 34944,
-              "execution_ms": 90,
+              "keys_examined": 6742,
+              "docs_examined": 6720,
+              "n_returned": 6720,
+              "execution_ms": 17,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 46.06,
-            "p95_ms": 67.53,
-            "rows": 52,
-            "bytes": 2770,
-            "python_peak_bytes_separate_run": 22630,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "available": 1,
-                  "carpark_id": 1,
-                  "timestamp": 1,
-                  "total": 1,
-                  "_id": 0
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "filter": {
-                    "$and": [
-                      {
-                        "$expr": {
-                          "$lte": [
-                            "$available",
-                            "$total"
-                          ]
-                        }
-                      },
-                      {
-                        "$expr": {
-                          "$and": [
-                            {
-                              "$eq": [
-                                {
-                                  "$isoDayOfWeek": {
-                                    "date": "$timestamp",
-                                    "timezone": {
-                                      "$const": "Asia/Singapore"
-                                    }
-                                  }
-                                },
-                                {
-                                  "$const": 6
-                                }
-                              ]
-                            },
-                            {
-                              "$eq": [
-                                {
-                                  "$hour": {
-                                    "date": "$timestamp",
-                                    "timezone": {
-                                      "$const": "Asia/Singapore"
-                                    }
-                                  }
-                                },
-                                {
-                                  "$const": 7
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "available": {
-                          "$gte": 0
-                        }
-                      },
-                      {
-                        "total": {
-                          "$gt": 0
-                        }
-                      }
-                    ]
-                  },
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "lot_type": 1,
-                      "timestamp": -1
-                    },
-                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "lot_type": [],
-                      "timestamp": []
-                    },
-                    "isUnique": true,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"BMVM\", \"BMVM\"]",
-                        "[\"BTM\", \"BTM\"]",
-                        "[\"BTM2\", \"BTM2\"]",
-                        "[\"BTM3\", \"BTM3\"]",
-                        "[\"BVM2\", \"BVM2\"]",
-                        "[\"CSM\", \"CSM\"]",
-                        "[\"DUXM\", \"DUXM\"]",
-                        "[\"EPL\", \"EPL\"]",
-                        "[\"EPM\", \"EPM\"]",
-                        "[\"H11\", \"H11\"]",
-                        "[\"H12\", \"H12\"]",
-                        "[\"H14\", \"H14\"]",
-                        "[\"H15\", \"H15\"]",
-                        "[\"H17\", \"H17\"]",
-                        "[\"H18\", \"H18\"]",
-                        "[\"H3\", \"H3\"]",
-                        "[\"H4\", \"H4\"]",
-                        "[\"H6\", \"H6\"]",
-                        "[\"H6M\", \"H6M\"]",
-                        "[\"H8\", \"H8\"]",
-                        "[\"HE1\", \"HE1\"]",
-                        "[\"HE14\", \"HE14\"]",
-                        "[\"HE22\", \"HE22\"]",
-                        "[\"HE24\", \"HE24\"]",
-                        "[\"HE3\", \"HE3\"]",
-                        "[\"HE4\", \"HE4\"]",
-                        "[\"HE9\", \"HE9\"]",
-                        "[\"HRM\", \"HRM\"]",
-                        "[\"HVM\", \"HVM\"]",
-                        "[\"JBM\", \"JBM\"]",
-                        "[\"JBM2\", \"JBM2\"]",
-                        "[\"JKM\", \"JKM\"]",
-                        "[\"JKS\", \"JKS\"]",
-                        "[\"JMB1\", \"JMB1\"]",
-                        "[\"JMB2\", \"JMB2\"]",
-                        "[\"JMB3\", \"JMB3\"]",
-                        "[\"JMS\", \"JMS\"]",
-                        "[\"KAB\", \"KAB\"]",
-                        "[\"KAM\", \"KAM\"]",
-                        "[\"KAML\", \"KAML\"]",
-                        "[\"KAS\", \"KAS\"]",
-                        "[\"KTM\", \"KTM\"]",
-                        "[\"KTM2\", \"KTM2\"]",
-                        "[\"KTM3\", \"KTM3\"]",
-                        "[\"KTM4\", \"KTM4\"]",
-                        "[\"KTM5\", \"KTM5\"]",
-                        "[\"KTM6\", \"KTM6\"]",
-                        "[\"PRM\", \"PRM\"]",
-                        "[\"SLS\", \"SLS\"]",
-                        "[\"SPM\", \"SPM\"]",
-                        "[\"SPS\", \"SPS\"]",
-                        "[\"TE1\", \"TE1\"]",
-                        "[\"TE13\", \"TE13\"]",
-                        "[\"TE14\", \"TE14\"]",
-                        "[\"TE2\", \"TE2\"]",
-                        "[\"TE21\", \"TE21\"]",
-                        "[\"TE22\", \"TE22\"]",
-                        "[\"TE23\", \"TE23\"]",
-                        "[\"TE24\", \"TE24\"]",
-                        "[\"TE25\", \"TE25\"]",
-                        "[\"TE26\", \"TE26\"]",
-                        "[\"TE27\", \"TE27\"]",
-                        "[\"TE28\", \"TE28\"]",
-                        "[\"TE29\", \"TE29\"]",
-                        "[\"TE3\", \"TE3\"]",
-                        "[\"TE30\", \"TE30\"]",
-                        "[\"TE4\", \"TE4\"]",
-                        "[\"TE9\", \"TE9\"]",
-                        "[\"UCS\", \"UCS\"]",
-                        "[\"YHS\", \"YHS\"]"
-                      ],
-                      "lot_type": [
-                        "[\"C\", \"C\"]"
-                      ],
-                      "timestamp": [
-                        "(new Date(1793397600000), new Date(1792792800000)]"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 35051,
-              "docs_examined": 34944,
-              "n_returned": 208,
-              "execution_ms": 41,
-              "used_disk": false
-            }
-          },
-          "summary": {
-            "p50_ms": 1.39,
-            "p95_ms": 3.85,
-            "rows": 52,
-            "bytes": 2770,
-            "python_peak_bytes_separate_run": 18865,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "carpark_id": 1,
-                  "fraction": 1,
-                  "_id": 0
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "weekday": 1,
-                      "hour": 1,
-                      "hour_start": 1
-                    },
-                    "indexName": "carpark_id_1_weekday_1_hour_1_hour_start_1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "weekday": [],
-                      "hour": [],
-                      "hour_start": []
-                    },
-                    "isUnique": false,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"BMVM\", \"BMVM\"]",
-                        "[\"BTM\", \"BTM\"]",
-                        "[\"BTM2\", \"BTM2\"]",
-                        "[\"BTM3\", \"BTM3\"]",
-                        "[\"BVM2\", \"BVM2\"]",
-                        "[\"CSM\", \"CSM\"]",
-                        "[\"DUXM\", \"DUXM\"]",
-                        "[\"EPL\", \"EPL\"]",
-                        "[\"EPM\", \"EPM\"]",
-                        "[\"H11\", \"H11\"]",
-                        "[\"H12\", \"H12\"]",
-                        "[\"H14\", \"H14\"]",
-                        "[\"H15\", \"H15\"]",
-                        "[\"H17\", \"H17\"]",
-                        "[\"H18\", \"H18\"]",
-                        "[\"H3\", \"H3\"]",
-                        "[\"H4\", \"H4\"]",
-                        "[\"H6\", \"H6\"]",
-                        "[\"H6M\", \"H6M\"]",
-                        "[\"H8\", \"H8\"]",
-                        "[\"HE1\", \"HE1\"]",
-                        "[\"HE14\", \"HE14\"]",
-                        "[\"HE22\", \"HE22\"]",
-                        "[\"HE24\", \"HE24\"]",
-                        "[\"HE3\", \"HE3\"]",
-                        "[\"HE4\", \"HE4\"]",
-                        "[\"HE9\", \"HE9\"]",
-                        "[\"HRM\", \"HRM\"]",
-                        "[\"HVM\", \"HVM\"]",
-                        "[\"JBM\", \"JBM\"]",
-                        "[\"JBM2\", \"JBM2\"]",
-                        "[\"JKM\", \"JKM\"]",
-                        "[\"JKS\", \"JKS\"]",
-                        "[\"JMB1\", \"JMB1\"]",
-                        "[\"JMB2\", \"JMB2\"]",
-                        "[\"JMB3\", \"JMB3\"]",
-                        "[\"JMS\", \"JMS\"]",
-                        "[\"KAB\", \"KAB\"]",
-                        "[\"KAM\", \"KAM\"]",
-                        "[\"KAML\", \"KAML\"]",
-                        "[\"KAS\", \"KAS\"]",
-                        "[\"KTM\", \"KTM\"]",
-                        "[\"KTM2\", \"KTM2\"]",
-                        "[\"KTM3\", \"KTM3\"]",
-                        "[\"KTM4\", \"KTM4\"]",
-                        "[\"KTM5\", \"KTM5\"]",
-                        "[\"KTM6\", \"KTM6\"]",
-                        "[\"PRM\", \"PRM\"]",
-                        "[\"SLS\", \"SLS\"]",
-                        "[\"SPM\", \"SPM\"]",
-                        "[\"SPS\", \"SPS\"]",
-                        "[\"TE1\", \"TE1\"]",
-                        "[\"TE13\", \"TE13\"]",
-                        "[\"TE14\", \"TE14\"]",
-                        "[\"TE2\", \"TE2\"]",
-                        "[\"TE21\", \"TE21\"]",
-                        "[\"TE22\", \"TE22\"]",
-                        "[\"TE23\", \"TE23\"]",
-                        "[\"TE24\", \"TE24\"]",
-                        "[\"TE25\", \"TE25\"]",
-                        "[\"TE26\", \"TE26\"]",
-                        "[\"TE27\", \"TE27\"]",
-                        "[\"TE28\", \"TE28\"]",
-                        "[\"TE29\", \"TE29\"]",
-                        "[\"TE3\", \"TE3\"]",
-                        "[\"TE30\", \"TE30\"]",
-                        "[\"TE4\", \"TE4\"]",
-                        "[\"TE9\", \"TE9\"]",
-                        "[\"UCS\", \"UCS\"]",
-                        "[\"YHS\", \"YHS\"]"
-                      ],
-                      "weekday": [
-                        "[6, 6]"
-                      ],
-                      "hour": [
-                        "[7, 7]"
-                      ],
-                      "hour_start": [
-                        "[new Date(1792792800000), new Date(1793397600000))"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 210,
-              "docs_examined": 52,
-              "n_returned": 52,
-              "execution_ms": 6,
-              "used_disk": false
-            }
-          }
-        }
-      },
-      "chart": {
-        "raw": {
-          "p50_ms": 4.08,
-          "p95_ms": 4.52,
-          "rows": 672,
-          "bytes": 69216,
-          "python_peak_bytes_separate_run": 505348,
-          "explain": {
-            "index_plan": {
-              "stage": "PROJECTION_SIMPLE",
-              "transformBy": {
-                "carpark_id": 1,
-                "lot_type": 1,
-                "timestamp": 1,
-                "available": 1,
-                "total": 1
-              },
-              "inputStage": {
-                "stage": "FETCH",
-                "filter": {
-                  "$and": [
-                    {
-                      "available": {
-                        "$gte": 0
-                      }
-                    },
-                    {
-                      "total": {
-                        "$gt": 0
-                      }
-                    }
-                  ]
-                },
-                "inputStage": {
-                  "stage": "IXSCAN",
-                  "keyPattern": {
-                    "carpark_id": 1,
-                    "lot_type": 1,
-                    "timestamp": -1
-                  },
-                  "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                  "isMultiKey": false,
-                  "multiKeyPaths": {
-                    "carpark_id": [],
-                    "lot_type": [],
-                    "timestamp": []
-                  },
-                  "isUnique": true,
-                  "isSparse": false,
-                  "isPartial": false,
-                  "indexVersion": 2,
-                  "direction": "forward",
-                  "indexBounds": {
-                    "carpark_id": [
-                      "[\"TE9\", \"TE9\"]"
-                    ],
-                    "lot_type": [
-                      "[\"C\", \"C\"]"
-                    ],
-                    "timestamp": [
-                      "(new Date(1793397600000), new Date(1792792800000)]"
-                    ]
-                  }
-                }
-              }
-            },
-            "keys_examined": 672,
-            "docs_examined": 672,
-            "n_returned": 672,
-            "execution_ms": 0,
-            "used_disk": false
-          }
-        },
-        "hourly": {
-          "p50_ms": 2.82,
-          "p95_ms": 4.45,
-          "rows": 168,
-          "bytes": 12768,
-          "python_peak_bytes_separate_run": 122021,
-          "explain": {
-            "index_plan": {
-              "stage": "PROJECTION_SIMPLE",
-              "transformBy": {
-                "available": 1,
-                "carpark_id": 1,
-                "timestamp": 1,
-                "total": 1,
-                "_id": 0
-              },
-              "inputStage": {
-                "stage": "FETCH",
-                "filter": {
-                  "$and": [
-                    {
-                      "$expr": {
-                        "$lte": [
-                          "$available",
-                          "$total"
-                        ]
-                      }
-                    },
-                    {
-                      "available": {
-                        "$gte": 0
-                      }
-                    },
-                    {
-                      "total": {
-                        "$gt": 0
-                      }
-                    }
-                  ]
-                },
-                "inputStage": {
-                  "stage": "IXSCAN",
-                  "keyPattern": {
-                    "carpark_id": 1,
-                    "lot_type": 1,
-                    "timestamp": -1
-                  },
-                  "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                  "isMultiKey": false,
-                  "multiKeyPaths": {
-                    "carpark_id": [],
-                    "lot_type": [],
-                    "timestamp": []
-                  },
-                  "isUnique": true,
-                  "isSparse": false,
-                  "isPartial": false,
-                  "indexVersion": 2,
-                  "direction": "forward",
-                  "indexBounds": {
-                    "carpark_id": [
-                      "[\"TE9\", \"TE9\"]"
-                    ],
-                    "lot_type": [
-                      "[\"C\", \"C\"]"
-                    ],
-                    "timestamp": [
-                      "(new Date(1793397600000), new Date(1792792800000)]"
-                    ]
-                  }
-                }
-              }
-            },
-            "keys_examined": 672,
-            "docs_examined": 672,
-            "n_returned": 672,
-            "execution_ms": 1,
-            "used_disk": false
-          }
-        },
-        "final": {
-          "p50_ms": 2.02,
-          "p95_ms": 2.41,
-          "rows": 24,
-          "bytes": 1176,
-          "python_peak_bytes_separate_run": 9864,
-          "explain": {
-            "index_plan": {
-              "stage": "PROJECTION_SIMPLE",
-              "transformBy": {
-                "available": 1,
-                "timestamp": 1,
-                "total": 1,
-                "_id": 0
-              },
-              "inputStage": {
-                "stage": "FETCH",
-                "filter": {
-                  "$and": [
-                    {
-                      "$expr": {
-                        "$lte": [
-                          "$available",
-                          "$total"
-                        ]
-                      }
-                    },
-                    {
-                      "available": {
-                        "$gte": 0
-                      }
-                    },
-                    {
-                      "total": {
-                        "$gt": 0
-                      }
-                    }
-                  ]
-                },
-                "inputStage": {
-                  "stage": "IXSCAN",
-                  "keyPattern": {
-                    "carpark_id": 1,
-                    "lot_type": 1,
-                    "timestamp": -1
-                  },
-                  "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                  "isMultiKey": false,
-                  "multiKeyPaths": {
-                    "carpark_id": [],
-                    "lot_type": [],
-                    "timestamp": []
-                  },
-                  "isUnique": true,
-                  "isSparse": false,
-                  "isPartial": false,
-                  "indexVersion": 2,
-                  "direction": "forward",
-                  "indexBounds": {
-                    "carpark_id": [
-                      "[\"TE9\", \"TE9\"]"
-                    ],
-                    "lot_type": [
-                      "[\"C\", \"C\"]"
-                    ],
-                    "timestamp": [
-                      "(new Date(1793397600000), new Date(1792792800000)]"
-                    ]
-                  }
-                }
-              }
-            },
-            "keys_examined": 672,
-            "docs_examined": 672,
-            "n_returned": 672,
-            "execution_ms": 1,
-            "used_disk": false
-          }
-        },
-        "summary": {
-          "p50_ms": 0.54,
-          "p95_ms": 0.58,
-          "rows": 24,
-          "bytes": 1176,
-          "python_peak_bytes_separate_run": 9205,
-          "explain": {
-            "index_plan": {
-              "stage": "PROJECTION_SIMPLE",
-              "transformBy": {
-                "fraction": 1,
-                "hour": 1,
-                "_id": 0
-              },
-              "inputStage": {
-                "stage": "FETCH",
-                "inputStage": {
-                  "stage": "IXSCAN",
-                  "keyPattern": {
-                    "carpark_id": 1,
-                    "weekday": 1,
-                    "hour": 1,
-                    "hour_start": 1
-                  },
-                  "indexName": "carpark_id_1_weekday_1_hour_1_hour_start_1",
-                  "isMultiKey": false,
-                  "multiKeyPaths": {
-                    "carpark_id": [],
-                    "weekday": [],
-                    "hour": [],
-                    "hour_start": []
-                  },
-                  "isUnique": false,
-                  "isSparse": false,
-                  "isPartial": false,
-                  "indexVersion": 2,
-                  "direction": "forward",
-                  "indexBounds": {
-                    "carpark_id": [
-                      "[\"TE9\", \"TE9\"]"
-                    ],
-                    "weekday": [
-                      "[6, 6]"
-                    ],
-                    "hour": [
-                      "[MinKey, MaxKey]"
-                    ],
-                    "hour_start": [
-                      "[new Date(1792792800000), new Date(1793397600000))"
-                    ]
-                  }
-                }
-              }
-            },
-            "keys_examined": 50,
-            "docs_examined": 24,
-            "n_returned": 24,
-            "execution_ms": 0,
-            "used_disk": false
-          }
-        }
-      }
-    },
-    "30": {
-      "forecast": {
-        "1": {
-          "raw": {
-            "p50_ms": 14.63,
-            "p95_ms": 16.46,
-            "rows": 2880,
-            "bytes": 296640,
-            "python_peak_bytes_separate_run": 2421731,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "carpark_id": 1,
-                  "lot_type": 1,
-                  "timestamp": 1,
-                  "available": 1,
-                  "total": 1
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "filter": {
-                    "$and": [
-                      {
-                        "available": {
-                          "$gte": 0
-                        }
-                      },
-                      {
-                        "total": {
-                          "$gt": 0
-                        }
-                      }
-                    ]
-                  },
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "lot_type": 1,
-                      "timestamp": -1
-                    },
-                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "lot_type": [],
-                      "timestamp": []
-                    },
-                    "isUnique": true,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"TE9\", \"TE9\"]"
-                      ],
-                      "lot_type": [
-                        "[\"C\", \"C\"]"
-                      ],
-                      "timestamp": [
-                        "(new Date(1793397600000), new Date(1790805600000)]"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 2880,
-              "docs_examined": 2880,
-              "n_returned": 2880,
-              "execution_ms": 3,
-              "used_disk": false
-            }
-          },
-          "hourly": {
-            "p50_ms": 9.93,
-            "p95_ms": 10.81,
-            "rows": 720,
-            "bytes": 54720,
-            "python_peak_bytes_separate_run": 571255,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "available": 1,
-                  "carpark_id": 1,
-                  "timestamp": 1,
-                  "total": 1,
-                  "_id": 0
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "filter": {
-                    "$and": [
-                      {
-                        "$expr": {
-                          "$lte": [
-                            "$available",
-                            "$total"
-                          ]
-                        }
-                      },
-                      {
-                        "available": {
-                          "$gte": 0
-                        }
-                      },
-                      {
-                        "total": {
-                          "$gt": 0
-                        }
-                      }
-                    ]
-                  },
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "lot_type": 1,
-                      "timestamp": -1
-                    },
-                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "lot_type": [],
-                      "timestamp": []
-                    },
-                    "isUnique": true,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"TE9\", \"TE9\"]"
-                      ],
-                      "lot_type": [
-                        "[\"C\", \"C\"]"
-                      ],
-                      "timestamp": [
-                        "(new Date(1793397600000), new Date(1790805600000)]"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 2880,
-              "docs_examined": 2880,
-              "n_returned": 2880,
-              "execution_ms": 7,
-              "used_disk": false
-            }
-          },
-          "final": {
-            "p50_ms": 4.28,
-            "p95_ms": 5.5,
-            "rows": 1,
-            "bytes": 53,
-            "python_peak_bytes_separate_run": 5311,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "available": 1,
-                  "carpark_id": 1,
-                  "timestamp": 1,
-                  "total": 1,
-                  "_id": 0
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "filter": {
-                    "$and": [
-                      {
-                        "$expr": {
-                          "$lte": [
-                            "$available",
-                            "$total"
-                          ]
-                        }
-                      },
-                      {
-                        "$expr": {
-                          "$and": [
-                            {
-                              "$eq": [
-                                {
-                                  "$isoDayOfWeek": {
-                                    "date": "$timestamp",
-                                    "timezone": {
-                                      "$const": "Asia/Singapore"
-                                    }
-                                  }
-                                },
-                                {
-                                  "$const": 6
-                                }
-                              ]
-                            },
-                            {
-                              "$eq": [
-                                {
-                                  "$hour": {
-                                    "date": "$timestamp",
-                                    "timezone": {
-                                      "$const": "Asia/Singapore"
-                                    }
-                                  }
-                                },
-                                {
-                                  "$const": 7
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "available": {
-                          "$gte": 0
-                        }
-                      },
-                      {
-                        "total": {
-                          "$gt": 0
-                        }
-                      }
-                    ]
-                  },
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "lot_type": 1,
-                      "timestamp": -1
-                    },
-                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "lot_type": [],
-                      "timestamp": []
-                    },
-                    "isUnique": true,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"TE9\", \"TE9\"]"
-                      ],
-                      "lot_type": [
-                        "[\"C\", \"C\"]"
-                      ],
-                      "timestamp": [
-                        "(new Date(1793397600000), new Date(1790805600000)]"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 2880,
-              "docs_examined": 2880,
-              "n_returned": 16,
-              "execution_ms": 3,
-              "used_disk": false
-            }
-          },
-          "summary": {
-            "p50_ms": 0.48,
-            "p95_ms": 0.89,
-            "rows": 1,
-            "bytes": 53,
-            "python_peak_bytes_separate_run": 4609,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "carpark_id": 1,
-                  "fraction": 1,
-                  "_id": 0
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "weekday": 1,
-                      "hour": 1,
-                      "hour_start": 1
-                    },
-                    "indexName": "carpark_id_1_weekday_1_hour_1_hour_start_1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "weekday": [],
-                      "hour": [],
-                      "hour_start": []
-                    },
-                    "isUnique": false,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"TE9\", \"TE9\"]"
-                      ],
-                      "weekday": [
-                        "[6, 6]"
-                      ],
-                      "hour": [
-                        "[7, 7]"
-                      ],
-                      "hour_start": [
-                        "[new Date(1790805600000), new Date(1793397600000))"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 4,
-              "docs_examined": 4,
-              "n_returned": 4,
-              "execution_ms": 0,
-              "used_disk": false
-            }
-          }
-        },
-        "20": {
-          "raw": {
-            "p50_ms": 147.17,
-            "p95_ms": 156.97,
-            "rows": 28800,
-            "bytes": 2972160,
-            "python_peak_bytes_separate_run": 25467588,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "carpark_id": 1,
-                  "lot_type": 1,
-                  "timestamp": 1,
-                  "available": 1,
-                  "total": 1
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "filter": {
-                    "$and": [
-                      {
-                        "available": {
-                          "$gte": 0
-                        }
-                      },
-                      {
-                        "total": {
-                          "$gt": 0
-                        }
-                      }
-                    ]
-                  },
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "lot_type": 1,
-                      "timestamp": -1
-                    },
-                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "lot_type": [],
-                      "timestamp": []
-                    },
-                    "isUnique": true,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"BTM\", \"BTM\"]",
-                        "[\"BTM2\", \"BTM2\"]",
-                        "[\"BTM3\", \"BTM3\"]",
-                        "[\"H14\", \"H14\"]",
-                        "[\"H4\", \"H4\"]",
-                        "[\"H8\", \"H8\"]",
-                        "[\"KTM\", \"KTM\"]",
-                        "[\"KTM5\", \"KTM5\"]",
-                        "[\"KTM6\", \"KTM6\"]",
-                        "[\"TE13\", \"TE13\"]",
-                        "[\"TE21\", \"TE21\"]",
-                        "[\"TE22\", \"TE22\"]",
-                        "[\"TE23\", \"TE23\"]",
-                        "[\"TE24\", \"TE24\"]",
-                        "[\"TE26\", \"TE26\"]",
-                        "[\"TE27\", \"TE27\"]",
-                        "[\"TE28\", \"TE28\"]",
-                        "[\"TE29\", \"TE29\"]",
-                        "[\"TE30\", \"TE30\"]",
-                        "[\"TE9\", \"TE9\"]"
-                      ],
-                      "lot_type": [
-                        "[\"C\", \"C\"]"
-                      ],
-                      "timestamp": [
-                        "(new Date(1793397600000), new Date(1790805600000)]"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 28822,
-              "docs_examined": 28800,
-              "n_returned": 28800,
-              "execution_ms": 57,
-              "used_disk": false
-            }
-          },
-          "hourly": {
-            "p50_ms": 98.47,
-            "p95_ms": 147.29,
-            "rows": 7200,
-            "bytes": 548640,
-            "python_peak_bytes_separate_run": 5858657,
-            "explain": {
-              "index_plan": {
-                "stage": "PROJECTION_SIMPLE",
-                "transformBy": {
-                  "available": 1,
-                  "carpark_id": 1,
-                  "timestamp": 1,
-                  "total": 1,
-                  "_id": 0
-                },
-                "inputStage": {
-                  "stage": "FETCH",
-                  "filter": {
-                    "$and": [
-                      {
-                        "$expr": {
-                          "$lte": [
-                            "$available",
-                            "$total"
-                          ]
-                        }
-                      },
-                      {
-                        "available": {
-                          "$gte": 0
-                        }
-                      },
-                      {
-                        "total": {
-                          "$gt": 0
-                        }
-                      }
-                    ]
-                  },
-                  "inputStage": {
-                    "stage": "IXSCAN",
-                    "keyPattern": {
-                      "carpark_id": 1,
-                      "lot_type": 1,
-                      "timestamp": -1
-                    },
-                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
-                    "isMultiKey": false,
-                    "multiKeyPaths": {
-                      "carpark_id": [],
-                      "lot_type": [],
-                      "timestamp": []
-                    },
-                    "isUnique": true,
-                    "isSparse": false,
-                    "isPartial": false,
-                    "indexVersion": 2,
-                    "direction": "forward",
-                    "indexBounds": {
-                      "carpark_id": [
-                        "[\"BTM\", \"BTM\"]",
-                        "[\"BTM2\", \"BTM2\"]",
-                        "[\"BTM3\", \"BTM3\"]",
-                        "[\"H14\", \"H14\"]",
-                        "[\"H4\", \"H4\"]",
-                        "[\"H8\", \"H8\"]",
-                        "[\"KTM\", \"KTM\"]",
-                        "[\"KTM5\", \"KTM5\"]",
-                        "[\"KTM6\", \"KTM6\"]",
-                        "[\"TE13\", \"TE13\"]",
-                        "[\"TE21\", \"TE21\"]",
-                        "[\"TE22\", \"TE22\"]",
-                        "[\"TE23\", \"TE23\"]",
-                        "[\"TE24\", \"TE24\"]",
-                        "[\"TE26\", \"TE26\"]",
-                        "[\"TE27\", \"TE27\"]",
-                        "[\"TE28\", \"TE28\"]",
-                        "[\"TE29\", \"TE29\"]",
-                        "[\"TE30\", \"TE30\"]",
-                        "[\"TE9\", \"TE9\"]"
-                      ],
-                      "lot_type": [
-                        "[\"C\", \"C\"]"
-                      ],
-                      "timestamp": [
-                        "(new Date(1793397600000), new Date(1790805600000)]"
-                      ]
-                    }
-                  }
-                }
-              },
-              "keys_examined": 28822,
-              "docs_examined": 28800,
-              "n_returned": 28800,
-              "execution_ms": 76,
-              "used_disk": false
-            }
-          },
-          "final": {
-            "p50_ms": 39.87,
-            "p95_ms": 49.73,
+            "p50_ms": 9.85,
+            "p95_ms": 11.53,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 7975,
@@ -2372,7 +745,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 7
+                                  "$const": 21
                                 }
                               ]
                             }
@@ -2437,22 +810,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1790805600000)]"
+                        "(new Date(1794052800000), new Date(1793448000000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 28822,
-              "docs_examined": 28800,
-              "n_returned": 160,
-              "execution_ms": 36,
+              "keys_examined": 6742,
+              "docs_examined": 6720,
+              "n_returned": 40,
+              "execution_ms": 15,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 0.94,
-            "p95_ms": 1.68,
+            "p50_ms": 0.73,
+            "p95_ms": 1.51,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 7273,
@@ -2514,30 +887,30 @@
                         "[6, 6]"
                       ],
                       "hour": [
-                        "[7, 7]"
+                        "[21, 21]"
                       ],
                       "hour_start": [
-                        "[new Date(1790805600000), new Date(1793397600000))"
+                        "[new Date(1793448000000), new Date(1794052800000))"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 71,
-              "docs_examined": 40,
-              "n_returned": 40,
-              "execution_ms": 3,
+              "keys_examined": 41,
+              "docs_examined": 10,
+              "n_returned": 10,
+              "execution_ms": 0,
               "used_disk": false
             }
           }
         },
         "70": {
           "raw": {
-            "p50_ms": 771.27,
-            "p95_ms": 793.72,
-            "rows": 149760,
-            "bytes": 15465600,
-            "python_peak_bytes_separate_run": 132963426,
+            "p50_ms": 145.68,
+            "p95_ms": 167.36,
+            "rows": 34944,
+            "bytes": 3608640,
+            "python_peak_bytes_separate_run": 30958545,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -2660,25 +1033,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1790805600000)]"
+                        "(new Date(1794052800000), new Date(1793448000000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 149867,
-              "docs_examined": 149760,
-              "n_returned": 149760,
-              "execution_ms": 163,
+              "keys_examined": 35051,
+              "docs_examined": 34944,
+              "n_returned": 34944,
+              "execution_ms": 55,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 530.14,
-            "p95_ms": 562.53,
-            "rows": 37440,
-            "bytes": 2855520,
-            "python_peak_bytes_separate_run": 30567930,
+            "p50_ms": 120.02,
+            "p95_ms": 161.25,
+            "rows": 8736,
+            "bytes": 666288,
+            "python_peak_bytes_separate_run": 7121290,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -2809,22 +1182,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1790805600000)]"
+                        "(new Date(1794052800000), new Date(1793448000000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 149867,
-              "docs_examined": 149760,
-              "n_returned": 149760,
-              "execution_ms": 525,
+              "keys_examined": 35051,
+              "docs_examined": 34944,
+              "n_returned": 34944,
+              "execution_ms": 130,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 207.15,
-            "p95_ms": 245.66,
+            "p50_ms": 47.8,
+            "p95_ms": 58.37,
             "rows": 52,
             "bytes": 2770,
             "python_peak_bytes_separate_run": 22630,
@@ -2879,7 +1252,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 7
+                                  "$const": 21
                                 }
                               ]
                             }
@@ -2994,22 +1367,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1790805600000)]"
+                        "(new Date(1794052800000), new Date(1793448000000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 149867,
-              "docs_examined": 149760,
-              "n_returned": 832,
-              "execution_ms": 186,
+              "keys_examined": 35051,
+              "docs_examined": 34944,
+              "n_returned": 208,
+              "execution_ms": 77,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 2.26,
-            "p95_ms": 4.77,
+            "p50_ms": 1.48,
+            "p95_ms": 3.32,
             "rows": 52,
             "bytes": 2770,
             "python_peak_bytes_separate_run": 18915,
@@ -3121,19 +1494,19 @@
                         "[6, 6]"
                       ],
                       "hour": [
-                        "[7, 7]"
+                        "[21, 21]"
                       ],
                       "hour_start": [
-                        "[new Date(1790805600000), new Date(1793397600000))"
+                        "[new Date(1793448000000), new Date(1794052800000))"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 366,
-              "docs_examined": 208,
-              "n_returned": 208,
-              "execution_ms": 4,
+              "keys_examined": 210,
+              "docs_examined": 52,
+              "n_returned": 52,
+              "execution_ms": 6,
               "used_disk": false
             }
           }
@@ -3141,11 +1514,11 @@
       },
       "chart": {
         "raw": {
-          "p50_ms": 16.33,
-          "p95_ms": 19.94,
-          "rows": 2880,
-          "bytes": 296640,
-          "python_peak_bytes_separate_run": 2418087,
+          "p50_ms": 6.36,
+          "p95_ms": 8.01,
+          "rows": 672,
+          "bytes": 69216,
+          "python_peak_bytes_separate_run": 505570,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -3199,25 +1572,25 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1793397600000), new Date(1790805600000)]"
+                      "(new Date(1794052800000), new Date(1793448000000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 2880,
-            "docs_examined": 2880,
-            "n_returned": 2880,
-            "execution_ms": 4,
+            "keys_examined": 672,
+            "docs_examined": 672,
+            "n_returned": 672,
+            "execution_ms": 1,
             "used_disk": false
           }
         },
         "hourly": {
-          "p50_ms": 10.39,
-          "p95_ms": 20.7,
-          "rows": 720,
-          "bytes": 54720,
-          "python_peak_bytes_separate_run": 571157,
+          "p50_ms": 4.02,
+          "p95_ms": 6.02,
+          "rows": 168,
+          "bytes": 12768,
+          "python_peak_bytes_separate_run": 122071,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -3279,25 +1652,25 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1793397600000), new Date(1790805600000)]"
+                      "(new Date(1794052800000), new Date(1793448000000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 2880,
-            "docs_examined": 2880,
-            "n_returned": 2880,
-            "execution_ms": 7,
+            "keys_examined": 672,
+            "docs_examined": 672,
+            "n_returned": 672,
+            "execution_ms": 5,
             "used_disk": false
           }
         },
         "final": {
-          "p50_ms": 7.92,
-          "p95_ms": 10.44,
+          "p50_ms": 2.93,
+          "p95_ms": 4.48,
           "rows": 24,
           "bytes": 1176,
-          "python_peak_bytes_separate_run": 9864,
+          "python_peak_bytes_separate_run": 9744,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -3358,31 +1731,32 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1793397600000), new Date(1790805600000)]"
+                      "(new Date(1794052800000), new Date(1793448000000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 2880,
-            "docs_examined": 2880,
-            "n_returned": 2880,
-            "execution_ms": 7,
+            "keys_examined": 672,
+            "docs_examined": 672,
+            "n_returned": 672,
+            "execution_ms": 4,
             "used_disk": false
           }
         },
         "summary": {
-          "p50_ms": 0.77,
-          "p95_ms": 1.08,
+          "p50_ms": 0.82,
+          "p95_ms": 1.36,
           "rows": 24,
-          "bytes": 1176,
-          "python_peak_bytes_separate_run": 9205,
+          "bytes": 1512,
+          "python_peak_bytes_separate_run": 10752,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
               "transformBy": {
                 "fraction": 1,
                 "hour": 1,
+                "readings": 1,
                 "_id": 0
               },
               "inputStage": {
@@ -3419,30 +1793,30 @@
                       "[MinKey, MaxKey]"
                     ],
                     "hour_start": [
-                      "[new Date(1790805600000), new Date(1793397600000))"
+                      "[new Date(1793448000000), new Date(1794052800000))"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 128,
-            "docs_examined": 102,
-            "n_returned": 102,
+            "keys_examined": 50,
+            "docs_examined": 24,
+            "n_returned": 24,
             "execution_ms": 0,
             "used_disk": false
           }
         }
       }
     },
-    "90": {
+    "30": {
       "forecast": {
         "1": {
           "raw": {
-            "p50_ms": 46.31,
-            "p95_ms": 55.16,
-            "rows": 8640,
-            "bytes": 889920,
-            "python_peak_bytes_separate_run": 7411375,
+            "p50_ms": 12.46,
+            "p95_ms": 16.44,
+            "rows": 2880,
+            "bytes": 296640,
+            "python_peak_bytes_separate_run": 2414723,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -3496,25 +1870,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1785621600000)]"
+                        "(new Date(1794052800000), new Date(1791460800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 8640,
-              "docs_examined": 8640,
-              "n_returned": 8640,
-              "execution_ms": 15,
+              "keys_examined": 2880,
+              "docs_examined": 2880,
+              "n_returned": 2880,
+              "execution_ms": 4,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 31.04,
-            "p95_ms": 33.54,
-            "rows": 2160,
-            "bytes": 164160,
-            "python_peak_bytes_separate_run": 1746272,
+            "p50_ms": 11.08,
+            "p95_ms": 12.56,
+            "rows": 720,
+            "bytes": 54720,
+            "python_peak_bytes_separate_run": 571305,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -3576,25 +1950,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1785621600000)]"
+                        "(new Date(1794052800000), new Date(1791460800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 8640,
-              "docs_examined": 8640,
-              "n_returned": 8640,
-              "execution_ms": 27,
+              "keys_examined": 2880,
+              "docs_examined": 2880,
+              "n_returned": 2880,
+              "execution_ms": 8,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 14.89,
-            "p95_ms": 19.88,
+            "p50_ms": 5.29,
+            "p95_ms": 6.7,
             "rows": 1,
             "bytes": 53,
-            "python_peak_bytes_separate_run": 5279,
+            "python_peak_bytes_separate_run": 5311,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -3646,7 +2020,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 7
+                                  "$const": 21
                                 }
                               ]
                             }
@@ -3692,22 +2066,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1785621600000)]"
+                        "(new Date(1794052800000), new Date(1791460800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 8640,
-              "docs_examined": 8640,
-              "n_returned": 48,
-              "execution_ms": 12,
+              "keys_examined": 2880,
+              "docs_examined": 2880,
+              "n_returned": 16,
+              "execution_ms": 7,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 0.64,
-            "p95_ms": 0.82,
+            "p50_ms": 0.55,
+            "p95_ms": 0.98,
             "rows": 1,
             "bytes": 53,
             "python_peak_bytes_separate_run": 4609,
@@ -3750,18 +2124,18 @@
                         "[6, 6]"
                       ],
                       "hour": [
-                        "[7, 7]"
+                        "[21, 21]"
                       ],
                       "hour_start": [
-                        "[new Date(1785621600000), new Date(1793397600000))"
+                        "[new Date(1791460800000), new Date(1794052800000))"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 12,
-              "docs_examined": 12,
-              "n_returned": 12,
+              "keys_examined": 4,
+              "docs_examined": 4,
+              "n_returned": 4,
               "execution_ms": 0,
               "used_disk": false
             }
@@ -3769,11 +2143,11 @@
         },
         "20": {
           "raw": {
-            "p50_ms": 451.36,
-            "p95_ms": 466.24,
-            "rows": 86400,
-            "bytes": 8916480,
-            "python_peak_bytes_separate_run": 76501936,
+            "p50_ms": 123.84,
+            "p95_ms": 141.03,
+            "rows": 28800,
+            "bytes": 2972160,
+            "python_peak_bytes_separate_run": 25446050,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -3846,25 +2220,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1785621600000)]"
+                        "(new Date(1794052800000), new Date(1791460800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 86422,
-              "docs_examined": 86400,
-              "n_returned": 86400,
-              "execution_ms": 134,
+              "keys_examined": 28822,
+              "docs_examined": 28800,
+              "n_returned": 28800,
+              "execution_ms": 42,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 341.7,
-            "p95_ms": 371.13,
-            "rows": 21600,
-            "bytes": 1645920,
-            "python_peak_bytes_separate_run": 17613829,
+            "p50_ms": 101.33,
+            "p95_ms": 150.15,
+            "rows": 7200,
+            "bytes": 548640,
+            "python_peak_bytes_separate_run": 5859064,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -3945,22 +2319,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1785621600000)]"
+                        "(new Date(1794052800000), new Date(1791460800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 86422,
-              "docs_examined": 86400,
-              "n_returned": 86400,
-              "execution_ms": 264,
+              "keys_examined": 28822,
+              "docs_examined": 28800,
+              "n_returned": 28800,
+              "execution_ms": 83,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 135.18,
-            "p95_ms": 162.98,
+            "p50_ms": 44.42,
+            "p95_ms": 51.91,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 7975,
@@ -4015,7 +2389,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 7
+                                  "$const": 21
                                 }
                               ]
                             }
@@ -4080,25 +2454,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1785621600000)]"
+                        "(new Date(1794052800000), new Date(1791460800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 86422,
-              "docs_examined": 86400,
-              "n_returned": 480,
-              "execution_ms": 111,
+              "keys_examined": 28822,
+              "docs_examined": 28800,
+              "n_returned": 160,
+              "execution_ms": 71,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 1.29,
-            "p95_ms": 2.24,
+            "p50_ms": 1.19,
+            "p95_ms": 2.19,
             "rows": 10,
             "bytes": 532,
-            "python_peak_bytes_separate_run": 7273,
+            "python_peak_bytes_separate_run": 7241,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -4157,30 +2531,30 @@
                         "[6, 6]"
                       ],
                       "hour": [
-                        "[7, 7]"
+                        "[21, 21]"
                       ],
                       "hour_start": [
-                        "[new Date(1785621600000), new Date(1793397600000))"
+                        "[new Date(1791460800000), new Date(1794052800000))"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 151,
-              "docs_examined": 120,
-              "n_returned": 120,
-              "execution_ms": 1,
+              "keys_examined": 71,
+              "docs_examined": 40,
+              "n_returned": 40,
+              "execution_ms": 9,
               "used_disk": false
             }
           }
         },
         "70": {
           "raw": {
-            "p50_ms": 2433.12,
-            "p95_ms": 2549.9,
-            "rows": 449280,
-            "bytes": 46396800,
-            "python_peak_bytes_separate_run": 135449652,
+            "p50_ms": 668.74,
+            "p95_ms": 856.92,
+            "rows": 149760,
+            "bytes": 15465600,
+            "python_peak_bytes_separate_run": 132966484,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -4303,25 +2677,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1785621600000)]"
+                        "(new Date(1794052800000), new Date(1791460800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 449387,
-              "docs_examined": 449280,
-              "n_returned": 449280,
-              "execution_ms": 671,
+              "keys_examined": 149867,
+              "docs_examined": 149760,
+              "n_returned": 149760,
+              "execution_ms": 215,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 1589.21,
-            "p95_ms": 1718.95,
-            "rows": 112320,
-            "bytes": 8566560,
-            "python_peak_bytes_separate_run": 91731345,
+            "p50_ms": 554.94,
+            "p95_ms": 629.06,
+            "rows": 37440,
+            "bytes": 2855520,
+            "python_peak_bytes_separate_run": 30570172,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -4452,22 +2826,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1785621600000)]"
+                        "(new Date(1794052800000), new Date(1791460800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 449387,
-              "docs_examined": 449280,
-              "n_returned": 449280,
-              "execution_ms": 1383,
+              "keys_examined": 149867,
+              "docs_examined": 149760,
+              "n_returned": 149760,
+              "execution_ms": 450,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 679.72,
-            "p95_ms": 782.91,
+            "p50_ms": 224.9,
+            "p95_ms": 337.12,
             "rows": 52,
             "bytes": 2770,
             "python_peak_bytes_separate_run": 22814,
@@ -4522,7 +2896,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 7
+                                  "$const": 21
                                 }
                               ]
                             }
@@ -4637,22 +3011,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1785621600000)]"
+                        "(new Date(1794052800000), new Date(1791460800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 449387,
-              "docs_examined": 449280,
-              "n_returned": 2496,
-              "execution_ms": 622,
+              "keys_examined": 149867,
+              "docs_examined": 149760,
+              "n_returned": 832,
+              "execution_ms": 264,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 4.48,
-            "p95_ms": 12.4,
+            "p50_ms": 2.58,
+            "p95_ms": 6.78,
             "rows": 52,
             "bytes": 2770,
             "python_peak_bytes_separate_run": 18915,
@@ -4764,19 +3138,19 @@
                         "[6, 6]"
                       ],
                       "hour": [
-                        "[7, 7]"
+                        "[21, 21]"
                       ],
                       "hour_start": [
-                        "[new Date(1785621600000), new Date(1793397600000))"
+                        "[new Date(1791460800000), new Date(1794052800000))"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 782,
-              "docs_examined": 624,
-              "n_returned": 624,
-              "execution_ms": 2,
+              "keys_examined": 366,
+              "docs_examined": 208,
+              "n_returned": 208,
+              "execution_ms": 4,
               "used_disk": false
             }
           }
@@ -4784,11 +3158,11 @@
       },
       "chart": {
         "raw": {
-          "p50_ms": 48.21,
-          "p95_ms": 53.43,
-          "rows": 8640,
-          "bytes": 889920,
-          "python_peak_bytes_separate_run": 7404031,
+          "p50_ms": 13.5,
+          "p95_ms": 16.39,
+          "rows": 2880,
+          "bytes": 296640,
+          "python_peak_bytes_separate_run": 2415259,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -4842,25 +3216,25 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1793397600000), new Date(1785621600000)]"
+                      "(new Date(1794052800000), new Date(1791460800000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 8640,
-            "docs_examined": 8640,
-            "n_returned": 8640,
-            "execution_ms": 15,
+            "keys_examined": 2880,
+            "docs_examined": 2880,
+            "n_returned": 2880,
+            "execution_ms": 4,
             "used_disk": false
           }
         },
         "hourly": {
-          "p50_ms": 31.04,
-          "p95_ms": 33.5,
-          "rows": 2160,
-          "bytes": 164160,
-          "python_peak_bytes_separate_run": 1746330,
+          "p50_ms": 11.33,
+          "p95_ms": 14.2,
+          "rows": 720,
+          "bytes": 54720,
+          "python_peak_bytes_separate_run": 571307,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -4922,25 +3296,25 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1793397600000), new Date(1785621600000)]"
+                      "(new Date(1794052800000), new Date(1791460800000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 8640,
-            "docs_examined": 8640,
-            "n_returned": 8640,
-            "execution_ms": 28,
+            "keys_examined": 2880,
+            "docs_examined": 2880,
+            "n_returned": 2880,
+            "execution_ms": 8,
             "used_disk": false
           }
         },
         "final": {
-          "p50_ms": 25.01,
-          "p95_ms": 26.57,
+          "p50_ms": 9.46,
+          "p95_ms": 12.56,
           "rows": 24,
           "bytes": 1176,
-          "python_peak_bytes_separate_run": 9864,
+          "python_peak_bytes_separate_run": 9794,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -5001,31 +3375,32 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1793397600000), new Date(1785621600000)]"
+                      "(new Date(1794052800000), new Date(1791460800000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 8640,
-            "docs_examined": 8640,
-            "n_returned": 8640,
-            "execution_ms": 22,
+            "keys_examined": 2880,
+            "docs_examined": 2880,
+            "n_returned": 2880,
+            "execution_ms": 8,
             "used_disk": false
           }
         },
         "summary": {
-          "p50_ms": 1.14,
-          "p95_ms": 1.42,
+          "p50_ms": 0.99,
+          "p95_ms": 1.26,
           "rows": 24,
-          "bytes": 1176,
-          "python_peak_bytes_separate_run": 9371,
+          "bytes": 1512,
+          "python_peak_bytes_separate_run": 10752,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
               "transformBy": {
                 "fraction": 1,
                 "hour": 1,
+                "readings": 1,
                 "_id": 0
               },
               "inputStage": {
@@ -5062,30 +3437,30 @@
                       "[MinKey, MaxKey]"
                     ],
                     "hour_start": [
-                      "[new Date(1785621600000), new Date(1793397600000))"
+                      "[new Date(1791460800000), new Date(1794052800000))"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 320,
-            "docs_examined": 294,
-            "n_returned": 294,
+            "keys_examined": 142,
+            "docs_examined": 116,
+            "n_returned": 116,
             "execution_ms": 0,
             "used_disk": false
           }
         }
       }
     },
-    "365": {
+    "90": {
       "forecast": {
         "1": {
           "raw": {
-            "p50_ms": 187.32,
-            "p95_ms": 215.6,
-            "rows": 35039,
-            "bytes": 3609017,
-            "python_peak_bytes_separate_run": 30277937,
+            "p50_ms": 39.92,
+            "p95_ms": 51.07,
+            "rows": 8640,
+            "bytes": 889920,
+            "python_peak_bytes_separate_run": 7399217,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5139,25 +3514,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1761861600000)]"
+                        "(new Date(1794052800000), new Date(1786276800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 35039,
-              "docs_examined": 35039,
-              "n_returned": 35039,
-              "execution_ms": 71,
+              "keys_examined": 8640,
+              "docs_examined": 8640,
+              "n_returned": 8640,
+              "execution_ms": 11,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 132.96,
-            "p95_ms": 190.19,
-            "rows": 8760,
-            "bytes": 665760,
-            "python_peak_bytes_separate_run": 7131554,
+            "p50_ms": 30.79,
+            "p95_ms": 44.81,
+            "rows": 2160,
+            "bytes": 164160,
+            "python_peak_bytes_separate_run": 1746696,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5219,25 +3594,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1761861600000)]"
+                        "(new Date(1794052800000), new Date(1786276800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 35039,
-              "docs_examined": 35039,
-              "n_returned": 35039,
-              "execution_ms": 103,
+              "keys_examined": 8640,
+              "docs_examined": 8640,
+              "n_returned": 8640,
+              "execution_ms": 25,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 58.55,
-            "p95_ms": 84.84,
+            "p50_ms": 14.99,
+            "p95_ms": 22.51,
             "rows": 1,
             "bytes": 53,
-            "python_peak_bytes_separate_run": 5311,
+            "python_peak_bytes_separate_run": 5279,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5289,7 +3664,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 7
+                                  "$const": 21
                                 }
                               ]
                             }
@@ -5335,25 +3710,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1761861600000)]"
+                        "(new Date(1794052800000), new Date(1786276800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 35039,
-              "docs_examined": 35039,
-              "n_returned": 208,
-              "execution_ms": 54,
+              "keys_examined": 8640,
+              "docs_examined": 8640,
+              "n_returned": 48,
+              "execution_ms": 30,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 0.87,
-            "p95_ms": 1.79,
+            "p50_ms": 0.69,
+            "p95_ms": 0.97,
             "rows": 1,
             "bytes": 53,
-            "python_peak_bytes_separate_run": 4577,
+            "python_peak_bytes_separate_run": 4609,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5393,18 +3768,18 @@
                         "[6, 6]"
                       ],
                       "hour": [
-                        "[7, 7]"
+                        "[21, 21]"
                       ],
                       "hour_start": [
-                        "[new Date(1761861600000), new Date(1793397600000))"
+                        "[new Date(1786276800000), new Date(1794052800000))"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 52,
-              "docs_examined": 52,
-              "n_returned": 52,
+              "keys_examined": 12,
+              "docs_examined": 12,
+              "n_returned": 12,
               "execution_ms": 0,
               "used_disk": false
             }
@@ -5412,11 +3787,11 @@
         },
         "20": {
           "raw": {
-            "p50_ms": 2042.23,
-            "p95_ms": 2562.41,
-            "rows": 350390,
-            "bytes": 36160248,
-            "python_peak_bytes_separate_run": 136055973,
+            "p50_ms": 397.26,
+            "p95_ms": 444.35,
+            "rows": 86400,
+            "bytes": 8916480,
+            "python_peak_bytes_separate_run": 76484918,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5489,25 +3864,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1761861600000)]"
+                        "(new Date(1794052800000), new Date(1786276800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 350403,
-              "docs_examined": 350390,
-              "n_returned": 350390,
-              "execution_ms": 475,
+              "keys_examined": 86422,
+              "docs_examined": 86400,
+              "n_returned": 86400,
+              "execution_ms": 192,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 1354.06,
-            "p95_ms": 2265.05,
-            "rows": 87600,
-            "bytes": 6675120,
-            "python_peak_bytes_separate_run": 71526166,
+            "p50_ms": 334.96,
+            "p95_ms": 385.39,
+            "rows": 21600,
+            "bytes": 1645920,
+            "python_peak_bytes_separate_run": 17615298,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5588,25 +3963,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1761861600000)]"
+                        "(new Date(1794052800000), new Date(1786276800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 350403,
-              "docs_examined": 350390,
-              "n_returned": 350390,
-              "execution_ms": 1150,
+              "keys_examined": 86422,
+              "docs_examined": 86400,
+              "n_returned": 86400,
+              "execution_ms": 262,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 606.24,
-            "p95_ms": 1515.21,
+            "p50_ms": 149.74,
+            "p95_ms": 179.67,
             "rows": 10,
             "bytes": 532,
-            "python_peak_bytes_separate_run": 8109,
+            "python_peak_bytes_separate_run": 7975,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5658,7 +4033,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 7
+                                  "$const": 21
                                 }
                               ]
                             }
@@ -5723,22 +4098,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1761861600000)]"
+                        "(new Date(1794052800000), new Date(1786276800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 350403,
-              "docs_examined": 350390,
-              "n_returned": 2080,
-              "execution_ms": 583,
+              "keys_examined": 86422,
+              "docs_examined": 86400,
+              "n_returned": 480,
+              "execution_ms": 154,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 6.64,
-            "p95_ms": 17.55,
+            "p50_ms": 1.53,
+            "p95_ms": 3.12,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 7273,
@@ -5800,30 +4175,30 @@
                         "[6, 6]"
                       ],
                       "hour": [
-                        "[7, 7]"
+                        "[21, 21]"
                       ],
                       "hour_start": [
-                        "[new Date(1761861600000), new Date(1793397600000))"
+                        "[new Date(1786276800000), new Date(1794052800000))"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 551,
-              "docs_examined": 520,
-              "n_returned": 520,
-              "execution_ms": 3,
+              "keys_examined": 151,
+              "docs_examined": 120,
+              "n_returned": 120,
+              "execution_ms": 2,
               "used_disk": false
             }
           }
         },
         "70": {
           "raw": {
-            "p50_ms": 11085.27,
-            "p95_ms": 11651.37,
-            "rows": 1822028,
-            "bytes": 188159430,
-            "python_peak_bytes_separate_run": 137722916,
+            "p50_ms": 2185.91,
+            "p95_ms": 2347.07,
+            "rows": 449280,
+            "bytes": 46396800,
+            "python_peak_bytes_separate_run": 135439408,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5946,25 +4321,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1761861600000)]"
+                        "(new Date(1794052800000), new Date(1786276800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 1822083,
-              "docs_examined": 1822028,
-              "n_returned": 1822028,
-              "execution_ms": 2476,
+              "keys_examined": 449387,
+              "docs_examined": 449280,
+              "n_returned": 449280,
+              "execution_ms": 664,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 7585.24,
-            "p95_ms": 12157.21,
-            "rows": 455520,
-            "bytes": 34742160,
-            "python_peak_bytes_separate_run": 335458242,
+            "p50_ms": 1728.42,
+            "p95_ms": 1881.61,
+            "rows": 112320,
+            "bytes": 8566560,
+            "python_peak_bytes_separate_run": 91731606,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -6095,25 +4470,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1761861600000)]"
+                        "(new Date(1794052800000), new Date(1786276800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 1822083,
-              "docs_examined": 1822028,
-              "n_returned": 1822028,
-              "execution_ms": 6052,
+              "keys_examined": 449387,
+              "docs_examined": 449280,
+              "n_returned": 449280,
+              "execution_ms": 1619,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 3298.81,
-            "p95_ms": 4009.17,
+            "p50_ms": 739.53,
+            "p95_ms": 874.87,
             "rows": 52,
             "bytes": 2770,
-            "python_peak_bytes_separate_run": 24766,
+            "python_peak_bytes_separate_run": 22814,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -6165,7 +4540,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 7
+                                  "$const": 21
                                 }
                               ]
                             }
@@ -6280,22 +4655,1666 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1793397600000), new Date(1761861600000)]"
+                        "(new Date(1794052800000), new Date(1786276800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 1822083,
-              "docs_examined": 1822028,
-              "n_returned": 10816,
-              "execution_ms": 2966,
+              "keys_examined": 449387,
+              "docs_examined": 449280,
+              "n_returned": 2496,
+              "execution_ms": 741,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 98.72,
-            "p95_ms": 135.39,
+            "p50_ms": 8.62,
+            "p95_ms": 23.19,
+            "rows": 52,
+            "bytes": 2770,
+            "python_peak_bytes_separate_run": 18915,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "carpark_id": 1,
+                  "fraction": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "weekday": 1,
+                      "hour": 1,
+                      "hour_start": 1
+                    },
+                    "indexName": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "weekday": [],
+                      "hour": [],
+                      "hour_start": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"BMVM\", \"BMVM\"]",
+                        "[\"BTM\", \"BTM\"]",
+                        "[\"BTM2\", \"BTM2\"]",
+                        "[\"BTM3\", \"BTM3\"]",
+                        "[\"BVM2\", \"BVM2\"]",
+                        "[\"CSM\", \"CSM\"]",
+                        "[\"DUXM\", \"DUXM\"]",
+                        "[\"EPL\", \"EPL\"]",
+                        "[\"EPM\", \"EPM\"]",
+                        "[\"H11\", \"H11\"]",
+                        "[\"H12\", \"H12\"]",
+                        "[\"H14\", \"H14\"]",
+                        "[\"H15\", \"H15\"]",
+                        "[\"H17\", \"H17\"]",
+                        "[\"H18\", \"H18\"]",
+                        "[\"H3\", \"H3\"]",
+                        "[\"H4\", \"H4\"]",
+                        "[\"H6\", \"H6\"]",
+                        "[\"H6M\", \"H6M\"]",
+                        "[\"H8\", \"H8\"]",
+                        "[\"HE1\", \"HE1\"]",
+                        "[\"HE14\", \"HE14\"]",
+                        "[\"HE22\", \"HE22\"]",
+                        "[\"HE24\", \"HE24\"]",
+                        "[\"HE3\", \"HE3\"]",
+                        "[\"HE4\", \"HE4\"]",
+                        "[\"HE9\", \"HE9\"]",
+                        "[\"HRM\", \"HRM\"]",
+                        "[\"HVM\", \"HVM\"]",
+                        "[\"JBM\", \"JBM\"]",
+                        "[\"JBM2\", \"JBM2\"]",
+                        "[\"JKM\", \"JKM\"]",
+                        "[\"JKS\", \"JKS\"]",
+                        "[\"JMB1\", \"JMB1\"]",
+                        "[\"JMB2\", \"JMB2\"]",
+                        "[\"JMB3\", \"JMB3\"]",
+                        "[\"JMS\", \"JMS\"]",
+                        "[\"KAB\", \"KAB\"]",
+                        "[\"KAM\", \"KAM\"]",
+                        "[\"KAML\", \"KAML\"]",
+                        "[\"KAS\", \"KAS\"]",
+                        "[\"KTM\", \"KTM\"]",
+                        "[\"KTM2\", \"KTM2\"]",
+                        "[\"KTM3\", \"KTM3\"]",
+                        "[\"KTM4\", \"KTM4\"]",
+                        "[\"KTM5\", \"KTM5\"]",
+                        "[\"KTM6\", \"KTM6\"]",
+                        "[\"PRM\", \"PRM\"]",
+                        "[\"SLS\", \"SLS\"]",
+                        "[\"SPM\", \"SPM\"]",
+                        "[\"SPS\", \"SPS\"]",
+                        "[\"TE1\", \"TE1\"]",
+                        "[\"TE13\", \"TE13\"]",
+                        "[\"TE14\", \"TE14\"]",
+                        "[\"TE2\", \"TE2\"]",
+                        "[\"TE21\", \"TE21\"]",
+                        "[\"TE22\", \"TE22\"]",
+                        "[\"TE23\", \"TE23\"]",
+                        "[\"TE24\", \"TE24\"]",
+                        "[\"TE25\", \"TE25\"]",
+                        "[\"TE26\", \"TE26\"]",
+                        "[\"TE27\", \"TE27\"]",
+                        "[\"TE28\", \"TE28\"]",
+                        "[\"TE29\", \"TE29\"]",
+                        "[\"TE3\", \"TE3\"]",
+                        "[\"TE30\", \"TE30\"]",
+                        "[\"TE4\", \"TE4\"]",
+                        "[\"TE9\", \"TE9\"]",
+                        "[\"UCS\", \"UCS\"]",
+                        "[\"YHS\", \"YHS\"]"
+                      ],
+                      "weekday": [
+                        "[6, 6]"
+                      ],
+                      "hour": [
+                        "[21, 21]"
+                      ],
+                      "hour_start": [
+                        "[new Date(1786276800000), new Date(1794052800000))"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 782,
+              "docs_examined": 624,
+              "n_returned": 624,
+              "execution_ms": 6,
+              "used_disk": false
+            }
+          }
+        }
+      },
+      "chart": {
+        "raw": {
+          "p50_ms": 39.78,
+          "p95_ms": 48.95,
+          "rows": 8640,
+          "bytes": 889920,
+          "python_peak_bytes_separate_run": 7401453,
+          "explain": {
+            "index_plan": {
+              "stage": "PROJECTION_SIMPLE",
+              "transformBy": {
+                "carpark_id": 1,
+                "lot_type": 1,
+                "timestamp": 1,
+                "available": 1,
+                "total": 1
+              },
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "$and": [
+                    {
+                      "available": {
+                        "$gte": 0
+                      }
+                    },
+                    {
+                      "total": {
+                        "$gt": 0
+                      }
+                    }
+                  ]
+                },
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "keyPattern": {
+                    "carpark_id": 1,
+                    "lot_type": 1,
+                    "timestamp": -1
+                  },
+                  "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "carpark_id": [],
+                    "lot_type": [],
+                    "timestamp": []
+                  },
+                  "isUnique": true,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "carpark_id": [
+                      "[\"TE9\", \"TE9\"]"
+                    ],
+                    "lot_type": [
+                      "[\"C\", \"C\"]"
+                    ],
+                    "timestamp": [
+                      "(new Date(1794052800000), new Date(1786276800000)]"
+                    ]
+                  }
+                }
+              }
+            },
+            "keys_examined": 8640,
+            "docs_examined": 8640,
+            "n_returned": 8640,
+            "execution_ms": 13,
+            "used_disk": false
+          }
+        },
+        "hourly": {
+          "p50_ms": 30.95,
+          "p95_ms": 40.39,
+          "rows": 2160,
+          "bytes": 164160,
+          "python_peak_bytes_separate_run": 1746480,
+          "explain": {
+            "index_plan": {
+              "stage": "PROJECTION_SIMPLE",
+              "transformBy": {
+                "available": 1,
+                "carpark_id": 1,
+                "timestamp": 1,
+                "total": 1,
+                "_id": 0
+              },
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "$and": [
+                    {
+                      "$expr": {
+                        "$lte": [
+                          "$available",
+                          "$total"
+                        ]
+                      }
+                    },
+                    {
+                      "available": {
+                        "$gte": 0
+                      }
+                    },
+                    {
+                      "total": {
+                        "$gt": 0
+                      }
+                    }
+                  ]
+                },
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "keyPattern": {
+                    "carpark_id": 1,
+                    "lot_type": 1,
+                    "timestamp": -1
+                  },
+                  "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "carpark_id": [],
+                    "lot_type": [],
+                    "timestamp": []
+                  },
+                  "isUnique": true,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "carpark_id": [
+                      "[\"TE9\", \"TE9\"]"
+                    ],
+                    "lot_type": [
+                      "[\"C\", \"C\"]"
+                    ],
+                    "timestamp": [
+                      "(new Date(1794052800000), new Date(1786276800000)]"
+                    ]
+                  }
+                }
+              }
+            },
+            "keys_examined": 8640,
+            "docs_examined": 8640,
+            "n_returned": 8640,
+            "execution_ms": 25,
+            "used_disk": false
+          }
+        },
+        "final": {
+          "p50_ms": 26.98,
+          "p95_ms": 32.41,
+          "rows": 24,
+          "bytes": 1176,
+          "python_peak_bytes_separate_run": 9794,
+          "explain": {
+            "index_plan": {
+              "stage": "PROJECTION_SIMPLE",
+              "transformBy": {
+                "available": 1,
+                "timestamp": 1,
+                "total": 1,
+                "_id": 0
+              },
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "$and": [
+                    {
+                      "$expr": {
+                        "$lte": [
+                          "$available",
+                          "$total"
+                        ]
+                      }
+                    },
+                    {
+                      "available": {
+                        "$gte": 0
+                      }
+                    },
+                    {
+                      "total": {
+                        "$gt": 0
+                      }
+                    }
+                  ]
+                },
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "keyPattern": {
+                    "carpark_id": 1,
+                    "lot_type": 1,
+                    "timestamp": -1
+                  },
+                  "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "carpark_id": [],
+                    "lot_type": [],
+                    "timestamp": []
+                  },
+                  "isUnique": true,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "carpark_id": [
+                      "[\"TE9\", \"TE9\"]"
+                    ],
+                    "lot_type": [
+                      "[\"C\", \"C\"]"
+                    ],
+                    "timestamp": [
+                      "(new Date(1794052800000), new Date(1786276800000)]"
+                    ]
+                  }
+                }
+              }
+            },
+            "keys_examined": 8640,
+            "docs_examined": 8640,
+            "n_returned": 8640,
+            "execution_ms": 26,
+            "used_disk": false
+          }
+        },
+        "summary": {
+          "p50_ms": 1.31,
+          "p95_ms": 1.79,
+          "rows": 24,
+          "bytes": 1512,
+          "python_peak_bytes_separate_run": 10784,
+          "explain": {
+            "index_plan": {
+              "stage": "PROJECTION_SIMPLE",
+              "transformBy": {
+                "fraction": 1,
+                "hour": 1,
+                "readings": 1,
+                "_id": 0
+              },
+              "inputStage": {
+                "stage": "FETCH",
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "keyPattern": {
+                    "carpark_id": 1,
+                    "weekday": 1,
+                    "hour": 1,
+                    "hour_start": 1
+                  },
+                  "indexName": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "carpark_id": [],
+                    "weekday": [],
+                    "hour": [],
+                    "hour_start": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "carpark_id": [
+                      "[\"TE9\", \"TE9\"]"
+                    ],
+                    "weekday": [
+                      "[6, 6]"
+                    ],
+                    "hour": [
+                      "[MinKey, MaxKey]"
+                    ],
+                    "hour_start": [
+                      "[new Date(1786276800000), new Date(1794052800000))"
+                    ]
+                  }
+                }
+              }
+            },
+            "keys_examined": 334,
+            "docs_examined": 308,
+            "n_returned": 308,
+            "execution_ms": 0,
+            "used_disk": false
+          }
+        }
+      }
+    },
+    "365": {
+      "forecast": {
+        "1": {
+          "raw": {
+            "p50_ms": 164.33,
+            "p95_ms": 184.02,
+            "rows": 35038,
+            "bytes": 3608914,
+            "python_peak_bytes_separate_run": 30261178,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "carpark_id": 1,
+                  "lot_type": 1,
+                  "timestamp": 1,
+                  "available": 1,
+                  "total": 1
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "$and": [
+                      {
+                        "available": {
+                          "$gte": 0
+                        }
+                      },
+                      {
+                        "total": {
+                          "$gt": 0
+                        }
+                      }
+                    ]
+                  },
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "lot_type": 1,
+                      "timestamp": -1
+                    },
+                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "lot_type": [],
+                      "timestamp": []
+                    },
+                    "isUnique": true,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"TE9\", \"TE9\"]"
+                      ],
+                      "lot_type": [
+                        "[\"C\", \"C\"]"
+                      ],
+                      "timestamp": [
+                        "(new Date(1794052800000), new Date(1762516800000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 35038,
+              "docs_examined": 35038,
+              "n_returned": 35038,
+              "execution_ms": 54,
+              "used_disk": false
+            }
+          },
+          "hourly": {
+            "p50_ms": 133.36,
+            "p95_ms": 214.6,
+            "rows": 8760,
+            "bytes": 665760,
+            "python_peak_bytes_separate_run": 7136346,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "available": 1,
+                  "carpark_id": 1,
+                  "timestamp": 1,
+                  "total": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "$and": [
+                      {
+                        "$expr": {
+                          "$lte": [
+                            "$available",
+                            "$total"
+                          ]
+                        }
+                      },
+                      {
+                        "available": {
+                          "$gte": 0
+                        }
+                      },
+                      {
+                        "total": {
+                          "$gt": 0
+                        }
+                      }
+                    ]
+                  },
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "lot_type": 1,
+                      "timestamp": -1
+                    },
+                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "lot_type": [],
+                      "timestamp": []
+                    },
+                    "isUnique": true,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"TE9\", \"TE9\"]"
+                      ],
+                      "lot_type": [
+                        "[\"C\", \"C\"]"
+                      ],
+                      "timestamp": [
+                        "(new Date(1794052800000), new Date(1762516800000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 35038,
+              "docs_examined": 35038,
+              "n_returned": 35038,
+              "execution_ms": 102,
+              "used_disk": false
+            }
+          },
+          "final": {
+            "p50_ms": 59.23,
+            "p95_ms": 116.84,
+            "rows": 1,
+            "bytes": 53,
+            "python_peak_bytes_separate_run": 5279,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "available": 1,
+                  "carpark_id": 1,
+                  "timestamp": 1,
+                  "total": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "$and": [
+                      {
+                        "$expr": {
+                          "$lte": [
+                            "$available",
+                            "$total"
+                          ]
+                        }
+                      },
+                      {
+                        "$expr": {
+                          "$and": [
+                            {
+                              "$eq": [
+                                {
+                                  "$isoDayOfWeek": {
+                                    "date": "$timestamp",
+                                    "timezone": {
+                                      "$const": "Asia/Singapore"
+                                    }
+                                  }
+                                },
+                                {
+                                  "$const": 6
+                                }
+                              ]
+                            },
+                            {
+                              "$eq": [
+                                {
+                                  "$hour": {
+                                    "date": "$timestamp",
+                                    "timezone": {
+                                      "$const": "Asia/Singapore"
+                                    }
+                                  }
+                                },
+                                {
+                                  "$const": 21
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "available": {
+                          "$gte": 0
+                        }
+                      },
+                      {
+                        "total": {
+                          "$gt": 0
+                        }
+                      }
+                    ]
+                  },
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "lot_type": 1,
+                      "timestamp": -1
+                    },
+                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "lot_type": [],
+                      "timestamp": []
+                    },
+                    "isUnique": true,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"TE9\", \"TE9\"]"
+                      ],
+                      "lot_type": [
+                        "[\"C\", \"C\"]"
+                      ],
+                      "timestamp": [
+                        "(new Date(1794052800000), new Date(1762516800000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 35038,
+              "docs_examined": 35038,
+              "n_returned": 208,
+              "execution_ms": 73,
+              "used_disk": false
+            }
+          },
+          "summary": {
+            "p50_ms": 1.02,
+            "p95_ms": 1.76,
+            "rows": 1,
+            "bytes": 53,
+            "python_peak_bytes_separate_run": 4577,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "carpark_id": 1,
+                  "fraction": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "weekday": 1,
+                      "hour": 1,
+                      "hour_start": 1
+                    },
+                    "indexName": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "weekday": [],
+                      "hour": [],
+                      "hour_start": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"TE9\", \"TE9\"]"
+                      ],
+                      "weekday": [
+                        "[6, 6]"
+                      ],
+                      "hour": [
+                        "[21, 21]"
+                      ],
+                      "hour_start": [
+                        "[new Date(1762516800000), new Date(1794052800000))"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 52,
+              "docs_examined": 52,
+              "n_returned": 52,
+              "execution_ms": 0,
+              "used_disk": false
+            }
+          }
+        },
+        "20": {
+          "raw": {
+            "p50_ms": 1813.82,
+            "p95_ms": 2220.97,
+            "rows": 350380,
+            "bytes": 36159216,
+            "python_peak_bytes_separate_run": 136045727,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "carpark_id": 1,
+                  "lot_type": 1,
+                  "timestamp": 1,
+                  "available": 1,
+                  "total": 1
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "$and": [
+                      {
+                        "available": {
+                          "$gte": 0
+                        }
+                      },
+                      {
+                        "total": {
+                          "$gt": 0
+                        }
+                      }
+                    ]
+                  },
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "lot_type": 1,
+                      "timestamp": -1
+                    },
+                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "lot_type": [],
+                      "timestamp": []
+                    },
+                    "isUnique": true,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"BTM\", \"BTM\"]",
+                        "[\"BTM2\", \"BTM2\"]",
+                        "[\"BTM3\", \"BTM3\"]",
+                        "[\"H14\", \"H14\"]",
+                        "[\"H4\", \"H4\"]",
+                        "[\"H8\", \"H8\"]",
+                        "[\"KTM\", \"KTM\"]",
+                        "[\"KTM5\", \"KTM5\"]",
+                        "[\"KTM6\", \"KTM6\"]",
+                        "[\"TE13\", \"TE13\"]",
+                        "[\"TE21\", \"TE21\"]",
+                        "[\"TE22\", \"TE22\"]",
+                        "[\"TE23\", \"TE23\"]",
+                        "[\"TE24\", \"TE24\"]",
+                        "[\"TE26\", \"TE26\"]",
+                        "[\"TE27\", \"TE27\"]",
+                        "[\"TE28\", \"TE28\"]",
+                        "[\"TE29\", \"TE29\"]",
+                        "[\"TE30\", \"TE30\"]",
+                        "[\"TE9\", \"TE9\"]"
+                      ],
+                      "lot_type": [
+                        "[\"C\", \"C\"]"
+                      ],
+                      "timestamp": [
+                        "(new Date(1794052800000), new Date(1762516800000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 350393,
+              "docs_examined": 350380,
+              "n_returned": 350380,
+              "execution_ms": 511,
+              "used_disk": false
+            }
+          },
+          "hourly": {
+            "p50_ms": 1422.55,
+            "p95_ms": 1677.18,
+            "rows": 87600,
+            "bytes": 6675120,
+            "python_peak_bytes_separate_run": 71524448,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "available": 1,
+                  "carpark_id": 1,
+                  "timestamp": 1,
+                  "total": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "$and": [
+                      {
+                        "$expr": {
+                          "$lte": [
+                            "$available",
+                            "$total"
+                          ]
+                        }
+                      },
+                      {
+                        "available": {
+                          "$gte": 0
+                        }
+                      },
+                      {
+                        "total": {
+                          "$gt": 0
+                        }
+                      }
+                    ]
+                  },
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "lot_type": 1,
+                      "timestamp": -1
+                    },
+                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "lot_type": [],
+                      "timestamp": []
+                    },
+                    "isUnique": true,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"BTM\", \"BTM\"]",
+                        "[\"BTM2\", \"BTM2\"]",
+                        "[\"BTM3\", \"BTM3\"]",
+                        "[\"H14\", \"H14\"]",
+                        "[\"H4\", \"H4\"]",
+                        "[\"H8\", \"H8\"]",
+                        "[\"KTM\", \"KTM\"]",
+                        "[\"KTM5\", \"KTM5\"]",
+                        "[\"KTM6\", \"KTM6\"]",
+                        "[\"TE13\", \"TE13\"]",
+                        "[\"TE21\", \"TE21\"]",
+                        "[\"TE22\", \"TE22\"]",
+                        "[\"TE23\", \"TE23\"]",
+                        "[\"TE24\", \"TE24\"]",
+                        "[\"TE26\", \"TE26\"]",
+                        "[\"TE27\", \"TE27\"]",
+                        "[\"TE28\", \"TE28\"]",
+                        "[\"TE29\", \"TE29\"]",
+                        "[\"TE30\", \"TE30\"]",
+                        "[\"TE9\", \"TE9\"]"
+                      ],
+                      "lot_type": [
+                        "[\"C\", \"C\"]"
+                      ],
+                      "timestamp": [
+                        "(new Date(1794052800000), new Date(1762516800000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 350393,
+              "docs_examined": 350380,
+              "n_returned": 350380,
+              "execution_ms": 1458,
+              "used_disk": false
+            }
+          },
+          "final": {
+            "p50_ms": 660.78,
+            "p95_ms": 1046.79,
+            "rows": 10,
+            "bytes": 532,
+            "python_peak_bytes_separate_run": 8127,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "available": 1,
+                  "carpark_id": 1,
+                  "timestamp": 1,
+                  "total": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "$and": [
+                      {
+                        "$expr": {
+                          "$lte": [
+                            "$available",
+                            "$total"
+                          ]
+                        }
+                      },
+                      {
+                        "$expr": {
+                          "$and": [
+                            {
+                              "$eq": [
+                                {
+                                  "$isoDayOfWeek": {
+                                    "date": "$timestamp",
+                                    "timezone": {
+                                      "$const": "Asia/Singapore"
+                                    }
+                                  }
+                                },
+                                {
+                                  "$const": 6
+                                }
+                              ]
+                            },
+                            {
+                              "$eq": [
+                                {
+                                  "$hour": {
+                                    "date": "$timestamp",
+                                    "timezone": {
+                                      "$const": "Asia/Singapore"
+                                    }
+                                  }
+                                },
+                                {
+                                  "$const": 21
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "available": {
+                          "$gte": 0
+                        }
+                      },
+                      {
+                        "total": {
+                          "$gt": 0
+                        }
+                      }
+                    ]
+                  },
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "lot_type": 1,
+                      "timestamp": -1
+                    },
+                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "lot_type": [],
+                      "timestamp": []
+                    },
+                    "isUnique": true,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"BTM\", \"BTM\"]",
+                        "[\"BTM2\", \"BTM2\"]",
+                        "[\"BTM3\", \"BTM3\"]",
+                        "[\"H14\", \"H14\"]",
+                        "[\"H4\", \"H4\"]",
+                        "[\"H8\", \"H8\"]",
+                        "[\"KTM\", \"KTM\"]",
+                        "[\"KTM5\", \"KTM5\"]",
+                        "[\"KTM6\", \"KTM6\"]",
+                        "[\"TE13\", \"TE13\"]",
+                        "[\"TE21\", \"TE21\"]",
+                        "[\"TE22\", \"TE22\"]",
+                        "[\"TE23\", \"TE23\"]",
+                        "[\"TE24\", \"TE24\"]",
+                        "[\"TE26\", \"TE26\"]",
+                        "[\"TE27\", \"TE27\"]",
+                        "[\"TE28\", \"TE28\"]",
+                        "[\"TE29\", \"TE29\"]",
+                        "[\"TE30\", \"TE30\"]",
+                        "[\"TE9\", \"TE9\"]"
+                      ],
+                      "lot_type": [
+                        "[\"C\", \"C\"]"
+                      ],
+                      "timestamp": [
+                        "(new Date(1794052800000), new Date(1762516800000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 350393,
+              "docs_examined": 350380,
+              "n_returned": 2080,
+              "execution_ms": 597,
+              "used_disk": false
+            }
+          },
+          "summary": {
+            "p50_ms": 7.91,
+            "p95_ms": 24.86,
+            "rows": 10,
+            "bytes": 532,
+            "python_peak_bytes_separate_run": 7273,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "carpark_id": 1,
+                  "fraction": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "weekday": 1,
+                      "hour": 1,
+                      "hour_start": 1
+                    },
+                    "indexName": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "weekday": [],
+                      "hour": [],
+                      "hour_start": []
+                    },
+                    "isUnique": false,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"BTM\", \"BTM\"]",
+                        "[\"BTM2\", \"BTM2\"]",
+                        "[\"BTM3\", \"BTM3\"]",
+                        "[\"H14\", \"H14\"]",
+                        "[\"H4\", \"H4\"]",
+                        "[\"H8\", \"H8\"]",
+                        "[\"KTM\", \"KTM\"]",
+                        "[\"KTM5\", \"KTM5\"]",
+                        "[\"KTM6\", \"KTM6\"]",
+                        "[\"TE13\", \"TE13\"]",
+                        "[\"TE21\", \"TE21\"]",
+                        "[\"TE22\", \"TE22\"]",
+                        "[\"TE23\", \"TE23\"]",
+                        "[\"TE24\", \"TE24\"]",
+                        "[\"TE26\", \"TE26\"]",
+                        "[\"TE27\", \"TE27\"]",
+                        "[\"TE28\", \"TE28\"]",
+                        "[\"TE29\", \"TE29\"]",
+                        "[\"TE30\", \"TE30\"]",
+                        "[\"TE9\", \"TE9\"]"
+                      ],
+                      "weekday": [
+                        "[6, 6]"
+                      ],
+                      "hour": [
+                        "[21, 21]"
+                      ],
+                      "hour_start": [
+                        "[new Date(1762516800000), new Date(1794052800000))"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 551,
+              "docs_examined": 520,
+              "n_returned": 520,
+              "execution_ms": 1,
+              "used_disk": false
+            }
+          }
+        },
+        "70": {
+          "raw": {
+            "p50_ms": 9761.75,
+            "p95_ms": 10432.25,
+            "rows": 1821976,
+            "bytes": 188154060,
+            "python_peak_bytes_separate_run": 137715230,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "carpark_id": 1,
+                  "lot_type": 1,
+                  "timestamp": 1,
+                  "available": 1,
+                  "total": 1
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "$and": [
+                      {
+                        "available": {
+                          "$gte": 0
+                        }
+                      },
+                      {
+                        "total": {
+                          "$gt": 0
+                        }
+                      }
+                    ]
+                  },
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "lot_type": 1,
+                      "timestamp": -1
+                    },
+                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "lot_type": [],
+                      "timestamp": []
+                    },
+                    "isUnique": true,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"BMVM\", \"BMVM\"]",
+                        "[\"BTM\", \"BTM\"]",
+                        "[\"BTM2\", \"BTM2\"]",
+                        "[\"BTM3\", \"BTM3\"]",
+                        "[\"BVM2\", \"BVM2\"]",
+                        "[\"CSM\", \"CSM\"]",
+                        "[\"DUXM\", \"DUXM\"]",
+                        "[\"EPL\", \"EPL\"]",
+                        "[\"EPM\", \"EPM\"]",
+                        "[\"H11\", \"H11\"]",
+                        "[\"H12\", \"H12\"]",
+                        "[\"H14\", \"H14\"]",
+                        "[\"H15\", \"H15\"]",
+                        "[\"H17\", \"H17\"]",
+                        "[\"H18\", \"H18\"]",
+                        "[\"H3\", \"H3\"]",
+                        "[\"H4\", \"H4\"]",
+                        "[\"H6\", \"H6\"]",
+                        "[\"H6M\", \"H6M\"]",
+                        "[\"H8\", \"H8\"]",
+                        "[\"HE1\", \"HE1\"]",
+                        "[\"HE14\", \"HE14\"]",
+                        "[\"HE22\", \"HE22\"]",
+                        "[\"HE24\", \"HE24\"]",
+                        "[\"HE3\", \"HE3\"]",
+                        "[\"HE4\", \"HE4\"]",
+                        "[\"HE9\", \"HE9\"]",
+                        "[\"HRM\", \"HRM\"]",
+                        "[\"HVM\", \"HVM\"]",
+                        "[\"JBM\", \"JBM\"]",
+                        "[\"JBM2\", \"JBM2\"]",
+                        "[\"JKM\", \"JKM\"]",
+                        "[\"JKS\", \"JKS\"]",
+                        "[\"JMB1\", \"JMB1\"]",
+                        "[\"JMB2\", \"JMB2\"]",
+                        "[\"JMB3\", \"JMB3\"]",
+                        "[\"JMS\", \"JMS\"]",
+                        "[\"KAB\", \"KAB\"]",
+                        "[\"KAM\", \"KAM\"]",
+                        "[\"KAML\", \"KAML\"]",
+                        "[\"KAS\", \"KAS\"]",
+                        "[\"KTM\", \"KTM\"]",
+                        "[\"KTM2\", \"KTM2\"]",
+                        "[\"KTM3\", \"KTM3\"]",
+                        "[\"KTM4\", \"KTM4\"]",
+                        "[\"KTM5\", \"KTM5\"]",
+                        "[\"KTM6\", \"KTM6\"]",
+                        "[\"PRM\", \"PRM\"]",
+                        "[\"SLS\", \"SLS\"]",
+                        "[\"SPM\", \"SPM\"]",
+                        "[\"SPS\", \"SPS\"]",
+                        "[\"TE1\", \"TE1\"]",
+                        "[\"TE13\", \"TE13\"]",
+                        "[\"TE14\", \"TE14\"]",
+                        "[\"TE2\", \"TE2\"]",
+                        "[\"TE21\", \"TE21\"]",
+                        "[\"TE22\", \"TE22\"]",
+                        "[\"TE23\", \"TE23\"]",
+                        "[\"TE24\", \"TE24\"]",
+                        "[\"TE25\", \"TE25\"]",
+                        "[\"TE26\", \"TE26\"]",
+                        "[\"TE27\", \"TE27\"]",
+                        "[\"TE28\", \"TE28\"]",
+                        "[\"TE29\", \"TE29\"]",
+                        "[\"TE3\", \"TE3\"]",
+                        "[\"TE30\", \"TE30\"]",
+                        "[\"TE4\", \"TE4\"]",
+                        "[\"TE9\", \"TE9\"]",
+                        "[\"UCS\", \"UCS\"]",
+                        "[\"YHS\", \"YHS\"]"
+                      ],
+                      "lot_type": [
+                        "[\"C\", \"C\"]"
+                      ],
+                      "timestamp": [
+                        "(new Date(1794052800000), new Date(1762516800000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 1822031,
+              "docs_examined": 1821976,
+              "n_returned": 1821976,
+              "execution_ms": 2710,
+              "used_disk": false
+            }
+          },
+          "hourly": {
+            "p50_ms": 7717.11,
+            "p95_ms": 8417.14,
+            "rows": 455520,
+            "bytes": 34742160,
+            "python_peak_bytes_separate_run": 335457968,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "available": 1,
+                  "carpark_id": 1,
+                  "timestamp": 1,
+                  "total": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "$and": [
+                      {
+                        "$expr": {
+                          "$lte": [
+                            "$available",
+                            "$total"
+                          ]
+                        }
+                      },
+                      {
+                        "available": {
+                          "$gte": 0
+                        }
+                      },
+                      {
+                        "total": {
+                          "$gt": 0
+                        }
+                      }
+                    ]
+                  },
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "lot_type": 1,
+                      "timestamp": -1
+                    },
+                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "lot_type": [],
+                      "timestamp": []
+                    },
+                    "isUnique": true,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"BMVM\", \"BMVM\"]",
+                        "[\"BTM\", \"BTM\"]",
+                        "[\"BTM2\", \"BTM2\"]",
+                        "[\"BTM3\", \"BTM3\"]",
+                        "[\"BVM2\", \"BVM2\"]",
+                        "[\"CSM\", \"CSM\"]",
+                        "[\"DUXM\", \"DUXM\"]",
+                        "[\"EPL\", \"EPL\"]",
+                        "[\"EPM\", \"EPM\"]",
+                        "[\"H11\", \"H11\"]",
+                        "[\"H12\", \"H12\"]",
+                        "[\"H14\", \"H14\"]",
+                        "[\"H15\", \"H15\"]",
+                        "[\"H17\", \"H17\"]",
+                        "[\"H18\", \"H18\"]",
+                        "[\"H3\", \"H3\"]",
+                        "[\"H4\", \"H4\"]",
+                        "[\"H6\", \"H6\"]",
+                        "[\"H6M\", \"H6M\"]",
+                        "[\"H8\", \"H8\"]",
+                        "[\"HE1\", \"HE1\"]",
+                        "[\"HE14\", \"HE14\"]",
+                        "[\"HE22\", \"HE22\"]",
+                        "[\"HE24\", \"HE24\"]",
+                        "[\"HE3\", \"HE3\"]",
+                        "[\"HE4\", \"HE4\"]",
+                        "[\"HE9\", \"HE9\"]",
+                        "[\"HRM\", \"HRM\"]",
+                        "[\"HVM\", \"HVM\"]",
+                        "[\"JBM\", \"JBM\"]",
+                        "[\"JBM2\", \"JBM2\"]",
+                        "[\"JKM\", \"JKM\"]",
+                        "[\"JKS\", \"JKS\"]",
+                        "[\"JMB1\", \"JMB1\"]",
+                        "[\"JMB2\", \"JMB2\"]",
+                        "[\"JMB3\", \"JMB3\"]",
+                        "[\"JMS\", \"JMS\"]",
+                        "[\"KAB\", \"KAB\"]",
+                        "[\"KAM\", \"KAM\"]",
+                        "[\"KAML\", \"KAML\"]",
+                        "[\"KAS\", \"KAS\"]",
+                        "[\"KTM\", \"KTM\"]",
+                        "[\"KTM2\", \"KTM2\"]",
+                        "[\"KTM3\", \"KTM3\"]",
+                        "[\"KTM4\", \"KTM4\"]",
+                        "[\"KTM5\", \"KTM5\"]",
+                        "[\"KTM6\", \"KTM6\"]",
+                        "[\"PRM\", \"PRM\"]",
+                        "[\"SLS\", \"SLS\"]",
+                        "[\"SPM\", \"SPM\"]",
+                        "[\"SPS\", \"SPS\"]",
+                        "[\"TE1\", \"TE1\"]",
+                        "[\"TE13\", \"TE13\"]",
+                        "[\"TE14\", \"TE14\"]",
+                        "[\"TE2\", \"TE2\"]",
+                        "[\"TE21\", \"TE21\"]",
+                        "[\"TE22\", \"TE22\"]",
+                        "[\"TE23\", \"TE23\"]",
+                        "[\"TE24\", \"TE24\"]",
+                        "[\"TE25\", \"TE25\"]",
+                        "[\"TE26\", \"TE26\"]",
+                        "[\"TE27\", \"TE27\"]",
+                        "[\"TE28\", \"TE28\"]",
+                        "[\"TE29\", \"TE29\"]",
+                        "[\"TE3\", \"TE3\"]",
+                        "[\"TE30\", \"TE30\"]",
+                        "[\"TE4\", \"TE4\"]",
+                        "[\"TE9\", \"TE9\"]",
+                        "[\"UCS\", \"UCS\"]",
+                        "[\"YHS\", \"YHS\"]"
+                      ],
+                      "lot_type": [
+                        "[\"C\", \"C\"]"
+                      ],
+                      "timestamp": [
+                        "(new Date(1794052800000), new Date(1762516800000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 1822031,
+              "docs_examined": 1821976,
+              "n_returned": 1821976,
+              "execution_ms": 6209,
+              "used_disk": false
+            }
+          },
+          "final": {
+            "p50_ms": 3334.37,
+            "p95_ms": 3653.21,
+            "rows": 52,
+            "bytes": 2770,
+            "python_peak_bytes_separate_run": 23076,
+            "explain": {
+              "index_plan": {
+                "stage": "PROJECTION_SIMPLE",
+                "transformBy": {
+                  "available": 1,
+                  "carpark_id": 1,
+                  "timestamp": 1,
+                  "total": 1,
+                  "_id": 0
+                },
+                "inputStage": {
+                  "stage": "FETCH",
+                  "filter": {
+                    "$and": [
+                      {
+                        "$expr": {
+                          "$lte": [
+                            "$available",
+                            "$total"
+                          ]
+                        }
+                      },
+                      {
+                        "$expr": {
+                          "$and": [
+                            {
+                              "$eq": [
+                                {
+                                  "$isoDayOfWeek": {
+                                    "date": "$timestamp",
+                                    "timezone": {
+                                      "$const": "Asia/Singapore"
+                                    }
+                                  }
+                                },
+                                {
+                                  "$const": 6
+                                }
+                              ]
+                            },
+                            {
+                              "$eq": [
+                                {
+                                  "$hour": {
+                                    "date": "$timestamp",
+                                    "timezone": {
+                                      "$const": "Asia/Singapore"
+                                    }
+                                  }
+                                },
+                                {
+                                  "$const": 21
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "available": {
+                          "$gte": 0
+                        }
+                      },
+                      {
+                        "total": {
+                          "$gt": 0
+                        }
+                      }
+                    ]
+                  },
+                  "inputStage": {
+                    "stage": "IXSCAN",
+                    "keyPattern": {
+                      "carpark_id": 1,
+                      "lot_type": 1,
+                      "timestamp": -1
+                    },
+                    "indexName": "carpark_id_1_lot_type_1_timestamp_-1",
+                    "isMultiKey": false,
+                    "multiKeyPaths": {
+                      "carpark_id": [],
+                      "lot_type": [],
+                      "timestamp": []
+                    },
+                    "isUnique": true,
+                    "isSparse": false,
+                    "isPartial": false,
+                    "indexVersion": 2,
+                    "direction": "forward",
+                    "indexBounds": {
+                      "carpark_id": [
+                        "[\"BMVM\", \"BMVM\"]",
+                        "[\"BTM\", \"BTM\"]",
+                        "[\"BTM2\", \"BTM2\"]",
+                        "[\"BTM3\", \"BTM3\"]",
+                        "[\"BVM2\", \"BVM2\"]",
+                        "[\"CSM\", \"CSM\"]",
+                        "[\"DUXM\", \"DUXM\"]",
+                        "[\"EPL\", \"EPL\"]",
+                        "[\"EPM\", \"EPM\"]",
+                        "[\"H11\", \"H11\"]",
+                        "[\"H12\", \"H12\"]",
+                        "[\"H14\", \"H14\"]",
+                        "[\"H15\", \"H15\"]",
+                        "[\"H17\", \"H17\"]",
+                        "[\"H18\", \"H18\"]",
+                        "[\"H3\", \"H3\"]",
+                        "[\"H4\", \"H4\"]",
+                        "[\"H6\", \"H6\"]",
+                        "[\"H6M\", \"H6M\"]",
+                        "[\"H8\", \"H8\"]",
+                        "[\"HE1\", \"HE1\"]",
+                        "[\"HE14\", \"HE14\"]",
+                        "[\"HE22\", \"HE22\"]",
+                        "[\"HE24\", \"HE24\"]",
+                        "[\"HE3\", \"HE3\"]",
+                        "[\"HE4\", \"HE4\"]",
+                        "[\"HE9\", \"HE9\"]",
+                        "[\"HRM\", \"HRM\"]",
+                        "[\"HVM\", \"HVM\"]",
+                        "[\"JBM\", \"JBM\"]",
+                        "[\"JBM2\", \"JBM2\"]",
+                        "[\"JKM\", \"JKM\"]",
+                        "[\"JKS\", \"JKS\"]",
+                        "[\"JMB1\", \"JMB1\"]",
+                        "[\"JMB2\", \"JMB2\"]",
+                        "[\"JMB3\", \"JMB3\"]",
+                        "[\"JMS\", \"JMS\"]",
+                        "[\"KAB\", \"KAB\"]",
+                        "[\"KAM\", \"KAM\"]",
+                        "[\"KAML\", \"KAML\"]",
+                        "[\"KAS\", \"KAS\"]",
+                        "[\"KTM\", \"KTM\"]",
+                        "[\"KTM2\", \"KTM2\"]",
+                        "[\"KTM3\", \"KTM3\"]",
+                        "[\"KTM4\", \"KTM4\"]",
+                        "[\"KTM5\", \"KTM5\"]",
+                        "[\"KTM6\", \"KTM6\"]",
+                        "[\"PRM\", \"PRM\"]",
+                        "[\"SLS\", \"SLS\"]",
+                        "[\"SPM\", \"SPM\"]",
+                        "[\"SPS\", \"SPS\"]",
+                        "[\"TE1\", \"TE1\"]",
+                        "[\"TE13\", \"TE13\"]",
+                        "[\"TE14\", \"TE14\"]",
+                        "[\"TE2\", \"TE2\"]",
+                        "[\"TE21\", \"TE21\"]",
+                        "[\"TE22\", \"TE22\"]",
+                        "[\"TE23\", \"TE23\"]",
+                        "[\"TE24\", \"TE24\"]",
+                        "[\"TE25\", \"TE25\"]",
+                        "[\"TE26\", \"TE26\"]",
+                        "[\"TE27\", \"TE27\"]",
+                        "[\"TE28\", \"TE28\"]",
+                        "[\"TE29\", \"TE29\"]",
+                        "[\"TE3\", \"TE3\"]",
+                        "[\"TE30\", \"TE30\"]",
+                        "[\"TE4\", \"TE4\"]",
+                        "[\"TE9\", \"TE9\"]",
+                        "[\"UCS\", \"UCS\"]",
+                        "[\"YHS\", \"YHS\"]"
+                      ],
+                      "lot_type": [
+                        "[\"C\", \"C\"]"
+                      ],
+                      "timestamp": [
+                        "(new Date(1794052800000), new Date(1762516800000)]"
+                      ]
+                    }
+                  }
+                }
+              },
+              "keys_examined": 1822031,
+              "docs_examined": 1821976,
+              "n_returned": 10816,
+              "execution_ms": 3033,
+              "used_disk": false
+            }
+          },
+          "summary": {
+            "p50_ms": 99.46,
+            "p95_ms": 158.91,
             "rows": 52,
             "bytes": 2770,
             "python_peak_bytes_separate_run": 18947,
@@ -6407,10 +6426,10 @@
                         "[6, 6]"
                       ],
                       "hour": [
-                        "[7, 7]"
+                        "[21, 21]"
                       ],
                       "hour_start": [
-                        "[new Date(1761861600000), new Date(1793397600000))"
+                        "[new Date(1762516800000), new Date(1794052800000))"
                       ]
                     }
                   }
@@ -6427,11 +6446,11 @@
       },
       "chart": {
         "raw": {
-          "p50_ms": 207.32,
-          "p95_ms": 275.74,
-          "rows": 35039,
-          "bytes": 3609017,
-          "python_peak_bytes_separate_run": 30281343,
+          "p50_ms": 162.6,
+          "p95_ms": 244.56,
+          "rows": 35038,
+          "bytes": 3608914,
+          "python_peak_bytes_separate_run": 30265732,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -6485,25 +6504,25 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1793397600000), new Date(1761861600000)]"
+                      "(new Date(1794052800000), new Date(1762516800000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 35039,
-            "docs_examined": 35039,
-            "n_returned": 35039,
-            "execution_ms": 75,
+            "keys_examined": 35038,
+            "docs_examined": 35038,
+            "n_returned": 35038,
+            "execution_ms": 84,
             "used_disk": false
           }
         },
         "hourly": {
-          "p50_ms": 138.65,
-          "p95_ms": 151.83,
+          "p50_ms": 129.95,
+          "p95_ms": 173.41,
           "rows": 8760,
           "bytes": 665760,
-          "python_peak_bytes_separate_run": 7131504,
+          "python_peak_bytes_separate_run": 7131472,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -6565,25 +6584,25 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1793397600000), new Date(1761861600000)]"
+                      "(new Date(1794052800000), new Date(1762516800000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 35039,
-            "docs_examined": 35039,
-            "n_returned": 35039,
-            "execution_ms": 102,
+            "keys_examined": 35038,
+            "docs_examined": 35038,
+            "n_returned": 35038,
+            "execution_ms": 126,
             "used_disk": false
           }
         },
         "final": {
-          "p50_ms": 106.61,
-          "p95_ms": 190.57,
+          "p50_ms": 112.55,
+          "p95_ms": 165.07,
           "rows": 24,
           "bytes": 1176,
-          "python_peak_bytes_separate_run": 10048,
+          "python_peak_bytes_separate_run": 9744,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -6644,31 +6663,32 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1793397600000), new Date(1761861600000)]"
+                      "(new Date(1794052800000), new Date(1762516800000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 35039,
-            "docs_examined": 35039,
-            "n_returned": 35039,
-            "execution_ms": 96,
+            "keys_examined": 35038,
+            "docs_examined": 35038,
+            "n_returned": 35038,
+            "execution_ms": 105,
             "used_disk": false
           }
         },
         "summary": {
-          "p50_ms": 2.63,
-          "p95_ms": 5.76,
+          "p50_ms": 2.9,
+          "p95_ms": 5.26,
           "rows": 24,
-          "bytes": 1176,
-          "python_peak_bytes_separate_run": 9187,
+          "bytes": 1512,
+          "python_peak_bytes_separate_run": 10784,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
               "transformBy": {
                 "fraction": 1,
                 "hour": 1,
+                "readings": 1,
                 "_id": 0
               },
               "inputStage": {
@@ -6705,15 +6725,15 @@
                       "[MinKey, MaxKey]"
                     ],
                     "hour_start": [
-                      "[new Date(1761861600000), new Date(1793397600000))"
+                      "[new Date(1762516800000), new Date(1794052800000))"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 1256,
-            "docs_examined": 1254,
-            "n_returned": 1254,
+            "keys_examined": 1270,
+            "docs_examined": 1268,
+            "n_returned": 1268,
             "execution_ms": 1,
             "used_disk": false
           }
@@ -6723,49 +6743,49 @@
     "api": {
       "7": {
         "search": {
-          "p50_ms": 63.85,
-          "p95_ms": 78.69,
-          "search_results": 71
+          "p50_ms": 83.95,
+          "p95_ms": 90.43,
+          "search_results": 60
         },
         "chart": {
-          "p50_ms": 8.34,
-          "p95_ms": 10.3,
+          "p50_ms": 8.12,
+          "p95_ms": 9.39,
           "search_results": null
         }
       },
       "30": {
         "search": {
-          "p50_ms": 63.09,
-          "p95_ms": 72.33,
-          "search_results": 71
+          "p50_ms": 84.29,
+          "p95_ms": 97.9,
+          "search_results": 60
         },
         "chart": {
-          "p50_ms": 8.48,
-          "p95_ms": 10.75,
+          "p50_ms": 9.34,
+          "p95_ms": 10.46,
           "search_results": null
         }
       },
       "90": {
         "search": {
-          "p50_ms": 64.49,
-          "p95_ms": 67.5,
-          "search_results": 71
+          "p50_ms": 85.32,
+          "p95_ms": 97.24,
+          "search_results": 60
         },
         "chart": {
-          "p50_ms": 9.43,
-          "p95_ms": 11.1,
+          "p50_ms": 9.82,
+          "p95_ms": 11.64,
           "search_results": null
         }
       },
       "365": {
         "search": {
-          "p50_ms": 68.54,
-          "p95_ms": 77.14,
-          "search_results": 71
+          "p50_ms": 88.46,
+          "p95_ms": 96.75,
+          "search_results": 60
         },
         "chart": {
-          "p50_ms": 10.27,
-          "p95_ms": 11.48,
+          "p50_ms": 14.74,
+          "p95_ms": 16.84,
           "search_results": null
         }
       }

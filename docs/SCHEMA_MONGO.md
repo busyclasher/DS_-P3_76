@@ -25,6 +25,9 @@ uses `Asia/Singapore`. SQL and MongoDB do not enforce cross-database references.
 ```
 
 Unique index: `(carpark_id ASC, lot_type ASC, timestamp DESC)`, plus `_id_`.
+Two non-unique indexes are also declared: `(carpark_id ASC, timestamp DESC)` and a
+`2dsphere` index on `location`. No reading currently stores a `location` field, so the
+`2dsphere` index stays empty until one does.
 Live polling upserts by this compound identity and refreshes affected summaries.
 Local backfill inserts new observations and skips existing identities without
 overwriting them. Normalisation rejects readings over 30 minutes older than the

@@ -115,7 +115,7 @@ def test_live_store_filters_inactive_and_protects_imports_only_when_metadata_exi
     class Cursor:
         def __enter__(self): return self
         def __exit__(self, *_): pass
-        def execute(self, sql): reads.append(sql)
+        def execute(self, sql, params=None): reads.append(sql)
         def fetchall(self): return []
         def executemany(self, sql, values): writes.append(sql)
     class Connection:

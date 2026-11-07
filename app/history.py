@@ -16,6 +16,8 @@ SUMMARY_COLLECTIONS = {"C": SUMMARY_COLLECTION, "M": MOTORCYCLE_SUMMARY_COLLECTI
 
 def bounds(end: Any, days: int) -> tuple[datetime, datetime]:
     """Calculates UTC start and end bounds for the given number of history days."""
+    if days not in WINDOWS:
+        raise ValueError("Unsupported history window")
     end_dt = parse_time(end).astimezone(timezone.utc)
     start_dt = end_dt - timedelta(days=days)
     return start_dt, end_dt
@@ -190,21 +192,25 @@ def forecast_pipeline(ids: set[str], arrival: Any, start: datetime, end: datetim
             }
         },
         {"$match": {"$expr": {"$lte": ["$available", "$total"]}}},
+        # Keep only the arrival's weekday and hour before grouping, so the grouping reads
+        # 1/168 of the window instead of every reading in it.
+        {
+            "$match": {
+                "$expr": {
+                    "$and": [
+                        {"$eq": [{"$isoDayOfWeek": {"date": "$timestamp", "timezone": "Asia/Singapore"}}, arr.isoweekday()]},
+                        {"$eq": [{"$hour": {"date": "$timestamp", "timezone": "Asia/Singapore"}}, arr.hour]},
+                    ]
+                }
+            }
+        },
         {
             "$group": {
                 "_id": {
                     "carpark_id": "$carpark_id",
                     "day": {"$dateTrunc": {"date": "$timestamp", "unit": "day", "timezone": "Asia/Singapore"}},
-                    "hour": {"$hour": {"date": "$timestamp", "timezone": "Asia/Singapore"}},
-                    "weekday": {"$isoDayOfWeek": {"date": "$timestamp", "timezone": "Asia/Singapore"}},
                 },
                 "fraction": {"$avg": {"$divide": ["$available", "$total"]}},
-            }
-        },
-        {
-            "$match": {
-                "_id.weekday": arr.isoweekday(),
-                "_id.hour": arr.hour,
             }
         },
         {
@@ -264,6 +270,7 @@ def hourly_pipeline(ids: set[str], start: datetime, end: datetime) -> List[Dict[
                 "available": {"$gte": 0},
             }
         },
+        {"$match": {"$expr": {"$lte": ["$available", "$total"]}}},
         {
             "$group": {
                 "_id": {
@@ -415,7 +422,7 @@ def analyze_profile(
     all_observed = all(p["sample_days"] >= 2 for p in annotated) and expected_days > 0
 
     status = "no_data" if not has_data else "observed" if all_observed else "limited"
-    coverage = round(100 * observed_days / expected_days) if expected_days > 0 else 0
+    coverage = round(100 * observed_days / expected_days, 1) if expected_days > 0 else None
 
     return {
         "points": annotated,
@@ -430,10 +437,16 @@ def analyze_profile(
             "expected_day_hour_buckets": expected_days,
             "observed_day_hour_buckets": observed_days,
             "coverage_percent": coverage,
+            "coverage_basis": "Date/hour buckets with at least one valid car-lot reading; not continuous data coverage. "
+            + ("Stored summaries exclude the window's first partial hour." if hour_start_window
+               else "Raw readings include hours partially overlapping the window."),
+            "insight_minimum_sample_days": 2,
         },
         "window_start": start_dt.isoformat(),
         "window_end": end_dt.isoformat(),
+        "timezone": "Asia/Singapore",
         "window_basis": "hour_start" if hour_start_window else "reading_timestamp",
+        "method": "Average within each Singapore date/hour, then weight matching dates equally.",
     }
 
 

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "617674f1eb6ec209deeffb08c6c5ac8e3207e7bd87cf13bba95f2f00eb8712bd",
+  "source_sha256": "983cdd7a2779f229cb62d60c5c051d2b56fbb88a13ea4dd46c6a99e392a04807",
   "postgres_major": 16,
   "catalogue": {
     "tables": {
@@ -455,11 +455,25 @@
             "unique": false
           },
           {
+            "name": "carpark_operator_id_idx",
+            "definition": "CREATE INDEX carpark_operator_id_idx ON carpark USING btree (operator_id)",
+            "valid": true,
+            "ready": true,
+            "unique": false
+          },
+          {
             "name": "carpark_pkey",
             "definition": "CREATE UNIQUE INDEX carpark_pkey ON carpark USING btree (id)",
             "valid": true,
             "ready": true,
             "unique": true
+          },
+          {
+            "name": "carpark_rate_id_idx",
+            "definition": "CREATE INDEX carpark_rate_id_idx ON carpark USING btree (rate_id)",
+            "valid": true,
+            "ready": true,
+            "unique": false
           }
         ],
         "triggers": []

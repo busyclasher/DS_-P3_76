@@ -26,7 +26,7 @@ Results come from synthetic readings shaped like the real data (real HDB car par
 | B-07 | Weekday and hour aggregation | `DONE` | [results](results/B-07-aggregation.csv), [build costs](results/B-07-precompute.csv), [chart](charts/B-07-aggregation.png) |
 | B-08 | Latest reading per car park | `DONE` | [results](results/B-08-latest.csv), [chart](charts/B-08-latest.png) |
 | B-09 | Nearby search | `DONE` | [results](results/B-09-nearby.csv) |
-| B-10 | Write speed | `DONE` | [results](results/B-10-writes.csv), [chart](charts/B-10-writes.png) |
+| B-10 | Write speed | `DONE` | [results](results/B-10-writes.csv) (repeated on an idle machine), [in-run figures](results/B-10-writes-in-run.csv), [chart](charts/B-10-writes.png) |
 | B-11 | Storage size | `DONE` | [results](results/B-11-storage.csv), [chart](charts/B-11-storage.png) |
 | B-12 | Time-series storage options | `DONE` | [results](results/B-12-timeseries.csv), [structures](results/B-12-structures.csv), [chart](charts/B-12-timeseries.png) |
 | B-13 | API latency | `DONE` | [results](results/B-13-api.csv), [chart](charts/B-13-api.png) |

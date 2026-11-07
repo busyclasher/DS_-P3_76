@@ -28,8 +28,8 @@
     "night cap ignored": 542
   },
   "timing_ms": {
-    "python_total": 10514.7,
-    "sql_one_call_per_stay": 6550.5,
-    "sql_one_query_for_all": 4829.0
+    "python_total": 9588.3,
+    "sql_one_call_per_stay": 5776.2,
+    "sql_one_query_for_all": 4136.5
   }
 }
