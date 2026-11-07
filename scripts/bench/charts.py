@@ -190,7 +190,7 @@ def latest():
     case = [r for r in rows if r["size"] == size and r["index"] == "yes" and r["case"].startswith("70")]
     if not case:
         return
-    fig, ax = plt.subplots(figsize=(6.4, 2.2))
+    fig, ax = plt.subplots(figsize=(6.4, 0.45 * len(case) + 0.6))
     barh(ax, [f'{r["database"]}: {r["variant"]}' for r in case], [num(r["p50_ms"]) for r in case], [r["database"] for r in case])
     style(ax, "Median time (log scale)", log=True); legend(ax)
     ax.set_title(f"Latest reading for 70 car parks ({size} dataset, indexed)", fontsize=10, loc="left", color=INK)

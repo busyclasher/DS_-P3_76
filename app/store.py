@@ -155,6 +155,7 @@ CREATE TABLE IF NOT EXISTS carpark (
  CONSTRAINT carpark_operator_source_key UNIQUE (operator_id, source_code)
 );
 CREATE INDEX IF NOT EXISTS carpark_coordinates ON carpark(lat, lon);
+-- Indexes on foreign keys, so joins and administrator updates avoid sequential scans.
 CREATE INDEX IF NOT EXISTS carpark_operator_id_idx ON carpark(operator_id);
 CREATE INDEX IF NOT EXISTS carpark_rate_id_idx ON carpark(rate_id);
 INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO NOTHING;

@@ -74,21 +74,25 @@ def table(date):
     t = rows("B-08-latest"); size = largest(t)
     # 70 car parks, or the most a small dataset has.
     case = max({r["case"] for r in t if r["size"] == size}, key=lambda c: int(c.split()[0]))
-    for database, variant in (("PostgreSQL", "distinct_on"), ("PostgreSQL", "lateral"), ("MongoDB", "$sort + $group $first")):
+    for database, variant in (("PostgreSQL", "distinct_on"), ("PostgreSQL", "lateral"), ("MongoDB", "$sort + $group $first"),
+                              ("MongoDB", "find_one per car park (current app)")):
         r = pick(t, size=size, case=case, database=database, variant=variant, index="yes")
         line("B-08", database, millions(r["readings"]), "yes", ms(r["p50_ms"]), ms(r["p95_ms"]),
              f"Latest reading, {case}: {variant}")
 
     t = rows("B-09-nearby")
     for name in dict.fromkeys(r["table"] for r in t):
-        for variant, index in (("Python filter over all rows (current app)", "not used"), ("SQL box and Haversine", "yes")):
+        for variant, index in (("Python filter over all rows (app, destination by name)", "not used"),
+                               ("SQL box, then Python distance (app, destination by coordinates)", "yes"),
+                               ("SQL box and Haversine", "yes")):
             r = pick(t, table=name, case="Tiong Bahru, 1.5 km", variant=variant, index=index)
             line("B-09", "PostgreSQL", f"{int(r['table_rows']):,} car parks", index, ms(r["p50_ms"]), ms(r["p95_ms"]),
                  f"Nearby search, 1.5 km: {variant}")
 
     for r in rows("B-10-writes"):
-        if r["test"].startswith("30 batches") and r["index"] == "yes":
-            line("B-10", r["database"], "2,000 per batch", "yes", ms(r["p50_ms"]), ms(r["p95_ms"]),
+        if r["test"].startswith("30 batches") and (r["index"] == "yes" or r["index"].startswith("application's")):
+            index = "yes" if r["index"] == "yes" else "all app indexes"
+            line("B-10", r["database"], "2,000 per batch", index, ms(r["p50_ms"]), ms(r["p95_ms"]),
                  f"{r['method']}: {int(r['rows_per_second']):,} rows/s")
 
     t = rows("B-11-storage"); size = largest(t)

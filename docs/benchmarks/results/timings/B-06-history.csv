@@ -1,861 +1,861 @@
 size,readings,carparks_in_dataset,case,database,variant,index,rows_returned,run,ms
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,1,3.424
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,2,3.451
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,3,3.633
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,4,3.55
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,5,4.529
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,6,3.44
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,7,5.703
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,8,5.431
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,9,5.019
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,10,3.619
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,11,3.107
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,12,3.462
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,13,3.58
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,14,3.104
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,15,3.099
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,16,4.327
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,17,4.052
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,18,3.223
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,19,3.473
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,20,3.396
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,21,3.592
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,22,3.066
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,23,3.966
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,24,4.688
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,25,9.317
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,26,4.077
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,27,3.041
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,28,3.133
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,29,4.202
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,30,4.885
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,1,6.128
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,2,8.266
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,3,6.264
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,4,5.851
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,5,6.753
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,6,10.442
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,7,8.198
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,8,8.072
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,9,6.119
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,10,5.549
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,11,6.965
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,12,5.483
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,13,5.554
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,14,5.571
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,15,6.506
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,16,6.698
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,17,5.25
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,18,5.396
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,19,5.398
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,20,6.522
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,21,6.275
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,22,5.507
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,23,6.732
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,24,5.29
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,25,6.439
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,26,6.016
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,27,6.472
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,28,5.481
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,29,5.923
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,30,5.346
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,1,24.036
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,2,23.841
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,3,24.806
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,4,26.689
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,5,26.821
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,6,24.581
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,7,25.77
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,8,26.459
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,9,25.343
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,10,25.901
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,11,24.027
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,12,24.785
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,13,24.292
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,14,23.986
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,15,26.598
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,16,23.854
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,17,24.006
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,18,24.524
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,19,24.798
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,20,23.842
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,21,28.256
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,22,25.071
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,23,24.432
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,24,24.791
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,25,25.94
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,26,24.061
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,27,25.129
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,28,25.704
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,29,25.608
-1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,30,27.595
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,1,215.392
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,2,277.66
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,3,287.031
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,4,252.995
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,5,214.855
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,6,222.15
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,7,220.144
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,8,214.713
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,9,215.705
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,10,217.179
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,11,219.0
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,12,217.993
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,13,215.883
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,14,217.491
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,15,218.09
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,16,217.598
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,17,223.085
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,18,268.175
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,19,218.575
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,20,214.827
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,21,214.673
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,22,215.152
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,23,215.394
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,24,214.226
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,25,219.375
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,26,242.515
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,27,217.492
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,28,215.661
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,29,219.225
-1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,30,215.52
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,1,29.234
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,2,26.134
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,3,27.946
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,4,27.944
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,5,29.91
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,6,35.757
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,7,27.704
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,8,26.675
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,9,27.941
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,10,28.343
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,11,28.402
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,12,28.011
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,13,32.51
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,14,34.718
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,15,28.053
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,16,27.797
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,17,29.472
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,18,27.669
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,19,27.793
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,20,28.655
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,21,31.792
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,22,35.049
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,23,28.198
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,24,27.181
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,25,28.838
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,26,28.188
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,27,29.689
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,28,27.578
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,29,32.233
-1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,30,34.513
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,1,67.169
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,2,66.238
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,3,68.98
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,4,70.533
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,5,66.983
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,6,71.172
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,7,69.457
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,8,65.299
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,9,68.104
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,10,66.281
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,11,75.199
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,12,75.167
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,13,72.486
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,14,68.963
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,15,70.972
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,16,69.242
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,17,64.446
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,18,66.309
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,19,68.857
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,20,74.512
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,21,65.262
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,22,69.23
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,23,67.092
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,24,75.072
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,25,66.71
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,26,69.448
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,27,66.823
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,28,73.53
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,29,66.494
-1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35040,30,66.869
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,1,37.927
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,2,45.054
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,3,34.674
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,4,36.143
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,5,56.486
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,6,38.958
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,7,38.074
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,8,46.002
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,9,35.794
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,10,33.626
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,11,35.992
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,12,36.709
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,13,37.714
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,14,46.175
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,15,37.249
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,16,36.723
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,17,34.055
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,18,44.52
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,19,51.93
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,20,54.469
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,21,44.821
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,22,36.419
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,23,35.749
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,24,35.936
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,25,38.286
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,26,41.255
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,27,35.187
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,28,37.023
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,29,36.486
-1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,30,35.688
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,1,110.624
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,2,106.264
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,3,101.494
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,4,119.786
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,5,99.729
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,6,106.71
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,7,101.861
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,8,103.047
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,9,101.419
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,10,105.174
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,11,115.838
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,12,103.381
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,13,105.248
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,14,105.725
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,15,106.772
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,16,101.035
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,17,105.155
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,18,112.521
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,19,111.197
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,20,112.271
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,21,105.809
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,22,100.708
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,23,104.737
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,24,109.795
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,25,105.042
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,26,107.478
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,27,103.102
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,28,113.329
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,29,103.022
-1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,30,101.093
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,1,4.146
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,2,3.528
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,3,4.145
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,4,4.887
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,5,6.045
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,6,4.054
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,7,3.623
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,8,3.831
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,9,4.261
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,10,3.913
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,11,4.268
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,12,4.505
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,13,7.467
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,14,8.125
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,15,6.891
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,16,5.534
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,17,5.527
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,18,6.276
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,19,10.083
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,20,9.514
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,21,12.856
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,22,7.089
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,23,7.486
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,24,5.083
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,25,3.777
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,26,3.453
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,27,3.861
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,28,5.114
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,29,6.553
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,30,11.422
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,1,7.35
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,2,6.157
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,3,6.577
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,4,6.356
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,5,6.071
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,6,6.523
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,7,7.32
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,8,6.145
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,9,6.297
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,10,6.649
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,11,6.062
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,12,5.885
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,13,8.264
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,14,8.173
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,15,10.342
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,16,7.978
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,17,6.948
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,18,7.709
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,19,11.839
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,20,12.638
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,21,19.296
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,22,7.463
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,23,8.468
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,24,9.393
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,25,9.874
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,26,9.055
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,27,7.863
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,28,7.202
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,29,8.498
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,30,6.919
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,1,93.613
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,2,97.156
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,3,96.089
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,4,97.468
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,5,98.744
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,6,95.612
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,7,96.407
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,8,94.191
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,9,113.983
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,10,109.758
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,11,103.688
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,12,96.197
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,13,100.606
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,14,97.272
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,15,96.609
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,16,94.949
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,17,94.426
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,18,94.529
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,19,94.607
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,20,96.018
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,21,97.92
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,22,95.292
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,23,94.216
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,24,92.665
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,25,94.731
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,26,94.831
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,27,91.465
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,28,107.16
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,29,96.787
-5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,30,93.581
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,1,1025.56
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,2,1084.23
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,3,1075.124
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,4,1136.457
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,5,1325.108
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,6,1050.094
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,7,1158.019
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,8,1050.992
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,9,1062.221
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,10,1114.35
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,11,1058.63
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,12,1064.75
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,13,1067.027
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,14,1093.381
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,15,1106.857
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,16,1102.353
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,17,1033.9
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,18,1154.237
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,19,1101.46
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,20,1143.922
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,21,1053.605
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,22,1046.283
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,23,1090.736
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,24,1111.262
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,25,1042.345
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,26,1143.345
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,27,1080.224
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,28,902.804
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,29,907.39
-5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,30,949.158
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,1,44.304
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,2,42.042
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,3,42.12
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,4,43.304
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,5,42.388
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,6,42.772
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,7,46.331
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,8,50.813
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,9,42.141
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,10,43.57
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,11,42.378
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,12,43.284
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,13,42.703
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,14,43.936
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,15,46.862
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,16,55.045
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,17,53.495
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,18,46.282
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,19,52.29
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,20,46.172
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,21,42.232
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,22,43.772
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,23,47.191
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,24,48.787
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,25,42.709
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,26,44.308
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,27,46.36
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,28,41.661
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,29,42.313
-5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35039,30,42.442
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,1,78.946
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,2,68.421
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,3,66.445
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,4,71.995
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,5,68.117
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,6,66.696
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,7,67.585
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,8,69.858
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,9,68.421
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,10,67.697
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,11,66.276
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,12,71.109
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,13,68.719
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,14,71.494
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,15,69.586
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,16,70.039
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,17,68.396
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,18,69.3
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,19,67.118
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,20,68.479
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,21,66.429
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,22,68.818
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,23,66.184
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,24,71.424
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,25,69.583
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,26,67.713
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,27,70.851
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,28,69.826
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,29,68.697
-5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35039,30,72.124
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,1,45.75
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,2,47.06
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,3,64.971
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,4,75.042
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,5,43.854
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,6,54.012
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,7,60.218
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,8,79.693
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,9,72.272
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,10,60.004
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,11,44.897
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,12,42.825
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,13,46.876
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,14,45.102
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,15,51.852
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,16,66.541
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,17,63.901
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,18,55.216
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,19,184.136
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,20,510.682
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,21,310.296
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,22,162.006
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,23,72.403
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,24,89.631
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,25,142.331
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,26,146.45
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,27,258.48
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,28,86.111
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,29,94.204
-5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,30,72.524
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,1,144.107
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,2,129.43
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,3,98.819
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,4,99.332
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,5,118.311
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,6,114.479
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,7,98.758
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,8,103.592
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,9,98.196
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,10,107.101
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,11,111.225
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,12,114.455
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,13,103.044
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,14,103.941
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,15,100.687
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,16,127.725
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,17,100.932
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,18,134.469
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,19,116.47
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,20,97.469
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,21,108.089
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,22,118.295
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,23,101.327
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,24,98.758
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,25,99.063
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,26,95.526
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,27,101.564
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,28,100.977
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,29,99.933
-5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,30,107.45
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,1,4.765
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,2,4.306
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,3,4.319
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,4,4.588
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,5,4.675
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,6,4.826
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,7,3.623
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,8,5.857
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,9,4.301
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,10,4.023
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,11,3.824
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,12,3.806
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,13,3.846
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,14,5.389
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,15,3.836
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,16,3.769
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,17,5.013
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,18,4.256
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,19,3.81
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,20,4.627
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,21,3.558
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,22,4.111
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,23,3.788
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,24,3.622
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,25,4.477
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,26,5.746
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,27,5.95
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,28,5.049
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,29,7.718
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,30,9.484
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,1,16.664
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,2,18.962
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,3,45.177
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,4,19.86
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,5,12.763
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,6,13.469
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,7,8.786
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,8,7.761
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,9,7.901
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,10,7.844
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,11,6.891
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,12,6.951
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,13,7.833
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,14,8.511
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,15,10.088
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,16,7.861
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,17,7.005
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,18,7.358
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,19,8.646
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,20,11.078
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,21,11.367
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,22,7.599
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,23,7.218
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,24,6.779
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,25,6.899
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,26,6.757
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,27,7.576
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,28,7.62
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,29,6.947
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,30,6.932
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,1,344.775
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,2,372.903
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,3,355.964
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,4,333.972
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,5,337.217
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,6,315.383
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,7,338.294
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,8,329.91
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,9,332.041
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,10,324.991
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,11,325.642
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,12,324.721
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,13,325.05
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,14,315.709
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,15,347.43
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,16,314.322
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,17,314.092
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,18,328.416
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,19,316.72
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,20,314.174
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,21,313.591
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,22,340.11
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,23,367.848
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,24,326.821
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,25,313.887
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,26,317.84
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,27,315.378
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,28,317.563
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,29,313.091
-20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,30,314.238
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,1,4897.742
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,2,4966.601
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,3,5066.962
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,4,4922.846
-20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,5,4845.54
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,1,84.965
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,2,56.763
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,3,45.782
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,4,45.386
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,5,48.529
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,6,44.642
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,7,55.527
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,8,55.547
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,9,46.377
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,10,47.338
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,11,44.457
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,12,45.619
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,13,56.496
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,14,52.186
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,15,67.005
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,16,61.49
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,17,46.674
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,18,47.506
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,19,51.691
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,20,49.481
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,21,51.391
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,22,52.258
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,23,49.807
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,24,51.724
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,25,45.649
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,26,51.955
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,27,47.065
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,28,45.06
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,29,44.186
-20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,30,45.34
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,1,929.695
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,2,1026.252
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,3,1003.644
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,4,1039.879
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,5,1107.466
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,6,987.921
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,7,908.337
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,8,916.863
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,9,956.575
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,10,1066.836
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,11,983.949
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,12,948.068
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,13,980.194
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,14,1092.091
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,15,1055.93
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,16,969.664
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,17,1084.535
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,18,1010.706
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,19,1113.293
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,20,1114.265
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,21,1096.648
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,22,1030.359
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,23,966.49
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,24,1110.006
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,25,1119.634
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,26,1045.274
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,27,979.069
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,28,889.262
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,29,1071.414
-20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35038,30,1156.883
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,1,38.419
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,2,38.784
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,3,40.343
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,4,45.077
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,5,38.247
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,6,39.265
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,7,42.096
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,8,38.381
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,9,39.207
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,10,44.694
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,11,38.998
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,12,37.279
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,13,37.212
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,14,36.643
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,15,40.76
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,16,47.996
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,17,50.192
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,18,39.858
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,19,38.399
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,20,41.824
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,21,42.1
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,22,45.04
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,23,38.048
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,24,37.244
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,25,38.445
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,26,38.231
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,27,41.285
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,28,45.669
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,29,38.8
-20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,30,37.519
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,1,114.663
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,2,109.81
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,3,112.884
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,4,113.233
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,5,119.903
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,6,107.395
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,7,116.079
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,8,122.54
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,9,126.106
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,10,110.581
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,11,116.116
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,12,109.171
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,13,111.459
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,14,108.791
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,15,142.167
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,16,131.619
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,17,122.664
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,18,118.636
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,19,110.098
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,20,114.047
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,21,107.046
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,22,113.818
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,23,109.722
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,24,107.413
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,25,105.695
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,26,112.142
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,27,109.937
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,28,107.164
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,29,117.372
-20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,30,114.577
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,1,4.134
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,2,3.759
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,3,4.519
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,4,9.581
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,5,6.966
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,6,5.024
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,7,3.392
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,8,5.914
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,9,7.292
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,10,7.079
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,11,6.85
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,12,7.406
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,13,5.018
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,14,4.338
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,15,5.08
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,16,6.994
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,17,7.079
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,18,4.891
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,19,5.566
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,20,9.685
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,21,14.213
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,22,12.424
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,23,8.289
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,24,7.819
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,25,7.363
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,26,7.906
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,27,7.984
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,28,9.006
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,29,6.293
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,30,4.551
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,1,12.03
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,2,39.156
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,3,12.118
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,4,9.567
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,5,9.716
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,6,10.083
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,7,9.902
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,8,9.336
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,9,12.218
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,10,12.666
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,11,14.476
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,12,11.016
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,13,9.13
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,14,9.683
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,15,9.714
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,16,10.467
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,17,11.044
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,18,44.132
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,19,9.546
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,20,8.944
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,21,8.523
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,22,8.908
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,23,9.578
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,24,10.076
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,25,8.652
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,26,9.962
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,27,8.28
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,28,9.067
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,29,10.713
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,30,12.898
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,1,2545.012
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,2,2467.497
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,3,2496.853
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,4,2386.283
-full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,5,2004.292
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,1,20331.955
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,2,21878.45
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,3,19807.388
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,4,18524.966
-full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,5,18916.528
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,1,71.528
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,2,51.856
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,3,50.789
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,4,56.48
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,5,50.101
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,6,59.704
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,7,55.255
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,8,55.328
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,9,61.965
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,10,54.991
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,11,49.607
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,12,54.282
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,13,51.572
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,14,49.691
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,15,50.271
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,16,53.967
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,17,55.65
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,18,50.265
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,19,49.07
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,20,49.066
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,21,50.558
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,22,49.068
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,23,49.887
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,24,54.631
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,25,56.551
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,26,49.165
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,27,49.027
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,28,50.061
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,29,49.764
-full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,30,46.936
-full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35040,1,2550.197
-full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35040,2,2314.152
-full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35040,3,2468.0
-full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35040,4,2040.687
-full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35040,5,1875.173
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,1,51.53
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,2,45.711
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,3,38.26
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,4,36.327
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,5,41.265
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,6,36.333
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,7,47.036
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,8,49.011
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,9,51.257
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,10,49.64
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,11,36.949
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,12,37.951
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,13,43.237
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,14,44.426
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,15,38.172
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,16,36.888
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,17,39.078
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,18,36.377
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,19,40.341
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,20,45.19
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,21,36.804
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,22,38.09
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,23,36.567
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,24,37.453
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,25,41.775
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,26,49.544
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,27,45.076
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,28,39.212
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,29,37.95
-full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,30,40.474
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,1,127.85
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,2,117.983
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,3,120.841
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,4,118.299
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,5,129.471
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,6,123.679
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,7,129.704
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,8,141.356
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,9,126.741
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,10,121.221
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,11,126.16
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,12,123.954
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,13,118.069
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,14,165.155
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,15,172.743
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,16,124.403
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,17,117.504
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,18,122.302
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,19,119.137
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,20,119.473
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,21,116.285
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,22,165.468
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,23,215.581
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,24,140.654
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,25,121.762
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,26,119.584
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,27,117.552
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,28,118.69
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,29,122.541
-full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,30,117.456
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,1,2.586
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,2,4.11
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,3,3.061
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,4,2.782
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,5,2.607
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,6,2.566
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,7,2.453
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,8,3.291
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,9,3.257
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,10,4.248
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,11,3.086
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,12,28.607
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,13,12.268
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,14,12.773
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,15,3.04
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,16,2.65
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,17,2.691
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,18,5.255
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,19,3.095
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,20,2.86
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,21,3.862
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,22,3.296
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,23,2.755
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,24,2.747
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,25,2.571
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,26,3.88
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,27,3.782
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,28,2.707
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,29,2.754
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,30,2.641
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,1,5.129
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,2,5.368
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,3,5.052
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,4,5.241
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,5,5.956
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,6,8.456
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,7,5.429
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,8,5.235
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,9,5.22
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,10,5.653
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,11,5.721
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,12,5.564
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,13,6.707
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,14,5.201
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,15,5.037
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,16,4.879
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,17,4.832
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,18,6.742
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,19,5.364
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,20,5.027
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,21,5.008
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,22,5.196
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,23,5.159
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,24,6.469
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,25,6.752
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,26,6.363
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,27,5.268
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,28,5.166
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,29,5.106
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,yes,2880,30,6.204
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,1,21.261
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,2,22.294
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,3,22.97
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,4,22.005
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,5,22.398
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,6,21.93
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,7,24.618
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,8,21.348
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,9,22.61
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,10,22.105
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,11,21.86
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,12,22.697
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,13,26.85
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,14,23.424
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,15,23.303
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,16,22.359
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,17,22.087
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,18,21.761
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,19,21.526
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,20,22.548
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,21,22.79
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,22,21.951
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,23,22.727
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,24,21.743
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,25,21.499
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,26,25.691
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,27,21.89
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,28,21.551
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,29,21.685
+1M,1016160,29,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,30,21.54
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,1,238.768
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,2,235.694
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,3,205.989
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,4,207.241
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,5,203.172
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,6,212.336
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,7,206.454
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,8,204.855
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,9,204.225
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,10,207.812
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,11,202.65
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,12,201.68
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,13,203.107
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,14,206.107
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,15,204.326
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,16,217.983
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,17,207.561
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,18,213.99
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,19,211.604
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,20,203.341
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,21,202.539
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,22,206.04
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,23,208.938
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,24,208.934
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,25,215.513
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,26,226.386
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,27,209.473
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,28,206.411
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,29,206.429
+1M,1016160,29,"1 car park, 30 days",MongoDB,find,forced off,2880,30,209.635
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,1,25.363
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,2,24.376
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,3,26.223
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,4,25.245
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,5,25.751
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,6,31.985
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,7,28.441
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,8,24.681
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,9,24.437
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,10,24.967
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,11,24.58
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,12,25.501
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,13,27.063
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,14,33.191
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,15,24.35
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,16,24.617
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,17,23.946
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,18,26.232
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,19,25.966
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,20,27.815
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,21,33.146
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,22,32.86
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,23,24.752
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,24,24.668
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,25,25.845
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,26,25.305
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,27,24.929
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,28,25.695
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,29,26.405
+1M,1016160,29,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,30,34.317
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,1,62.998
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,2,61.608
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,3,62.939
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,4,61.024
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,5,59.076
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,6,60.879
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,7,61.663
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,8,62.232
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,9,65.213
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,10,63.206
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,11,61.891
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,12,61.281
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,13,60.167
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,14,62.734
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,15,60.917
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,16,60.265
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,17,59.243
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,18,64.212
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,19,60.78
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,20,59.412
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,21,62.129
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,22,59.022
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,23,60.15
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,24,64.201
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,25,62.788
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,26,62.672
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,27,61.833
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,28,61.851
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,29,62.713
+1M,1016160,29,"1 car park, 365 days",MongoDB,find,yes,35038,30,63.284
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,1,35.597
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,2,40.366
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,3,34.294
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,4,33.499
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,5,33.575
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,6,31.844
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,7,34.176
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,8,38.675
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,9,33.309
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,10,32.327
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,11,31.354
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,12,33.173
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,13,36.072
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,14,42.021
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,15,34.898
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,16,37.39
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,17,34.969
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,18,35.88
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,19,39.444
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,20,39.52
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,21,32.994
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,22,33.301
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,23,31.717
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,24,33.772
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,25,34.002
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,26,38.775
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,27,32.142
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,28,30.802
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,29,31.826
+1M,1016160,29,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,30,34.59
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,1,101.97
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,2,94.679
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,3,91.022
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,4,94.112
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,5,94.22
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,6,93.004
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,7,94.498
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,8,93.168
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,9,95.022
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,10,91.053
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,11,93.02
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,12,95.843
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,13,90.946
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,14,92.868
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,15,93.35
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,16,93.847
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,17,94.1
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,18,94.38
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,19,96.858
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,20,94.069
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,21,88.962
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,22,95.044
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,23,94.291
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,24,92.956
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,25,95.086
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,26,96.014
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,27,93.5
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,28,93.436
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,29,93.384
+1M,1016160,29,"20 car parks, 30 days",MongoDB,find,yes,57600,30,97.651
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,1,4.394
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,2,3.996
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,3,3.877
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,4,4.053
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,5,3.91
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,6,3.846
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,7,5.517
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,8,4.125
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,9,7.939
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,10,4.533
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,11,3.791
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,12,3.488
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,13,3.766
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,14,3.723
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,15,5.072
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,16,3.508
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,17,5.444
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,18,4.561
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,19,4.512
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,20,3.518
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,21,3.718
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,22,3.685
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,23,3.625
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,24,3.821
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,25,3.628
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,26,5.947
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,27,4.106
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,28,3.321
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,29,4.256
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,30,3.308
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,1,8.128
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,2,6.272
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,3,7.012
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,4,9.714
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,5,9.412
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,6,7.219
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,7,7.055
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,8,7.422
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,9,7.016
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,10,7.042
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,11,8.827
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,12,8.892
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,13,14.642
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,14,17.085
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,15,14.538
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,16,42.864
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,17,103.354
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,18,17.026
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,19,9.814
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,20,8.889
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,21,27.281
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,22,14.88
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,23,15.431
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,24,15.164
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,25,7.037
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,26,7.652
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,27,8.621
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,28,9.698
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,29,11.639
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,yes,2880,30,15.444
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,1,86.184
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,2,83.409
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,3,136.134
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,4,86.71
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,5,83.82
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,6,81.992
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,7,82.373
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,8,86.108
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,9,85.343
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,10,83.853
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,11,82.131
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,12,83.004
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,13,81.951
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,14,85.968
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,15,97.496
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,16,85.918
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,17,92.024
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,18,87.593
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,19,84.712
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,20,83.483
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,21,83.729
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,22,86.283
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,23,85.919
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,24,98.59
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,25,84.13
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,26,83.288
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,27,84.681
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,28,83.339
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,29,81.656
+5M,5010720,143,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,30,83.504
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,1,1014.044
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,2,1088.436
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,3,1011.056
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,4,1024.181
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,5,1056.044
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,6,1002.648
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,7,1269.553
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,8,1015.298
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,9,1045.909
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,10,1028.779
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,11,1189.599
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,12,1219.87
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,13,1065.155
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,14,1110.917
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,15,1056.907
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,16,1153.776
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,17,1048.195
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,18,1061.79
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,19,1111.678
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,20,1039.848
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,21,995.216
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,22,993.716
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,23,1010.86
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,24,1066.997
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,25,1057.815
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,26,1061.018
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,27,1055.65
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,28,1025.867
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,29,1066.963
+5M,5010720,143,"1 car park, 30 days",MongoDB,find,forced off,2880,30,1020.268
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,1,42.345
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,2,42.645
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,3,43.17
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,4,44.397
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,5,51.151
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,6,40.754
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,7,40.466
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,8,42.59
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,9,41.549
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,10,43.328
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,11,42.232
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,12,43.573
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,13,49.679
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,14,44.262
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,15,42.013
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,16,41.232
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,17,41.686
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,18,43.348
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,19,42.581
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,20,44.708
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,21,50.227
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,22,44.757
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,23,45.701
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,24,42.006
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,25,46.869
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,26,51.785
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,27,63.141
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,28,53.792
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,29,54.534
+5M,5010720,143,"1 car park, 365 days",PostgreSQL,SELECT,yes,35037,30,59.244
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,1,68.058
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,2,75.365
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,3,73.814
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,4,72.738
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,5,76.908
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,6,78.584
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,7,79.303
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,8,79.583
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,9,71.88
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,10,74.776
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,11,85.011
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,12,78.006
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,13,75.273
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,14,75.291
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,15,73.592
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,16,73.166
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,17,71.298
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,18,70.014
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,19,74.176
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,20,70.553
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,21,68.62
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,22,74.695
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,23,71.783
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,24,75.867
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,25,73.18
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,26,71.897
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,27,71.828
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,28,68.893
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,29,74.22
+5M,5010720,143,"1 car park, 365 days",MongoDB,find,yes,35037,30,71.222
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,1,45.44
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,2,55.183
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,3,41.43
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,4,42.197
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,5,39.77
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,6,40.884
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,7,45.818
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,8,72.178
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,9,38.341
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,10,37.104
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,11,37.396
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,12,45.288
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,13,39.091
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,14,46.711
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,15,36.996
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,16,37.37
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,17,34.36
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,18,35.829
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,19,42.705
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,20,57.02
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,21,40.467
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,22,36.045
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,23,35.202
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,24,34.156
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,25,35.946
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,26,45.658
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,27,36.286
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,28,35.901
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,29,46.016
+5M,5010720,143,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,30,52.274
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,1,115.392
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,2,104.65
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,3,110.032
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,4,110.191
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,5,106.842
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,6,115.913
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,7,115.509
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,8,102.166
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,9,106.694
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,10,140.255
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,11,173.275
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,12,125.039
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,13,112.562
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,14,112.876
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,15,108.427
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,16,108.438
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,17,116.05
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,18,108.177
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,19,125.006
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,20,106.96
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,21,102.646
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,22,109.278
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,23,107.67
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,24,107.539
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,25,105.872
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,26,102.299
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,27,105.574
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,28,112.197
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,29,105.19
+5M,5010720,143,"20 car parks, 30 days",MongoDB,find,yes,57600,30,104.559
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,1,4.32
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,2,4.318
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,3,4.386
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,4,4.237
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,5,3.941
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,6,4.189
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,7,4.35
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,8,5.988
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,9,4.614
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,10,11.495
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,11,5.643
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,12,6.018
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,13,5.046
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,14,6.308
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,15,6.246
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,16,5.763
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,17,9.519
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,18,5.718
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,19,4.783
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,20,5.646
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,21,7.029
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,22,5.333
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,23,5.001
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,24,5.315
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,25,9.806
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,26,7.936
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,27,5.82
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,28,6.308
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,29,5.1
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,30,4.807
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,1,36.457
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,2,15.599
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,3,14.545
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,4,24.86
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,5,20.153
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,6,14.531
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,7,21.284
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,8,8.775
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,9,12.763
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,10,16.833
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,11,8.748
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,12,9.624
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,13,9.575
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,14,10.643
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,15,13.434
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,16,10.866
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,17,19.038
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,18,11.694
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,19,9.456
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,20,7.877
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,21,8.333
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,22,8.701
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,23,8.714
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,24,13.591
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,25,8.537
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,26,8.13
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,27,8.099
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,28,7.957
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,29,8.097
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,yes,2880,30,9.981
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,1,634.891
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,2,437.27
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,3,384.158
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,4,360.727
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,5,346.767
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,6,362.708
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,7,346.012
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,8,345.293
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,9,390.184
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,10,374.782
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,11,375.456
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,12,450.068
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,13,389.83
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,14,367.285
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,15,404.544
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,16,463.874
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,17,390.41
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,18,370.064
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,19,378.402
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,20,359.892
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,21,397.371
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,22,508.01
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,23,369.733
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,24,384.816
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,25,374.428
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,26,409.248
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,27,416.843
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,28,363.175
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,29,606.938
+20M,20007840,571,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,30,426.411
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,1,5492.241
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,2,5950.341
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,3,5519.721
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,4,5718.674
+20M,20007840,571,"1 car park, 30 days",MongoDB,find,forced off,2880,5,5437.926
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,1,44.129
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,2,43.877
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,3,43.294
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,4,45.254
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,5,44.582
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,6,45.075
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,7,46.48
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,8,52.51
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,9,53.455
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,10,50.27
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,11,49.234
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,12,45.449
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,13,49.062
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,14,48.143
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,15,45.831
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,16,53.134
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,17,43.343
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,18,43.258
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,19,43.235
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,20,45.408
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,21,45.886
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,22,45.718
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,23,45.146
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,24,52.589
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,25,44.916
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,26,45.295
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,27,44.13
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,28,43.951
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,29,44.434
+20M,20007840,571,"1 car park, 365 days",PostgreSQL,SELECT,yes,35040,30,44.641
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,1,967.34
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,2,1032.77
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,3,1152.995
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,4,942.292
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,5,954.202
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,6,1089.932
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,7,1018.585
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,8,1164.0
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,9,1165.099
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,10,962.298
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,11,1103.301
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,12,1050.826
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,13,997.356
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,14,1075.436
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,15,1070.454
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,16,973.43
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,17,1058.144
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,18,1086.471
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,19,851.514
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,20,881.487
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,21,997.037
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,22,894.672
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,23,1009.333
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,24,957.037
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,25,928.912
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,26,883.419
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,27,859.409
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,28,888.983
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,29,963.476
+20M,20007840,571,"1 car park, 365 days",MongoDB,find,yes,35040,30,987.863
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,1,38.208
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,2,37.423
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,3,39.507
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,4,45.426
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,5,37.001
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,6,40.821
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,7,36.636
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,8,39.252
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,9,43.067
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,10,44.492
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,11,36.965
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,12,36.68
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,13,39.809
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,14,36.252
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,15,38.633
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,16,43.746
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,17,36.718
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,18,37.234
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,19,37.671
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,20,37.577
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,21,39.754
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,22,46.399
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,23,38.147
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,24,40.36
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,25,38.834
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,26,39.257
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,27,46.543
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,28,49.954
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,29,41.87
+20M,20007840,571,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,30,38.372
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,1,113.526
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,2,113.566
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,3,109.282
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,4,110.038
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,5,114.682
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,6,113.329
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,7,110.407
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,8,110.922
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,9,138.817
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,10,126.674
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,11,122.699
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,12,114.31
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,13,118.371
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,14,110.754
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,15,112.271
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,16,115.303
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,17,114.542
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,18,120.813
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,19,109.824
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,20,112.055
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,21,110.215
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,22,115.014
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,23,112.613
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,24,116.871
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,25,112.401
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,26,113.557
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,27,109.87
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,28,112.4
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,29,116.405
+20M,20007840,571,"20 car parks, 30 days",MongoDB,find,yes,57600,30,117.568
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,1,6.461
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,2,11.251
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,3,14.505
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,4,30.075
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,5,20.342
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,6,13.391
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,7,10.712
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,8,8.699
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,9,10.948
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,10,7.976
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,11,14.449
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,12,7.894
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,13,6.671
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,14,8.445
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,15,12.483
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,16,13.441
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,17,7.746
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,18,12.271
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,19,12.16
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,20,12.901
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,21,9.551
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,22,5.664
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,23,4.832
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,24,4.924
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,25,5.068
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,26,4.273
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,27,9.096
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,28,6.202
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,29,3.93
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,yes,2880,30,3.814
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,1,25.732
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,2,24.928
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,3,27.109
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,4,78.221
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,5,12.361
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,6,13.441
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,7,11.144
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,8,9.306
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,9,9.309
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,10,8.955
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,11,10.355
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,12,10.79
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,13,8.782
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,14,10.688
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,15,10.168
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,16,11.501
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,17,10.341
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,18,9.648
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,19,9.933
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,20,10.202
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,21,10.93
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,22,10.353
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,23,11.339
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,24,10.132
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,25,9.802
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,26,8.755
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,27,10.48
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,28,10.165
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,29,10.77
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,yes,2880,30,10.431
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,1,3427.938
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,2,2811.035
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,3,2263.787
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,4,1959.33
+full,66891360,1909,"1 car park, 30 days",PostgreSQL,SELECT,forced off,2880,5,2379.894
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,1,22236.211
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,2,21461.549
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,3,26081.006
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,4,25092.23
+full,66891360,1909,"1 car park, 30 days",MongoDB,find,forced off,2880,5,25196.497
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,1,47.083
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,2,56.832
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,3,67.916
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,4,61.642
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,5,47.625
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,6,47.24
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,7,48.779
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,8,49.027
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,9,49.547
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,10,50.359
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,11,55.302
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,12,47.929
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,13,48.134
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,14,59.892
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,15,49.655
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,16,48.751
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,17,44.512
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,18,50.252
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,19,60.739
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,20,54.525
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,21,56.071
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,22,47.331
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,23,47.728
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,24,59.996
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,25,46.777
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,26,52.216
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,27,68.081
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,28,47.458
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,29,46.645
+full,66891360,1909,"1 car park, 365 days",PostgreSQL,SELECT,yes,35038,30,46.436
+full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35038,1,4203.078
+full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35038,2,2346.159
+full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35038,3,1962.812
+full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35038,4,2734.295
+full,66891360,1909,"1 car park, 365 days",MongoDB,find,yes,35038,5,2749.008
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,1,36.573
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,2,43.038
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,3,50.151
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,4,43.052
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,5,40.266
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,6,37.636
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,7,42.318
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,8,39.239
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,9,45.438
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,10,38.155
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,11,42.994
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,12,43.149
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,13,41.474
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,14,46.661
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,15,51.098
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,16,45.278
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,17,46.985
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,18,45.39
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,19,44.604
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,20,46.385
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,21,52.298
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,22,43.279
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,23,43.83
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,24,41.64
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,25,44.372
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,26,44.421
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,27,52.976
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,28,43.33
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,29,44.683
+full,66891360,1909,"20 car parks, 30 days",PostgreSQL,SELECT,yes,57600,30,42.209
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,1,169.296
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,2,165.25
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,3,147.252
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,4,136.868
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,5,127.463
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,6,142.102
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,7,138.09
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,8,154.765
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,9,152.223
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,10,132.448
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,11,160.484
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,12,157.152
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,13,169.271
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,14,140.593
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,15,146.047
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,16,135.386
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,17,123.598
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,18,135.863
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,19,140.301
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,20,154.921
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,21,173.741
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,22,150.422
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,23,162.163
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,24,140.336
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,25,143.12
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,26,163.079
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,27,168.568
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,28,173.588
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,29,187.024
+full,66891360,1909,"20 car parks, 30 days",MongoDB,find,yes,57600,30,160.817

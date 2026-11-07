@@ -118,12 +118,9 @@ def test_history_window_api_and_batching(client, days):
     result = client.get('/api/search', params=params(history_days=days)).json()
     assert result['history_days'] == days
     assert len(result['results']) >= 5
-    # Named destinations need one lookup, followed by one bounded candidate read.
-    assert calls == {'carparks': 2, 'forecast': 1, 'latest': 1}
-    assert park_queries[0] == {} and set(park_queries[1]) == {'bbox'}
-    min_lat, max_lat, min_lon, max_lon = park_queries[1]['bbox']
-    assert min_lat < result['destination']['lat'] < max_lat
-    assert min_lon < result['destination']['lon'] < max_lon
+    # Named destinations read the car parks once; the same rows are pruned to the search box.
+    assert calls == {'carparks': 1, 'forecast': 1, 'latest': 1}
+    assert park_queries == [{}]
     assert batch_ids['forecast'] == batch_ids['latest'] == {row['id'] for row in result['results']}
     ident = result['results'][0]['id']
     chart = client.get(f'/api/carparks/{ident}/history', params={'history_days': days}).json()

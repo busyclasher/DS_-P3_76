@@ -94,9 +94,8 @@ def test_search_exposes_ranking_without_additional_storage_reads(monkeypatch, pr
         })
         assert response.status_code == 200
         rows = response.json()["results"]
-        assert rows and calls == {'carparks': 2, 'latest': 1, 'forecast_summary': 1}
-        assert park_queries[0] == {} and set(park_queries[1]) == {'bbox'}
-        assert len(park_queries[1]['bbox']) == 4
+        assert rows and calls == {'carparks': 1, 'latest': 1, 'forecast_summary': 1}
+        assert park_queries == [{}]
         assert batch_ids['latest'] == batch_ids['forecast_summary'] == {row['id'] for row in rows}
         for row in rows:
             evidence = row["ranking_evidence"]

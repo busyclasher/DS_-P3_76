@@ -102,9 +102,8 @@ def test_search_embeds_evidence_with_no_extra_store_queries(monkeypatch,mode,day
         response=client.get('/api/search',params={'destination':'Tiong Bahru Market','arrival':arrival.isoformat(),'history_days':days})
         assert response.status_code==200
         data=response.json();results={row['id']:row['prediction'] for row in data['results']}
-        assert calls=={'carparks':2,'summary':1,'latest':1}
-        assert park_queries[0] == {} and set(park_queries[1]) == {'bbox'}
-        assert len(park_queries[1]['bbox']) == 4
+        assert calls=={'carparks':1,'summary':1,'latest':1}
+        assert park_queries == [{}]
         assert batch_ids['summary'] == batch_ids['latest'] == set(results)
         assert results['DEMO-11']['evidence']['source']=='historical' and results['DEMO-11']['evidence']['capacity_stale']
         assert results['DEMO-12']['evidence']['source']=='latest' and results['DEMO-12']['available']==0

@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS carpark (
  CONSTRAINT carpark_operator_source_key UNIQUE (operator_id, source_code)
 );
 CREATE INDEX IF NOT EXISTS carpark_coordinates ON carpark(lat, lon);
+-- Indexes on foreign keys, so joins and administrator updates avoid sequential scans.
 CREATE INDEX IF NOT EXISTS carpark_operator_id_idx ON carpark(operator_id);
 CREATE INDEX IF NOT EXISTS carpark_rate_id_idx ON carpark(rate_id);
 INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO NOTHING;
@@ -538,5 +539,5 @@ CREATE TABLE IF NOT EXISTS schema_migration (
 );
 
 SELECT tariff_project_rules(id) FROM rate_schedule ORDER BY id;
-INSERT INTO schema_migration (id,checksum) VALUES ('20261106_schema_bridge','702406de5459ca258ef089959b7ae7aadefcfd4c5482eb39be1908827b6074fc') ON CONFLICT DO NOTHING;
+INSERT INTO schema_migration (id,checksum) VALUES ('20261106_schema_bridge','b761c9f952975944ab26a765370ab26050790b0f2d798d63560ca0a77452f46d') ON CONFLICT DO NOTHING;
 COMMIT;
