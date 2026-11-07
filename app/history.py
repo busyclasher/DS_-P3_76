@@ -192,21 +192,25 @@ def forecast_pipeline(ids: set[str], arrival: Any, start: datetime, end: datetim
             }
         },
         {"$match": {"$expr": {"$lte": ["$available", "$total"]}}},
+        # Keep only the arrival's weekday and hour before grouping, so the grouping reads
+        # 1/168 of the window instead of every reading in it.
+        {
+            "$match": {
+                "$expr": {
+                    "$and": [
+                        {"$eq": [{"$isoDayOfWeek": {"date": "$timestamp", "timezone": "Asia/Singapore"}}, arr.isoweekday()]},
+                        {"$eq": [{"$hour": {"date": "$timestamp", "timezone": "Asia/Singapore"}}, arr.hour]},
+                    ]
+                }
+            }
+        },
         {
             "$group": {
                 "_id": {
                     "carpark_id": "$carpark_id",
                     "day": {"$dateTrunc": {"date": "$timestamp", "unit": "day", "timezone": "Asia/Singapore"}},
-                    "hour": {"$hour": {"date": "$timestamp", "timezone": "Asia/Singapore"}},
-                    "weekday": {"$isoDayOfWeek": {"date": "$timestamp", "timezone": "Asia/Singapore"}},
                 },
                 "fraction": {"$avg": {"$divide": ["$available", "$total"]}},
-            }
-        },
-        {
-            "$match": {
-                "_id.weekday": arr.isoweekday(),
-                "_id.hour": arr.hour,
             }
         },
         {
