@@ -225,6 +225,24 @@ def test_equivalent_custom_mongo_index_name_survives_startup(databases):
     assert not schema.inspect_mongo(db)['incompatible']
 
 
+def test_retired_reading_indexes_are_reported_then_dropped_by_apply(databases):
+    connect, db, name, _ = databases
+    db.availability_readings.create_index([('carpark_id',1),('timestamp',-1)], name='custom_history')
+    db.availability_readings.create_index([('location','2dsphere')])
+    checked = schema.inspect_mongo(db)
+    assert not checked['incompatible'] and {
+        'retired index:availability_readings:custom_history (apply drops it)',
+        'retired index:availability_readings:location_2dsphere (apply drops it)'} <= set(checked['warnings'])
+    result = apply(databases)
+    assert result['status'] == 'ready' and sorted(result['retired_indexes_dropped']) == [
+        'availability_readings:custom_history', 'availability_readings:location_2dsphere']
+    store = object.__new__(LiveStore)
+    store.connect, store.collection, store.summaries = connect, db.availability_readings, db.hourly_summaries
+    store.initialize()   # startup neither recreates nor needs them
+    assert set(db.availability_readings.index_information()) == {'_id_', 'carpark_id_1_lot_type_1_timestamp_-1'}
+    assert not [item for item in schema.inspect_mongo(db)['warnings'] if 'index' in item]
+
+
 def test_cross_database_partial_failure_is_explicit(databases, monkeypatch):
     connect, db, name, _ = databases
     original = schema.inspect_mongo

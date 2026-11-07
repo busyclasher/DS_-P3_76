@@ -126,7 +126,9 @@ Historical SQL/catalogue snapshots are pinned under `app/schema_baselines` to
 regenerated from current DDL. Unknown column/index/view/trigger changes are
 refused rather than automatically rewritten. Extra valid non-unique indexes are
 warnings; extra constraints and unique indexes can change accepted data and are
-incompatible. The target SQL namespace must already exist to prevent search-path
+incompatible. The two reading indexes retired on 8 November 2026 (`carpark_id, timestamp`
+and `location` 2dsphere) are reported as retired-index warnings, and `apply` or `migrate`
+drops them. The target SQL namespace must already exist to prevent search-path
 fallback. MongoDB validators, capped/time-series options and collations are not
 silently changed.
 

@@ -18,7 +18,7 @@ from pymongo import MongoClient, timeout
 from . import accounts, areas, audit, carparks, locations, plans, vehicle_tariffs
 from . import capacities, favourites, schema_migrations, tariff_pricing, sql_pricing
 from .history import SUMMARY_COLLECTION
-from .schema_indexes import MONGO_INDEXES, ensure_indexes
+from .schema_indexes import MONGO_INDEXES, drop_retired_indexes, ensure_indexes, retired
 from .store import DEFAULT_RATE, SCHEMA
 
 TABLES = ('operator', 'vehicle_category', 'rate_schedule', 'carpark', 'app_user',
@@ -254,7 +254,11 @@ def inspect_mongo(db):
                 else:
                     result['missing'].append(f'index:{name}:{index_name(keys)}')
             for item in existing:
-                if item['name'] not in matched:
+                if item['name'] in matched:
+                    continue
+                if retired(name, item):
+                    result['warnings'].append(f'retired index:{name}:{item["name"]} (apply drops it)')
+                else:
                     bucket = 'incompatible' if item.get('unique') else 'warnings'
                     result[bucket].append(f'extra index:{name}:{item["name"]}')
         if 'availability_readings' in collections and SUMMARY_COLLECTION in collections:
@@ -328,6 +332,9 @@ def install_mongo(db, outcome):
             if name not in present:
                 db.create_collection(name)
             ensure_indexes(db[name])
+            dropped = drop_retired_indexes(db[name])
+            if dropped:
+                outcome.setdefault('retired_indexes_dropped', []).extend(f'{name}:{index}' for index in dropped)
 
 
 def result_status(checks, incomplete='missing'):

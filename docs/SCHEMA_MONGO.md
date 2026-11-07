@@ -19,16 +19,18 @@ uses `Asia/Singapore`. SQL and MongoDB do not enforce cross-database references.
 | `timestamp` | Date | Required sensor update time, not ingestion arrival time. |
 | `available`, `total` | Integer | Required; normalisation requires `total > 0` and `0 <= available <= total`. |
 | `source` | String | Official ingestion writes `data.gov.sg` (HDB) or `ura`; legacy/test records can omit it. |
-| `location` | GeoJSON object | Optional reserved field for the existing `2dsphere` index. Current ingestion does not populate it, and application search uses SQL coordinates. |
 
 ```json
 {"_id":{"$oid":"690300000000000000000001"},"carpark_id":"A1","lot_type":"C","timestamp":{"$date":"2026-10-30T02:15:00Z"},"available":40,"total":100,"source":"data.gov.sg"}
 ```
 
-Indexes: unique `(carpark_id ASC, lot_type ASC, timestamp DESC)`, non-unique
-`(carpark_id ASC, timestamp DESC)`, `location: 2dsphere`, and `_id_`. The spatial
-index is retained for compatibility; it is not evidence of a populated spatial
-dataset or a live MongoDB proximity-search feature.
+Indexes: unique `(carpark_id ASC, lot_type ASC, timestamp DESC)` and `_id_`. Every
+reading query filters on car park and lot type, so the unique index serves all of them,
+including the latest-reading lookup (one `DISTINCT_SCAN`). A non-unique
+`(carpark_id ASC, timestamp DESC)` index and a `location: 2dsphere` index were declared
+from 4 to 8 November 2026; no query used them and no reading has a `location` field.
+`check` reports them as retired-index warnings and `apply` or `migrate` drops them.
+Search uses SQL coordinates; there is no MongoDB proximity search.
 
 Live polling upserts by the compound identity and refreshes affected summaries.
 An upsert can replace values at an existing timestamp. An unchanged availability
