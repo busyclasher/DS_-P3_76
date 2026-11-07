@@ -98,8 +98,28 @@ def decision(existing, row):
     return 'unchanged' if total == row['total_lots'] else 'conflicts'
 
 
+def _key(row):
+    return row['carpark_id'], row['vehicle_category_id']
+
+
+def _current(conn, keys):
+    """Stored snapshots for many (car park, vehicle) keys in one statement."""
+    if not keys:
+        return {}
+    found = conn.execute(
+        'SELECT c.carpark_id,c.vehicle_category_id,c.total_lots,c.observed_at,c.source FROM carpark_capacity c '
+        'JOIN unnest(%s::text[],%s::text[]) AS k(carpark_id,vehicle_category_id) USING (carpark_id,vehicle_category_id)',
+        ([ident for ident, _ in keys], [vehicle for _, vehicle in keys])).fetchall()
+    return {(ident, vehicle): rest for ident, vehicle, *rest in found}
+
+
 def upsert_capacities(conn, rows, *, preview=False):
-    """Use the caller's transaction; unknown references are counted, never invented."""
+    """Use the caller's transaction; unknown references are counted, never invented.
+
+    A batch costs a fixed number of statements, not two per car park: one read of the
+    stored snapshots, one multi-row upsert in key order, and one re-read for any row a
+    concurrent writer overtook.
+    """
     rows = latest_candidates(rows)
     counts = dict.fromkeys(('considered', 'changed', 'unchanged', 'stale', 'conflicts',
                            'unknown_carparks', 'unknown_categories', 'operator_mismatch'), 0)
@@ -110,8 +130,9 @@ def upsert_capacities(conn, rows, *, preview=False):
                              + ('' if preview else ' FOR KEY SHARE'),
                              (sorted({row['carpark_id'] for row in rows}),)).fetchall())
     vehicles = {row[0] for row in conn.execute('SELECT id FROM vehicle_category').fetchall()}
+    eligible = []
     for row in rows:
-        ident, vehicle = row['carpark_id'], row['vehicle_category_id']
+        ident, vehicle = _key(row)
         if ident not in parks:
             counts['unknown_carparks'] += 1
             continue
@@ -122,27 +143,34 @@ def upsert_capacities(conn, rows, *, preview=False):
         if wanted_operator and parks[ident] != wanted_operator:
             counts['operator_mismatch'] += 1
             continue
-        existing = conn.execute('SELECT total_lots,observed_at,source FROM carpark_capacity '
-                                'WHERE carpark_id=%s AND vehicle_category_id=%s', (ident, vehicle)).fetchone()
-        outcome = decision(existing, row)
+        eligible.append(row)
+    existing = _current(conn, [_key(row) for row in eligible])
+    writes = []
+    for row in eligible:
+        outcome = decision(existing.get(_key(row)), row)
         if preview or outcome != 'changed':
             counts[outcome] += 1
-            continue
-        result = conn.execute(
-            'INSERT INTO carpark_capacity (carpark_id,vehicle_category_id,total_lots,observed_at,source) '
-            'VALUES (%(carpark_id)s,%(vehicle_category_id)s,%(total_lots)s,%(observed_at)s,%(source)s) '
-            'ON CONFLICT (carpark_id,vehicle_category_id) DO UPDATE SET '
-            'total_lots=EXCLUDED.total_lots,observed_at=EXCLUDED.observed_at,source=EXCLUDED.source,updated_at=now() '
-            "WHERE (carpark_capacity.source='legacy_observation' AND EXCLUDED.source<>'legacy_observation') "
-            'OR (carpark_capacity.source=EXCLUDED.source AND EXCLUDED.observed_at>carpark_capacity.observed_at) '
-            'RETURNING total_lots', row).fetchone()
-        if result is not None:
-            counts['changed'] += 1
         else:
-            # A concurrent writer may have committed a newer snapshot after our read.
-            current = conn.execute('SELECT total_lots,observed_at,source FROM carpark_capacity '
-                                   'WHERE carpark_id=%s AND vehicle_category_id=%s', (ident, vehicle)).fetchone()
-            counts[decision(current, row) if current is not None else 'stale'] += 1
+            writes.append(row)
+    if not writes:
+        return counts
+    written = {tuple(key) for key in conn.execute(
+        'INSERT INTO carpark_capacity (carpark_id,vehicle_category_id,total_lots,observed_at,source) '
+        'SELECT * FROM unnest(%s::text[],%s::text[],%s::integer[],%s::timestamptz[],%s::text[]) ORDER BY 1,2 '
+        'ON CONFLICT (carpark_id,vehicle_category_id) DO UPDATE SET '
+        'total_lots=EXCLUDED.total_lots,observed_at=EXCLUDED.observed_at,source=EXCLUDED.source,updated_at=now() '
+        "WHERE (carpark_capacity.source='legacy_observation' AND EXCLUDED.source<>'legacy_observation') "
+        'OR (carpark_capacity.source=EXCLUDED.source AND EXCLUDED.observed_at>carpark_capacity.observed_at) '
+        'RETURNING carpark_id,vehicle_category_id',
+        [[row[field] for row in writes] for field in
+         ('carpark_id', 'vehicle_category_id', 'total_lots', 'observed_at', 'source')]).fetchall()}
+    counts['changed'] += len(written)
+    # A concurrent writer may have committed a newer snapshot after our read.
+    overtaken = [row for row in writes if _key(row) not in written]
+    current = _current(conn, [_key(row) for row in overtaken])
+    for row in overtaken:
+        stored = current.get(_key(row))
+        counts[decision(stored, row) if stored is not None else 'stale'] += 1
     return counts
 
 
