@@ -331,23 +331,20 @@ class LiveStore:
         return len(ids)
 
     def latest(self, ids, now, vehicle="C"):
-        """Indexed point lookups against (carpark_id, lot_type, timestamp DESC).
-        
-        Avoids scanning millions of historical documents in an unbounded $group aggregation pipeline.
+        """Latest reading at or before `now` for each car park, in one round trip.
+
+        The $sort matches the unique (carpark_id, lot_type, timestamp DESC) index, so MongoDB
+        reads only the first index entry per car park (a DISTINCT_SCAN), not its whole history.
+        One find_one per car park gives the same rows but costs one round trip each (B-08).
         """
         if not ids:
             return {}
-        result = {}
-        for ident in ids:
-            doc = self.collection.find_one(
-                {"carpark_id": ident, "lot_type": vehicle, "timestamp": {"$lte": now}},
-                {"_id": 0},
-                sort=[("timestamp", -1)],
-                max_time_ms=5000,
-            )
-            if doc:
-                result[ident] = doc
-        return result
+        rows = self.collection.aggregate([
+            {"$match": {"carpark_id": {"$in": sorted(ids)}, "lot_type": vehicle, "timestamp": {"$lte": now}}},
+            {"$sort": {"carpark_id": 1, "lot_type": 1, "timestamp": -1}},
+            {"$group": {"_id": "$carpark_id", "row": {"$first": "$$ROOT"}}},
+        ], maxTimeMS=15000)
+        return {r["_id"]: {k: v for k, v in r["row"].items() if k != "_id"} for r in rows}
 
     def upsert_parks(self, parks):
         with self.connect() as conn:
