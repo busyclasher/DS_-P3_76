@@ -86,8 +86,8 @@ def table(date):
     t = rows("B-08-latest"); size = largest(t)
     # 70 car parks, or the most a small dataset has.
     case = max({r["case"] for r in t if r["size"] == size}, key=lambda c: int(c.split()[0]))
-    for database, variant in (("PostgreSQL", "distinct_on"), ("PostgreSQL", "lateral"), ("MongoDB", "$sort + $group $first"),
-                              ("MongoDB", "find_one per car park (current app)")):
+    for database, variant in (("PostgreSQL", "distinct_on"), ("PostgreSQL", "lateral"), ("MongoDB", "LiveStore.latest (current app)"),
+                              ("MongoDB", "find_one per car park (app, 4 to 8 Nov)")):
         r = pick(t, size=size, case=case, database=database, variant=variant, index="yes")
         line("B-08", database, millions(r["readings"]), "yes", ms(r["p50_ms"]), ms(r["p95_ms"]),
              f"Latest reading, {case}: {variant}")
