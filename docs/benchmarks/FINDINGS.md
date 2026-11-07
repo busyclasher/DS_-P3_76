@@ -1,6 +1,6 @@
 # Benchmark findings (B-15)
 
-PostgreSQL 16 and MongoDB 7 compared on the same parking readings, the same machine and the same resources. Recorded on 5 November 2026, in one run of `python -m scripts.bench.run_all` on the branch after merging main's query optimisations of 4 November (and, before them, its motorcycle and URA work). The previous run, on 31 October, measured the code before those optimisations; comparing the two shows what they changed.
+PostgreSQL 16 and MongoDB 7 compared on the same parking readings, the same machine and the same resources. Recorded on 5 November 2026, in one run of `python -m scripts.bench.run_all` on the branch after merging main's query optimisations of 4 November (and, before them, its motorcycle and URA work). The previous run, on 31 October, measured the code before those optimisations; comparing the two shows what they changed. Four results were added on 7 November, after main was merged into the schema release branch (`codex/schema-completion`): the local stack's migration (B-01), search parity (A-01), the release's capacity synchronisation on writes (B-10) and its SQL pricing (A-06). They are marked where they appear. Everything else stands from the 5 November run: the release changes no query that search or the benchmarks time, and A-01 shows search returns the same results.
 
 ## How the tests were run
 
@@ -25,6 +25,20 @@ The optimisations changed five things the benchmarks touch. The merge also resto
 | Summary rebuild computing the date fields from every reading | The full MongoDB rebuild took 40 minutes instead of 23; unchanged up to 20M | B-07 |
 
 **Conclusion.** For what users do, the changes are a net slowdown at this data size: the latest-reading rewrite costs more than the bounding box saves, because the search benchmarks (like the app's preset destinations) resolve a name and read every car park anyway. The bounding box pays off for coordinate searches and would matter more with many more car parks. The extra indexes cost storage and build time without a query that uses them here. Restoring the single pipeline for the latest reading would recover the lost search time and keep everything else.
+
+## Effect of the schema release (7 November)
+
+The schema release adds migrations, current capacities, favourites and typed tariff tables with SQL pricing. Four things it changes were measured.
+
+| Change | Measured effect | Evidence |
+|---|---|---|
+| Migrating an existing database | 2 s on the local stack (`migrate --dry-run`, then `migrate`), after backups were restore-checked; every table and collection count unchanged, schema check `ready` with no warnings | B-01 |
+| Search | The same results as main's code for all 20 preset searches, and the same car park rows for cars and motorcycles | A-01 |
+| Capacity sync on every collector poll | 1.67 s per poll of 2,203 readings, against 75 ms for the MongoDB upsert and 81 ms for the summary refresh, so a poll's write takes 1.8 s instead of about 0.16 s. The sync runs two statements per car park (a read, then an upsert), about 4,400 per poll. At one poll every 5 minutes that is 0.6 per cent of the interval | B-10 |
+| Capacity sync on the backfill | 2.79 s per batch of 19,827 readings against 171 ms for `insert_many`: it also reads each car park's latest reading back from MongoDB. Over the one-year archive (about 3,370 batches) that adds roughly 2.6 hours to about 10 minutes of inserting | B-10 |
+| SQL pricing (`quote_carparks`, not yet used by search) | The same quote, field for field, as the Python estimator for all 1,203 car parks priced (five destinations, cars and motorcycles, three stays). For a 2-hour stay it is slower (Tampines Central, 109 car parks: 37.7 against 16.6 ms); for a 10-hour overnight stay it is faster (54.9 against 96.2 ms), because the Python estimator steps through every minute | A-06 |
+
+**Conclusion.** The release costs nothing on the read side and migrates safely. Its one measurable cost is the capacity sync: negligible for live polling, but it would add hours to reloading the year. A single set-based upsert per poll or batch would remove most of the per-car-park round trips if that matters. SQL pricing gives the same quotes; adopting it would add 6 to 21 ms to a search for typical stays and save time on long ones, well inside the one-second target.
 
 ## When to choose which
 
@@ -114,6 +128,15 @@ Since 4 November the application takes two paths. A destination given by name re
 
 Loading 1M readings into an empty store takes 2.0 s in PostgreSQL and 7.0 s in MongoDB when the index is built afterwards, and 3.3 s and 10.0 s when it exists during the load. The batch figures were measured on an idle machine after the run; the in-run measurement, which followed the full-size tests, showed the same pattern and is kept in [B-10-writes-in-run.csv](results/B-10-writes-in-run.csv). In both, the first MongoDB case runs slower whatever its indexes, and on the collector's upsert path one index and three perform the same, so this test cannot isolate the two extra indexes' write cost at one poll's size; their cost shows in storage (B-11) and index build time (B-03) instead. Batch rates also vary between runs (MongoDB's `insert_many` with the unique key measured 130,976 rows/s on 31 October), so the ranking is reliable and the exact rates less so. **Conclusion.** Indexes cost PostgreSQL 29 to 37 per cent of its write speed and MongoDB 37 to 59 per cent, and both databases handle a live poll in well under 0.1 s, so writes are not a constraint for this application. [Results](results/B-10-writes.csv), [chart](charts/B-10-writes.png)
 
+**Capacity sync (7 November, schema release).** The application's own write methods were timed against the benchmark containers, with the release's DDL in a temporary schema and a copy of the HDB car parks. A poll is one reading per car park (2,203: 1,995 car parks for cars, 208 for motorcycles), at 5-minute steps; a backfill batch is the loader's 20,000-reading batch (19,827, nine polls).
+
+| Median per call (95th percentile) | MongoDB write | Summary refresh | Capacity sync | Whole call |
+|---|---|---|---|---|
+| Collector poll (`write_readings`), 30 polls | 74.9 ms (95.7) | 80.6 ms (106) | 1,667 ms (1,847) | 1,817 ms (1,991) |
+| Backfill batch (`insert_readings`), 10 batches | 170.7 ms (192) | not run | 2,789 ms (2,826) | 2,952 ms (3,011) |
+
+The first call, which fills an empty capacity table, is reported separately in the CSV and is in line with the rest. A repeat of the same test measured the poll's sync at 1,502 ms, so the figure varies by about 10 per cent between runs. The local stack's first poll after migrating logged the same pattern (about 1.5 s from fetch to stored). [Results](results/B-10-capacity-sync.csv)
+
 ### B-11: storage
 
 PostgreSQL uses 83.7 bytes per reading including its primary key, MongoDB 63.6 bytes including its four indexes, at every size. At full size that is 5.3 GB against 4.1 GB. MongoDB's data is 8.0 GB before compression. Before main's two extra indexes on 4 November, MongoDB used 51.1 bytes per reading (3.3 GB); the `carpark_id, timestamp` index accounts for the 0.8 GB difference, and the `2dsphere` index stays empty because no reading has a `location` field. **Conclusion.** MongoDB stores the same readings in about 24 per cent less space because it compresses them; its indexes are now more than half of what it stores. [Results](results/B-11-storage.csv), [chart](charts/B-11-storage.png)
@@ -148,7 +171,7 @@ Throughput levels off at about 16 requests per second from 5 users, and latency 
 
 ### Also measured
 
-- **Cost estimate in SQL (A-06).** The SQL function now prices every tariff kind the application has: HDB's per-minute rates, motorcycle sessions and URA's time bands. One set-based query priced 3,548 stays in 4.1 s against 9.6 s for the application's Python estimator, with identical results to the cent, including the 436 stays whose cost is unknown because part of the stay has no published rate.
+- **Cost estimate in SQL (A-06).** The SQL function now prices every tariff kind the application has: HDB's per-minute rates, motorcycle sessions and URA's time bands. One set-based query priced 3,548 stays in 4.1 s against 9.6 s for the application's Python estimator, with identical results to the cent, including the 436 stays whose cost is unknown because part of the stay has no published rate. Since the schema release (7 November) the application also has its own SQL pricing over typed tariff tables. On the local stack it gave the same quote as the Python estimator for every car park in every preset search (1,203 quotes), taking, for cars, 14 to 41 ms per search for 2- and 3-hour stays against 6 to 26 ms in Python, and 25 to 55 ms against 31 to 96 ms for a 10-hour overnight stay ([results](results/A-06-managed-pricing.json)).
 - **Loading the full dataset (B-03).** PostgreSQL `COPY` took 82 s plus 59 s to build its primary key; MongoDB `insert_many` took 325 s plus 553 s for its indexes (93 s before the two extra indexes of 4 November). Both databases hold 66,891,360 readings for 1,909 car parks from the same first to the same last timestamp, read back from each.
 
 ## Caveats
