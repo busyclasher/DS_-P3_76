@@ -1,0 +1,8 @@
+run_date,path,part,rows_per_call,calls,first_call_ms,p50_ms,p95_ms,mean_ms,capacities_stored
+2026-11-07,collector poll (write_readings),MongoDB upsert,2203,30,109.72,74.9,95.68,76.74,2203
+2026-11-07,collector poll (write_readings),summary refresh,2203,30,64.86,80.57,106.09,82.88,2203
+2026-11-07,collector poll (write_readings),capacity sync,2203,30,1849.92,1666.79,1847.24,1628.91,2203
+2026-11-07,collector poll (write_readings),whole call,2203,30,2024.5,1816.86,1991.33,1788.53,2203
+2026-11-07,backfill batch (insert_readings),MongoDB insert_many,19827,10,161.38,170.67,192.22,173.06,2203
+2026-11-07,backfill batch (insert_readings),capacity sync,19827,10,2539.17,2788.76,2825.79,2650.04,2203
+2026-11-07,backfill batch (insert_readings),whole call,19827,10,2700.55,2952.1,3010.78,2823.1,2203
