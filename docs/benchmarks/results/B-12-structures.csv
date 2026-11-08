@@ -1,17 +1,17 @@
 size,database,structure,build_s,mb,buckets
-1M,PostgreSQL,B-tree on ts,0.13,7.258,
-1M,PostgreSQL,BRIN on ts,0.12,0.023,
-1M,MongoDB,timestamp index on normal collection,0.72,11.387,
-1M,MongoDB,native time-series collection (granularity hours),2.11,0.4,1044
-5M,PostgreSQL,B-tree on ts,0.54,32.367,
-5M,PostgreSQL,BRIN on ts,0.4,0.023,
-5M,MongoDB,timestamp index on normal collection,3.55,52.727,
-5M,MongoDB,native time-series collection (granularity hours),11.18,5.1,5148
-20M,PostgreSQL,B-tree on ts,3.21,137.375,
-20M,PostgreSQL,BRIN on ts,1.88,0.047,
-20M,MongoDB,timestamp index on normal collection,17.17,182.879,
-20M,MongoDB,native time-series collection (granularity hours),54.83,25.4,20556
-full,PostgreSQL,B-tree on ts,18.35,458.391,
-full,PostgreSQL,BRIN on ts,9.39,0.125,
-full,MongoDB,timestamp index on normal collection,75.39,548.523,
-full,MongoDB,native time-series collection (granularity hours),301.7,112.5,68724
+1M,PostgreSQL,B-tree on ts,0.23,7.258,
+1M,PostgreSQL,BRIN on ts,0.13,0.023,
+1M,MongoDB,timestamp index on normal collection,0.88,11.391,
+1M,MongoDB,native time-series collection (granularity hours),2.77,0.6,1044
+5M,PostgreSQL,B-tree on ts,0.9,32.367,
+5M,PostgreSQL,BRIN on ts,0.39,0.023,
+5M,MongoDB,timestamp index on normal collection,5.52,52.734,
+5M,MongoDB,native time-series collection (granularity hours),13.47,4.5,5148
+20M,PostgreSQL,B-tree on ts,6.9,137.375,
+20M,PostgreSQL,BRIN on ts,2.64,0.047,
+20M,MongoDB,timestamp index on normal collection,20.5,182.871,
+20M,MongoDB,native time-series collection (granularity hours),64.03,25.2,20556
+full,PostgreSQL,B-tree on ts,22.52,458.391,
+full,PostgreSQL,BRIN on ts,9.05,0.125,
+full,MongoDB,timestamp index on normal collection,72.14,548.523,
+full,MongoDB,native time-series collection (granularity hours),291.5,106.1,68724

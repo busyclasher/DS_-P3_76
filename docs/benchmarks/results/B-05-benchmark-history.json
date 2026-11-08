@@ -18,22 +18,6 @@
         },
         "name": "carpark_id_1_lot_type_1_timestamp_-1",
         "unique": true
-      },
-      {
-        "v": 2,
-        "key": {
-          "carpark_id": 1,
-          "timestamp": -1
-        },
-        "name": "carpark_id_1_timestamp_-1"
-      },
-      {
-        "v": 2,
-        "key": {
-          "location": "2dsphere"
-        },
-        "name": "location_2dsphere",
-        "2dsphereIndexVersion": 3
       }
     ],
     "sample_bson_bytes": [
@@ -143,16 +127,16 @@
       "7": 96096,
       "30": 411840,
       "90": 1235520,
-      "365": 5010434
+      "365": 5010291
     },
     "average_document_bytes": 125,
     "data_bytes": 628407360,
-    "storage_bytes": 137441280,
-    "index_bytes": 178933760,
+    "storage_bytes": 138039296,
+    "index_bytes": 117059584,
     "observed_span": {
       "_id": null,
-      "oldest": "2025-11-07 12:30:00+00:00",
-      "newest": "2026-11-07 12:15:00+00:00",
+      "oldest": "2025-11-08 18:45:00+00:00",
+      "newest": "2026-11-08 18:30:00+00:00",
       "distinct_carparks": 143
     },
     "invalid_count": 0,
@@ -168,11 +152,11 @@
       "forecast": {
         "1": {
           "raw": {
-            "p50_ms": 5.48,
-            "p95_ms": 8.45,
+            "p50_ms": 3.77,
+            "p95_ms": 6.71,
             "rows": 672,
             "bytes": 69216,
-            "python_peak_bytes_separate_run": 500834,
+            "python_peak_bytes_separate_run": 496684,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -226,7 +210,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1793448000000)]"
+                        "(new Date(1794160800000), new Date(1793556000000)]"
                       ]
                     }
                   }
@@ -240,11 +224,11 @@
             }
           },
           "hourly": {
-            "p50_ms": 3.22,
-            "p95_ms": 6.96,
+            "p50_ms": 3.02,
+            "p95_ms": 5.88,
             "rows": 168,
             "bytes": 12768,
-            "python_peak_bytes_separate_run": 122037,
+            "python_peak_bytes_separate_run": 122087,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -306,7 +290,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1793448000000)]"
+                        "(new Date(1794160800000), new Date(1793556000000)]"
                       ]
                     }
                   }
@@ -315,13 +299,13 @@
               "keys_examined": 672,
               "docs_examined": 672,
               "n_returned": 672,
-              "execution_ms": 2,
+              "execution_ms": 1,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 1.61,
-            "p95_ms": 4.19,
+            "p50_ms": 1.4,
+            "p95_ms": 2.75,
             "rows": 1,
             "bytes": 53,
             "python_peak_bytes_separate_run": 5311,
@@ -361,7 +345,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -376,7 +360,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -422,7 +406,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1793448000000)]"
+                        "(new Date(1794160800000), new Date(1793556000000)]"
                       ]
                     }
                   }
@@ -431,13 +415,13 @@
               "keys_examined": 672,
               "docs_examined": 672,
               "n_returned": 4,
-              "execution_ms": 1,
+              "execution_ms": 0,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 0.43,
-            "p95_ms": 2.05,
+            "p50_ms": 0.47,
+            "p95_ms": 0.75,
             "rows": 1,
             "bytes": 53,
             "python_peak_bytes_separate_run": 4577,
@@ -477,13 +461,13 @@
                         "[\"TE9\", \"TE9\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1793448000000), new Date(1794052800000))"
+                        "[new Date(1793556000000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -499,11 +483,11 @@
         },
         "20": {
           "raw": {
-            "p50_ms": 28.64,
-            "p95_ms": 33.22,
+            "p50_ms": 29.16,
+            "p95_ms": 34.13,
             "rows": 6720,
             "bytes": 693504,
-            "python_peak_bytes_separate_run": 5865561,
+            "python_peak_bytes_separate_run": 5863945,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -576,7 +560,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1793448000000)]"
+                        "(new Date(1794160800000), new Date(1793556000000)]"
                       ]
                     }
                   }
@@ -585,16 +569,16 @@
               "keys_examined": 6742,
               "docs_examined": 6720,
               "n_returned": 6720,
-              "execution_ms": 8,
+              "execution_ms": 7,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 22.21,
-            "p95_ms": 28.02,
+            "p50_ms": 23.09,
+            "p95_ms": 36.03,
             "rows": 1680,
             "bytes": 128016,
-            "python_peak_bytes_separate_run": 1354162,
+            "python_peak_bytes_separate_run": 1354003,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -675,7 +659,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1793448000000)]"
+                        "(new Date(1794160800000), new Date(1793556000000)]"
                       ]
                     }
                   }
@@ -684,13 +668,13 @@
               "keys_examined": 6742,
               "docs_examined": 6720,
               "n_returned": 6720,
-              "execution_ms": 17,
+              "execution_ms": 18,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 9.85,
-            "p95_ms": 11.53,
+            "p50_ms": 9.98,
+            "p95_ms": 14.44,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 7975,
@@ -730,7 +714,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -745,7 +729,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -810,7 +794,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1793448000000)]"
+                        "(new Date(1794160800000), new Date(1793556000000)]"
                       ]
                     }
                   }
@@ -819,13 +803,13 @@
               "keys_examined": 6742,
               "docs_examined": 6720,
               "n_returned": 40,
-              "execution_ms": 15,
+              "execution_ms": 8,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 0.73,
-            "p95_ms": 1.51,
+            "p50_ms": 0.84,
+            "p95_ms": 1.53,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 7273,
@@ -884,13 +868,13 @@
                         "[\"TE9\", \"TE9\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1793448000000), new Date(1794052800000))"
+                        "[new Date(1793556000000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -906,11 +890,11 @@
         },
         "70": {
           "raw": {
-            "p50_ms": 145.68,
-            "p95_ms": 167.36,
+            "p50_ms": 145.09,
+            "p95_ms": 168.53,
             "rows": 34944,
             "bytes": 3608640,
-            "python_peak_bytes_separate_run": 30958545,
+            "python_peak_bytes_separate_run": 30960221,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -1033,7 +1017,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1793448000000)]"
+                        "(new Date(1794160800000), new Date(1793556000000)]"
                       ]
                     }
                   }
@@ -1042,16 +1026,16 @@
               "keys_examined": 35051,
               "docs_examined": 34944,
               "n_returned": 34944,
-              "execution_ms": 55,
+              "execution_ms": 53,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 120.02,
-            "p95_ms": 161.25,
+            "p50_ms": 120.79,
+            "p95_ms": 153.66,
             "rows": 8736,
             "bytes": 666288,
-            "python_peak_bytes_separate_run": 7121290,
+            "python_peak_bytes_separate_run": 7117102,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -1182,7 +1166,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1793448000000)]"
+                        "(new Date(1794160800000), new Date(1793556000000)]"
                       ]
                     }
                   }
@@ -1191,13 +1175,13 @@
               "keys_examined": 35051,
               "docs_examined": 34944,
               "n_returned": 34944,
-              "execution_ms": 130,
+              "execution_ms": 94,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 47.8,
-            "p95_ms": 58.37,
+            "p50_ms": 44.9,
+            "p95_ms": 55.82,
             "rows": 52,
             "bytes": 2770,
             "python_peak_bytes_separate_run": 22630,
@@ -1237,7 +1221,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -1252,7 +1236,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -1367,7 +1351,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1793448000000)]"
+                        "(new Date(1794160800000), new Date(1793556000000)]"
                       ]
                     }
                   }
@@ -1376,13 +1360,13 @@
               "keys_examined": 35051,
               "docs_examined": 34944,
               "n_returned": 208,
-              "execution_ms": 77,
+              "execution_ms": 41,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 1.48,
-            "p95_ms": 3.32,
+            "p50_ms": 1.56,
+            "p95_ms": 2.55,
             "rows": 52,
             "bytes": 2770,
             "python_peak_bytes_separate_run": 18915,
@@ -1491,13 +1475,13 @@
                         "[\"YHS\", \"YHS\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1793448000000), new Date(1794052800000))"
+                        "[new Date(1793556000000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -1506,7 +1490,7 @@
               "keys_examined": 210,
               "docs_examined": 52,
               "n_returned": 52,
-              "execution_ms": 6,
+              "execution_ms": 3,
               "used_disk": false
             }
           }
@@ -1514,11 +1498,11 @@
       },
       "chart": {
         "raw": {
-          "p50_ms": 6.36,
-          "p95_ms": 8.01,
+          "p50_ms": 6.81,
+          "p95_ms": 10.69,
           "rows": 672,
           "bytes": 69216,
-          "python_peak_bytes_separate_run": 505570,
+          "python_peak_bytes_separate_run": 504426,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -1572,7 +1556,7 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1793448000000)]"
+                      "(new Date(1794160800000), new Date(1793556000000)]"
                     ]
                   }
                 }
@@ -1581,16 +1565,16 @@
             "keys_examined": 672,
             "docs_examined": 672,
             "n_returned": 672,
-            "execution_ms": 1,
+            "execution_ms": 3,
             "used_disk": false
           }
         },
         "hourly": {
-          "p50_ms": 4.02,
-          "p95_ms": 6.02,
+          "p50_ms": 4.04,
+          "p95_ms": 9.46,
           "rows": 168,
           "bytes": 12768,
-          "python_peak_bytes_separate_run": 122071,
+          "python_peak_bytes_separate_run": 122021,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -1652,7 +1636,7 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1793448000000)]"
+                      "(new Date(1794160800000), new Date(1793556000000)]"
                     ]
                   }
                 }
@@ -1661,16 +1645,16 @@
             "keys_examined": 672,
             "docs_examined": 672,
             "n_returned": 672,
-            "execution_ms": 5,
+            "execution_ms": 4,
             "used_disk": false
           }
         },
         "final": {
-          "p50_ms": 2.93,
-          "p95_ms": 4.48,
+          "p50_ms": 3.06,
+          "p95_ms": 7.31,
           "rows": 24,
           "bytes": 1176,
-          "python_peak_bytes_separate_run": 9744,
+          "python_peak_bytes_separate_run": 9794,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -1731,7 +1715,7 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1793448000000)]"
+                      "(new Date(1794160800000), new Date(1793556000000)]"
                     ]
                   }
                 }
@@ -1740,13 +1724,13 @@
             "keys_examined": 672,
             "docs_examined": 672,
             "n_returned": 672,
-            "execution_ms": 4,
+            "execution_ms": 2,
             "used_disk": false
           }
         },
         "summary": {
-          "p50_ms": 0.82,
-          "p95_ms": 1.36,
+          "p50_ms": 1.11,
+          "p95_ms": 2.48,
           "rows": 24,
           "bytes": 1512,
           "python_peak_bytes_separate_run": 10752,
@@ -1787,13 +1771,13 @@
                       "[\"TE9\", \"TE9\"]"
                     ],
                     "weekday": [
-                      "[6, 6]"
+                      "[1, 1]"
                     ],
                     "hour": [
                       "[MinKey, MaxKey]"
                     ],
                     "hour_start": [
-                      "[new Date(1793448000000), new Date(1794052800000))"
+                      "[new Date(1793556000000), new Date(1794160800000))"
                     ]
                   }
                 }
@@ -1812,11 +1796,11 @@
       "forecast": {
         "1": {
           "raw": {
-            "p50_ms": 12.46,
-            "p95_ms": 16.44,
+            "p50_ms": 13.09,
+            "p95_ms": 16.85,
             "rows": 2880,
             "bytes": 296640,
-            "python_peak_bytes_separate_run": 2414723,
+            "python_peak_bytes_separate_run": 2413373,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -1870,7 +1854,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1791460800000)]"
+                        "(new Date(1794160800000), new Date(1791568800000)]"
                       ]
                     }
                   }
@@ -1884,8 +1868,8 @@
             }
           },
           "hourly": {
-            "p50_ms": 11.08,
-            "p95_ms": 12.56,
+            "p50_ms": 11.26,
+            "p95_ms": 11.74,
             "rows": 720,
             "bytes": 54720,
             "python_peak_bytes_separate_run": 571305,
@@ -1950,7 +1934,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1791460800000)]"
+                        "(new Date(1794160800000), new Date(1791568800000)]"
                       ]
                     }
                   }
@@ -1964,8 +1948,8 @@
             }
           },
           "final": {
-            "p50_ms": 5.29,
-            "p95_ms": 6.7,
+            "p50_ms": 5.19,
+            "p95_ms": 6.0,
             "rows": 1,
             "bytes": 53,
             "python_peak_bytes_separate_run": 5311,
@@ -2005,7 +1989,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -2020,7 +2004,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -2066,7 +2050,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1791460800000)]"
+                        "(new Date(1794160800000), new Date(1791568800000)]"
                       ]
                     }
                   }
@@ -2075,13 +2059,13 @@
               "keys_examined": 2880,
               "docs_examined": 2880,
               "n_returned": 16,
-              "execution_ms": 7,
+              "execution_ms": 3,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 0.55,
-            "p95_ms": 0.98,
+            "p50_ms": 0.54,
+            "p95_ms": 0.67,
             "rows": 1,
             "bytes": 53,
             "python_peak_bytes_separate_run": 4609,
@@ -2121,13 +2105,13 @@
                         "[\"TE9\", \"TE9\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1791460800000), new Date(1794052800000))"
+                        "[new Date(1791568800000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -2143,11 +2127,11 @@
         },
         "20": {
           "raw": {
-            "p50_ms": 123.84,
-            "p95_ms": 141.03,
+            "p50_ms": 122.2,
+            "p95_ms": 138.38,
             "rows": 28800,
             "bytes": 2972160,
-            "python_peak_bytes_separate_run": 25446050,
+            "python_peak_bytes_separate_run": 25447412,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -2220,7 +2204,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1791460800000)]"
+                        "(new Date(1794160800000), new Date(1791568800000)]"
                       ]
                     }
                   }
@@ -2229,16 +2213,16 @@
               "keys_examined": 28822,
               "docs_examined": 28800,
               "n_returned": 28800,
-              "execution_ms": 42,
+              "execution_ms": 37,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 101.33,
-            "p95_ms": 150.15,
+            "p50_ms": 101.55,
+            "p95_ms": 122.51,
             "rows": 7200,
             "bytes": 548640,
-            "python_peak_bytes_separate_run": 5859064,
+            "python_peak_bytes_separate_run": 5864091,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -2319,7 +2303,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1791460800000)]"
+                        "(new Date(1794160800000), new Date(1791568800000)]"
                       ]
                     }
                   }
@@ -2328,13 +2312,13 @@
               "keys_examined": 28822,
               "docs_examined": 28800,
               "n_returned": 28800,
-              "execution_ms": 83,
+              "execution_ms": 86,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 44.42,
-            "p95_ms": 51.91,
+            "p50_ms": 42.03,
+            "p95_ms": 59.57,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 7975,
@@ -2374,7 +2358,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -2389,7 +2373,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -2454,7 +2438,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1791460800000)]"
+                        "(new Date(1794160800000), new Date(1791568800000)]"
                       ]
                     }
                   }
@@ -2463,13 +2447,13 @@
               "keys_examined": 28822,
               "docs_examined": 28800,
               "n_returned": 160,
-              "execution_ms": 71,
+              "execution_ms": 45,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 1.19,
-            "p95_ms": 2.19,
+            "p50_ms": 1.1,
+            "p95_ms": 1.62,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 7241,
@@ -2528,13 +2512,13 @@
                         "[\"TE9\", \"TE9\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1791460800000), new Date(1794052800000))"
+                        "[new Date(1791568800000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -2543,18 +2527,18 @@
               "keys_examined": 71,
               "docs_examined": 40,
               "n_returned": 40,
-              "execution_ms": 9,
+              "execution_ms": 1,
               "used_disk": false
             }
           }
         },
         "70": {
           "raw": {
-            "p50_ms": 668.74,
-            "p95_ms": 856.92,
+            "p50_ms": 681.03,
+            "p95_ms": 789.79,
             "rows": 149760,
             "bytes": 15465600,
-            "python_peak_bytes_separate_run": 132966484,
+            "python_peak_bytes_separate_run": 132967054,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -2677,7 +2661,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1791460800000)]"
+                        "(new Date(1794160800000), new Date(1791568800000)]"
                       ]
                     }
                   }
@@ -2686,16 +2670,16 @@
               "keys_examined": 149867,
               "docs_examined": 149760,
               "n_returned": 149760,
-              "execution_ms": 215,
+              "execution_ms": 224,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 554.94,
-            "p95_ms": 629.06,
+            "p50_ms": 573.32,
+            "p95_ms": 657.13,
             "rows": 37440,
             "bytes": 2855520,
-            "python_peak_bytes_separate_run": 30570172,
+            "python_peak_bytes_separate_run": 30568117,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -2826,7 +2810,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1791460800000)]"
+                        "(new Date(1794160800000), new Date(1791568800000)]"
                       ]
                     }
                   }
@@ -2835,16 +2819,16 @@
               "keys_examined": 149867,
               "docs_examined": 149760,
               "n_returned": 149760,
-              "execution_ms": 450,
+              "execution_ms": 495,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 224.9,
-            "p95_ms": 337.12,
+            "p50_ms": 224.45,
+            "p95_ms": 283.72,
             "rows": 52,
             "bytes": 2770,
-            "python_peak_bytes_separate_run": 22814,
+            "python_peak_bytes_separate_run": 22630,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -2881,7 +2865,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -2896,7 +2880,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -3011,7 +2995,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1791460800000)]"
+                        "(new Date(1794160800000), new Date(1791568800000)]"
                       ]
                     }
                   }
@@ -3020,13 +3004,13 @@
               "keys_examined": 149867,
               "docs_examined": 149760,
               "n_returned": 832,
-              "execution_ms": 264,
+              "execution_ms": 208,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 2.58,
-            "p95_ms": 6.78,
+            "p50_ms": 3.01,
+            "p95_ms": 7.77,
             "rows": 52,
             "bytes": 2770,
             "python_peak_bytes_separate_run": 18915,
@@ -3135,13 +3119,13 @@
                         "[\"YHS\", \"YHS\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1791460800000), new Date(1794052800000))"
+                        "[new Date(1791568800000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -3158,11 +3142,11 @@
       },
       "chart": {
         "raw": {
-          "p50_ms": 13.5,
-          "p95_ms": 16.39,
+          "p50_ms": 14.01,
+          "p95_ms": 19.69,
           "rows": 2880,
           "bytes": 296640,
-          "python_peak_bytes_separate_run": 2415259,
+          "python_peak_bytes_separate_run": 2414665,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -3216,7 +3200,7 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1791460800000)]"
+                      "(new Date(1794160800000), new Date(1791568800000)]"
                     ]
                   }
                 }
@@ -3230,8 +3214,8 @@
           }
         },
         "hourly": {
-          "p50_ms": 11.33,
-          "p95_ms": 14.2,
+          "p50_ms": 11.21,
+          "p95_ms": 15.8,
           "rows": 720,
           "bytes": 54720,
           "python_peak_bytes_separate_run": 571307,
@@ -3296,7 +3280,7 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1791460800000)]"
+                      "(new Date(1794160800000), new Date(1791568800000)]"
                     ]
                   }
                 }
@@ -3310,8 +3294,8 @@
           }
         },
         "final": {
-          "p50_ms": 9.46,
-          "p95_ms": 12.56,
+          "p50_ms": 9.22,
+          "p95_ms": 12.31,
           "rows": 24,
           "bytes": 1176,
           "python_peak_bytes_separate_run": 9794,
@@ -3375,7 +3359,7 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1791460800000)]"
+                      "(new Date(1794160800000), new Date(1791568800000)]"
                     ]
                   }
                 }
@@ -3384,13 +3368,13 @@
             "keys_examined": 2880,
             "docs_examined": 2880,
             "n_returned": 2880,
-            "execution_ms": 8,
+            "execution_ms": 7,
             "used_disk": false
           }
         },
         "summary": {
-          "p50_ms": 0.99,
-          "p95_ms": 1.26,
+          "p50_ms": 0.94,
+          "p95_ms": 1.45,
           "rows": 24,
           "bytes": 1512,
           "python_peak_bytes_separate_run": 10752,
@@ -3431,22 +3415,22 @@
                       "[\"TE9\", \"TE9\"]"
                     ],
                     "weekday": [
-                      "[6, 6]"
+                      "[1, 1]"
                     ],
                     "hour": [
                       "[MinKey, MaxKey]"
                     ],
                     "hour_start": [
-                      "[new Date(1791460800000), new Date(1794052800000))"
+                      "[new Date(1791568800000), new Date(1794160800000))"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 142,
-            "docs_examined": 116,
-            "n_returned": 116,
-            "execution_ms": 0,
+            "keys_examined": 124,
+            "docs_examined": 98,
+            "n_returned": 98,
+            "execution_ms": 1,
             "used_disk": false
           }
         }
@@ -3456,11 +3440,11 @@
       "forecast": {
         "1": {
           "raw": {
-            "p50_ms": 39.92,
-            "p95_ms": 51.07,
+            "p50_ms": 40.33,
+            "p95_ms": 45.1,
             "rows": 8640,
             "bytes": 889920,
-            "python_peak_bytes_separate_run": 7399217,
+            "python_peak_bytes_separate_run": 7396867,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -3514,7 +3498,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1786276800000)]"
+                        "(new Date(1794160800000), new Date(1786384800000)]"
                       ]
                     }
                   }
@@ -3523,16 +3507,16 @@
               "keys_examined": 8640,
               "docs_examined": 8640,
               "n_returned": 8640,
-              "execution_ms": 11,
+              "execution_ms": 21,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 30.79,
-            "p95_ms": 44.81,
+            "p50_ms": 30.96,
+            "p95_ms": 34.54,
             "rows": 2160,
             "bytes": 164160,
-            "python_peak_bytes_separate_run": 1746696,
+            "python_peak_bytes_separate_run": 1746396,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -3594,7 +3578,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1786276800000)]"
+                        "(new Date(1794160800000), new Date(1786384800000)]"
                       ]
                     }
                   }
@@ -3603,13 +3587,13 @@
               "keys_examined": 8640,
               "docs_examined": 8640,
               "n_returned": 8640,
-              "execution_ms": 25,
+              "execution_ms": 42,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 14.99,
-            "p95_ms": 22.51,
+            "p50_ms": 15.2,
+            "p95_ms": 19.38,
             "rows": 1,
             "bytes": 53,
             "python_peak_bytes_separate_run": 5279,
@@ -3649,7 +3633,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -3664,7 +3648,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -3710,7 +3694,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1786276800000)]"
+                        "(new Date(1794160800000), new Date(1786384800000)]"
                       ]
                     }
                   }
@@ -3719,12 +3703,12 @@
               "keys_examined": 8640,
               "docs_examined": 8640,
               "n_returned": 48,
-              "execution_ms": 30,
+              "execution_ms": 17,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 0.69,
+            "p50_ms": 0.72,
             "p95_ms": 0.97,
             "rows": 1,
             "bytes": 53,
@@ -3765,13 +3749,13 @@
                         "[\"TE9\", \"TE9\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1786276800000), new Date(1794052800000))"
+                        "[new Date(1786384800000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -3787,11 +3771,11 @@
         },
         "20": {
           "raw": {
-            "p50_ms": 397.26,
-            "p95_ms": 444.35,
+            "p50_ms": 410.15,
+            "p95_ms": 448.78,
             "rows": 86400,
             "bytes": 8916480,
-            "python_peak_bytes_separate_run": 76484918,
+            "python_peak_bytes_separate_run": 76488196,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -3864,7 +3848,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1786276800000)]"
+                        "(new Date(1794160800000), new Date(1786384800000)]"
                       ]
                     }
                   }
@@ -3873,16 +3857,16 @@
               "keys_examined": 86422,
               "docs_examined": 86400,
               "n_returned": 86400,
-              "execution_ms": 192,
+              "execution_ms": 145,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 334.96,
-            "p95_ms": 385.39,
+            "p50_ms": 354.91,
+            "p95_ms": 388.41,
             "rows": 21600,
             "bytes": 1645920,
-            "python_peak_bytes_separate_run": 17615298,
+            "python_peak_bytes_separate_run": 17614152,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -3963,7 +3947,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1786276800000)]"
+                        "(new Date(1794160800000), new Date(1786384800000)]"
                       ]
                     }
                   }
@@ -3972,16 +3956,16 @@
               "keys_examined": 86422,
               "docs_examined": 86400,
               "n_returned": 86400,
-              "execution_ms": 262,
+              "execution_ms": 279,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 149.74,
-            "p95_ms": 179.67,
+            "p50_ms": 149.38,
+            "p95_ms": 224.15,
             "rows": 10,
             "bytes": 532,
-            "python_peak_bytes_separate_run": 7975,
+            "python_peak_bytes_separate_run": 8159,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -4018,7 +4002,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -4033,7 +4017,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -4098,7 +4082,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1786276800000)]"
+                        "(new Date(1794160800000), new Date(1786384800000)]"
                       ]
                     }
                   }
@@ -4107,13 +4091,13 @@
               "keys_examined": 86422,
               "docs_examined": 86400,
               "n_returned": 480,
-              "execution_ms": 154,
+              "execution_ms": 141,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 1.53,
-            "p95_ms": 3.12,
+            "p50_ms": 1.71,
+            "p95_ms": 3.82,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 7273,
@@ -4172,13 +4156,13 @@
                         "[\"TE9\", \"TE9\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1786276800000), new Date(1794052800000))"
+                        "[new Date(1786384800000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -4187,18 +4171,18 @@
               "keys_examined": 151,
               "docs_examined": 120,
               "n_returned": 120,
-              "execution_ms": 2,
+              "execution_ms": 7,
               "used_disk": false
             }
           }
         },
         "70": {
           "raw": {
-            "p50_ms": 2185.91,
-            "p95_ms": 2347.07,
+            "p50_ms": 2200.67,
+            "p95_ms": 2329.81,
             "rows": 449280,
             "bytes": 46396800,
-            "python_peak_bytes_separate_run": 135439408,
+            "python_peak_bytes_separate_run": 135443042,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -4321,7 +4305,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1786276800000)]"
+                        "(new Date(1794160800000), new Date(1786384800000)]"
                       ]
                     }
                   }
@@ -4330,16 +4314,16 @@
               "keys_examined": 449387,
               "docs_examined": 449280,
               "n_returned": 449280,
-              "execution_ms": 664,
+              "execution_ms": 668,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 1728.42,
-            "p95_ms": 1881.61,
+            "p50_ms": 1798.98,
+            "p95_ms": 1986.1,
             "rows": 112320,
             "bytes": 8566560,
-            "python_peak_bytes_separate_run": 91731606,
+            "python_peak_bytes_separate_run": 91731590,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -4470,7 +4454,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1786276800000)]"
+                        "(new Date(1794160800000), new Date(1786384800000)]"
                       ]
                     }
                   }
@@ -4479,16 +4463,16 @@
               "keys_examined": 449387,
               "docs_examined": 449280,
               "n_returned": 449280,
-              "execution_ms": 1619,
+              "execution_ms": 1520,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 739.53,
-            "p95_ms": 874.87,
+            "p50_ms": 801.12,
+            "p95_ms": 914.58,
             "rows": 52,
             "bytes": 2770,
-            "python_peak_bytes_separate_run": 22814,
+            "python_peak_bytes_separate_run": 24766,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -4525,7 +4509,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -4540,7 +4524,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -4655,7 +4639,7 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1786276800000)]"
+                        "(new Date(1794160800000), new Date(1786384800000)]"
                       ]
                     }
                   }
@@ -4664,13 +4648,13 @@
               "keys_examined": 449387,
               "docs_examined": 449280,
               "n_returned": 2496,
-              "execution_ms": 741,
+              "execution_ms": 729,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 8.62,
-            "p95_ms": 23.19,
+            "p50_ms": 10.35,
+            "p95_ms": 25.97,
             "rows": 52,
             "bytes": 2770,
             "python_peak_bytes_separate_run": 18915,
@@ -4779,13 +4763,13 @@
                         "[\"YHS\", \"YHS\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1786276800000), new Date(1794052800000))"
+                        "[new Date(1786384800000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -4802,11 +4786,11 @@
       },
       "chart": {
         "raw": {
-          "p50_ms": 39.78,
-          "p95_ms": 48.95,
+          "p50_ms": 42.32,
+          "p95_ms": 47.5,
           "rows": 8640,
           "bytes": 889920,
-          "python_peak_bytes_separate_run": 7401453,
+          "python_peak_bytes_separate_run": 7402143,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -4860,7 +4844,7 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1786276800000)]"
+                      "(new Date(1794160800000), new Date(1786384800000)]"
                     ]
                   }
                 }
@@ -4874,11 +4858,11 @@
           }
         },
         "hourly": {
-          "p50_ms": 30.95,
-          "p95_ms": 40.39,
+          "p50_ms": 31.27,
+          "p95_ms": 36.48,
           "rows": 2160,
           "bytes": 164160,
-          "python_peak_bytes_separate_run": 1746480,
+          "python_peak_bytes_separate_run": 1746380,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -4940,7 +4924,7 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1786276800000)]"
+                      "(new Date(1794160800000), new Date(1786384800000)]"
                     ]
                   }
                 }
@@ -4954,8 +4938,8 @@
           }
         },
         "final": {
-          "p50_ms": 26.98,
-          "p95_ms": 32.41,
+          "p50_ms": 26.93,
+          "p95_ms": 31.37,
           "rows": 24,
           "bytes": 1176,
           "python_peak_bytes_separate_run": 9794,
@@ -5019,7 +5003,7 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1786276800000)]"
+                      "(new Date(1794160800000), new Date(1786384800000)]"
                     ]
                   }
                 }
@@ -5028,13 +5012,13 @@
             "keys_examined": 8640,
             "docs_examined": 8640,
             "n_returned": 8640,
-            "execution_ms": 26,
+            "execution_ms": 27,
             "used_disk": false
           }
         },
         "summary": {
           "p50_ms": 1.31,
-          "p95_ms": 1.79,
+          "p95_ms": 2.72,
           "rows": 24,
           "bytes": 1512,
           "python_peak_bytes_separate_run": 10784,
@@ -5075,21 +5059,21 @@
                       "[\"TE9\", \"TE9\"]"
                     ],
                     "weekday": [
-                      "[6, 6]"
+                      "[1, 1]"
                     ],
                     "hour": [
                       "[MinKey, MaxKey]"
                     ],
                     "hour_start": [
-                      "[new Date(1786276800000), new Date(1794052800000))"
+                      "[new Date(1786384800000), new Date(1794160800000))"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 334,
-            "docs_examined": 308,
-            "n_returned": 308,
+            "keys_examined": 316,
+            "docs_examined": 290,
+            "n_returned": 290,
             "execution_ms": 0,
             "used_disk": false
           }
@@ -5100,11 +5084,11 @@
       "forecast": {
         "1": {
           "raw": {
-            "p50_ms": 164.33,
-            "p95_ms": 184.02,
-            "rows": 35038,
-            "bytes": 3608914,
-            "python_peak_bytes_separate_run": 30261178,
+            "p50_ms": 163.91,
+            "p95_ms": 217.04,
+            "rows": 35037,
+            "bytes": 3608811,
+            "python_peak_bytes_separate_run": 30262981,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5158,25 +5142,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1762516800000)]"
+                        "(new Date(1794160800000), new Date(1762624800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 35038,
-              "docs_examined": 35038,
-              "n_returned": 35038,
-              "execution_ms": 54,
+              "keys_examined": 35037,
+              "docs_examined": 35037,
+              "n_returned": 35037,
+              "execution_ms": 94,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 133.36,
-            "p95_ms": 214.6,
+            "p50_ms": 143.99,
+            "p95_ms": 213.21,
             "rows": 8760,
             "bytes": 665760,
-            "python_peak_bytes_separate_run": 7136346,
+            "python_peak_bytes_separate_run": 7136538,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5238,25 +5222,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1762516800000)]"
+                        "(new Date(1794160800000), new Date(1762624800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 35038,
-              "docs_examined": 35038,
-              "n_returned": 35038,
-              "execution_ms": 102,
+              "keys_examined": 35037,
+              "docs_examined": 35037,
+              "n_returned": 35037,
+              "execution_ms": 109,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 59.23,
-            "p95_ms": 116.84,
+            "p50_ms": 66.61,
+            "p95_ms": 112.83,
             "rows": 1,
             "bytes": 53,
-            "python_peak_bytes_separate_run": 5279,
+            "python_peak_bytes_separate_run": 5311,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5293,7 +5277,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -5308,7 +5292,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -5354,22 +5338,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1762516800000)]"
+                        "(new Date(1794160800000), new Date(1762624800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 35038,
-              "docs_examined": 35038,
+              "keys_examined": 35037,
+              "docs_examined": 35037,
               "n_returned": 208,
-              "execution_ms": 73,
+              "execution_ms": 56,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 1.02,
-            "p95_ms": 1.76,
+            "p50_ms": 1.17,
+            "p95_ms": 3.45,
             "rows": 1,
             "bytes": 53,
             "python_peak_bytes_separate_run": 4577,
@@ -5409,13 +5393,13 @@
                         "[\"TE9\", \"TE9\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1762516800000), new Date(1794052800000))"
+                        "[new Date(1762624800000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -5424,18 +5408,18 @@
               "keys_examined": 52,
               "docs_examined": 52,
               "n_returned": 52,
-              "execution_ms": 0,
+              "execution_ms": 5,
               "used_disk": false
             }
           }
         },
         "20": {
           "raw": {
-            "p50_ms": 1813.82,
-            "p95_ms": 2220.97,
-            "rows": 350380,
-            "bytes": 36159216,
-            "python_peak_bytes_separate_run": 136045727,
+            "p50_ms": 1748.98,
+            "p95_ms": 2073.02,
+            "rows": 350370,
+            "bytes": 36158184,
+            "python_peak_bytes_separate_run": 136045747,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5508,25 +5492,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1762516800000)]"
+                        "(new Date(1794160800000), new Date(1762624800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 350393,
-              "docs_examined": 350380,
-              "n_returned": 350380,
-              "execution_ms": 511,
+              "keys_examined": 350383,
+              "docs_examined": 350370,
+              "n_returned": 350370,
+              "execution_ms": 590,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 1422.55,
-            "p95_ms": 1677.18,
+            "p50_ms": 1397.83,
+            "p95_ms": 1538.33,
             "rows": 87600,
             "bytes": 6675120,
-            "python_peak_bytes_separate_run": 71524448,
+            "python_peak_bytes_separate_run": 71524572,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5607,22 +5591,22 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1762516800000)]"
+                        "(new Date(1794160800000), new Date(1762624800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 350393,
-              "docs_examined": 350380,
-              "n_returned": 350380,
-              "execution_ms": 1458,
+              "keys_examined": 350383,
+              "docs_examined": 350370,
+              "n_returned": 350370,
+              "execution_ms": 1235,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 660.78,
-            "p95_ms": 1046.79,
+            "p50_ms": 617.95,
+            "p95_ms": 824.72,
             "rows": 10,
             "bytes": 532,
             "python_peak_bytes_separate_run": 8127,
@@ -5662,7 +5646,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -5677,7 +5661,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -5742,25 +5726,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1762516800000)]"
+                        "(new Date(1794160800000), new Date(1762624800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 350393,
-              "docs_examined": 350380,
+              "keys_examined": 350383,
+              "docs_examined": 350370,
               "n_returned": 2080,
-              "execution_ms": 597,
+              "execution_ms": 598,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 7.91,
-            "p95_ms": 24.86,
+            "p50_ms": 4.7,
+            "p95_ms": 13.6,
             "rows": 10,
             "bytes": 532,
-            "python_peak_bytes_separate_run": 7273,
+            "python_peak_bytes_separate_run": 7241,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5816,13 +5800,13 @@
                         "[\"TE9\", \"TE9\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1762516800000), new Date(1794052800000))"
+                        "[new Date(1762624800000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -5831,18 +5815,18 @@
               "keys_examined": 551,
               "docs_examined": 520,
               "n_returned": 520,
-              "execution_ms": 1,
+              "execution_ms": 3,
               "used_disk": false
             }
           }
         },
         "70": {
           "raw": {
-            "p50_ms": 9761.75,
-            "p95_ms": 10432.25,
-            "rows": 1821976,
-            "bytes": 188154060,
-            "python_peak_bytes_separate_run": 137715230,
+            "p50_ms": 10248.84,
+            "p95_ms": 11543.93,
+            "rows": 1821924,
+            "bytes": 188148690,
+            "python_peak_bytes_separate_run": 137719960,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -5965,25 +5949,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1762516800000)]"
+                        "(new Date(1794160800000), new Date(1762624800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 1822031,
-              "docs_examined": 1821976,
-              "n_returned": 1821976,
-              "execution_ms": 2710,
+              "keys_examined": 1821979,
+              "docs_examined": 1821924,
+              "n_returned": 1821924,
+              "execution_ms": 2856,
               "used_disk": false
             }
           },
           "hourly": {
-            "p50_ms": 7717.11,
-            "p95_ms": 8417.14,
+            "p50_ms": 8072.72,
+            "p95_ms": 9049.82,
             "rows": 455520,
             "bytes": 34742160,
-            "python_peak_bytes_separate_run": 335457968,
+            "python_peak_bytes_separate_run": 335458185,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -6114,25 +6098,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1762516800000)]"
+                        "(new Date(1794160800000), new Date(1762624800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 1822031,
-              "docs_examined": 1821976,
-              "n_returned": 1821976,
-              "execution_ms": 6209,
+              "keys_examined": 1821979,
+              "docs_examined": 1821924,
+              "n_returned": 1821924,
+              "execution_ms": 6321,
               "used_disk": false
             }
           },
           "final": {
-            "p50_ms": 3334.37,
-            "p95_ms": 3653.21,
+            "p50_ms": 3616.45,
+            "p95_ms": 4216.57,
             "rows": 52,
             "bytes": 2770,
-            "python_peak_bytes_separate_run": 23076,
+            "python_peak_bytes_separate_run": 24774,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -6169,7 +6153,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 6
+                                  "$const": 1
                                 }
                               ]
                             },
@@ -6184,7 +6168,7 @@
                                   }
                                 },
                                 {
-                                  "$const": 21
+                                  "$const": 3
                                 }
                               ]
                             }
@@ -6299,25 +6283,25 @@
                         "[\"C\", \"C\"]"
                       ],
                       "timestamp": [
-                        "(new Date(1794052800000), new Date(1762516800000)]"
+                        "(new Date(1794160800000), new Date(1762624800000)]"
                       ]
                     }
                   }
                 }
               },
-              "keys_examined": 1822031,
-              "docs_examined": 1821976,
+              "keys_examined": 1821979,
+              "docs_examined": 1821924,
               "n_returned": 10816,
-              "execution_ms": 3033,
+              "execution_ms": 2939,
               "used_disk": false
             }
           },
           "summary": {
-            "p50_ms": 99.46,
-            "p95_ms": 158.91,
+            "p50_ms": 108.8,
+            "p95_ms": 142.11,
             "rows": 52,
             "bytes": 2770,
-            "python_peak_bytes_separate_run": 18947,
+            "python_peak_bytes_separate_run": 18915,
             "explain": {
               "index_plan": {
                 "stage": "PROJECTION_SIMPLE",
@@ -6423,13 +6407,13 @@
                         "[\"YHS\", \"YHS\"]"
                       ],
                       "weekday": [
-                        "[6, 6]"
+                        "[1, 1]"
                       ],
                       "hour": [
-                        "[21, 21]"
+                        "[3, 3]"
                       ],
                       "hour_start": [
-                        "[new Date(1762516800000), new Date(1794052800000))"
+                        "[new Date(1762624800000), new Date(1794160800000))"
                       ]
                     }
                   }
@@ -6438,7 +6422,7 @@
               "keys_examined": 2862,
               "docs_examined": 2704,
               "n_returned": 2704,
-              "execution_ms": 6,
+              "execution_ms": 11,
               "used_disk": false
             }
           }
@@ -6446,11 +6430,11 @@
       },
       "chart": {
         "raw": {
-          "p50_ms": 162.6,
-          "p95_ms": 244.56,
-          "rows": 35038,
-          "bytes": 3608914,
-          "python_peak_bytes_separate_run": 30265732,
+          "p50_ms": 178.74,
+          "p95_ms": 242.38,
+          "rows": 35037,
+          "bytes": 3608811,
+          "python_peak_bytes_separate_run": 30265573,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -6504,25 +6488,25 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1762516800000)]"
+                      "(new Date(1794160800000), new Date(1762624800000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 35038,
-            "docs_examined": 35038,
-            "n_returned": 35038,
-            "execution_ms": 84,
+            "keys_examined": 35037,
+            "docs_examined": 35037,
+            "n_returned": 35037,
+            "execution_ms": 128,
             "used_disk": false
           }
         },
         "hourly": {
-          "p50_ms": 129.95,
-          "p95_ms": 173.41,
+          "p50_ms": 152.92,
+          "p95_ms": 240.26,
           "rows": 8760,
           "bytes": 665760,
-          "python_peak_bytes_separate_run": 7131472,
+          "python_peak_bytes_separate_run": 7131838,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -6584,25 +6568,25 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1762516800000)]"
+                      "(new Date(1794160800000), new Date(1762624800000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 35038,
-            "docs_examined": 35038,
-            "n_returned": 35038,
-            "execution_ms": 126,
+            "keys_examined": 35037,
+            "docs_examined": 35037,
+            "n_returned": 35037,
+            "execution_ms": 102,
             "used_disk": false
           }
         },
         "final": {
-          "p50_ms": 112.55,
-          "p95_ms": 165.07,
+          "p50_ms": 131.97,
+          "p95_ms": 234.57,
           "rows": 24,
           "bytes": 1176,
-          "python_peak_bytes_separate_run": 9744,
+          "python_peak_bytes_separate_run": 9794,
           "explain": {
             "index_plan": {
               "stage": "PROJECTION_SIMPLE",
@@ -6663,22 +6647,22 @@
                       "[\"C\", \"C\"]"
                     ],
                     "timestamp": [
-                      "(new Date(1794052800000), new Date(1762516800000)]"
+                      "(new Date(1794160800000), new Date(1762624800000)]"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 35038,
-            "docs_examined": 35038,
-            "n_returned": 35038,
-            "execution_ms": 105,
+            "keys_examined": 35037,
+            "docs_examined": 35037,
+            "n_returned": 35037,
+            "execution_ms": 116,
             "used_disk": false
           }
         },
         "summary": {
-          "p50_ms": 2.9,
-          "p95_ms": 5.26,
+          "p50_ms": 3.86,
+          "p95_ms": 14.13,
           "rows": 24,
           "bytes": 1512,
           "python_peak_bytes_separate_run": 10784,
@@ -6719,21 +6703,21 @@
                       "[\"TE9\", \"TE9\"]"
                     ],
                     "weekday": [
-                      "[6, 6]"
+                      "[1, 1]"
                     ],
                     "hour": [
                       "[MinKey, MaxKey]"
                     ],
                     "hour_start": [
-                      "[new Date(1762516800000), new Date(1794052800000))"
+                      "[new Date(1762624800000), new Date(1794160800000))"
                     ]
                   }
                 }
               }
             },
-            "keys_examined": 1270,
-            "docs_examined": 1268,
-            "n_returned": 1268,
+            "keys_examined": 1252,
+            "docs_examined": 1250,
+            "n_returned": 1250,
             "execution_ms": 1,
             "used_disk": false
           }
@@ -6743,49 +6727,49 @@
     "api": {
       "7": {
         "search": {
-          "p50_ms": 83.95,
-          "p95_ms": 90.43,
+          "p50_ms": 63.24,
+          "p95_ms": 149.27,
           "search_results": 60
         },
         "chart": {
-          "p50_ms": 8.12,
-          "p95_ms": 9.39,
+          "p50_ms": 10.06,
+          "p95_ms": 12.53,
           "search_results": null
         }
       },
       "30": {
         "search": {
-          "p50_ms": 84.29,
-          "p95_ms": 97.9,
+          "p50_ms": 63.19,
+          "p95_ms": 76.33,
           "search_results": 60
         },
         "chart": {
-          "p50_ms": 9.34,
-          "p95_ms": 10.46,
+          "p50_ms": 9.7,
+          "p95_ms": 12.84,
           "search_results": null
         }
       },
       "90": {
         "search": {
-          "p50_ms": 85.32,
-          "p95_ms": 97.24,
+          "p50_ms": 63.33,
+          "p95_ms": 69.21,
           "search_results": 60
         },
         "chart": {
-          "p50_ms": 9.82,
-          "p95_ms": 11.64,
+          "p50_ms": 12.48,
+          "p95_ms": 16.23,
           "search_results": null
         }
       },
       "365": {
         "search": {
-          "p50_ms": 88.46,
-          "p95_ms": 96.75,
+          "p50_ms": 68.26,
+          "p95_ms": 73.36,
           "search_results": 60
         },
         "chart": {
-          "p50_ms": 14.74,
-          "p95_ms": 16.84,
+          "p50_ms": 14.49,
+          "p95_ms": 16.64,
           "search_results": null
         }
       }

@@ -1,9 +1,9 @@
 {
   "label": "before",
-  "taken": "2026-11-05T14:44:02.196184+08:00",
+  "taken": "2026-11-09T00:18:51.496979+08:00",
   "git": {
-    "commit": "ef58f99f98f61cf227313a103be928c4e27802e1",
-    "branch": "dev-hasif-benchmark",
+    "commit": "bd65b65a589027cf6f2a16313a1e81bfa14b65d2",
+    "branch": "codex/schema-completion",
     "uncommitted_code_changes": false,
     "other_uncommitted_files": []
   },
@@ -195,6 +195,11 @@
               "name": "short_term",
               "type": "text",
               "not_null": true
+            },
+            {
+              "name": "source_code",
+              "type": "character varying(20)",
+              "not_null": false
             }
           ],
           "definition": null
@@ -211,6 +216,43 @@
             {
               "name": "planning_area_id",
               "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_capacity",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "vehicle_category_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "total_lots",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "observed_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "source",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
               "not_null": true
             }
           ],
@@ -337,6 +379,28 @@
             {
               "name": "rate_id",
               "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "favourite",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
               "not_null": true
             }
           ],
@@ -538,6 +602,139 @@
           "definition": null
         },
         {
+          "name": "schema_migration",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "checksum",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "applied_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_band",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "ordinal",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "start_minute",
+              "type": "smallint",
+              "not_null": true
+            },
+            {
+              "name": "end_minute",
+              "type": "smallint",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_band_price",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "ordinal",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "day_type",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "block_minutes",
+              "type": "integer",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_pricing",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "kind",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "cents_per_minute",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "peak_cents_per_minute",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "central",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "night_cap_cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "free_sunday",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "session_cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "system",
+              "type": "text",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
           "name": "vehicle_category",
           "kind": "table",
           "columns": [
@@ -618,6 +815,11 @@
         },
         {
           "table": "carpark",
+          "name": "carpark_operator_source_key",
+          "definition": "UNIQUE (operator_id, source_code)"
+        },
+        {
+          "table": "carpark",
           "name": "carpark_pkey",
           "definition": "PRIMARY KEY (id)"
         },
@@ -625,6 +827,16 @@
           "table": "carpark",
           "name": "carpark_rate_id_fkey",
           "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_source_code_check",
+          "definition": "CHECK (((source_code IS NULL) OR (((source_code)::text <> ''::text) AND ((source_code)::text = btrim((source_code)::text)))))"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_source_operator_check",
+          "definition": "CHECK (((source_code IS NULL) OR (operator_id IS NOT NULL)))"
         },
         {
           "table": "carpark_area",
@@ -640,6 +852,31 @@
           "table": "carpark_area",
           "name": "carpark_area_planning_area_id_fkey",
           "definition": "FOREIGN KEY (planning_area_id) REFERENCES planning_area(id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_pkey",
+          "definition": "PRIMARY KEY (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_source_check",
+          "definition": "CHECK ((source = ANY (ARRAY['hdb_availability'::text, 'ura_details'::text, 'legacy_observation'::text])))"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_total_lots_check",
+          "definition": "CHECK ((total_lots >= 0))"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_vehicle_category_id_fkey",
+          "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
         },
         {
           "table": "carpark_management",
@@ -680,6 +917,21 @@
           "table": "carpark_tariff",
           "name": "carpark_tariff_vehicle_category_id_fkey",
           "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_pkey",
+          "definition": "PRIMARY KEY (user_id, carpark_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
         },
         {
           "table": "operator",
@@ -817,6 +1069,111 @@
           "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
         },
         {
+          "table": "schema_migration",
+          "name": "schema_migration_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_end_minute_check",
+          "definition": "CHECK (((end_minute >= 0) AND (end_minute <= 1439)))"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_ordinal_check",
+          "definition": "CHECK ((ordinal >= 0))"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_pkey",
+          "definition": "PRIMARY KEY (rate_id, ordinal)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_rate_id_fkey",
+          "definition": "FOREIGN KEY (rate_id) REFERENCES tariff_pricing(rate_id) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_start_minute_check",
+          "definition": "CHECK (((start_minute >= 0) AND (start_minute <= 1439)))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_block_minutes_check",
+          "definition": "CHECK ((block_minutes > 0))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_cents_check",
+          "definition": "CHECK ((cents >= 0))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_check",
+          "definition": "CHECK (((cents IS NULL) = (block_minutes IS NULL)))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_day_type_check",
+          "definition": "CHECK ((day_type = ANY (ARRAY['weekday'::text, 'saturday'::text, 'sunday_ph'::text])))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_pkey",
+          "definition": "PRIMARY KEY (rate_id, ordinal, day_type)"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_rate_id_ordinal_fkey",
+          "definition": "FOREIGN KEY (rate_id, ordinal) REFERENCES tariff_band(rate_id, ordinal) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_cents_per_minute_check",
+          "definition": "CHECK ((cents_per_minute >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_check",
+          "definition": "CHECK ((((kind = 'minute'::text) AND (cents_per_minute IS NOT NULL) AND (session_cents IS NULL) AND (system IS NULL)) OR ((kind = 'session'::text) AND (session_cents IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (system IS NULL)) OR ((kind = 'bands'::text) AND (system IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (session_cents IS NULL))))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_kind_check",
+          "definition": "CHECK ((kind = ANY (ARRAY['minute'::text, 'session'::text, 'bands'::text])))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_night_cap_cents_check",
+          "definition": "CHECK ((night_cap_cents >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_peak_cents_per_minute_check",
+          "definition": "CHECK ((peak_cents_per_minute >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_pkey",
+          "definition": "PRIMARY KEY (rate_id)"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_rate_id_fkey",
+          "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_session_cents_check",
+          "definition": "CHECK ((session_cents >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_system_check",
+          "definition": "CHECK ((system = ANY (ARRAY['coupon'::text, 'electronic'::text])))"
+        },
+        {
           "table": "vehicle_category",
           "name": "vehicle_category_pkey",
           "definition": "PRIMARY KEY (id)"
@@ -870,6 +1227,11 @@
         },
         {
           "table": "carpark",
+          "name": "carpark_operator_source_key",
+          "definition": "CREATE UNIQUE INDEX carpark_operator_source_key ON public.carpark USING btree (operator_id, source_code)"
+        },
+        {
+          "table": "carpark",
           "name": "carpark_pkey",
           "definition": "CREATE UNIQUE INDEX carpark_pkey ON public.carpark USING btree (id)"
         },
@@ -889,6 +1251,11 @@
           "definition": "CREATE INDEX carpark_area_planning_area ON public.carpark_area USING btree (planning_area_id)"
         },
         {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_capacity_pkey ON public.carpark_capacity USING btree (carpark_id, vehicle_category_id)"
+        },
+        {
           "table": "carpark_management",
           "name": "carpark_management_pkey",
           "definition": "CREATE UNIQUE INDEX carpark_management_pkey ON public.carpark_management USING btree (carpark_id)"
@@ -902,6 +1269,16 @@
           "table": "carpark_tariff",
           "name": "carpark_tariff_rate",
           "definition": "CREATE INDEX carpark_tariff_rate ON public.carpark_tariff USING btree (rate_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_carpark",
+          "definition": "CREATE INDEX favourite_carpark ON public.favourite USING btree (carpark_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_pkey",
+          "definition": "CREATE UNIQUE INDEX favourite_pkey ON public.favourite USING btree (user_id, carpark_id)"
         },
         {
           "table": "operator",
@@ -949,13 +1326,44 @@
           "definition": "CREATE UNIQUE INDEX saved_location_pkey ON public.saved_location USING btree (id)"
         },
         {
+          "table": "schema_migration",
+          "name": "schema_migration_pkey",
+          "definition": "CREATE UNIQUE INDEX schema_migration_pkey ON public.schema_migration USING btree (id)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_band_pkey ON public.tariff_band USING btree (rate_id, ordinal)"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_band_price_pkey ON public.tariff_band_price USING btree (rate_id, ordinal, day_type)"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_pricing_pkey ON public.tariff_pricing USING btree (rate_id)"
+        },
+        {
           "table": "vehicle_category",
           "name": "vehicle_category_pkey",
           "definition": "CREATE UNIQUE INDEX vehicle_category_pkey ON public.vehicle_category USING btree (id)"
         }
       ],
       "functions": [
-        "reject_admin_event_change()"
+        "reject_admin_event_change()",
+        "tariff_cost_periods(text,timestamp with time zone,integer)",
+        "tariff_guard_projection()",
+        "tariff_lcm(numeric,numeric)",
+        "tariff_lcm_agg(numeric)",
+        "tariff_project_rules(text)",
+        "tariff_quote(text,timestamp with time zone,integer)",
+        "tariff_rule_clock(text)",
+        "tariff_rule_integer(jsonb,boolean)",
+        "tariff_stay_minutes(timestamp with time zone,integer)",
+        "tariff_sync_rules()",
+        "tariff_validate_rules(jsonb)"
       ]
     },
     "mongodb_collections": [
@@ -979,23 +1387,6 @@
               "timestamp": -1
             },
             "unique": true,
-            "expireAfterSeconds": null
-          },
-          {
-            "name": "carpark_id_1_timestamp_-1",
-            "key": {
-              "carpark_id": 1,
-              "timestamp": -1
-            },
-            "unique": false,
-            "expireAfterSeconds": null
-          },
-          {
-            "name": "location_2dsphere",
-            "key": {
-              "location": "2dsphere"
-            },
-            "unique": false,
             "expireAfterSeconds": null
           }
         ]
@@ -1128,6 +1519,43 @@
     "postgres_bench_schema": {
       "relations": [
         {
+          "name": "hourly_occupancy",
+          "kind": "materialized view",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "hour_start",
+              "type": "timestamp with time zone",
+              "not_null": false
+            },
+            {
+              "name": "weekday",
+              "type": "integer",
+              "not_null": false
+            },
+            {
+              "name": "hour",
+              "type": "integer",
+              "not_null": false
+            },
+            {
+              "name": "fraction",
+              "type": "double precision",
+              "not_null": false
+            },
+            {
+              "name": "readings",
+              "type": "bigint",
+              "not_null": false
+            }
+          ],
+          "definition": " WITH valid AS (\n         SELECT readings.carpark_id,\n            date_trunc('hour'::text, (readings.ts AT TIME ZONE 'Asia/Singapore'::text)) AS local_hour,\n            readings.available,\n            readings.total\n           FROM bench.readings\n          WHERE ((readings.lot_type = 'C'::text) AND (readings.total > 0) AND ((readings.available >= 0) AND (readings.available <= readings.total)))\n        )\n SELECT carpark_id,\n    (local_hour AT TIME ZONE 'Asia/Singapore'::text) AS hour_start,\n    (EXTRACT(isodow FROM local_hour))::integer AS weekday,\n    (EXTRACT(hour FROM local_hour))::integer AS hour,\n    avg(((available)::double precision / (total)::double precision)) AS fraction,\n    count(*) AS readings\n   FROM valid\n  GROUP BY carpark_id, local_hour;"
+        },
+        {
           "name": "readings",
           "kind": "table",
           "columns": [
@@ -1168,6 +1596,16 @@
         }
       ],
       "indexes": [
+        {
+          "table": "hourly_occupancy",
+          "name": "hourly_occupancy_key",
+          "definition": "CREATE UNIQUE INDEX hourly_occupancy_key ON bench.hourly_occupancy USING btree (carpark_id, hour_start)"
+        },
+        {
+          "table": "hourly_occupancy",
+          "name": "hourly_occupancy_search",
+          "definition": "CREATE INDEX hourly_occupancy_search ON bench.hourly_occupancy USING btree (carpark_id, weekday, hour, hour_start)"
+        },
         {
           "table": "readings",
           "name": "readings_pkey",
@@ -1370,6 +1808,11 @@
               "name": "short_term",
               "type": "text",
               "not_null": true
+            },
+            {
+              "name": "source_code",
+              "type": "character varying(20)",
+              "not_null": false
             }
           ],
           "definition": null
@@ -1386,6 +1829,43 @@
             {
               "name": "planning_area_id",
               "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_capacity",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "vehicle_category_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "total_lots",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "observed_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "source",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
               "not_null": true
             }
           ],
@@ -1512,6 +1992,28 @@
             {
               "name": "rate_id",
               "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "favourite",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
               "not_null": true
             }
           ],
@@ -1713,6 +2215,139 @@
           "definition": null
         },
         {
+          "name": "schema_migration",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "checksum",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "applied_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_band",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "ordinal",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "start_minute",
+              "type": "smallint",
+              "not_null": true
+            },
+            {
+              "name": "end_minute",
+              "type": "smallint",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_band_price",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "ordinal",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "day_type",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "block_minutes",
+              "type": "integer",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_pricing",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "kind",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "cents_per_minute",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "peak_cents_per_minute",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "central",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "night_cap_cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "free_sunday",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "session_cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "system",
+              "type": "text",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
           "name": "vehicle_category",
           "kind": "table",
           "columns": [
@@ -1793,6 +2428,11 @@
         },
         {
           "table": "carpark",
+          "name": "carpark_operator_source_key",
+          "definition": "UNIQUE (operator_id, source_code)"
+        },
+        {
+          "table": "carpark",
           "name": "carpark_pkey",
           "definition": "PRIMARY KEY (id)"
         },
@@ -1800,6 +2440,16 @@
           "table": "carpark",
           "name": "carpark_rate_id_fkey",
           "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_source_code_check",
+          "definition": "CHECK (((source_code IS NULL) OR (((source_code)::text <> ''::text) AND ((source_code)::text = btrim((source_code)::text)))))"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_source_operator_check",
+          "definition": "CHECK (((source_code IS NULL) OR (operator_id IS NOT NULL)))"
         },
         {
           "table": "carpark_area",
@@ -1815,6 +2465,31 @@
           "table": "carpark_area",
           "name": "carpark_area_planning_area_id_fkey",
           "definition": "FOREIGN KEY (planning_area_id) REFERENCES planning_area(id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_pkey",
+          "definition": "PRIMARY KEY (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_source_check",
+          "definition": "CHECK ((source = ANY (ARRAY['hdb_availability'::text, 'ura_details'::text, 'legacy_observation'::text])))"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_total_lots_check",
+          "definition": "CHECK ((total_lots >= 0))"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_vehicle_category_id_fkey",
+          "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
         },
         {
           "table": "carpark_management",
@@ -1855,6 +2530,21 @@
           "table": "carpark_tariff",
           "name": "carpark_tariff_vehicle_category_id_fkey",
           "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_pkey",
+          "definition": "PRIMARY KEY (user_id, carpark_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
         },
         {
           "table": "operator",
@@ -1992,6 +2682,111 @@
           "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
         },
         {
+          "table": "schema_migration",
+          "name": "schema_migration_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_end_minute_check",
+          "definition": "CHECK (((end_minute >= 0) AND (end_minute <= 1439)))"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_ordinal_check",
+          "definition": "CHECK ((ordinal >= 0))"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_pkey",
+          "definition": "PRIMARY KEY (rate_id, ordinal)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_rate_id_fkey",
+          "definition": "FOREIGN KEY (rate_id) REFERENCES tariff_pricing(rate_id) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_start_minute_check",
+          "definition": "CHECK (((start_minute >= 0) AND (start_minute <= 1439)))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_block_minutes_check",
+          "definition": "CHECK ((block_minutes > 0))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_cents_check",
+          "definition": "CHECK ((cents >= 0))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_check",
+          "definition": "CHECK (((cents IS NULL) = (block_minutes IS NULL)))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_day_type_check",
+          "definition": "CHECK ((day_type = ANY (ARRAY['weekday'::text, 'saturday'::text, 'sunday_ph'::text])))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_pkey",
+          "definition": "PRIMARY KEY (rate_id, ordinal, day_type)"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_rate_id_ordinal_fkey",
+          "definition": "FOREIGN KEY (rate_id, ordinal) REFERENCES tariff_band(rate_id, ordinal) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_cents_per_minute_check",
+          "definition": "CHECK ((cents_per_minute >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_check",
+          "definition": "CHECK ((((kind = 'minute'::text) AND (cents_per_minute IS NOT NULL) AND (session_cents IS NULL) AND (system IS NULL)) OR ((kind = 'session'::text) AND (session_cents IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (system IS NULL)) OR ((kind = 'bands'::text) AND (system IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (session_cents IS NULL))))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_kind_check",
+          "definition": "CHECK ((kind = ANY (ARRAY['minute'::text, 'session'::text, 'bands'::text])))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_night_cap_cents_check",
+          "definition": "CHECK ((night_cap_cents >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_peak_cents_per_minute_check",
+          "definition": "CHECK ((peak_cents_per_minute >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_pkey",
+          "definition": "PRIMARY KEY (rate_id)"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_rate_id_fkey",
+          "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_session_cents_check",
+          "definition": "CHECK ((session_cents >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_system_check",
+          "definition": "CHECK ((system = ANY (ARRAY['coupon'::text, 'electronic'::text])))"
+        },
+        {
           "table": "vehicle_category",
           "name": "vehicle_category_pkey",
           "definition": "PRIMARY KEY (id)"
@@ -2045,6 +2840,11 @@
         },
         {
           "table": "carpark",
+          "name": "carpark_operator_source_key",
+          "definition": "CREATE UNIQUE INDEX carpark_operator_source_key ON public.carpark USING btree (operator_id, source_code)"
+        },
+        {
+          "table": "carpark",
           "name": "carpark_pkey",
           "definition": "CREATE UNIQUE INDEX carpark_pkey ON public.carpark USING btree (id)"
         },
@@ -2064,6 +2864,11 @@
           "definition": "CREATE INDEX carpark_area_planning_area ON public.carpark_area USING btree (planning_area_id)"
         },
         {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_capacity_pkey ON public.carpark_capacity USING btree (carpark_id, vehicle_category_id)"
+        },
+        {
           "table": "carpark_management",
           "name": "carpark_management_pkey",
           "definition": "CREATE UNIQUE INDEX carpark_management_pkey ON public.carpark_management USING btree (carpark_id)"
@@ -2077,6 +2882,16 @@
           "table": "carpark_tariff",
           "name": "carpark_tariff_rate",
           "definition": "CREATE INDEX carpark_tariff_rate ON public.carpark_tariff USING btree (rate_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_carpark",
+          "definition": "CREATE INDEX favourite_carpark ON public.favourite USING btree (carpark_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_pkey",
+          "definition": "CREATE UNIQUE INDEX favourite_pkey ON public.favourite USING btree (user_id, carpark_id)"
         },
         {
           "table": "operator",
@@ -2124,13 +2939,44 @@
           "definition": "CREATE UNIQUE INDEX saved_location_pkey ON public.saved_location USING btree (id)"
         },
         {
+          "table": "schema_migration",
+          "name": "schema_migration_pkey",
+          "definition": "CREATE UNIQUE INDEX schema_migration_pkey ON public.schema_migration USING btree (id)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_band_pkey ON public.tariff_band USING btree (rate_id, ordinal)"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_band_price_pkey ON public.tariff_band_price USING btree (rate_id, ordinal, day_type)"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_pricing_pkey ON public.tariff_pricing USING btree (rate_id)"
+        },
+        {
           "table": "vehicle_category",
           "name": "vehicle_category_pkey",
           "definition": "CREATE UNIQUE INDEX vehicle_category_pkey ON public.vehicle_category USING btree (id)"
         }
       ],
       "functions": [
-        "reject_admin_event_change()"
+        "reject_admin_event_change()",
+        "tariff_cost_periods(text,timestamp with time zone,integer)",
+        "tariff_guard_projection()",
+        "tariff_lcm(numeric,numeric)",
+        "tariff_lcm_agg(numeric)",
+        "tariff_project_rules(text)",
+        "tariff_quote(text,timestamp with time zone,integer)",
+        "tariff_rule_clock(text)",
+        "tariff_rule_integer(jsonb,boolean)",
+        "tariff_stay_minutes(timestamp with time zone,integer)",
+        "tariff_sync_rules()",
+        "tariff_validate_rules(jsonb)"
       ]
     },
     "mongodb_collections": [
@@ -2154,23 +3000,6 @@
               "timestamp": -1
             },
             "unique": true,
-            "expireAfterSeconds": null
-          },
-          {
-            "name": "carpark_id_1_timestamp_-1",
-            "key": {
-              "carpark_id": 1,
-              "timestamp": -1
-            },
-            "unique": false,
-            "expireAfterSeconds": null
-          },
-          {
-            "name": "location_2dsphere",
-            "key": {
-              "location": "2dsphere"
-            },
-            "unique": false,
             "expireAfterSeconds": null
           }
         ]
