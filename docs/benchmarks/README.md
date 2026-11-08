@@ -26,11 +26,11 @@ Results come from synthetic readings shaped like the real data (real HDB car par
 | B-07 | Weekday and hour aggregation | `DONE` | [results](results/B-07-aggregation.csv), [build costs](results/B-07-precompute.csv), [chart](charts/B-07-aggregation.png) |
 | B-08 | Latest reading per car park | `DONE` | [results](results/B-08-latest.csv), [chart](charts/B-08-latest.png) |
 | B-09 | Nearby search | `DONE` | [results](results/B-09-nearby.csv) |
-| B-10 | Write speed | `DONE` | [results](results/B-10-writes.csv) (repeated on an idle machine), [in-run figures](results/B-10-writes-in-run.csv), [chart](charts/B-10-writes.png), [capacity sync on writes since the schema release](results/B-10-capacity-sync.csv) |
+| B-10 | Write speed | `DONE` | [results](results/B-10-writes.csv), [chart](charts/B-10-writes.png), [capacity sync on writes (bulk write since 8 November)](results/B-10-capacity-sync.csv) |
 | B-11 | Storage size | `DONE` | [results](results/B-11-storage.csv), [chart](charts/B-11-storage.png) |
 | B-12 | Time-series storage options | `DONE` | [results](results/B-12-timeseries.csv), [structures](results/B-12-structures.csv), [chart](charts/B-12-timeseries.png) |
-| B-13 | API latency | `DONE` | [results](results/B-13-api.csv), [chart](charts/B-13-api.png) |
-| B-14 | Concurrent users | `DONE` | [results](results/B-14-concurrency.csv), [chart](charts/B-14-concurrency.png) |
+| B-13 | API latency | `DONE` | [results](results/B-13-api.csv) (repeated with a daytime arrival), [chart](charts/B-13-api.png) |
+| B-14 | Concurrent users | `DONE` | [results](results/B-14-concurrency.csv) (repeated with a daytime arrival), [chart](charts/B-14-concurrency.png) |
 | B-15 | Findings | `DONE` | [findings](FINDINGS.md) |
 | B-16 | One-command rerun | `DONE` | [`scripts/bench/run_all.py`](../../scripts/bench/run_all.py), [run log](results/B-16-run-log.json) |
 
@@ -52,9 +52,9 @@ Results come from synthetic readings shaped like the real data (real HDB car par
 
 ```sh
 pip install -r scripts/bench/requirements.txt
-python -m scripts.bench.run_all                    # every size, every benchmark, charts and README results table
+python -m scripts.bench.run_all --arrival 11:00    # every size, every benchmark, charts and README results table
 python -m scripts.bench.run_all --sizes 1M 5M      # quicker partial run
 python -m scripts.bench.run_all --source real --raw-dir /path/to/raw   # once the archive is available
 ```
 
-A full run takes about three hours on the benchmark machine. A-01, B-01 and A-06's managed-pricing comparison run against the live local stack and are described in their evidence files; a full run keeps their results.
+A full run takes about three hours on the benchmark machine; keep it on mains power with sleep blocked. `--arrival` fixes the search arrival for B-13 and B-14, which otherwise is one hour after they start and lists fewer car parks at night. A-01, B-01 and A-06's managed-pricing comparison run against the live local stack and are described in their evidence files; a full run keeps their results.
