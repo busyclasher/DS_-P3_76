@@ -72,6 +72,8 @@ def main():
     parser.add_argument("--source", choices=("synthetic", "real"), default="synthetic",
                         help="synthetic readings (default) or the real archive, once it has been imported")
     parser.add_argument("--raw-dir", help="with --source real: import this snapshot folder first")
+    parser.add_argument("--arrival", help="search arrival for B-13 and B-14 as HH:MM Singapore time "
+                        "(default: one hour from now; search lists fewer car parks at night)")
     parser.add_argument("--harness-size", choices=tuple(c.SIZES), default="5M",
                         help="dataset size for B-05, the team harness (it cannot finish at full size)")
     args = parser.parse_args()
@@ -103,8 +105,8 @@ def main():
     step("B-10 capacity sync", b10_capacity.run)
     if not args.skip_app:
         largest = args.sizes[-1]
-        step(f"B-13 {largest}", b13_api.run, largest)
-        step(f"B-14 {largest}", b14_concurrency.run, largest)
+        step(f"B-13 {largest}", b13_api.run, largest, args.arrival)
+        step(f"B-14 {largest}", b14_concurrency.run, largest, args.arrival)
         size = args.harness_size
         step(f"load {size} for B-05", data.load, size, args.source)
         step(f"summaries {size}", a07_matview.mongo_rebuild_seconds)

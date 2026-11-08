@@ -40,6 +40,21 @@ def data_end():
     return last.replace(minute=0, second=0, microsecond=0)
 
 
+def search_arrival(at=None):
+    """Arrival for the API benchmarks: one hour from now, or the next `at` (HH:MM, Singapore time).
+
+    Search lists only car parks that allow parking at the arrival, so a run at night prices fewer
+    car parks than a run in the day. A fixed daytime arrival keeps runs at any hour comparable.
+    """
+    sg = timezone(timedelta(hours=8))
+    now = datetime.now(sg).replace(second=0, microsecond=0)
+    if not at:
+        return (now + timedelta(hours=1)).isoformat()
+    hour, minute = (int(part) for part in at.split(":"))
+    target = now.replace(hour=hour, minute=minute)
+    return (target if target > now else target + timedelta(days=1)).isoformat()
+
+
 def window(days, end=None):
     end = end or data_end()
     return end - timedelta(days=days), end
