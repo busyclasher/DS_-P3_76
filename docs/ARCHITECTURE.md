@@ -1,51 +1,96 @@
 # Architecture
 
 The authoritative schema reference is [SCHEMA.md](SCHEMA.md), with the
-[thirteen-table ERD](schema.svg), [SQL dictionary](SCHEMA_SQL.md),
-[six-collection MongoDB dictionary](SCHEMA_MONGO.md) and [exported SQL](schema.sql).
-Explicit setup uses `python -m app.schema check` followed by `apply` and another
-`check`; inspection never initialises databases. Missing objects are distinguished
-from incompatible definitions and unavailable services. See the guide for backup,
-restore, TTL handling and cross-database partial-completion procedures.
+[ERD](schema.svg), [SQL dictionary](SCHEMA_SQL.md), [MongoDB dictionary](SCHEMA_MONGO.md)
+and [exported SQL](schema.sql). There are **18 business tables plus one migration
+ledger in PostgreSQL**, and **six MongoDB collections**.
 
-[The schema verification record](SCHEMA_VERIFICATION.md) documents the later
-PostgreSQL 16/MongoDB 7 isolated checks and the later fresh local installation.
-Older feature sections below retain their original verification status; use that
-record for the latest executed checks and remaining limits.
+Use `python -m app.schema check` for read-only inspection, `apply` for fresh setup
+or missing compatible objects, and `migrate --dry-run` followed by `migrate` for a
+recognised historical upgrade. Inspection never initialises either database.
+Existing installations need a verified backup/restore and both application images
+rebuilt with `docker compose build api ingestor`; see the setup guide.
+
+[The verification record](SCHEMA_VERIFICATION.md) distinguishes executed checks
+from unexecuted checks. Older feature sections retain historical verification
+notes; they are not new evidence for this migration.
 
 ```mermaid
 flowchart TD
     Driver[Driver in browser] --> API[FastAPI REST API]
-    API --> SQL[(PostgreSQL: reference data and tariff schedules)]
-    API --> Mongo[(MongoDB: availability readings)]
-    API --> Calculations[Distance, eligibility, cost, history and ranking]
-    HDB[Official HDB availability API] --> Poller[60-second ingestor]
+    API --> SQL[(PostgreSQL: reference data, accounts and tariff rules)]
+    API --> Mongo[(MongoDB: observations and hourly summaries)]
+    API --> Calculations[Distance, eligibility, Python cost, history and ranking]
+    HDB[HDB availability] --> Poller[Ingestor: default 300 seconds]
+    URA[URA availability and cached details] --> Poller
     Poller --> Mongo
-    CSV[Official HDB reference CSV] --> Importer[SVY21 coordinate conversion and upsert]
+    Poller --> Capacity[Current SQL capacity snapshots]
+    Capacity --> SQL
+    Reference[Official reference feeds] --> Importer[Reference conversion and protected import]
     Importer --> SQL
+    SQL --> Projection[Trigger-maintained relational tariff projection]
+    Projection --> SQLPricing[SQL pricing available for separate API integration]
     Calculations --> Driver
 ```
 
-The API serves its own static frontend, avoiding a separate frontend toolchain and cross-origin configuration. Pure functions implement calculations independently of the database adapters. DemoStore is in-memory and explicitly synthetic. LiveStore requires both real databases and fails visibly if unavailable.
+FastAPI serves the static frontend. Calculation helpers remain independent of
+storage adapters. DemoStore uses explicitly synthetic in-memory data. LiveStore
+requires both real databases and does not hide an outage by switching to demo.
 
 ## Relational model
 
-- `operator(id, name)` → `carpark.operator_id`
-- `vehicle_category(id, name)` → `rate_schedule.vehicle_category_id`
-- `rate_schedule(id, rules JSONB)` → `carpark.rate_id`
-- `carpark(id, address, lat, lon, operator_id, rate_id, type, night_parking, short_term)`
-- `app_user(id, username, password_hash, display_name, role, created_at, updated_at, failed_logins, locked_until)`
-- `auth_session(token_hash, csrf_hash, user_id, created_at, expires_at)` → `app_user.id`
-- `saved_location(id, user_id, name, lat, lon, revision, created_at, updated_at)` → `app_user.id`
-- `parking_plan(id, user_id, name, destination, lat, lon, arrival, duration, radius, preference, history_days, revision, created_at, updated_at)` → `app_user.id`
-- `carpark_management(carpark_id, active, reference_locked, revision, created_by, updated_by, created_at, updated_at)` → `carpark.id`
-- `admin_event(id, occurred_at, actor_id, actor_username, entity_type, entity_id, action, before_state, after_state)`; two audit indexes and an append-only trigger
+The original reference tables remain `operator`, `vehicle_category`,
+`rate_schedule` and `carpark`. Accounts and private data use `app_user`,
+`auth_session`, `saved_location`, `parking_plan` and `favourite`. Administration
+uses `carpark_management` and append-only `admin_event`. Vehicle/area reference
+relationships use `carpark_tariff`, `planning_area`, `carpark_area` and
+`carpark_capacity`. The tariff bridge adds `tariff_pricing`, `tariff_band` and
+`tariff_band_price`. `schema_migration` records technical migration history.
 
-Plans store independent destination coordinates. Management is an optional
-one-to-one extension of a car park. Audit actor/entity identifiers are retained
-text snapshots with no foreign keys; user deletion does not erase audit history.
+- Existing text car-park IDs are preserved, including the `URA-` prefix. MongoDB
+  continues to store those IDs without a database-enforced foreign key.
+- Nullable `carpark.source_code` stores verified operator source codes, unique
+  within each operator. Imports populate codes; unknown/protected legacy records
+  can remain null. The migration does not guess codes from administrator IDs.
+- A car park has zero or one management row and zero or one planning-area
+  assignment. Plans retain independent destination coordinates.
+- Favourites are unique user/car-park memberships. User or car-park deletion
+  cascades; deactivation retains membership. Saved locations are independent.
+- Audit actor/entity identifiers are text snapshots without foreign keys. User
+  deletion retains audit history.
 
-The HDB carpark number is `carpark.id`, also stored as `carpark_id` in MongoDB. The tariff JSON supports extensibility without copying rules into every carpark. Structured coordinates, operators and carpark attributes remain relational. Account and saved-location tables are additive and installed explicitly after backup. They are absent in demo mode. Planning areas remain deferred.
+### Current capacity
+
+`carpark_capacity` stores one non-negative total per car park and vehicle type,
+with source and observation time. Missing means unknown; zero is a known total.
+HDB observations update it after MongoDB persistence using the sensor timestamp.
+Older backfill data cannot replace newer capacity. URA imports retain the details
+fetch time, including during cache reuse. Old URA observations can seed gaps with
+`legacy_observation` provenance but cannot replace direct details.
+
+Capacity synchronisation does not rewrite MongoDB totals or change forecasting
+inputs. A SQL failure after MongoDB persistence is reported as partial ingestion;
+observations remain saved. An explicit `python -m app.capacities reconcile`
+preview, followed by `--apply`, can repair current capacity. Schema migration does
+not scan history or rebuild summaries.
+
+### Tariff compatibility bridge
+
+`rate_schedule.rules` stays authoritative. A database trigger maintains the three
+typed pricing tables in the same transaction and rejects unsupported/negative
+pricing values. Metadata and revisions remain in JSONB. Migration preserves
+custom rules, assignments and historical audit records. Projection tables are not
+an independent editing interface.
+
+Managed SQL pricing reads the projection, while existing REST routes retain the
+Python estimator. The bridge preserves minute/session/band semantics, unknown
+prices, ordered overlapping bands, coupon/electronic rounding and overnight caps.
+Cars still use `carpark.rate_id`; motorcycles use `carpark_tariff`. Full relational
+authority and unified vehicle assignments require later coordinated migrations.
+
+Favourites routes/UI and switching live cost/search routes to SQL pricing remain
+explicit [API/frontend hand-offs](SCHEMA_HANDOFF.md). Those features must not be
+reported as complete merely because their storage is installed.
 
 ## Accounts (FR-09 / PG-01)
 
@@ -64,8 +109,8 @@ deletion. Wrong passwords commit failure/lockout counters without deleting any
 records; the existing five-attempt/15-minute policy applies to both sign-in and
 deletion password confirmation.
 
-Deleting the user cascades to all sessions and any installed saved-location/plan
-tables in one transaction. Dependent failures roll back the entire deletion.
+Deleting the user cascades to all sessions and any installed saved-location, plan
+and favourite tables in one transaction. Dependent failures roll back the entire deletion.
 Optional personal-data tables need not exist. No new schema is introduced.
 The independent administrator event table retains textual actor ID/username
 attribution without a user foreign key. Public parking/reference/history data is
@@ -265,8 +310,9 @@ Administrator-only APIs and `/admin/tariffs` manage car schedules in the existin
 `rate_schedule` table. `rules` retains the estimator's fields and adds `archived`,
 `revision`, `verification_source`, `verification_notes`, `verified_by`, `verified_at`,
 `created_by`, `created_at`, `updated_by` and `updated_at`. Legacy rules without these
-fields remain active at revision zero. Tariff rules require no new schema;
-FR-16 requires its separate event table for administrator writes. Verification requires a source; verifier and time come from the server.
+fields remain active at revision zero. The tariff bridge now maintains checked
+relational pricing rows from these rules; FR-16 still requires its separate event
+table for administrator writes. Verification requires a source; verifier and time come from the server.
 Public registration cannot grant administrator access; the database owner provisions
 an existing account. Management reads require an admin session; writes also use
 the existing CSRF and origin checks.
@@ -313,11 +359,16 @@ field/type/lifecycle specification is in [SCHEMA_MONGO.md](SCHEMA_MONGO.md).
 
 `availability_readings`: `carpark_id`, `lot_type`, `timestamp` (BSON date), `available`, `total`, `source`.
 
-The unique `(carpark_id, lot_type, timestamp descending)` index makes repeated snapshots idempotent and supports carpark/time-range access. New installations do not create a TTL index. Search uses a single batched MongoDB aggregation for the chosen 7, 30, 90 or 365-day weekday/hour average; the history chart uses a single-carpark aggregation returning 24 points. Both average within a Singapore calendar day before averaging across days. Raw records remain the source of truth. The old 90-day TTL index may still exist on an existing volume and must be migrated separately.
+The unique `(carpark_id, lot_type, timestamp descending)` index makes repeated snapshots idempotent and supports carpark/time-range access. A new timestamp still creates a record when availability has not changed, so this is not change-only storage. Existing non-unique car-park/time and `location: 2dsphere` indexes are also managed; no application writer currently populates the spatial field. New installations do not create a TTL index. Search uses a single batched MongoDB aggregation for the chosen 7, 30, 90 or 365-day weekday/hour average; the history chart uses a single-carpark aggregation returning 24 points. Both average within a Singapore calendar day before averaging across days. Raw records remain the source of truth. The old 90-day TTL index may still exist on an existing volume and must be migrated separately.
 
 `hourly_summaries`: `carpark_id`, `hour_start` (BSON date), `day` (Singapore midnight), `weekday` (ISO 1–7), `hour` (0–23), `fraction`, `readings`. Unique on `(carpark_id, hour_start)`; searches and charts use `(carpark_id, weekday, hour, hour_start)`. `hourly_summaries_motorcycle` has the same structure for motorcycle readings.
 
-The search and chart aggregations above were first run directly on raw readings. With a year of history loaded (66.9 million readings), a 365-day search failed with `MaxTimeMSExpired` after 15 seconds, so the app now runs the same calculation on stored summaries: each document is the average fraction of the valid car-lot readings in one Singapore hour, and searches average those across days. This is the idempotent hourly summary collection considered under **Query measurement** below. Results are identical to the raw pipelines for any window, verified in 3,544 comparisons; summaries exclude only the window's first partial hour. Every `write_readings` call recomputes the summaries for the hours it touched from all raw readings in those hours, and `python -m app.ingest summaries` rebuilds everything, one car park per aggregation with four in parallel. Raw readings are never modified, and the raw pipelines remain in `app/history.py` as the reference and for benchmarking.
+The search and chart aggregations above were first run directly on raw readings. With a year of history loaded (66.9 million readings), a 365-day search failed with `MaxTimeMSExpired` after 15 seconds, so the app now runs the same calculation on stored summaries: each document is the average fraction of the valid car-lot readings in one Singapore hour, and searches average those across days. This is the idempotent hourly summary collection considered under **Query measurement** below. Results are identical to the raw pipelines for any window, verified in 3,544 comparisons; summaries exclude only the window's first partial hour. Every `write_readings` call recomputes the summaries for the hours it touched from all raw readings in those hours, and `python -m app.ingest summaries` rebuilds everything, one car park per aggregation with four in parallel. Rebuilding summaries does not modify raw readings. Live ingestion can upsert values at an existing observation identity; local backfill skips existing identities. The raw pipelines remain in `app/history.py` as the reference and for benchmarking.
+
+Raw observations remain stored alongside summaries. The implementation therefore
+does not deliver the progress report's proposed immutable, change-only records or
+hourly replacement buckets, and does not guarantee a twelvefold storage reduction.
+Those are documented design departures, not features introduced by this release.
 
 ## Existing-volume retention migration
 

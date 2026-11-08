@@ -244,7 +244,7 @@ def test_motorcycle_history_availability_and_cost_endpoints(client):
     assert bike['vehicle'] == 'M' and bike['points'] != car['points']
     current = client.get('/api/availability', params={'ids': park, 'vehicle': 'M'}).json()
     assert current['vehicle'] == 'M' and current['availability'][park]['total'] < 60
-    arrival = (datetime.now(SG) + timedelta(hours=1)).isoformat()
+    arrival = (datetime.now(SG) + timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0).isoformat()
     assert client.get(f'/api/carparks/{park}/cost', params={'arrival': arrival, 'vehicle': 'M'}).json()['cost']['amount'] == 0.65
     no_bikes = next(p['id'] for p in search(client).json()['results'] if p['id'] not in
                     {q['id'] for q in search(client, vehicle='M').json()['results']})

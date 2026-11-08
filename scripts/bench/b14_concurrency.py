@@ -15,9 +15,8 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from app.domain import SG
 from app.store import DESTINATIONS
-from .common import dataset, stats, write_csv
+from .common import search_arrival, dataset, stats, write_csv
 from .server import api
 from . import config as c, data
 
@@ -66,9 +65,9 @@ def load(base, users, arrival):
     return times, sum(r[1] for r in results), elapsed
 
 
-def run(size):
+def run(size, at=None):
     info = dataset(size)
-    arrival = (datetime.now(SG) + timedelta(hours=1)).replace(second=0, microsecond=0).isoformat()
+    arrival = search_arrival(at)
     rows = []
     with api() as base:
         load(base, 2, arrival)  # warm-up
@@ -91,4 +90,6 @@ def run(size):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", required=True)
-    run(parser.parse_args().size)
+    parser.add_argument("--arrival", help="search arrival as HH:MM Singapore time (default: one hour from now)")
+    args = parser.parse_args()
+    run(args.size, args.arrival)

@@ -9,14 +9,16 @@ Order: start the databases, install the schema and reference data, record the ap
 schema inventory, write the run manifest, and run the reference-data checks A-02, A-05 and A-06.
 Then for each size load the data from scratch and run B-06, B-07, B-08, B-11 and B-12; the first
 size also runs the reading parity checks A-07, A-03 and A-04 before any timing. After the last
-size it runs the size-independent B-09 and B-10, then B-13 and B-14 at the largest size. Next it
+size it runs the size-independent B-09, B-10 and B-10's capacity-sync test, then B-13 and B-14 at
+the largest size. Next it
 reloads the harness size (5M by default) and runs B-05, the team's benchmark_history.py. That
 harness insists on 30 timed runs of every strategy and a 60-second limit per MongoDB aggregation,
 and at full size its raw-reading strategies exceed that limit on this resource budget (B-07
 measured 45 s for 20 car parks; the harness uses 70), so it cannot complete there. Last, it takes
 the inventory again and compares it with the first, completes the manifest, redraws the charts
 and rewrites the README results table. Every previous result is replaced, including the raw
-per-run timings in results/timings.
+per-run timings in results/timings, except the checks taken on the live stack (A-01, B-01 and
+A-06's managed-pricing comparison).
 """
 import argparse
 import json
@@ -26,7 +28,7 @@ import sys
 import time
 from datetime import datetime
 
-from . import b06_history, b07_aggregation, b08_latest, b09_nearby, b10_writes, b11_storage, b12_timeseries
+from . import b06_history, b07_aggregation, b08_latest, b09_nearby, b10_capacity, b10_writes, b11_storage, b12_timeseries
 from . import a02_carpark_mix, a03_occupancy, a04_latest, a05_nearby, a06_cost, a07_matview
 from . import b13_api, b14_concurrency, charts, config as c, data, infra, manifest, summary
 from .common import RESULTS
@@ -42,7 +44,7 @@ def log(message):
 
 def clear():
     for path in [*RESULTS.glob("A-0*"), *RESULTS.glob("B-*")]:
-        if path.name.startswith(("A-01", "B-01")):   # taken on the live stack, not by this run
+        if path.name.startswith(("A-01", "B-01", "A-06-managed")):   # taken on the live stack, not by this run
             continue
         path.unlink()
     for folder in ("plans", "timings", "raw"):   # raw: the old name of timings
@@ -70,6 +72,8 @@ def main():
     parser.add_argument("--source", choices=("synthetic", "real"), default="synthetic",
                         help="synthetic readings (default) or the real archive, once it has been imported")
     parser.add_argument("--raw-dir", help="with --source real: import this snapshot folder first")
+    parser.add_argument("--arrival", help="search arrival for B-13 and B-14 as HH:MM Singapore time "
+                        "(default: one hour from now; search lists fewer car parks at night)")
     parser.add_argument("--harness-size", choices=tuple(c.SIZES), default="5M",
                         help="dataset size for B-05, the team harness (it cannot finish at full size)")
     args = parser.parse_args()
@@ -98,10 +102,11 @@ def main():
             step(f"{name} {size}", fn, size)
     step("B-09", b09_nearby.run)
     step("B-10", b10_writes.run)
+    step("B-10 capacity sync", b10_capacity.run)
     if not args.skip_app:
         largest = args.sizes[-1]
-        step(f"B-13 {largest}", b13_api.run, largest)
-        step(f"B-14 {largest}", b14_concurrency.run, largest)
+        step(f"B-13 {largest}", b13_api.run, largest, args.arrival)
+        step(f"B-14 {largest}", b14_concurrency.run, largest, args.arrival)
         size = args.harness_size
         step(f"load {size} for B-05", data.load, size, args.source)
         step(f"summaries {size}", a07_matview.mongo_rebuild_seconds)

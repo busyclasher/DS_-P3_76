@@ -8,13 +8,13 @@ Run: python -m scripts.bench.b13_api --size full
 import argparse
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import datetime
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
 from app.domain import SG
 from app.store import DESTINATIONS
-from .common import dataset, nearest_ids, stats, write_csv
+from .common import search_arrival, dataset, nearest_ids, stats, write_csv
 from .server import api
 
 
@@ -32,9 +32,9 @@ def sample(url, warmups=5, runs=30):
     return stats(times), body
 
 
-def run(size):
+def run(size, at=None):
     info = dataset(size)
-    arrival = (datetime.now(SG) + timedelta(hours=1)).replace(second=0, microsecond=0).isoformat()
+    arrival = search_arrival(at)
     chart_id = nearest_ids(1)[0]
     rows = []
     with api() as base:
@@ -62,4 +62,6 @@ def run(size):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", required=True)
-    run(parser.parse_args().size)
+    parser.add_argument("--arrival", help="search arrival as HH:MM Singapore time (default: one hour from now)")
+    args = parser.parse_args()
+    run(args.size, args.arrival)

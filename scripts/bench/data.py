@@ -45,8 +45,10 @@ def bench_env():
 def setup():
     """Install the app schema and the reference data the app's own setup loads into the bench databases:
     the official HDB car park file (which also installs HDB's published tariffs) and URA's planning
-    areas. URA car parks are not loaded, because that import needs a URA access key."""
-    for args in (["-m", "app.schema", "apply"], ["-m", "app.ingest", "reference-auto"],
+    areas. URA car parks are not loaded, because that import needs a URA access key.
+    `migrate` rather than `apply`: it installs a fresh schema the same way, and also upgrades bench
+    databases set up before the schema release, which `apply` reports as blocked."""
+    for args in (["-m", "app.schema", "migrate"], ["-m", "app.ingest", "reference-auto"],
                  ["-m", "app.ingest", "planning-areas"]):
         result = subprocess.run([sys.executable, *args], cwd=ROOT, env=bench_env(), capture_output=True, text=True)
         if result.returncode != 0:

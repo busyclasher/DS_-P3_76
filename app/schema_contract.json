@@ -1,5 +1,5 @@
 {
-  "source_sha256": "983cdd7a2779f229cb62d60c5c051d2b56fbb88a13ea4dd46c6a99e392a04807",
+  "source_sha256": "b9eb8314924d92ea1e4de4b26fe74514ca9989dee0d411737ae29b8512dc3591",
   "postgres_major": 16,
   "catalogue": {
     "tables": {
@@ -412,6 +412,14 @@
             "default": null,
             "identity": "",
             "generated": ""
+          },
+          {
+            "name": "source_code",
+            "type": "character varying(20)",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
           }
         ],
         "constraints": [
@@ -434,6 +442,12 @@
             "validated": true
           },
           {
+            "name": "carpark_operator_source_key",
+            "type": "u",
+            "definition": "UNIQUE (operator_id, source_code)",
+            "validated": true
+          },
+          {
             "name": "carpark_pkey",
             "type": "p",
             "definition": "PRIMARY KEY (id)",
@@ -443,6 +457,18 @@
             "name": "carpark_rate_id_fkey",
             "type": "f",
             "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_source_code_check",
+            "type": "c",
+            "definition": "CHECK (((source_code IS NULL) OR (((source_code)::text <> ''::text) AND ((source_code)::text = btrim((source_code)::text)))))",
+            "validated": true
+          },
+          {
+            "name": "carpark_source_operator_check",
+            "type": "c",
+            "definition": "CHECK (((source_code IS NULL) OR (operator_id IS NOT NULL)))",
             "validated": true
           }
         ],
@@ -460,6 +486,13 @@
             "valid": true,
             "ready": true,
             "unique": false
+          },
+          {
+            "name": "carpark_operator_source_key",
+            "definition": "CREATE UNIQUE INDEX carpark_operator_source_key ON carpark USING btree (operator_id, source_code)",
+            "valid": true,
+            "ready": true,
+            "unique": true
           },
           {
             "name": "carpark_pkey",
@@ -535,6 +568,104 @@
             "valid": true,
             "ready": true,
             "unique": false
+          }
+        ],
+        "triggers": []
+      },
+      "carpark_capacity": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "carpark_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "vehicle_category_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "total_lots",
+            "type": "integer",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "observed_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "source",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "updated_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "carpark_capacity_carpark_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE",
+            "validated": true
+          },
+          {
+            "name": "carpark_capacity_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (carpark_id, vehicle_category_id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_capacity_source_check",
+            "type": "c",
+            "definition": "CHECK ((source = ANY (ARRAY['hdb_availability'::text, 'ura_details'::text, 'legacy_observation'::text])))",
+            "validated": true
+          },
+          {
+            "name": "carpark_capacity_total_lots_check",
+            "type": "c",
+            "definition": "CHECK ((total_lots >= 0))",
+            "validated": true
+          },
+          {
+            "name": "carpark_capacity_vehicle_category_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "carpark_capacity_pkey",
+            "definition": "CREATE UNIQUE INDEX carpark_capacity_pkey ON carpark_capacity USING btree (carpark_id, vehicle_category_id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
           }
         ],
         "triggers": []
@@ -718,6 +849,75 @@
             "valid": true,
             "ready": true,
             "unique": false
+          }
+        ],
+        "triggers": []
+      },
+      "favourite": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "uuid",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "carpark_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "favourite_carpark_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE",
+            "validated": true
+          },
+          {
+            "name": "favourite_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (user_id, carpark_id)",
+            "validated": true
+          },
+          {
+            "name": "favourite_user_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "favourite_carpark",
+            "definition": "CREATE INDEX favourite_carpark ON favourite USING btree (carpark_id)",
+            "valid": true,
+            "ready": true,
+            "unique": false
+          },
+          {
+            "name": "favourite_pkey",
+            "definition": "CREATE UNIQUE INDEX favourite_pkey ON favourite USING btree (user_id, carpark_id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
           }
         ],
         "triggers": []
@@ -1139,7 +1339,13 @@
             "unique": true
           }
         ],
-        "triggers": []
+        "triggers": [
+          {
+            "name": "rate_schedule_pricing_sync",
+            "definition": "CREATE TRIGGER rate_schedule_pricing_sync AFTER INSERT OR UPDATE OF rules ON rate_schedule FOR EACH ROW EXECUTE FUNCTION tariff_sync_rules()",
+            "enabled": "O"
+          }
+        ]
       },
       "saved_location": {
         "kind": "r",
@@ -1268,6 +1474,398 @@
         ],
         "triggers": []
       },
+      "schema_migration": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "checksum",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "applied_at",
+            "type": "timestamp with time zone",
+            "not_null": true,
+            "default": "now()",
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "schema_migration_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "schema_migration_pkey",
+            "definition": "CREATE UNIQUE INDEX schema_migration_pkey ON schema_migration USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "tariff_band": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "rate_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "ordinal",
+            "type": "integer",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "start_minute",
+            "type": "smallint",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "end_minute",
+            "type": "smallint",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "tariff_band_end_minute_check",
+            "type": "c",
+            "definition": "CHECK (((end_minute >= 0) AND (end_minute <= 1439)))",
+            "validated": true
+          },
+          {
+            "name": "tariff_band_ordinal_check",
+            "type": "c",
+            "definition": "CHECK ((ordinal >= 0))",
+            "validated": true
+          },
+          {
+            "name": "tariff_band_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (rate_id, ordinal)",
+            "validated": true
+          },
+          {
+            "name": "tariff_band_rate_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (rate_id) REFERENCES tariff_pricing(rate_id) ON DELETE CASCADE",
+            "validated": true
+          },
+          {
+            "name": "tariff_band_start_minute_check",
+            "type": "c",
+            "definition": "CHECK (((start_minute >= 0) AND (start_minute <= 1439)))",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "tariff_band_pkey",
+            "definition": "CREATE UNIQUE INDEX tariff_band_pkey ON tariff_band USING btree (rate_id, ordinal)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": [
+          {
+            "name": "tariff_band_managed",
+            "definition": "CREATE TRIGGER tariff_band_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_band FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()",
+            "enabled": "O"
+          }
+        ]
+      },
+      "tariff_band_price": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "rate_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "ordinal",
+            "type": "integer",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "day_type",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "cents",
+            "type": "bigint",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "block_minutes",
+            "type": "integer",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "tariff_band_price_block_minutes_check",
+            "type": "c",
+            "definition": "CHECK ((block_minutes > 0))",
+            "validated": true
+          },
+          {
+            "name": "tariff_band_price_cents_check",
+            "type": "c",
+            "definition": "CHECK ((cents >= 0))",
+            "validated": true
+          },
+          {
+            "name": "tariff_band_price_check",
+            "type": "c",
+            "definition": "CHECK (((cents IS NULL) = (block_minutes IS NULL)))",
+            "validated": true
+          },
+          {
+            "name": "tariff_band_price_day_type_check",
+            "type": "c",
+            "definition": "CHECK ((day_type = ANY (ARRAY['weekday'::text, 'saturday'::text, 'sunday_ph'::text])))",
+            "validated": true
+          },
+          {
+            "name": "tariff_band_price_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (rate_id, ordinal, day_type)",
+            "validated": true
+          },
+          {
+            "name": "tariff_band_price_rate_id_ordinal_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (rate_id, ordinal) REFERENCES tariff_band(rate_id, ordinal) ON DELETE CASCADE",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "tariff_band_price_pkey",
+            "definition": "CREATE UNIQUE INDEX tariff_band_price_pkey ON tariff_band_price USING btree (rate_id, ordinal, day_type)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": [
+          {
+            "name": "tariff_band_price_managed",
+            "definition": "CREATE TRIGGER tariff_band_price_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_band_price FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()",
+            "enabled": "O"
+          }
+        ]
+      },
+      "tariff_pricing": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "rate_id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "kind",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "cents_per_minute",
+            "type": "bigint",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "peak_cents_per_minute",
+            "type": "bigint",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "central",
+            "type": "boolean",
+            "not_null": true,
+            "default": "false",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "night_cap_cents",
+            "type": "bigint",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "free_sunday",
+            "type": "boolean",
+            "not_null": true,
+            "default": "false",
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "session_cents",
+            "type": "bigint",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "system",
+            "type": "text",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "tariff_pricing_cents_per_minute_check",
+            "type": "c",
+            "definition": "CHECK ((cents_per_minute >= 0))",
+            "validated": true
+          },
+          {
+            "name": "tariff_pricing_check",
+            "type": "c",
+            "definition": "CHECK ((((kind = 'minute'::text) AND (cents_per_minute IS NOT NULL) AND (session_cents IS NULL) AND (system IS NULL)) OR ((kind = 'session'::text) AND (session_cents IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (system IS NULL)) OR ((kind = 'bands'::text) AND (system IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (session_cents IS NULL))))",
+            "validated": true
+          },
+          {
+            "name": "tariff_pricing_kind_check",
+            "type": "c",
+            "definition": "CHECK ((kind = ANY (ARRAY['minute'::text, 'session'::text, 'bands'::text])))",
+            "validated": true
+          },
+          {
+            "name": "tariff_pricing_night_cap_cents_check",
+            "type": "c",
+            "definition": "CHECK ((night_cap_cents >= 0))",
+            "validated": true
+          },
+          {
+            "name": "tariff_pricing_peak_cents_per_minute_check",
+            "type": "c",
+            "definition": "CHECK ((peak_cents_per_minute >= 0))",
+            "validated": true
+          },
+          {
+            "name": "tariff_pricing_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (rate_id)",
+            "validated": true
+          },
+          {
+            "name": "tariff_pricing_rate_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id) ON DELETE CASCADE",
+            "validated": true
+          },
+          {
+            "name": "tariff_pricing_session_cents_check",
+            "type": "c",
+            "definition": "CHECK ((session_cents >= 0))",
+            "validated": true
+          },
+          {
+            "name": "tariff_pricing_system_check",
+            "type": "c",
+            "definition": "CHECK ((system = ANY (ARRAY['coupon'::text, 'electronic'::text])))",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "tariff_pricing_pkey",
+            "definition": "CREATE UNIQUE INDEX tariff_pricing_pkey ON tariff_pricing USING btree (rate_id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": [
+          {
+            "name": "tariff_pricing_managed",
+            "definition": "CREATE TRIGGER tariff_pricing_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_pricing FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()",
+            "enabled": "O"
+          }
+        ]
+      },
       "vehicle_category": {
         "kind": "r",
         "persistence": "p",
@@ -1319,7 +1917,229 @@
         "language": "plpgsql",
         "result": "trigger",
         "security_definer": false,
-        "config": null
+        "config": null,
+        "volatility": "v",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": false,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_cost_periods",
+        "arguments": "target_id text, arrival timestamp with time zone, minutes integer",
+        "body": "\nDECLARE p tariff_pricing%ROWTYPE;\nBEGIN\n    IF minutes IS NULL OR minutes < 1 OR minutes > 1440 THEN\n        RAISE EXCEPTION 'Duration must be between 1 and 1440 minutes' USING ERRCODE = '22023';\n    END IF;\n    IF arrival IS NULL OR NOT isfinite(arrival) THEN\n        RAISE EXCEPTION 'Arrival must be a finite timestamp' USING ERRCODE = '22023';\n    END IF;\n    SELECT * INTO p FROM tariff_pricing WHERE rate_id = target_id;\n    IF NOT FOUND THEN RAISE EXCEPTION 'Unknown or unprojected tariff %', target_id USING ERRCODE = '22023'; END IF;\n\n    IF p.kind = 'minute' THEN\n        RETURN QUERY\n        WITH classified AS (\n            SELECT s.*, p.free_sunday AND s.dow = 7 AND NOT s.night AS is_free,\n                   p.central AND s.dow <= 6 AND s.clock >= 420 AND s.clock < 1020 AS is_peak\n            FROM tariff_stay_minutes(arrival, minutes) s\n        ), grouped AS (\n            SELECT s.night, min(s.t) AS first_at, max(s.t) + interval '1 minute' AS last_at,\n                   count(*)::int AS n,\n                   count(*) FILTER (WHERE NOT s.is_free AND NOT s.is_peak)::int AS standard_n,\n                   count(*) FILTER (WHERE NOT s.is_free AND s.is_peak)::int AS peak_n,\n                   count(*) FILTER (WHERE s.is_free)::int AS free_n,\n                   sum(CASE WHEN s.is_free THEN 0 WHEN s.is_peak THEN COALESCE(p.peak_cents_per_minute, p.cents_per_minute)\n                            ELSE p.cents_per_minute END)::numeric AS subtotal,\n                   CASE WHEN s.night THEN p.night_cap_cents END AS cap\n            FROM classified s GROUP BY s.night, s.period_date\n        )\n        SELECT CASE WHEN g.night THEN 'overnight' ELSE 'daytime' END,\n               g.first_at AT TIME ZONE 'Asia/Singapore', g.last_at AT TIME ZONE 'Asia/Singapore',\n               g.n, g.standard_n, g.peak_n, g.free_n, 0, g.subtotal,\n               CASE WHEN g.cap IS NOT NULL THEN least(g.subtotal, g.cap) ELSE g.subtotal END, g.cap\n        FROM grouped g ORDER BY g.first_at;\n    ELSIF p.kind = 'session' THEN\n        RETURN QUERY\n        SELECT CASE WHEN s.night THEN 'overnight' ELSE 'daytime' END,\n               min(s.t) AT TIME ZONE 'Asia/Singapore', (max(s.t) + interval '1 minute') AT TIME ZONE 'Asia/Singapore',\n               count(*)::int, count(*)::int, 0, 0, 0, p.session_cents::numeric, p.session_cents::numeric, NULL::bigint\n        FROM tariff_stay_minutes(arrival, minutes) s GROUP BY s.night, s.period_date ORDER BY min(s.t);\n    ELSE\n        RETURN QUERY\n        WITH priced AS (\n            SELECT s.*, b.ordinal,\n                   CASE WHEN bp.cents > 0 THEN bp.cents END AS cents,\n                   CASE WHEN bp.cents > 0 THEN bp.block_minutes END AS block,\n                   CASE WHEN bp.cents > 0 THEN concat_ws(':', s.day_type, bp.cents, bp.block_minutes) END AS k\n            FROM tariff_stay_minutes(arrival, minutes) s\n            LEFT JOIN LATERAL (\n                SELECT tb.ordinal FROM tariff_band tb WHERE tb.rate_id = target_id\n                  AND CASE WHEN tb.start_minute = tb.end_minute THEN TRUE\n                           WHEN tb.start_minute < tb.end_minute THEN s.clock >= tb.start_minute AND s.clock < tb.end_minute\n                           ELSE s.clock >= tb.start_minute OR s.clock < tb.end_minute END\n                ORDER BY tb.ordinal LIMIT 1\n            ) b ON TRUE\n            LEFT JOIN tariff_band_price bp ON bp.rate_id = target_id AND bp.ordinal = b.ordinal AND bp.day_type = s.day_type\n        ), runs AS (\n            SELECT z.*, sum(CASE WHEN z.k IS NOT DISTINCT FROM z.previous_k THEN 0 ELSE 1 END) OVER (ORDER BY z.i) AS run\n            FROM (SELECT m.*, lag(m.k) OVER (ORDER BY m.i) AS previous_k FROM priced m) z\n        ), coupons AS (\n            -- A continuous equal-price run may cross 22:30 or 07:00. Python\n            -- books its entire started-block charge into the first minute's\n            -- period, so retain that placement as well as the total.\n            SELECT min(r.i) AS first_i, div(count(*)::numeric + min(r.block) - 1, min(r.block)) * min(r.cents) AS charge\n            FROM runs r WHERE r.k IS NOT NULL AND p.system = 'coupon' GROUP BY r.run\n        ), denominators AS (\n            SELECT m.night, m.period_date,\n                   CASE WHEN p.system = 'coupon' THEN 1::numeric ELSE tariff_lcm_agg(COALESCE(m.block, 1)::numeric) END AS den\n            FROM priced m GROUP BY m.night, m.period_date\n        ), grouped AS (\n            SELECT m.night, min(m.t) AS first_at, max(m.t) + interval '1 minute' AS last_at,\n                   count(*)::int AS n,\n                   count(*) FILTER (WHERE m.cents IS NOT NULL)::int AS standard_n,\n                   count(*) FILTER (WHERE m.ordinal IS NOT NULL AND m.cents IS NULL)::int AS free_n,\n                   count(*) FILTER (WHERE m.ordinal IS NULL)::int AS unknown_n,\n                   sum(CASE WHEN p.system = 'coupon' THEN COALESCE(c.charge, 0)\n                            WHEN m.cents IS NOT NULL THEN m.cents * div(d.den, m.block) ELSE 0 END) AS num, d.den\n            FROM priced m JOIN denominators d ON d.night = m.night AND d.period_date = m.period_date\n            LEFT JOIN coupons c ON c.first_i = m.i\n            GROUP BY m.night, m.period_date, d.den\n        )\n        SELECT CASE WHEN g.night THEN 'overnight' ELSE 'daytime' END,\n               g.first_at AT TIME ZONE 'Asia/Singapore', g.last_at AT TIME ZONE 'Asia/Singapore',\n               g.n, g.standard_n, 0, g.free_n, g.unknown_n,\n               div(2 * g.num + g.den, 2 * g.den), div(2 * g.num + g.den, 2 * g.den), NULL::bigint\n        FROM grouped g ORDER BY g.first_at;\n    END IF;\nEND ",
+        "language": "plpgsql",
+        "result": "TABLE(period text, period_start timestamp with time zone, period_end timestamp with time zone, minute_count integer, standard_minutes integer, peak_minutes integer, free_minutes integer, unpublished_minutes integer, subtotal_cents numeric, charged_cents numeric, cap_cents bigint)",
+        "security_definer": false,
+        "config": null,
+        "volatility": "s",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": true,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_guard_projection",
+        "arguments": "",
+        "body": "\nBEGIN\n    -- This is a consistency guard for the application role, not an owner-proof\n    -- security boundary. Parent deletion is allowed to cascade naturally.\n    IF current_setting('parksmart.tariff_projection', TRUE) = 'on' THEN\n        IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;\n    END IF;\n    IF TG_OP = 'DELETE' AND NOT EXISTS (SELECT 1 FROM rate_schedule WHERE id = OLD.rate_id) THEN RETURN OLD; END IF;\n    RAISE EXCEPTION 'Edit rate_schedule.rules; typed tariffs are a managed projection' USING ERRCODE = '23514';\nEND ",
+        "language": "plpgsql",
+        "result": "trigger",
+        "security_definer": false,
+        "config": null,
+        "volatility": "v",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": false,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_lcm",
+        "arguments": "a numeric, b numeric",
+        "body": "\n    SELECT CASE WHEN a = 0 OR b = 0 THEN 0 ELSE abs(div(a, gcd(a, b)) * b) END\n",
+        "language": "sql",
+        "result": "numeric",
+        "security_definer": false,
+        "config": null,
+        "volatility": "i",
+        "strict": true,
+        "parallel": "u",
+        "returns_set": false,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_project_rules",
+        "arguments": "target_id text",
+        "body": "\nDECLARE rules JSONB; kind TEXT; old_guard TEXT;\nBEGIN\n    SELECT r.rules INTO rules FROM rate_schedule r WHERE r.id = target_id FOR UPDATE;\n    IF NOT FOUND THEN RAISE EXCEPTION 'Unknown tariff %', target_id USING ERRCODE = '23503'; END IF;\n    PERFORM tariff_validate_rules(rules);\n    kind := COALESCE(rules->>'kind', 'minute');\n    old_guard := current_setting('parksmart.tariff_projection', TRUE);\n    PERFORM set_config('parksmart.tariff_projection', 'on', TRUE);\n    DELETE FROM tariff_pricing WHERE rate_id = target_id;\n    INSERT INTO tariff_pricing (rate_id, kind, cents_per_minute, peak_cents_per_minute,\n                               central, night_cap_cents, free_sunday, session_cents, system)\n    VALUES (target_id, kind,\n        CASE WHEN kind = 'minute' THEN tariff_rule_integer(rules->'cents_per_minute', TRUE) END,\n        CASE WHEN kind = 'minute' THEN tariff_rule_integer(rules->'peak_cents_per_minute') END,\n        CASE WHEN kind = 'minute' THEN COALESCE((rules->>'central')::boolean, FALSE) ELSE FALSE END,\n        CASE WHEN kind = 'minute' THEN tariff_rule_integer(rules->'night_cap_cents') END,\n        CASE WHEN kind = 'minute' THEN COALESCE((rules->>'free_sunday')::boolean, FALSE) ELSE FALSE END,\n        CASE WHEN kind = 'session' THEN tariff_rule_integer(rules->'session_cents', TRUE) END,\n        CASE WHEN kind = 'bands' THEN COALESCE(rules->>'system', 'electronic') END);\n    IF kind = 'bands' THEN\n        INSERT INTO tariff_band (rate_id, ordinal, start_minute, end_minute)\n        SELECT target_id, (x.ordinality - 1)::integer,\n               tariff_rule_clock(x.band->>'start'), tariff_rule_clock(x.band->>'end')\n        FROM jsonb_array_elements(COALESCE(rules->'bands', '[]'::jsonb)) WITH ORDINALITY AS x(band, ordinality);\n        INSERT INTO tariff_band_price (rate_id, ordinal, day_type, cents, block_minutes)\n        SELECT target_id, (x.ordinality - 1)::integer, d.day,\n               tariff_rule_integer(x.band->d.day->0), tariff_rule_integer(x.band->d.day->1)::integer\n        FROM jsonb_array_elements(COALESCE(rules->'bands', '[]'::jsonb)) WITH ORDINALITY AS x(band, ordinality)\n        CROSS JOIN unnest(ARRAY['weekday', 'saturday', 'sunday_ph']) AS d(day);\n    END IF;\n    PERFORM set_config('parksmart.tariff_projection', COALESCE(old_guard, ''), TRUE);\nEXCEPTION WHEN OTHERS THEN\n    PERFORM set_config('parksmart.tariff_projection', COALESCE(old_guard, ''), TRUE);\n    RAISE;\nEND ",
+        "language": "plpgsql",
+        "result": "void",
+        "security_definer": false,
+        "config": null,
+        "volatility": "v",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": false,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_quote",
+        "arguments": "target_id text, arrival timestamp with time zone, minutes integer",
+        "body": "\nDECLARE p tariff_pricing%ROWTYPE; rules JSONB; output JSONB; detail JSONB; tariff JSONB;\n        unknown_n INTEGER; total NUMERIC; summaries JSONB; caveat TEXT; normal_arrival TIMESTAMPTZ;\nBEGIN\n    -- Validate through the pricing function even when the input tariff is absent.\n    SELECT sum(x.charged_cents), sum(x.unpublished_minutes)::int,\n           jsonb_agg(jsonb_build_object(\n             'period', x.period, 'start', x.period_start, 'end', x.period_end, 'minutes', x.minute_count,\n             'standard_minutes', x.standard_minutes, 'peak_minutes', x.peak_minutes, 'free_minutes', x.free_minutes,\n             'unpublished_minutes', x.unpublished_minutes,\n             'amount_before_cap', CASE WHEN x.unpublished_minutes = 0 THEN x.subtotal_cents / 100 END,\n             'amount', CASE WHEN x.unpublished_minutes = 0 THEN x.charged_cents / 100 END,\n             'cap_amount', x.cap_cents::numeric / 100, 'cap_applied', x.charged_cents < x.subtotal_cents,\n             'cap_savings', (x.subtotal_cents - x.charged_cents) / 100) ORDER BY x.period_start)\n    INTO total, unknown_n, detail FROM tariff_cost_periods(target_id, arrival, minutes) x;\n    SELECT * INTO p FROM tariff_pricing WHERE rate_id = target_id;\n    SELECT r.rules INTO rules FROM rate_schedule r WHERE r.id = target_id;\n    normal_arrival := date_trunc('minute', arrival AT TIME ZONE 'Asia/Singapore') AT TIME ZONE 'Asia/Singapore';\n    IF p.kind = 'minute' THEN\n        SELECT jsonb_agg(value - 'unpublished_minutes' ORDER BY ordinality) INTO detail\n        FROM jsonb_array_elements(detail) WITH ORDINALITY;\n        tariff := jsonb_build_object('standard_cents_per_minute', p.cents_per_minute,\n            'peak_cents_per_minute', CASE WHEN p.central THEN COALESCE(p.peak_cents_per_minute, p.cents_per_minute) END,\n            'night_cap_amount', p.night_cap_cents::numeric / 100, 'free_sunday_daytime', p.free_sunday);\n        caveat := 'Estimate only; excludes grace periods and unconfigured holiday or special tariffs.';\n    ELSE\n        IF p.kind = 'session' THEN\n            summaries := jsonb_build_array(\n                '$' || to_char(p.session_cents::numeric / 100, 'FM999999999999999990.00') || ' per lot for each day session, 07:00\u201322:30',\n                '$' || to_char(p.session_cents::numeric / 100, 'FM999999999999999990.00') || ' per lot for each night session, 22:30\u201307:00');\n        ELSE\n            SELECT COALESCE(jsonb_agg(lines.line ORDER BY lines.ordinal), '[]'::jsonb) INTO summaries FROM (\n                SELECT b.ordinal,\n                    -- Preserve the source's clock spelling in presentation; all\n                    -- charging and coverage uses the typed minute columns.\n                    (rules->'bands'->b.ordinal->>'start') || '\u2013' || (rules->'bands'->b.ordinal->>'end') || ': ' ||\n                    string_agg(CASE bp.day_type WHEN 'weekday' THEN 'Mon\u2013Fri' WHEN 'saturday' THEN 'Sat' ELSE 'Sun/PH' END ||\n                        CASE WHEN bp.cents > 0 THEN ' $' || to_char(bp.cents::numeric / 100, 'FM999999999999999990.00') ||\n                            ' per ' || bp.block_minutes::text || ' min' ELSE ' free' END, ', '\n                        ORDER BY CASE bp.day_type WHEN 'weekday' THEN 1 WHEN 'saturday' THEN 2 ELSE 3 END) AS line\n                FROM tariff_band b JOIN tariff_band_price bp USING (rate_id, ordinal)\n                WHERE b.rate_id = target_id GROUP BY b.ordinal\n            ) lines;\n            IF EXISTS (SELECT 1 FROM generate_series(0, 1439) m WHERE NOT EXISTS (\n                SELECT 1 FROM tariff_band b WHERE b.rate_id = target_id\n                AND CASE WHEN b.start_minute = b.end_minute THEN TRUE\n                         WHEN b.start_minute < b.end_minute THEN m >= b.start_minute AND m < b.end_minute\n                         ELSE m >= b.start_minute OR m < b.end_minute END)) THEN\n                summaries := summaries || jsonb_build_array('Outside these hours: no charge published, so the cost is shown as unknown');\n            END IF;\n            summaries := summaries || jsonb_build_array(CASE WHEN p.system = 'coupon' THEN 'Coupon parking: charged per started block'\n                                                          ELSE 'Electronic parking: charged per minute' END);\n        END IF;\n        tariff := jsonb_build_object('kind', p.kind, 'standard_cents_per_minute', NULL, 'peak_cents_per_minute', NULL,\n            'night_cap_amount', NULL, 'free_sunday_daytime', FALSE, 'summary', summaries);\n        caveat := 'Estimate only; excludes grace periods, public holidays and special tariffs.';\n        IF unknown_n > 0 THEN\n            caveat := 'The operator publishes no charge for ' || unknown_n::text || ' minute' ||\n                CASE WHEN unknown_n = 1 THEN '' ELSE 's' END || ' of this stay, so the total is unknown rather than free. ' || caveat;\n        END IF;\n    END IF;\n    output := jsonb_build_object('amount', CASE WHEN unknown_n = 0 THEN total / 100 END, 'currency', 'SGD',\n        'verified', COALESCE(rules->'verified', 'null'::jsonb) NOT IN ('null'::jsonb, 'false'::jsonb, '0'::jsonb, '\"\"'::jsonb, '[]'::jsonb, '{}'::jsonb),\n        'basis', CASE WHEN rules ? 'label' THEN rules->'label' ELSE to_jsonb(CASE WHEN p.kind = 'minute' THEN 'Configured minute-based tariff'::text ELSE 'Configured tariff'::text END) END,\n        'arrival', normal_arrival, 'departure', normal_arrival + make_interval(mins => minutes), 'duration_minutes', minutes,\n        'breakdown', detail, 'tariff', tariff, 'caveat', caveat);\n    IF p.kind <> 'minute' THEN output := output || jsonb_build_object('unpublished_minutes', unknown_n); END IF;\n    RETURN output;\nEND ",
+        "language": "plpgsql",
+        "result": "jsonb",
+        "security_definer": false,
+        "config": null,
+        "volatility": "s",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": false,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_rule_clock",
+        "arguments": "value text",
+        "body": "\nDECLARE h INTEGER; m INTEGER;\nBEGIN\n    IF value IS NULL OR value !~ '^[0-9]{1,2}:[0-9]{1,2}$' THEN\n        RAISE EXCEPTION 'Invalid tariff clock' USING ERRCODE = '23514';\n    END IF;\n    h := split_part(value, ':', 1)::int; m := split_part(value, ':', 2)::int;\n    IF h > 23 OR m > 59 THEN RAISE EXCEPTION 'Invalid tariff clock' USING ERRCODE = '23514'; END IF;\n    RETURN (h * 60 + m)::smallint;\nEND ",
+        "language": "plpgsql",
+        "result": "smallint",
+        "security_definer": false,
+        "config": null,
+        "volatility": "i",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": false,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_rule_integer",
+        "arguments": "value jsonb, required boolean",
+        "body": "\nBEGIN\n    IF value IS NULL OR value = 'null'::jsonb THEN\n        IF required THEN RAISE EXCEPTION 'Required tariff integer is missing' USING ERRCODE = '23514'; END IF;\n        RETURN NULL;\n    END IF;\n    IF jsonb_typeof(value) <> 'number' OR value::text !~ '^[0-9]+$'\n       OR value::numeric > 9223372036854775807 THEN\n        RAISE EXCEPTION 'Tariff prices must be non-negative integers within BIGINT range' USING ERRCODE = '23514';\n    END IF;\n    RETURN value::text::bigint;\nEND ",
+        "language": "plpgsql",
+        "result": "bigint",
+        "security_definer": false,
+        "config": null,
+        "volatility": "i",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": false,
+        "argument_defaults": "false"
+      },
+      {
+        "name": "tariff_stay_minutes",
+        "arguments": "arrival timestamp with time zone, minutes integer",
+        "body": "\n    SELECT g, s.t, (extract(hour FROM s.t) * 60 + extract(minute FROM s.t))::int,\n           n.night, CASE WHEN n.night AND s.t::time < time '07:00' THEN s.t::date - 1 ELSE s.t::date END,\n           extract(isodow FROM s.t)::int,\n           CASE extract(isodow FROM s.t)::int WHEN 7 THEN 'sunday_ph' WHEN 6 THEN 'saturday' ELSE 'weekday' END\n    FROM generate_series(0, minutes - 1) AS g\n    CROSS JOIN LATERAL (SELECT date_trunc('minute', arrival AT TIME ZONE 'Asia/Singapore') + make_interval(mins => g) AS t) s\n    CROSS JOIN LATERAL (SELECT s.t::time >= time '22:30' OR s.t::time < time '07:00' AS night) n\n",
+        "language": "sql",
+        "result": "TABLE(i integer, t timestamp without time zone, clock integer, night boolean, period_date date, dow integer, day_type text)",
+        "security_definer": false,
+        "config": null,
+        "volatility": "s",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": true,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_sync_rules",
+        "arguments": "",
+        "body": "\nBEGIN\n    PERFORM tariff_project_rules(NEW.id);\n    RETURN NEW;\nEND ",
+        "language": "plpgsql",
+        "result": "trigger",
+        "security_definer": false,
+        "config": null,
+        "volatility": "v",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": false,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_validate_rules",
+        "arguments": "rules jsonb",
+        "body": "\nDECLARE kind TEXT; band JSONB; price JSONB; day TEXT; field TEXT; block BIGINT;\nBEGIN\n    IF rules IS NULL OR jsonb_typeof(rules) <> 'object' THEN\n        RAISE EXCEPTION 'Tariff rules must be an object' USING ERRCODE = '23514';\n    END IF;\n    kind := COALESCE(rules->>'kind', 'minute');\n    IF kind = 'minute' THEN\n        PERFORM tariff_rule_integer(rules->'cents_per_minute', TRUE);\n        PERFORM tariff_rule_integer(rules->'peak_cents_per_minute');\n        PERFORM tariff_rule_integer(rules->'night_cap_cents');\n        FOREACH field IN ARRAY ARRAY['central', 'free_sunday'] LOOP\n            IF rules ? field AND jsonb_typeof(rules->field) NOT IN ('boolean', 'null') THEN\n                RAISE EXCEPTION 'Tariff flags must be booleans' USING ERRCODE = '23514';\n            END IF;\n        END LOOP;\n        IF COALESCE((rules->>'central')::boolean, FALSE)\n           AND rules ? 'peak_cents_per_minute' AND rules->'peak_cents_per_minute' = 'null'::jsonb THEN\n            RAISE EXCEPTION 'Central peak rate cannot be explicitly null' USING ERRCODE = '23514';\n        END IF;\n    ELSIF kind = 'session' THEN\n        PERFORM tariff_rule_integer(rules->'session_cents', TRUE);\n    ELSIF kind = 'bands' THEN\n        IF rules ? 'system' AND COALESCE(rules->>'system', '') NOT IN ('coupon', 'electronic') THEN\n            RAISE EXCEPTION 'Unsupported tariff payment system' USING ERRCODE = '23514';\n        END IF;\n        IF rules ? 'bands' AND jsonb_typeof(rules->'bands') <> 'array' THEN\n            RAISE EXCEPTION 'Tariff bands must be an array' USING ERRCODE = '23514';\n        END IF;\n        FOR band IN SELECT value FROM jsonb_array_elements(COALESCE(rules->'bands', '[]'::jsonb)) LOOP\n            IF jsonb_typeof(band) <> 'object' THEN\n                RAISE EXCEPTION 'Tariff band must be an object' USING ERRCODE = '23514';\n            END IF;\n            PERFORM tariff_rule_clock(band->>'start'); PERFORM tariff_rule_clock(band->>'end');\n            FOREACH day IN ARRAY ARRAY['weekday', 'saturday', 'sunday_ph'] LOOP\n                price := band->day;\n                IF price IS NULL OR price = 'null'::jsonb THEN CONTINUE; END IF;\n                IF jsonb_typeof(price) <> 'array' OR jsonb_array_length(price) <> 2 THEN\n                    RAISE EXCEPTION 'Tariff band price must be null or [cents, minutes]' USING ERRCODE = '23514';\n                END IF;\n                PERFORM tariff_rule_integer(price->0, TRUE);\n                block := tariff_rule_integer(price->1, TRUE);\n                IF block < 1 OR block > 2147483647 THEN\n                    RAISE EXCEPTION 'Tariff block minutes must be positive integers within INTEGER range' USING ERRCODE = '23514';\n                END IF;\n            END LOOP;\n        END LOOP;\n    ELSE\n        RAISE EXCEPTION 'Unsupported tariff kind' USING ERRCODE = '23514';\n    END IF;\nEND ",
+        "language": "plpgsql",
+        "result": "void",
+        "security_definer": false,
+        "config": null,
+        "volatility": "i",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": false,
+        "argument_defaults": null
+      }
+    ],
+    "views": {
+      "carpark_search": {
+        "kind": "v",
+        "options": null,
+        "definition": " SELECT c.id,\n    c.address,\n    c.lat,\n    c.lon,\n    o.name AS operator,\n    c.type,\n    c.night_parking,\n    c.short_term,\n    c.rate_id,\n    r.rules AS rate\n   FROM carpark c\n     JOIN operator o ON o.id = c.operator_id\n     JOIN rate_schedule r ON r.id = c.rate_id;",
+        "columns": [
+          {
+            "name": "id",
+            "type": "text"
+          },
+          {
+            "name": "address",
+            "type": "text"
+          },
+          {
+            "name": "lat",
+            "type": "double precision"
+          },
+          {
+            "name": "lon",
+            "type": "double precision"
+          },
+          {
+            "name": "operator",
+            "type": "text"
+          },
+          {
+            "name": "type",
+            "type": "text"
+          },
+          {
+            "name": "night_parking",
+            "type": "text"
+          },
+          {
+            "name": "short_term",
+            "type": "text"
+          },
+          {
+            "name": "rate_id",
+            "type": "text"
+          },
+          {
+            "name": "rate",
+            "type": "jsonb"
+          }
+        ]
+      }
+    },
+    "aggregates": [
+      {
+        "name": "tariff_lcm_agg",
+        "arguments": "numeric",
+        "transition": "tariff_lcm(numeric,numeric)",
+        "final": "-",
+        "combine": "-",
+        "serial": "-",
+        "deserial": "-",
+        "sort_operator": "0",
+        "moving_transition": "-",
+        "moving_inverse": "-",
+        "moving_final": "-",
+        "final_extra": false,
+        "moving_final_extra": false,
+        "final_modify": "r",
+        "moving_final_modify": "r",
+        "direct_args": 0,
+        "parallel": "u",
+        "state_type": "numeric",
+        "state_space": 0,
+        "moving_state_type": "-",
+        "moving_state_space": 0,
+        "moving_initial": null,
+        "initial": "1",
+        "kind": "n"
       }
     ]
   }

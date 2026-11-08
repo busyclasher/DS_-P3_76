@@ -61,6 +61,10 @@ Indexes (including indexes backing keys):
 - `CREATE UNIQUE INDEX rate_schedule_id_vehicle_category_key ON rate_schedule USING btree (id, vehicle_category_id)`.
 - `CREATE UNIQUE INDEX rate_schedule_pkey ON rate_schedule USING btree (id)`.
 
+Triggers:
+
+- `CREATE TRIGGER rate_schedule_pricing_sync AFTER INSERT OR UPDATE OF rules ON rate_schedule FOR EACH ROW EXECUTE FUNCTION tariff_sync_rules()`. Enabled: `O`.
+
 ## carpark
 
 Reference car-park catalogue.
@@ -71,24 +75,29 @@ Reference car-park catalogue.
 | `address` | `text` | no | `—` | — |
 | `lat` | `double precision` | no | `—` | — |
 | `lon` | `double precision` | no | `—` | — |
-| `operator_id` | `text` | yes | `—` | FK |
+| `operator_id` | `text` | yes | `—` | FK, UK |
 | `rate_id` | `text` | yes | `—` | FK |
 | `type` | `text` | no | `—` | — |
 | `night_parking` | `text` | no | `—` | — |
 | `short_term` | `text` | no | `—` | — |
+| `source_code` | `character varying(20)` | yes | `—` | UK |
 
 Constraints:
 
 - `carpark_lat_check`: `CHECK (((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision)))`.
 - `carpark_lon_check`: `CHECK (((lon >= ('-180'::integer)::double precision) AND (lon <= (180)::double precision)))`.
 - `carpark_operator_id_fkey`: `FOREIGN KEY (operator_id) REFERENCES operator(id)`.
+- `carpark_operator_source_key`: `UNIQUE (operator_id, source_code)`.
 - `carpark_pkey`: `PRIMARY KEY (id)`.
 - `carpark_rate_id_fkey`: `FOREIGN KEY (rate_id) REFERENCES rate_schedule(id)`.
+- `carpark_source_code_check`: `CHECK (((source_code IS NULL) OR (((source_code)::text <> ''::text) AND ((source_code)::text = btrim((source_code)::text)))))`.
+- `carpark_source_operator_check`: `CHECK (((source_code IS NULL) OR (operator_id IS NOT NULL)))`.
 
 Indexes (including indexes backing keys):
 
 - `CREATE INDEX carpark_coordinates ON carpark USING btree (lat, lon)`.
 - `CREATE INDEX carpark_operator_id_idx ON carpark USING btree (operator_id)`.
+- `CREATE UNIQUE INDEX carpark_operator_source_key ON carpark USING btree (operator_id, source_code)`.
 - `CREATE UNIQUE INDEX carpark_pkey ON carpark USING btree (id)`.
 - `CREATE INDEX carpark_rate_id_idx ON carpark USING btree (rate_id)`.
 
@@ -336,3 +345,201 @@ Indexes (including indexes backing keys):
 
 - `CREATE UNIQUE INDEX carpark_area_pkey ON carpark_area USING btree (carpark_id)`.
 - `CREATE INDEX carpark_area_planning_area ON carpark_area USING btree (planning_area_id)`.
+
+## carpark_capacity
+
+Current per-vehicle capacity snapshot; historical totals remain in MongoDB.
+
+| Column | SQL type | Nullable | Default | Key |
+|---|---|---|---|---|
+| `carpark_id` | `text` | no | `—` | PK, FK |
+| `vehicle_category_id` | `text` | no | `—` | PK, FK |
+| `total_lots` | `integer` | no | `—` | — |
+| `observed_at` | `timestamp with time zone` | no | `—` | — |
+| `source` | `text` | no | `—` | — |
+| `updated_at` | `timestamp with time zone` | no | `now()` | — |
+
+Constraints:
+
+- `carpark_capacity_carpark_id_fkey`: `FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE`.
+- `carpark_capacity_pkey`: `PRIMARY KEY (carpark_id, vehicle_category_id)`.
+- `carpark_capacity_source_check`: `CHECK ((source = ANY (ARRAY['hdb_availability'::text, 'ura_details'::text, 'legacy_observation'::text])))`.
+- `carpark_capacity_total_lots_check`: `CHECK ((total_lots >= 0))`.
+- `carpark_capacity_vehicle_category_id_fkey`: `FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)`.
+
+Indexes (including indexes backing keys):
+
+- `CREATE UNIQUE INDEX carpark_capacity_pkey ON carpark_capacity USING btree (carpark_id, vehicle_category_id)`.
+
+## favourite
+
+Private user-to-car-park memberships. API and UI integration are separate work.
+
+| Column | SQL type | Nullable | Default | Key |
+|---|---|---|---|---|
+| `user_id` | `uuid` | no | `—` | PK, FK |
+| `carpark_id` | `text` | no | `—` | PK, FK |
+| `created_at` | `timestamp with time zone` | no | `now()` | — |
+
+Constraints:
+
+- `favourite_carpark_id_fkey`: `FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE`.
+- `favourite_pkey`: `PRIMARY KEY (user_id, carpark_id)`.
+- `favourite_user_id_fkey`: `FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE`.
+
+Indexes (including indexes backing keys):
+
+- `CREATE INDEX favourite_carpark ON favourite USING btree (carpark_id)`.
+- `CREATE UNIQUE INDEX favourite_pkey ON favourite USING btree (user_id, carpark_id)`.
+
+## tariff_pricing
+
+Checked relational projection of authoritative rate_schedule.rules; no independent edit path.
+
+| Column | SQL type | Nullable | Default | Key |
+|---|---|---|---|---|
+| `rate_id` | `text` | no | `—` | PK, FK |
+| `kind` | `text` | no | `—` | — |
+| `cents_per_minute` | `bigint` | yes | `—` | — |
+| `peak_cents_per_minute` | `bigint` | yes | `—` | — |
+| `central` | `boolean` | no | `false` | — |
+| `night_cap_cents` | `bigint` | yes | `—` | — |
+| `free_sunday` | `boolean` | no | `false` | — |
+| `session_cents` | `bigint` | yes | `—` | — |
+| `system` | `text` | yes | `—` | — |
+
+Constraints:
+
+- `tariff_pricing_cents_per_minute_check`: `CHECK ((cents_per_minute >= 0))`.
+- `tariff_pricing_check`: `CHECK ((((kind = 'minute'::text) AND (cents_per_minute IS NOT NULL) AND (session_cents IS NULL) AND (system IS NULL)) OR ((kind = 'session'::text) AND (session_cents IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (system IS NULL)) OR ((kind = 'bands'::text) AND (system IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (session_cents IS NULL))))`.
+- `tariff_pricing_kind_check`: `CHECK ((kind = ANY (ARRAY['minute'::text, 'session'::text, 'bands'::text])))`.
+- `tariff_pricing_night_cap_cents_check`: `CHECK ((night_cap_cents >= 0))`.
+- `tariff_pricing_peak_cents_per_minute_check`: `CHECK ((peak_cents_per_minute >= 0))`.
+- `tariff_pricing_pkey`: `PRIMARY KEY (rate_id)`.
+- `tariff_pricing_rate_id_fkey`: `FOREIGN KEY (rate_id) REFERENCES rate_schedule(id) ON DELETE CASCADE`.
+- `tariff_pricing_session_cents_check`: `CHECK ((session_cents >= 0))`.
+- `tariff_pricing_system_check`: `CHECK ((system = ANY (ARRAY['coupon'::text, 'electronic'::text])))`.
+
+Indexes (including indexes backing keys):
+
+- `CREATE UNIQUE INDEX tariff_pricing_pkey ON tariff_pricing USING btree (rate_id)`.
+
+Triggers:
+
+- `CREATE TRIGGER tariff_pricing_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_pricing FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()`. Enabled: `O`.
+
+## tariff_band
+
+Ordered time bands. Overlap and overnight coverage retain existing pricing semantics.
+
+| Column | SQL type | Nullable | Default | Key |
+|---|---|---|---|---|
+| `rate_id` | `text` | no | `—` | PK, FK |
+| `ordinal` | `integer` | no | `—` | PK |
+| `start_minute` | `smallint` | no | `—` | — |
+| `end_minute` | `smallint` | no | `—` | — |
+
+Constraints:
+
+- `tariff_band_end_minute_check`: `CHECK (((end_minute >= 0) AND (end_minute <= 1439)))`.
+- `tariff_band_ordinal_check`: `CHECK ((ordinal >= 0))`.
+- `tariff_band_pkey`: `PRIMARY KEY (rate_id, ordinal)`.
+- `tariff_band_rate_id_fkey`: `FOREIGN KEY (rate_id) REFERENCES tariff_pricing(rate_id) ON DELETE CASCADE`.
+- `tariff_band_start_minute_check`: `CHECK (((start_minute >= 0) AND (start_minute <= 1439)))`.
+
+Indexes (including indexes backing keys):
+
+- `CREATE UNIQUE INDEX tariff_band_pkey ON tariff_band USING btree (rate_id, ordinal)`.
+
+Triggers:
+
+- `CREATE TRIGGER tariff_band_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_band FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()`. Enabled: `O`.
+
+## tariff_band_price
+
+Per-band day prices. A null pair is a free covered period; uncovered time is unknown.
+
+| Column | SQL type | Nullable | Default | Key |
+|---|---|---|---|---|
+| `rate_id` | `text` | no | `—` | PK, FK |
+| `ordinal` | `integer` | no | `—` | PK, FK |
+| `day_type` | `text` | no | `—` | PK |
+| `cents` | `bigint` | yes | `—` | — |
+| `block_minutes` | `integer` | yes | `—` | — |
+
+Constraints:
+
+- `tariff_band_price_block_minutes_check`: `CHECK ((block_minutes > 0))`.
+- `tariff_band_price_cents_check`: `CHECK ((cents >= 0))`.
+- `tariff_band_price_check`: `CHECK (((cents IS NULL) = (block_minutes IS NULL)))`.
+- `tariff_band_price_day_type_check`: `CHECK ((day_type = ANY (ARRAY['weekday'::text, 'saturday'::text, 'sunday_ph'::text])))`.
+- `tariff_band_price_pkey`: `PRIMARY KEY (rate_id, ordinal, day_type)`.
+- `tariff_band_price_rate_id_ordinal_fkey`: `FOREIGN KEY (rate_id, ordinal) REFERENCES tariff_band(rate_id, ordinal) ON DELETE CASCADE`.
+
+Indexes (including indexes backing keys):
+
+- `CREATE UNIQUE INDEX tariff_band_price_pkey ON tariff_band_price USING btree (rate_id, ordinal, day_type)`.
+
+Triggers:
+
+- `CREATE TRIGGER tariff_band_price_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_band_price FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()`. Enabled: `O`.
+
+## schema_migration
+
+Technical migration ledger, separate from the eighteen business tables.
+
+| Column | SQL type | Nullable | Default | Key |
+|---|---|---|---|---|
+| `id` | `text` | no | `—` | PK |
+| `checksum` | `text` | no | `—` | — |
+| `applied_at` | `timestamp with time zone` | no | `now()` | — |
+
+Constraints:
+
+- `schema_migration_pkey`: `PRIMARY KEY (id)`.
+
+Indexes (including indexes backing keys):
+
+- `CREATE UNIQUE INDEX schema_migration_pkey ON schema_migration USING btree (id)`.
+
+## Managed views
+
+### carpark_search
+
+```sql
+SELECT c.id,
+    c.address,
+    c.lat,
+    c.lon,
+    o.name AS operator,
+    c.type,
+    c.night_parking,
+    c.short_term,
+    c.rate_id,
+    r.rules AS rate
+   FROM carpark c
+     JOIN operator o ON o.id = c.operator_id
+     JOIN rate_schedule r ON r.id = c.rate_id;
+```
+
+## Managed SQL routines
+
+Definitions and trigger guards are exported in [schema.sql](schema.sql).
+
+| Function | Result | Language |
+|---|---|---|
+| `reject_admin_event_change()` | `trigger` | `plpgsql` |
+| `tariff_cost_periods(target_id text, arrival timestamp with time zone, minutes integer)` | `TABLE(period text, period_start timestamp with time zone, period_end timestamp with time zone, minute_count integer, standard_minutes integer, peak_minutes integer, free_minutes integer, unpublished_minutes integer, subtotal_cents numeric, charged_cents numeric, cap_cents bigint)` | `plpgsql` |
+| `tariff_guard_projection()` | `trigger` | `plpgsql` |
+| `tariff_lcm(a numeric, b numeric)` | `numeric` | `sql` |
+| `tariff_project_rules(target_id text)` | `void` | `plpgsql` |
+| `tariff_quote(target_id text, arrival timestamp with time zone, minutes integer)` | `jsonb` | `plpgsql` |
+| `tariff_rule_clock(value text)` | `smallint` | `plpgsql` |
+| `tariff_rule_integer(value jsonb, required boolean)` | `bigint` | `plpgsql` |
+| `tariff_stay_minutes(arrival timestamp with time zone, minutes integer)` | `TABLE(i integer, t timestamp without time zone, clock integer, night boolean, period_date date, dow integer, day_type text)` | `sql` |
+| `tariff_sync_rules()` | `trigger` | `plpgsql` |
+| `tariff_validate_rules(rules jsonb)` | `void` | `plpgsql` |
+
+Managed aggregates:
+
+- `tariff_lcm_agg(numeric)`: transition `tariff_lcm(numeric,numeric)`, state `numeric`, initial `1`.

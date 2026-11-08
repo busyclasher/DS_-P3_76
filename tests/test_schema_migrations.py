@@ -1,0 +1,372 @@
+"""Pinned historical upgrades, exercised only on isolated PG16/Mongo7 stores.
+
+Set PARKSMART_SCHEMA_TEST_PG_URL and PARKSMART_SCHEMA_TEST_MONGO_URL. Each test
+creates a random SQL schema and Mongo database; project data is never migrated.
+The offline provenance test also runs when integration URLs are unavailable.
+"""
+from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+from uuid import uuid4
+
+import psycopg
+from psycopg import sql
+from psycopg.types.json import Jsonb
+from pymongo import MongoClient, monitoring
+from pymongo.errors import DuplicateKeyError
+import pytest
+
+from app import schema
+
+
+BASELINES = Path(__file__).resolve().parents[1] / 'app' / 'schema_baselines'
+PROFILES = json.loads((BASELINES / 'manifest.json').read_text(encoding='utf-8'))['profiles']
+MONGO_WRITES = {'create', 'createIndexes', 'insert', 'update', 'delete', 'drop', 'collMod',
+                'dropIndexes', 'renameCollection', 'findAndModify'}
+
+
+class Commands(monitoring.CommandListener):
+    def __init__(self):
+        self.names = []
+
+    def started(self, event):
+        self.names.append(event.command_name)
+
+    def succeeded(self, event):
+        pass
+
+    def failed(self, event):
+        pass
+
+
+@pytest.fixture
+def databases():
+    pg_url = os.environ.get('PARKSMART_SCHEMA_TEST_PG_URL')
+    mongo_url = os.environ.get('PARKSMART_SCHEMA_TEST_MONGO_URL')
+    if not pg_url or not mongo_url:
+        pytest.skip('Isolated schema database URLs not configured')
+    name = 'parksmart_migration_test_' + uuid4().hex
+    commands = Commands()
+    client = MongoClient(mongo_url, event_listeners=[commands], tz_aware=True,
+                         serverSelectionTimeoutMS=5000)
+    with psycopg.connect(pg_url) as conn:
+        assert conn.info.server_version // 10000 == 16
+        conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(name)))
+    assert client.server_info()['version'].startswith('7.')
+
+    def connect():
+        return psycopg.connect(pg_url, options=f'-csearch_path={name}', connect_timeout=5)
+
+    def read_only_connect():
+        return psycopg.connect(pg_url, options=f'-csearch_path={name} -cdefault_transaction_read_only=on',
+                              connect_timeout=5)
+
+    try:
+        yield connect, client[name], name, commands, read_only_connect
+    finally:
+        client.drop_database(name)
+        client.close()
+        with psycopg.connect(pg_url) as conn:
+            conn.execute(sql.SQL('DROP SCHEMA {} CASCADE').format(sql.Identifier(name)))
+
+
+def install_baseline(connect, profile):
+    # Keep the fixture inside its caller's transaction, including for rollback tests.
+    content = (BASELINES / profile['sql']).read_text(encoding='utf-8')
+    content = '\n'.join(line for line in content.splitlines() if line not in ('BEGIN;', 'COMMIT;'))
+    with connect() as conn:
+        conn.execute(content)
+
+
+def snapshot(connect, name):
+    with connect() as conn:
+        schema.configure(conn, name, read_only=True)
+        return schema.catalogue(conn, name)
+
+
+def assert_ready(connect, db, name, expected):
+    checks = schema.check(connect, db, expected, name)
+    assert not schema.blocked(checks), checks
+    assert not any(item['missing'] for item in checks.values()), checks
+
+
+def test_historical_fixture_provenance_is_pinned():
+    assert [profile['tables'] for profile in PROFILES] == [4, 10, 13]
+    for profile in PROFILES:
+        content = (BASELINES / profile['sql']).read_bytes()
+        assert hashlib.sha256(content).hexdigest() == profile['sql_sha256']
+        assert profile['commit'].encode() in content
+        assert len(profile['commit']) == 40
+        # Do not turn these into aliases of current application constants.
+        assert content.count(b'CREATE TABLE IF NOT EXISTS ') == profile['tables']
+        assert b'source_code' not in content
+        contract = json.loads((BASELINES / profile['contract']).read_text(encoding='utf-8'))
+        assert contract['source_sha256'] == profile['sql_sha256']
+        assert contract['postgres_major'] == 16
+        assert len(contract['catalogue']['tables']) == profile['tables']
+        assert {'views', 'functions', 'aggregates'} <= contract['catalogue'].keys()
+
+
+def test_postcommit_verification_outage_reports_partial(databases, monkeypatch):
+    connect, db, name, _, _ = databases
+    install_baseline(connect, PROFILES[-1])
+    original = schema.inspect_mongo
+    calls = 0
+
+    def unavailable_at_postflight(database):
+        nonlocal calls
+        calls += 1
+        if calls >= 3:
+            raise ConnectionError('Isolated postflight outage')
+        return original(database)
+
+    monkeypatch.setattr(schema, 'inspect_mongo', unavailable_at_postflight)
+    result = schema.migrate(connect, db, schema.load_contract(), name)
+    assert result['status'] == 'partial', result
+    assert result['postgres_committed'] and result['mongo_started']
+    assert result['checks']['mongo']['unavailable']
+    monkeypatch.setattr(schema, 'inspect_mongo', original)
+    assert schema.migrate(connect, db, schema.load_contract(), name)['status'] == 'ready'
+
+
+@pytest.mark.parametrize('profile', PROFILES, ids=lambda item: item['id'])
+def test_actual_historical_upgrade_preserves_records_and_is_repeatable(databases, profile):
+    connect, db, name, commands, read_only_connect = databases
+    expected = schema.load_contract()
+    install_baseline(connect, profile)
+    rules = {'label': 'Administrator custom tariff', 'cents_per_minute': 9,
+             'verified': False, 'revision': 4, 'verification_notes': 'Keep this note'}
+    user_id = uuid4()
+    with connect() as conn:
+        conn.execute("UPDATE rate_schedule SET rules=%s WHERE id='standard'", (Jsonb(rules),))
+        conn.execute("INSERT INTO carpark VALUES ('CUSTOM-PARK','Keep this address',1.3,103.8,"
+                     "'HDB','standard','SURFACE','YES','WHOLE DAY')")
+        if profile['tables'] >= 10:
+            conn.execute("INSERT INTO app_user (id,username,password_hash,display_name) "
+                         "VALUES (%s,'legacy_owner','fixture-hash','Legacy Owner')", (user_id,))
+            conn.execute("INSERT INTO saved_location (id,user_id,name,lat,lon) "
+                         "VALUES (%s,%s,'Office',1.31,103.81)", (uuid4(), user_id))
+            conn.execute("INSERT INTO admin_event (actor_id,actor_username,entity_type,entity_id,action,after_state) "
+                         "VALUES (%s,'legacy_owner','tariff','standard','edit',%s)",
+                         (str(user_id), Jsonb({'rules': rules})))
+        if profile['tables'] == 13:
+            # These are present on real databases initialised by the old application,
+            # even though the old schema export omitted them.
+            conn.execute('CREATE INDEX carpark_operator_id_idx ON carpark(operator_id)')
+            conn.execute('CREATE INDEX carpark_rate_id_idx ON carpark(rate_id)')
+            conn.execute('CREATE INDEX local_carpark_address ON carpark(address)')
+    reading = {'carpark_id': 'CUSTOM-PARK', 'lot_type': 'C',
+               'timestamp': datetime.now(timezone.utc) - timedelta(days=200),
+               'available': 40, 'total': 100, 'source': 'fixture'}
+    db.availability_readings.insert_one(deepcopy(reading))
+    db.ingestion_jobs.insert_one({'kind': 'backfill', 'result': 'running'})
+    before = snapshot(connect, name)
+
+    # apply cannot quietly rewrite old table columns; the explicit migration is required.
+    result = schema.apply(connect, db, expected, name)
+    assert result['status'] == 'blocked', result
+    assert not result['postgres_committed']
+    assert snapshot(connect, name) == before
+
+    commands.names.clear()
+    preview = schema.migrate(read_only_connect, db, expected, name, dry_run=True)
+    assert preview['status'] not in ('failed', 'blocked', 'partial'), preview
+    assert not preview['postgres_committed']
+    assert not set(commands.names) & MONGO_WRITES
+    assert snapshot(connect, name) == before
+
+    outcome = schema.migrate(connect, db, expected, name)
+    assert outcome['status'] == 'ready', outcome
+    assert_ready(connect, db, name, expected)
+    with connect() as conn:
+        assert conn.execute("SELECT address,source_code FROM carpark WHERE id='CUSTOM-PARK'").fetchone() == (
+            'Keep this address', None)
+        assert conn.execute("SELECT rules FROM rate_schedule WHERE id='standard'").fetchone()[0] == rules
+        assert conn.execute("SELECT cents_per_minute FROM tariff_pricing WHERE rate_id='standard'").fetchone()[0] == 9
+        assert conn.execute('SELECT count(*) FROM carpark_capacity').fetchone()[0] == 0
+        assert conn.execute('SELECT count(*) FROM favourite').fetchone()[0] == 0
+        if profile['tables'] >= 10:
+            assert conn.execute('SELECT username FROM app_user WHERE id=%s', (user_id,)).fetchone()[0] == 'legacy_owner'
+            assert conn.execute('SELECT name FROM saved_location WHERE user_id=%s', (user_id,)).fetchone()[0] == 'Office'
+            assert conn.execute('SELECT actor_id,after_state FROM admin_event').fetchone() == (
+                str(user_id), {'rules': rules})
+        history = conn.execute('SELECT * FROM schema_migration ORDER BY id').fetchall()
+        assert history
+        if profile['tables'] == 13:
+            assert conn.execute("SELECT to_regclass('local_carpark_address')").fetchone()[0]
+    assert db.availability_readings.count_documents({}) == 1
+    assert db.availability_readings.find_one({}, {'_id': 0})['total'] == 100
+    assert db.ingestion_jobs.find_one({}, {'_id': 0}) == {'kind': 'backfill', 'result': 'running'}
+    assert db.hourly_summaries.count_documents({}) == 0
+    with pytest.raises(DuplicateKeyError):
+        db.availability_readings.insert_one(deepcopy(reading))
+
+    after = snapshot(connect, name)
+    assert schema.migrate(connect, db, expected, name)['status'] == 'ready'
+    assert schema.apply(connect, db, expected, name)['status'] == 'ready'
+    assert snapshot(connect, name) == after
+    with connect() as conn:
+        assert conn.execute('SELECT * FROM schema_migration ORDER BY id').fetchall() == history
+
+
+def test_fresh_setup_has_nineteen_tables_and_readonly_inspection(databases):
+    connect, db, name, commands, read_only_connect = databases
+    expected = schema.load_contract()
+    initial = schema.check(read_only_connect, db, expected, name)
+    assert sum(item.startswith('table:') for item in initial['postgres']['missing']) == 19
+    assert not set(commands.names) & MONGO_WRITES
+    result = schema.apply(connect, db, expected, name)
+    assert result['status'] == 'ready', result
+    assert len(snapshot(connect, name)['tables']) == 19
+    assert len(db.list_collection_names()) == 6
+    commands.names.clear()
+    assert_ready(read_only_connect, db, name, expected)
+    assert not set(commands.names) & MONGO_WRITES
+
+
+@pytest.mark.parametrize('mutation', [
+    'DROP VIEW carpark_search; ALTER TABLE operator ALTER COLUMN name TYPE varchar(80)',
+    'DROP INDEX carpark_coordinates; CREATE INDEX carpark_coordinates ON carpark(lon,lat)',
+    'ALTER TABLE admin_event DISABLE TRIGGER admin_event_immutable',
+    'CREATE UNIQUE INDEX unexpected_unique_address ON carpark(address)',
+    'CREATE TABLE tariff_pricing (wrong_column integer)',
+])
+def test_migration_refuses_unknown_drift_without_writes(databases, mutation):
+    connect, db, name, commands, _ = databases
+    install_baseline(connect, PROFILES[-1])
+    with connect() as conn:
+        conn.execute(mutation)
+    before = snapshot(connect, name)
+    commands.names.clear()
+    result = schema.migrate(connect, db, schema.load_contract(), name)
+    assert result['status'] == 'blocked', result
+    assert not result['postgres_committed']
+    assert snapshot(connect, name) == before
+    assert not set(commands.names) & MONGO_WRITES
+
+
+@pytest.mark.parametrize('replacement', [
+    "CREATE VIEW carpark_search AS SELECT 'incorrect'::text AS id",
+    'CREATE TABLE carpark_search (id text)',
+])
+def test_existing_incompatible_search_view_blocks_both_paths(databases, replacement):
+    connect, db, name, _, _ = databases
+    expected = schema.load_contract()
+    assert schema.apply(connect, db, expected, name)['status'] == 'ready'
+    with connect() as conn:
+        conn.execute('DROP VIEW carpark_search')
+        conn.execute(replacement)
+    before = snapshot(connect, name)
+    checks = schema.check(connect, db, expected, name)
+    assert checks['postgres']['incompatible']
+    assert schema.apply(connect, db, expected, name)['status'] == 'blocked'
+    assert schema.migrate(connect, db, expected, name)['status'] == 'blocked'
+    assert snapshot(connect, name) == before
+
+
+def test_missing_view_indexes_and_new_seeds_are_inspected_and_repaired(databases):
+    connect, db, name, _, _ = databases
+    expected = schema.load_contract()
+    assert schema.apply(connect, db, expected, name)['status'] == 'ready'
+    with connect() as conn:
+        conn.execute('DROP VIEW carpark_search')
+        conn.execute('DROP INDEX carpark_operator_id_idx; DROP INDEX carpark_rate_id_idx')
+        conn.execute("DELETE FROM operator WHERE id='URA'; DELETE FROM vehicle_category WHERE id='M'")
+    missing = schema.check(connect, db, expected, name)['postgres']['missing']
+    assert any('carpark_search' in item for item in missing), missing
+    assert 'indexes:carpark:carpark_operator_id_idx' in missing
+    assert 'indexes:carpark:carpark_rate_id_idx' in missing
+    assert 'seed:operator:URA' in missing
+    assert 'seed:vehicle_category:M' in missing
+    result = schema.apply(connect, db, expected, name)
+    assert result['status'] == 'ready', result
+    assert_ready(connect, db, name, expected)
+
+
+def test_migration_failure_rolls_back_column_tables_and_ledger(databases, monkeypatch):
+    connect, db, name, commands, _ = databases
+    expected = schema.load_contract()
+    install_baseline(connect, PROFILES[-1])
+    before = snapshot(connect, name)
+    monkeypatch.setattr(schema, 'DDL', (*schema.DDL, 'SELECT 1 / 0;'))
+    commands.names.clear()
+    result = schema.migrate(connect, db, expected, name)
+    assert result['status'] == 'failed', result
+    assert not result['postgres_committed']
+    assert snapshot(connect, name) == before
+    assert not set(commands.names) & MONGO_WRITES
+
+
+def test_ttl_blocks_migration_without_removing_index_or_records(databases):
+    connect, db, name, commands, _ = databases
+    install_baseline(connect, PROFILES[1])
+    # A fresh timestamp avoids a live TTL monitor racing this preservation assertion.
+    db.availability_readings.insert_one({'carpark_id': 'LEGACY', 'lot_type': 'C',
+                                        'timestamp': datetime.now(timezone.utc), 'available': 1, 'total': 2})
+    db.availability_readings.create_index('timestamp', expireAfterSeconds=90 * 86400)
+    before = snapshot(connect, name)
+    commands.names.clear()
+    result = schema.migrate(connect, db, schema.load_contract(), name)
+    assert result['status'] == 'blocked', result
+    assert not result['postgres_committed']
+    assert any(item.startswith('TTL:') for item in result['checks']['mongo']['incompatible'])
+    assert snapshot(connect, name) == before
+    assert not set(commands.names) & MONGO_WRITES
+    assert db.availability_readings.count_documents({}) == 1
+    assert db.availability_readings.index_information()['timestamp_1']['expireAfterSeconds'] == 90 * 86400
+
+
+def test_unsupported_legacy_tariff_cannot_be_silently_repriced(databases):
+    connect, db, name, commands, _ = databases
+    install_baseline(connect, PROFILES[-1])
+    rules = {'kind': 'unrecognised_scheme', 'label': 'Review this tariff', 'price': 17}
+    with connect() as conn:
+        conn.execute("INSERT INTO rate_schedule VALUES ('needs-review','C',%s)", (Jsonb(rules),))
+    before = snapshot(connect, name)
+    commands.names.clear()
+    result = schema.migrate(connect, db, schema.load_contract(), name)
+    assert result['status'] in ('blocked', 'failed'), result
+    assert not result['postgres_committed']
+    assert snapshot(connect, name) == before
+    assert not set(commands.names) & MONGO_WRITES
+    with connect() as conn:
+        assert conn.execute("SELECT rules FROM rate_schedule WHERE id='needs-review'").fetchone()[0] == rules
+
+
+def test_migration_missing_namespace_never_uses_public(databases):
+    connect, db, name, commands, _ = databases
+    commands.names.clear()
+    result = schema.migrate(connect, db, schema.load_contract(), name + '_absent')
+    assert result['status'] == 'blocked', result
+    assert not result['postgres_committed']
+    assert not set(commands.names) & MONGO_WRITES
+    assert not snapshot(connect, name)['tables']
+
+
+def test_mongo_failure_after_sql_migration_is_partial_and_retryable(databases, monkeypatch):
+    connect, db, name, _, _ = databases
+    expected = schema.load_contract()
+    install_baseline(connect, PROFILES[-1])
+    original = schema.ensure_indexes
+
+    def fail_indexes(_):
+        raise ConnectionError('isolated Mongo interruption')
+
+    monkeypatch.setattr(schema, 'ensure_indexes', fail_indexes)
+    result = schema.migrate(connect, db, expected, name)
+    assert result['status'] == 'partial', result
+    assert result['postgres_committed']
+    assert result['failed_stage'] == 'mongo'
+    with connect() as conn:
+        history = conn.execute('SELECT * FROM schema_migration ORDER BY id').fetchall()
+        assert history
+        assert conn.execute("SELECT to_regclass('tariff_pricing')").fetchone()[0]
+    monkeypatch.setattr(schema, 'ensure_indexes', original)
+    result = schema.migrate(connect, db, expected, name)
+    assert result['status'] == 'ready', result
+    assert_ready(connect, db, name, expected)
+    with connect() as conn:
+        assert conn.execute('SELECT * FROM schema_migration ORDER BY id').fetchall() == history

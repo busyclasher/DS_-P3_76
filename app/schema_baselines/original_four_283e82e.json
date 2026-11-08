@@ -1,0 +1,280 @@
+{
+  "postgres_major": 16,
+  "source_sha256": "33556906b880002a4fb3a251239b7e082e429ff35cb2b8086f8f27f99c7b3ef8",
+  "catalogue": {
+    "tables": {
+      "carpark": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "lat",
+            "type": "double precision",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "lon",
+            "type": "double precision",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "operator_id",
+            "type": "text",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "rate_id",
+            "type": "text",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "type",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "night_parking",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "short_term",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "carpark_lat_check",
+            "type": "c",
+            "definition": "CHECK (((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision)))",
+            "validated": true
+          },
+          {
+            "name": "carpark_lon_check",
+            "type": "c",
+            "definition": "CHECK (((lon >= ('-180'::integer)::double precision) AND (lon <= (180)::double precision)))",
+            "validated": true
+          },
+          {
+            "name": "carpark_operator_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (operator_id) REFERENCES operator(id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          },
+          {
+            "name": "carpark_rate_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "carpark_coordinates",
+            "definition": "CREATE INDEX carpark_coordinates ON carpark USING btree (lat, lon)",
+            "valid": true,
+            "ready": true,
+            "unique": false
+          },
+          {
+            "name": "carpark_pkey",
+            "definition": "CREATE UNIQUE INDEX carpark_pkey ON carpark USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "operator": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "operator_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "operator_pkey",
+            "definition": "CREATE UNIQUE INDEX operator_pkey ON operator USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "rate_schedule": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "vehicle_category_id",
+            "type": "text",
+            "not_null": false,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "rules",
+            "type": "jsonb",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "rate_schedule_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          },
+          {
+            "name": "rate_schedule_vehicle_category_id_fkey",
+            "type": "f",
+            "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "rate_schedule_pkey",
+            "definition": "CREATE UNIQUE INDEX rate_schedule_pkey ON rate_schedule USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      },
+      "vehicle_category": {
+        "kind": "r",
+        "persistence": "p",
+        "rls": false,
+        "force_rls": false,
+        "columns": [
+          {
+            "name": "id",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "not_null": true,
+            "default": null,
+            "identity": "",
+            "generated": ""
+          }
+        ],
+        "constraints": [
+          {
+            "name": "vehicle_category_pkey",
+            "type": "p",
+            "definition": "PRIMARY KEY (id)",
+            "validated": true
+          }
+        ],
+        "indexes": [
+          {
+            "name": "vehicle_category_pkey",
+            "definition": "CREATE UNIQUE INDEX vehicle_category_pkey ON vehicle_category USING btree (id)",
+            "valid": true,
+            "ready": true,
+            "unique": true
+          }
+        ],
+        "triggers": []
+      }
+    },
+    "functions": [],
+    "views": {},
+    "aggregates": []
+  }
+}

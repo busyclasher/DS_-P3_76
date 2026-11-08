@@ -115,7 +115,7 @@ def test_live_store_filters_inactive_and_protects_imports_only_when_metadata_exi
     class Cursor:
         def __enter__(self): return self
         def __exit__(self, *_): pass
-        def execute(self, sql, params=None): reads.append(sql)
+        def execute(self, sql, params=None): reads.append((sql, params))
         def fetchall(self): return []
         def executemany(self, sql, values): writes.append(sql)
     class Connection:
@@ -125,8 +125,14 @@ def test_live_store_filters_inactive_and_protects_imports_only_when_metadata_exi
         def cursor(self, **_): return Cursor()
     store = SimpleNamespace(connect=Connection)
     LiveStore.carparks(store)
+    LiveStore.carparks(store, bbox=(1.2, 1.4, 103.7, 103.9))
     LiveStore.upsert_parks(store, [dict(BASE, id='A')])
-    assert ('WHERE COALESCE(m.active,TRUE)' in reads[0]) is managed
+    assert len(reads) == 2 and reads[0][1] == {}
+    assert all(('WHERE COALESCE(m.active,TRUE)' in statement) is managed for statement, _ in reads)
+    assert all('FROM carpark_search v' in statement for statement, _ in reads)
+    assert 'v.lat BETWEEN %(min_lat)s AND %(max_lat)s' in reads[1][0]
+    assert 'v.lon BETWEEN %(min_lon)s AND %(max_lon)s' in reads[1][0]
+    assert reads[1][1] == {'min_lat': 1.2, 'max_lat': 1.4, 'min_lon': 103.7, 'max_lon': 103.9}
     assert ('m.reference_locked' in writes[0]) is managed
     assert 'rate_id=EXCLUDED' not in writes[0]
 

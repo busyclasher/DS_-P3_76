@@ -49,7 +49,19 @@ def pick(found_in, **match):
 
 def table(date):
     out = []
-    line = lambda *cells: out.append("| " + " | ".join([date, *cells]) + " |")
+    line = lambda *cells, on=date: out.append("| " + " | ".join([on, *cells]) + " |")
+    dated = lambda iso: f"{datetime.fromisoformat(iso).astimezone(SG):%-d %b %Y}" if "T" in iso else \
+        f"{datetime.fromisoformat(iso):%-d %b %Y}"   # results taken after the full run carry their own date
+
+    path = RESULTS / "A-06-managed-pricing.json"
+    if path.exists():
+        a06 = json.loads(path.read_text())
+        for stay in ("weekday 08:30, 2 h", "weekday 21:00, 10 h (overnight)"):
+            case = max((c for c in a06["cases"] if c["vehicle"] == "C" and c["stay"] == stay), key=lambda c: c["car_parks"])
+            line("A-06", "PostgreSQL", f"{case['car_parks']} car parks", "-", ms(case["sql"]["p50_ms"]), ms(case["sql"]["p95_ms"]),
+                 f"Managed SQL pricing for one search: {case['destination']}, {stay}; Python estimator "
+                 f"{ms(case['python']['p50_ms'])}; {a06['quotes_compared']:,} quotes "
+                 f"{'identical' if a06['all_identical'] else 'NOT identical'}", on=dated(a06["run"]))
 
     path = RESULTS / "B-05-benchmark-history.json"
     if path.exists():
@@ -74,8 +86,8 @@ def table(date):
     t = rows("B-08-latest"); size = largest(t)
     # 70 car parks, or the most a small dataset has.
     case = max({r["case"] for r in t if r["size"] == size}, key=lambda c: int(c.split()[0]))
-    for database, variant in (("PostgreSQL", "distinct_on"), ("PostgreSQL", "lateral"), ("MongoDB", "$sort + $group $first"),
-                              ("MongoDB", "find_one per car park (current app)")):
+    for database, variant in (("PostgreSQL", "distinct_on"), ("PostgreSQL", "lateral"), ("MongoDB", "LiveStore.latest (current app)"),
+                              ("MongoDB", "find_one per car park (app, 4 to 8 Nov)")):
         r = pick(t, size=size, case=case, database=database, variant=variant, index="yes")
         line("B-08", database, millions(r["readings"]), "yes", ms(r["p50_ms"]), ms(r["p95_ms"]),
              f"Latest reading, {case}: {variant}")
@@ -94,6 +106,14 @@ def table(date):
             index = "yes" if r["index"] == "yes" else "all app indexes"
             line("B-10", r["database"], "2,000 per batch", index, ms(r["p50_ms"]), ms(r["p95_ms"]),
                  f"{r['method']}: {int(r['rows_per_second']):,} rows/s")
+
+    capacity = {(r["path"], r["part"]): r for r in rows("B-10-capacity-sync")}
+    for path, write in (("collector poll (write_readings)", "MongoDB upsert"), ("backfill batch (insert_readings)", "MongoDB insert_many")):
+        if (path, "capacity sync") in capacity:
+            sync, whole, mongo_part = capacity[path, "capacity sync"], capacity[path, "whole call"], capacity[path, write]
+            line("B-10", "Both", f"{int(sync['rows_per_call']):,} per call", "all app indexes", ms(sync["p50_ms"]), ms(sync["p95_ms"]),
+                 f"Capacity sync in a {path.split(' (')[0]}; whole call {ms(whole['p50_ms'])}, {write} {ms(mongo_part['p50_ms'])}",
+                 on=dated(sync["run_date"]))
 
     t = rows("B-11-storage"); size = largest(t)
     if size:

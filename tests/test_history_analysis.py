@@ -77,6 +77,7 @@ def test_history_api_exposes_bounded_analysis_and_missing_data(monkeypatch, days
         data = response.json()
         assert data['mode'] == 'demo'
         assert data['timezone'] == 'Asia/Singapore'
+        assert data['method'] == 'Average within each Singapore date/hour, then weight matching dates equally.'
         assert len(data['points']) == 24
         assert datetime.fromisoformat(data['window_end']) - datetime.fromisoformat(data['window_start']) == timedelta(days=days)
         assert 0 <= data['summary']['coverage_percent'] <= 100

@@ -94,22 +94,20 @@
     }
   ],
   "plan_tiong_bahru_1500m": [
-    "Nested Loop  (cost=40.37..89.01 rows=9 width=4)",
-    "  ->  Nested Loop  (cost=40.21..80.92 rows=9 width=8)",
-    "        ->  Seq Scan on rate_schedule r  (cost=0.00..1.01 rows=1 width=32)",
-    "        ->  Bitmap Heap Scan on carpark c  (cost=40.21..79.87 rows=4 width=20)",
-    "              Recheck Cond: ((lat >= '1.27053568470678'::double precision) AND (lat <= '1.29886431529322'::double precision) AND (lon >= '103.81823204437558'::double precision) AND (lon <= '103.84656795562444'::double precision) AND (rate_id = r.id))",
+    "Nested Loop  (cost=15.32..90.83 rows=9 width=4)",
+    "  Join Filter: (c.rate_id = r.id)",
+    "  ->  Seq Scan on rate_schedule r  (cost=0.00..1.01 rows=1 width=32)",
+    "  ->  Nested Loop  (cost=15.32..89.71 rows=9 width=16)",
+    "        ->  Bitmap Heap Scan on carpark c  (cost=15.16..81.62 rows=9 width=20)",
+    "              Recheck Cond: ((lat >= '1.27053568470678'::double precision) AND (lat <= '1.29886431529322'::double precision) AND (lon >= '103.81823204437558'::double precision) AND (lon <= '103.84656795562444'::double precision))",
     "              Filter: (('12742000'::double precision * asin(LEAST('1'::double precision, sqrt((power(sin(((radians(lat) - '0.02242224490037115'::double precision) / '2'::double precision)), '2'::double precision) + (('0.9997486319984985'::double precision * cos(radians(lat))) * power(sin((radians((lon - '103.8324'::double precision)) / '2'::double precision)), '2'::double precision))))))) <= '1500'::double precision)",
-    "              ->  BitmapAnd  (cost=40.21..40.21 rows=13 width=0)",
-    "                    ->  Bitmap Index Scan on carpark_coordinates  (cost=0.00..15.16 rows=27 width=0)",
-    "                          Index Cond: ((lat >= '1.27053568470678'::double precision) AND (lat <= '1.29886431529322'::double precision) AND (lon >= '103.81823204437558'::double precision) AND (lon <= '103.84656795562444'::double precision))",
-    "                    ->  Bitmap Index Scan on carpark_rate_id_idx  (cost=0.00..24.80 rows=1136 width=0)",
-    "                          Index Cond: (rate_id = r.id)",
-    "  ->  Memoize  (cost=0.16..4.18 rows=1 width=32)",
-    "        Cache Key: c.operator_id",
-    "        Cache Mode: logical",
-    "        ->  Index Only Scan using operator_pkey on operator o  (cost=0.15..4.17 rows=1 width=32)",
-    "              Index Cond: (id = c.operator_id)"
+    "              ->  Bitmap Index Scan on carpark_coordinates  (cost=0.00..15.16 rows=27 width=0)",
+    "                    Index Cond: ((lat >= '1.27053568470678'::double precision) AND (lat <= '1.29886431529322'::double precision) AND (lon >= '103.81823204437558'::double precision) AND (lon <= '103.84656795562444'::double precision))",
+    "        ->  Memoize  (cost=0.16..4.18 rows=1 width=32)",
+    "              Cache Key: c.operator_id",
+    "              Cache Mode: logical",
+    "              ->  Index Only Scan using operator_pkey on operator o  (cost=0.15..4.17 rows=1 width=32)",
+    "                    Index Cond: (id = c.operator_id)"
   ],
   "uses_coordinate_index": true
 }

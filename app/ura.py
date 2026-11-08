@@ -22,6 +22,7 @@ from urllib.request import Request, urlopen
 import certifi
 
 from .domain import SG
+from .capacities import CapacitySyncError, from_ura_details, upsert_capacities
 from .vehicle_tariffs import lock_for_import, seed_categories
 
 BASE = "https://eservice.ura.gov.sg/uraDataService"
@@ -139,9 +140,9 @@ def parse_details(rows):
     grouped, parks, skipped = {}, {}, 0
     for row in rows:
         try:
-            code = str(row["ppCode"]).strip().upper()
+            code = str(row["ppCode"] or "").strip().upper()
             vehicle = VEHICLE_CODES.get(str(row.get("vehCat", "")).strip().upper())
-            if not code or vehicle is None:
+            if not code or len(code) > 20 or vehicle is None:
                 skipped += 1   # Heavy vehicles and unknown categories are out of scope.
                 continue
             ident = PREFIX + code
@@ -157,13 +158,18 @@ def parse_details(rows):
                 if not (1.15 < lat < 1.5 and 103.55 < lon < 104.15):
                     raise ValueError("Coordinates outside Singapore")
                 system = SYSTEMS.get(str(row.get("parkingSystem", "")).strip().upper(), "electronic")
-                parks[ident] = {"id": ident, "address": str(row.get("ppName") or code).strip(), "lat": lat, "lon": lon,
+                parks[ident] = {"id": ident, "source_code": code,
+                                "address": str(row.get("ppName") or code).strip(), "lat": lat, "lon": lon,
                                 "type": "URA " + ("COUPON PARKING" if system == "coupon" else "ELECTRONIC PARKING"),
                                 "night_parking": "YES", "short_term": "WHOLE DAY", "system": system}
-            entry = grouped.setdefault((ident, vehicle), {"bands": [], "capacity": 0})
+            entry = grouped.setdefault((ident, vehicle), {"bands": [], "capacity": None})
             if band not in entry["bands"]:
                 entry["bands"].append(band)
-            entry["capacity"] = max(entry["capacity"], int(row.get("parkCapacity") or 0))
+            if row.get("parkCapacity") not in (None, ""):
+                total = int(row["parkCapacity"])
+                if not 0 <= total <= 2147483647:
+                    raise ValueError("Invalid capacity")
+                entry["capacity"] = total if entry["capacity"] is None else max(entry["capacity"], total)
         except (KeyError, TypeError, ValueError):
             skipped += 1
     tariffs, links, capacity = {}, {}, {}
@@ -178,7 +184,7 @@ def parse_details(rows):
             "imported": True, "verified": True, "verification_source": SOURCE,
             "verification_notes": "Imported from URA's daily car park rates list; updated by re-running the URA import."})
         links[(ident, vehicle)] = ident_tariff
-        if entry["capacity"] > 0:
+        if entry["capacity"] is not None:
             capacity[(ident, vehicle)] = entry["capacity"]
     return parks, tariffs, links, capacity, skipped
 
@@ -203,7 +209,7 @@ def parse_availability(rows, capacity, now=None):
     return readings, rejected
 
 
-def import_details(conn, parks, tariffs, links):
+def import_details(conn, parks, tariffs, links, *, capacity=None, fetched_at=None):
     """Write URA car parks, tariffs and motorcycle links. Returns counts.
 
     Imported tariffs are content-addressed and inserted only when new. A car
@@ -222,13 +228,15 @@ def import_details(conn, parks, tariffs, links):
     managed = lock_for_import(conn, set(tariffs))
     unlocked = (" WHERE NOT EXISTS (SELECT 1 FROM carpark_management m WHERE m.carpark_id=carpark.id "
                 "AND m.reference_locked)") if managed else ""
-    records = [park | {"rate_id": links.get((ident, "C"))} for ident, park in sorted(parks.items())]
+    records = [park | {"rate_id": links.get((ident, "C")), "source_code": park.get("source_code")}
+               for ident, park in sorted(parks.items())]
     with conn.cursor() as cur:
         cur.executemany(
-            "INSERT INTO carpark (id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term) "
-            "VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'URA',%(rate_id)s,%(type)s,%(night_parking)s,%(short_term)s) "
+            "INSERT INTO carpark (id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term,source_code) "
+            "VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'URA',%(rate_id)s,%(type)s,%(night_parking)s,%(short_term)s,%(source_code)s) "
             "ON CONFLICT (id) DO UPDATE SET address=EXCLUDED.address,lat=EXCLUDED.lat,lon=EXCLUDED.lon,"
             "type=EXCLUDED.type,night_parking=EXCLUDED.night_parking,short_term=EXCLUDED.short_term,"
+            "source_code=COALESCE(EXCLUDED.source_code,carpark.source_code),"
             "rate_id=CASE WHEN carpark.rate_id IS NULL OR carpark.rate_id LIKE 'ura-%%' "
             "THEN EXCLUDED.rate_id ELSE carpark.rate_id END" + unlocked, records)
     added = 0
@@ -245,18 +253,52 @@ def import_details(conn, parks, tariffs, links):
                             "WHERE carpark_tariff.rate_id LIKE 'ura-%%'",
                             (ident, vehicle, rate, ident) + ((ident,) if managed else ()))
                 added += cur.rowcount
+    if capacity is not None:
+        result = upsert_capacities(conn, from_ura_details(capacity, fetched_at))
+        if result['conflicts']:
+            raise CapacitySyncError('Conflicting URA capacities at the same fetch timestamp')
+        if any(result[key] for key in ('unknown_carparks', 'unknown_categories', 'operator_mismatch')):
+            log.warning('URA capacity import skipped unmatched references: %s', result)
     return {"carparks": len(parks), "tariffs": len(tariffs), "motorcycle_links": added}
 
 
 class UraFeed:
     """Live availability for the collector, with capacity refreshed once a day."""
-    def __init__(self, client=None):
+    def __init__(self, client=None, connect=None):
         self.client = client or UraClient()
+        self.connect = connect
         self.capacity, self.capacity_date = {}, None
+        self.capacity_fetched_at = None
+        self.capacity_pending = False
 
     def readings(self, now=None):
-        today = datetime.now(SG).date()
+        fetched_at = now or datetime.now(timezone.utc)
+        today = fetched_at.astimezone(SG).date()
         if not self.capacity or self.capacity_date != today:
-            _, _, _, self.capacity, _ = parse_details(self.client.service("Car_Park_Details"))
+            details = self.client.service("Car_Park_Details")
+            fetched_at = now or datetime.now(timezone.utc)
+            _, _, _, capacity, _ = parse_details(details)
+            self.capacity, self.capacity_fetched_at = capacity, fetched_at
             self.capacity_date = today
+            self.capacity_pending = True
         return parse_availability(self.client.service("Car_Park_Availability"), self.capacity, now)
+
+    def persist_capacities(self):
+        """Persist fetched details only after the collector saves accepted raw readings.
+
+        A failed SQL write remains pending. Retrying never substitutes the next
+        poll's timestamp for the original details-fetch timestamp.
+        """
+        if not self.capacity_pending or self.connect is None:
+            return
+        try:
+            with self.connect() as conn:
+                result = upsert_capacities(conn, from_ura_details(self.capacity, self.capacity_fetched_at))
+                if result['conflicts']:
+                    raise CapacitySyncError('Conflicting URA capacities at the same fetch timestamp')
+            self.last_capacity_sync = result
+            if any(result[key] for key in ('unknown_carparks', 'unknown_categories', 'operator_mismatch')):
+                log.warning('URA capacity refresh skipped unmatched references: %s', result)
+        except Exception as exc:
+            raise CapacitySyncError('MongoDB readings saved; URA capacities need reconciliation') from exc
+        self.capacity_pending = False

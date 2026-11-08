@@ -1,15 +1,13 @@
 test,database,method,index,rows,p50_ms,p95_ms,mean_ms,rows_per_second,load_s,index_s,total_s
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,28.76,40.31,29.91,69541,,,
-"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,20.44,41.67,22.25,97847,,,
-"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,6.69,8.01,6.8,298954,,,
-"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,4.24,5.37,4.3,471698,,,
-"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,46.72,59.38,47.45,42808,,,
-"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,28.95,40.79,29.58,69085,,,
-"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,11.93,24.83,14.65,167645,,,
-"30 batches of 2,000 readings",MongoDB,insert_many,application's indexes (3),60000,18.96,32.7,21.7,105485,,,
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,69.94,105.69,76.51,28596,,,
-"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),application's indexes (3),60000,67.63,108.52,73.42,29573,,,
-bulk load of 1M readings,PostgreSQL,COPY,present during load,1000000,,,,301460,3.32,0.0,3.32
-bulk load of 1M readings,MongoDB,"insert_many in 50,000-document batches",present during load,1000000,,,,99839,10.02,0.0,10.02
-bulk load of 1M readings,PostgreSQL,COPY,built after load,1000000,,,,496783,1.19,0.82,2.01
-bulk load of 1M readings,MongoDB,"insert_many in 50,000-document batches",built after load,1000000,,,,143211,5.17,1.81,6.98
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,yes,60000,25.81,30.82,26.2,77489,,,
+"30 batches of 2,000 readings",PostgreSQL,executemany INSERT,none,60000,24.33,34.18,26.27,82203,,,
+"30 batches of 2,000 readings",PostgreSQL,COPY,yes,60000,6.77,9.98,7.26,295421,,,
+"30 batches of 2,000 readings",PostgreSQL,COPY,none,60000,4.08,5.54,4.31,490196,,,
+"30 batches of 2,000 readings",PostgreSQL,INSERT ... ON CONFLICT DO UPDATE (upsert),yes,60000,44.92,55.73,45.98,44524,,,
+"30 batches of 2,000 readings",MongoDB,insert_many,yes,60000,16.62,27.86,18.35,120337,,,
+"30 batches of 2,000 readings",MongoDB,insert_many,none,60000,10.05,19.03,10.99,199005,,,
+"30 batches of 2,000 readings",MongoDB,bulk_write UpdateOne upserts (collector path),yes,60000,62.61,80.52,64.79,31944,,,
+bulk load of 1M readings,PostgreSQL,COPY,present during load,1000000,,,,394639,2.53,0.0,2.53
+bulk load of 1M readings,MongoDB,"insert_many in 50,000-document batches",present during load,1000000,,,,124624,8.02,0.0,8.02
+bulk load of 1M readings,PostgreSQL,COPY,built after load,1000000,,,,585506,1.08,0.63,1.71
+bulk load of 1M readings,MongoDB,"insert_many in 50,000-document batches",built after load,1000000,,,,165423,4.72,1.33,6.05

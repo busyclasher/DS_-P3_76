@@ -104,16 +104,24 @@ def test_empty_results_and_coordinate_search(client):
 def test_history_window_api_and_batching(client, days):
     store = client.app.state.store
     calls = {'carparks': 0, 'forecast': 0, 'latest': 0}
+    park_queries, batch_ids = [], {}
     for name, key in [('carparks', 'carparks'), ('forecast_summary', 'forecast'), ('latest', 'latest')]:
         original = getattr(store, name)
         def counted(*args, _original=original, _key=key, **kwargs):
             calls[_key] += 1
+            if _key == 'carparks':
+                park_queries.append(kwargs)
+            else:
+                batch_ids[_key] = set(args[0])
             return _original(*args, **kwargs)
         setattr(store, name, counted)
     result = client.get('/api/search', params=params(history_days=days)).json()
     assert result['history_days'] == days
     assert len(result['results']) >= 5
+    # Named destinations read the car parks once; the same rows are pruned to the search box.
     assert calls == {'carparks': 1, 'forecast': 1, 'latest': 1}
+    assert park_queries == [{}]
+    assert batch_ids['forecast'] == batch_ids['latest'] == {row['id'] for row in result['results']}
     ident = result['results'][0]['id']
     chart = client.get(f'/api/carparks/{ident}/history', params={'history_days': days}).json()
     assert chart['history_days'] == days and len(chart['points']) == 24
@@ -173,7 +181,8 @@ def test_live_store_refuses_legacy_ttl_without_recreating_it():
     class Connection:
         def __enter__(self): return self
         def __exit__(self, *_): pass
-        def execute(self, *_): pass
+        def execute(self, *_): return self
+        def fetchone(self): return (None,)  # Empty SQL catalogue; setup still refuses the MongoDB TTL.
     class Collection:
         created = []
         def list_indexes(self): return [{'name': 'timestamp_1', 'expireAfterSeconds': 7776000}]

@@ -1,5 +1,5 @@
 {
- "run": "2026-11-05T06:43:12.904795+00:00",
+ "run": "2026-11-07T22:13:12.437809+00:00",
  "query_level": {
   "C": {
    "rows": 2272,
@@ -45,7 +45,7 @@
    "results": 28,
    "identical": true,
    "attempts": 1,
-   "control_candidate_vs_itself_identical": false
+   "control_candidate_vs_itself_identical": true
   },
   {
    "destination": "Chinatown",
@@ -72,7 +72,7 @@
    "results": 11,
    "identical": true,
    "attempts": 1,
-   "control_candidate_vs_itself_identical": true
+   "control_candidate_vs_itself_identical": false
   },
   {
    "destination": "Chinatown",
@@ -89,7 +89,7 @@
    "history_days": 30,
    "results": 94,
    "identical": true,
-   "attempts": 2,
+   "attempts": 1,
    "control_candidate_vs_itself_identical": true
   },
   {
@@ -192,7 +192,7 @@
    "control_candidate_vs_itself_identical": true
   }
  ],
- "arrival": "2026-11-05T16:00:00+08:00",
+ "arrival": "2026-11-08T08:00:00+08:00",
  "ignored_fields": [
   "generated_at",
   "window_end",

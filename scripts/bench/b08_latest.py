@@ -1,9 +1,10 @@
-"""B-08: latest reading per car park, three SQL versions against two MongoDB methods.
+"""B-08: latest reading per car park, three SQL versions against the MongoDB pipeline and the application's methods.
 
-MongoDB: the $sort + $group pipeline the application used until 4 November 2026, and the
-application's current method (app.store.LiveStore.latest), one indexed find_one per car park,
-called directly so the benchmark always times the application's own code. The current method
-has no forced-off-index variant, because the application gives it no hint.
+MongoDB: the $sort + $group pipeline, with and without its index; the application's current
+method (app.store.LiveStore.latest, the same pipeline since 8 November 2026), called directly so
+the benchmark always times the application's own code; and one indexed find_one per car park,
+the method the application used from 4 to 8 November, kept for comparison. The application's
+methods have no forced-off-index variant, because the application gives them no hint.
 Run: python -m scripts.bench.b08_latest --size 1M
 """
 import argparse
@@ -23,9 +24,20 @@ def mongo_latest(db, ids, now, indexed):
 
 
 def app_latest(db, ids, now):
-    """The application's current method: LiveStore.latest, one find_one per car park."""
+    """The application's current method: LiveStore.latest."""
     rows = LiveStore.latest(SimpleNamespace(collection=db.availability_readings), set(ids), now)
     return {ident: (r["timestamp"], r["available"], r["total"]) for ident, r in rows.items()}
+
+
+def find_one_latest(db, ids, now):
+    """The application's method from 4 to 8 November: one indexed find_one per car park."""
+    rows = {}
+    for ident in ids:
+        r = db.availability_readings.find_one({"carpark_id": ident, "lot_type": "C", "timestamp": {"$lte": now}},
+                                              {"_id": 0}, sort=[("timestamp", -1)], max_time_ms=TIMEOUT_MS)
+        if r:
+            rows[ident] = (r["timestamp"], r["available"], r["total"])
+    return rows
 
 
 def sql_latest(conn, variant, ids, now, indexed=True):
@@ -47,7 +59,9 @@ def run(size):
                 if sql_latest(conn, variant, ids, now) != reference:
                     raise SystemExit(f"{name}: {variant} differs from MongoDB")
             if app_latest(db, ids, now) != reference:
-                raise SystemExit(f"{name}: the application's find_one method differs from the pipeline")
+                raise SystemExit(f"{name}: the application's method differs from the pipeline")
+            if find_one_latest(db, ids, now) != reference:
+                raise SystemExit(f"{name}: the find_one method differs from the pipeline")
             for indexed in ((True, False) if unindexed else (True,)):
                 for variant in a04.SQL:
                     stats = timed(lambda: sql_latest(conn, variant, ids, now, indexed))
@@ -55,7 +69,9 @@ def run(size):
                 stats = timed(lambda: mongo_latest(db, ids, now, indexed))
                 rows.append(result_row(size, name, "MongoDB", "$sort + $group $first", indexed, stats))
             stats = timed(lambda: app_latest(db, ids, now))
-            rows.append(result_row(size, name, "MongoDB", "find_one per car park (current app)", True, stats))
+            rows.append(result_row(size, name, "MongoDB", "LiveStore.latest (current app)", True, stats))
+            stats = timed(lambda: find_one_latest(db, ids, now))
+            rows.append(result_row(size, name, "MongoDB", "find_one per car park (app, 4 to 8 Nov)", True, stats))
             params = {"ids": list(ids), "now": now}
             plans[name] = {variant: pg_plan(conn, a04.SQL[variant], params) for variant in a04.SQL}
             plans[name]["mongo"] = mongo_plan_summary(db, "availability_readings", a04.mongo_pipeline(ids, now), True)

@@ -1,17 +1,17 @@
 table,table_rows,case,variant,index,found,runs,p50_ms,p95_ms,mean_ms,stdev_ms
-real HDB car parks,2273,"Tiong Bahru, 1.5 km","Python filter over all rows (app, destination by name)",not used,78,30,3.77,6.0,4.19,1.14
-real HDB car parks,2273,"Tiong Bahru, 1.5 km","SQL box, then Python distance (app, destination by coordinates)",yes,78,30,1.86,3.49,2.14,0.68
-real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,30,1.73,2.69,1.8,0.27
-real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,30,2.59,3.92,2.8,0.49
-real HDB car parks,2273,"Tiong Bahru, 5 km","Python filter over all rows (app, destination by name)",not used,274,30,3.93,6.49,4.11,0.73
-real HDB car parks,2273,"Tiong Bahru, 5 km","SQL box, then Python distance (app, destination by coordinates)",yes,274,30,2.13,4.13,2.35,0.58
-real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,30,2.25,3.98,2.58,0.69
-real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,30,2.82,3.91,2.94,0.4
-100x scaled copy,227300,"Tiong Bahru, 1.5 km","Python filter over all rows (app, destination by name)",not used,7767,30,249.54,314.86,255.79,22.61
-100x scaled copy,227300,"Tiong Bahru, 1.5 km","SQL box, then Python distance (app, destination by coordinates)",yes,7767,30,17.15,20.44,17.3,1.7
-100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,30,9.99,17.05,10.7,1.93
-100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,30,11.12,15.17,11.72,1.97
-100x scaled copy,227300,"Tiong Bahru, 5 km","Python filter over all rows (app, destination by name)",not used,27662,30,281.17,453.27,302.62,69.86
-100x scaled copy,227300,"Tiong Bahru, 5 km","SQL box, then Python distance (app, destination by coordinates)",yes,27662,30,57.05,84.18,60.2,12.63
-100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,30,18.58,33.69,21.19,7.23
-100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,30,23.26,40.9,23.96,6.72
+real HDB car parks,2273,"Tiong Bahru, 1.5 km","Python filter over all rows (app, destination by name)",not used,78,30,3.79,7.2,4.7,1.52
+real HDB car parks,2273,"Tiong Bahru, 1.5 km","SQL box, then Python distance (app, destination by coordinates)",yes,78,30,1.65,2.85,1.8,0.39
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,30,1.68,2.85,1.82,0.45
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,30,2.46,4.09,2.69,0.52
+real HDB car parks,2273,"Tiong Bahru, 5 km","Python filter over all rows (app, destination by name)",not used,274,30,4.04,9.07,4.63,1.48
+real HDB car parks,2273,"Tiong Bahru, 5 km","SQL box, then Python distance (app, destination by coordinates)",yes,274,30,2.02,3.13,2.12,0.34
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,30,2.18,3.71,2.35,0.58
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,30,2.89,9.89,4.25,2.62
+100x scaled copy,227300,"Tiong Bahru, 1.5 km","Python filter over all rows (app, destination by name)",not used,7767,30,239.79,284.77,244.82,14.24
+100x scaled copy,227300,"Tiong Bahru, 1.5 km","SQL box, then Python distance (app, destination by coordinates)",yes,7767,30,17.18,22.45,17.78,2.23
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,30,10.24,17.12,11.21,2.42
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,30,12.39,15.78,13.24,3.15
+100x scaled copy,227300,"Tiong Bahru, 5 km","Python filter over all rows (app, destination by name)",not used,27662,30,242.63,282.78,249.29,16.84
+100x scaled copy,227300,"Tiong Bahru, 5 km","SQL box, then Python distance (app, destination by coordinates)",yes,27662,30,43.54,52.87,44.93,3.22
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,30,15.25,22.19,16.71,2.46
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,30,16.66,22.72,17.74,2.38
