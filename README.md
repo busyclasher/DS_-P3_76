@@ -24,8 +24,8 @@ executed checks from pending checks.
   Existing car-park IDs, historical observations and custom assignments remain.
 - Typed tariff tables are synchronised by a one-way trigger from
   `rate_schedule.rules`. JSONB stays authoritative during this bridge; existing
-  routes continue using Python pricing. Managed SQL pricing is ready for a
-  separate API integration, not automatically used by search.
+  live cost/search routes calculate quotes through managed PostgreSQL pricing.
+  Demo mode retains the Python estimator for synthetic tariffs.
 - Favourites routes/UI, full relational tariff authority and a unified
   car/motorcycle tariff assignment model remain unfinished. See the
   [integration hand-off](docs/SCHEMA_HANDOFF.md).
@@ -851,11 +851,26 @@ It uses five warmups and 30 timed runs per case, and also times the stored-summa
 
 ## Benchmarks
 
+Live `/api/search` and `/api/carparks/{id}/cost` use the existing managed
+`tariff_quote` function through `LiveStore.costs`. Search quotes all eligible
+nearby candidates in one SQL statement, using car or motorcycle assignments.
+Response fields, caps, breakdowns, verification labels and unknown amounts are
+preserved. Missing assignments or unavailable pricing return a service error;
+there is no Python-price fallback. Existing schema migration/setup must already
+be complete; requests do not install pricing objects. The route integration has
+automated coverage, but fresh database, browser and latency checks remain pending.
+
+The [database query coverage map](docs/QUERY_COVERAGE.md) links implemented
+PostgreSQL/MongoDB workloads to code and recorded evidence, with outstanding
+rubric and demonstration gaps. The exact assessment query categories still need
+to be supplied before rubric coverage can be confirmed.
+
 The table below records the benchmark work and its linked evidence at the recorded
 benchmark revisions. It is not a claim that this schema release has completed all
 progress-report features. The current schema adds checked view/index setup,
 capacities, favourite storage, source codes and the tariff bridge. Live SQL-pricing
-integration, favourites routes/UI and final tariff cutover remain outstanding.
+integration is now implemented; favourites routes/UI and final tariff cutover
+remain outstanding. Recorded benchmark timings predate this route integration.
 
 The SQL aggregation work (A tasks) and the PostgreSQL/MongoDB performance comparison (B tasks). The [evidence index](docs/benchmarks/README.md) links every result file; the [findings](docs/benchmarks/FINDINGS.md) explain the results and the [environment](docs/benchmarks/ENVIRONMENT.md) records the machine and memory budget.
 
@@ -877,7 +892,7 @@ The benchmarks run in their own containers (`python -m scripts.bench.infra up`, 
 | A-03 | Occupancy by weekday and hour in SQL | Same output as the MongoDB hourly summaries, on the same car parks and window. Results match. Done: two-level `GROUP BY` with equal day weighting; identical keys and sample-day counts against MongoDB raw readings and summaries, largest difference 6.7e-16. [Parity](docs/benchmarks/results/A-03-occupancy-parity.json) | B-03 | `DONE` |
 | A-04 | Latest reading per car park in SQL | Two versions, `DISTINCT ON` and `ROW_NUMBER()`. Both match the MongoDB result. Done, plus a third version (`LATERAL ... LIMIT 1`); all three match MongoDB for 1, 20 and 29 car parks. [Parity](docs/benchmarks/results/A-04-latest-parity.json) | B-03 | `DONE` |
 | A-05 | Nearby search in SQL | Bounding box on the indexed `(lat, lon)` columns. Same car parks as the current Python filter for the five presets. Done: identical car parks for all 5 presets at 500 m, 1.5 km and 5 km; the bounding box reaches the `carpark_coordinates` index through the view, and since 4 November the planner combines it with the new `carpark_rate_id_idx`. [Parity](docs/benchmarks/results/A-05-nearby-parity.json) | None | `DONE` |
-| A-06 | Cost estimate as a SQL function | Expand the stay per minute with `generate_series`, classify normal, peak and night minutes, cap each night with `GROUP BY` and `LEAST`, then sum. Matches the Python estimator on 1,000 random stays. If the app calls it, add it to the schema setup like A-01. Done as `bench.estimate_cost_cents`, now covering every tariff kind the app has: HDB minute rates, motorcycle sessions (`count(DISTINCT ...)` over sessions) and URA time bands (electronic charged pro rata and summed exactly over an `lcm` aggregate, coupon charged per started block over each stretch found with a gaps-and-islands window query, and NULL when a minute has no published rate). 0 mismatches over 3,548 stays, including HDB's real tariffs and 436 unknown-cost stays; five deliberate faults each cause between 34 and 542 mismatches, so the check catches errors. The recorded benchmark function stays in `bench`; this schema release separately provides managed relational SQL pricing, with live route integration still pending. Measured on the local stack (7 Nov, repeated on 8 Nov on the latest code): that pricing (`quote_carparks`) gives the same quote as the Python estimator for all 1,203 car parks in the preset searches (cars and motorcycles, three stays); per search of cars it takes 15 to 40 ms against 6 to 26 ms in Python for 2- and 3-hour stays, and 23 to 55 ms against 33 to 96 ms for a 10-hour overnight stay. [Parity](docs/benchmarks/results/A-06-cost-parity.json), [managed pricing](docs/benchmarks/results/A-06-managed-pricing.json) | None | `DONE` |
+| A-06 | Cost estimate as a SQL function | Expand the stay per minute with `generate_series`, classify normal, peak and night minutes, cap each night with `GROUP BY` and `LEAST`, then sum. Matches the Python estimator on 1,000 random stays. If the app calls it, add it to the schema setup like A-01. Done as `bench.estimate_cost_cents`, now covering every tariff kind the app has: HDB minute rates, motorcycle sessions (`count(DISTINCT ...)` over sessions) and URA time bands (electronic charged pro rata and summed exactly over an `lcm` aggregate, coupon charged per started block over each stretch found with a gaps-and-islands window query, and NULL when a minute has no published rate). 0 mismatches over 3,548 stays, including HDB's real tariffs and 436 unknown-cost stays; five deliberate faults each cause between 34 and 542 mismatches, so the check catches errors. The recorded benchmark function stays in `bench`; this schema release separately provides managed relational SQL pricing. Live route integration was pending at that benchmark revision and is now implemented; fresh route-level database verification remains pending. Measured on the local stack (7 Nov, repeated on 8 Nov on the latest code): that pricing (`quote_carparks`) gives the same quote as the Python estimator for all 1,203 car parks in the preset searches (cars and motorcycles, three stays); per search of cars it takes 15 to 40 ms against 6 to 26 ms in Python for 2- and 3-hour stays, and 23 to 55 ms against 33 to 96 ms for a 10-hour overnight stay. [Parity](docs/benchmarks/results/A-06-cost-parity.json), [managed pricing](docs/benchmarks/results/A-06-managed-pricing.json) | None | `DONE` |
 | A-07 | Hourly occupancy materialized view | PostgreSQL materialized view, refreshed with `REFRESH MATERIALIZED VIEW CONCURRENTLY`. Matches the MongoDB summaries. Done as `bench.hourly_occupancy`: identical to MongoDB `hourly_summaries` row for row (254,069 rows at 1M, largest difference 1.1e-16). [Parity and timings](docs/benchmarks/results/A-07-matview-parity.json) | B-03 | `DONE` |
 | B-01 | Run the latest `main` locally | Back up both databases, drop the old 90-day expiry index, stop the app and collector, rebuild **both** images (`docker compose build api ingestor`), run `python -m app.schema check`, `apply` (from the schema release on, `migrate --dry-run` and `migrate` for an existing database), `check`, restart, then `python -m app.ingest summaries`. `/api/health` reports everything ready. Redone on 5 Nov after main's query optimisations: backups restore-checked, schema check found exactly the 4 indexes the optimisations added, `apply` and the recheck report `ready` with no warnings, both summaries rebuilt, and health is ready for every component. Redone on 7 Nov for the schema release: backups restore-checked, `check` blocked as expected (22 missing objects, `carpark` without `source_code`), `migrate --dry-run` recognised the 13-table schema, `migrate` took 2 s, the recheck reports `ready` with no warnings, every count is unchanged, and the first poll filled the new capacity table. Redone on 8 Nov for the bulk capacity write, the retired reading indexes and the single-query latest reading: both images rebuilt, `check` reported the two indexes as retired, `apply` dropped them, every count unchanged, the first poll took about 0.5 s from fetch to stored (1.5 s before) and health is ready. [Evidence](docs/benchmarks/results/B-01-local-setup.md) | None | `DONE` |
 | B-02 | Load the full year | Load the one-year archive with `python -m app.ingest backfill` and rebuild the summaries. Counts recorded. | The raw archive (about 870 MB, not in Git), B-01 | `BLOCKED` |

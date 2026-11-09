@@ -4,7 +4,7 @@ import math
 import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from .domain import SG
+from .domain import SG, estimate_cost
 from .carparks import lock_changes, management_ready
 from .schema_indexes import ensure_indexes
 from .history import (
@@ -48,6 +48,9 @@ DEMO_MOTORCYCLE_RATE = {
 
 class DemoStore:
     mode = "demo"
+
+    def costs(self, parks, arrival, minutes, vehicle="C"):
+        return {park["id"]: estimate_cost(park["rate"], arrival, minutes) for park in parks}
 
     def __init__(self):
         self.parks, self.readings = [], []
@@ -285,6 +288,22 @@ class LiveStore:
     def has_carpark(self, ident):
         with self.connect() as conn:
             return conn.execute("SELECT EXISTS (SELECT 1 FROM carpark WHERE id=%s)", (ident,)).fetchone()[0]
+
+    def costs(self, parks, arrival, minutes, vehicle="C"):
+        """Price eligible candidates in one SQL batch, without Python fallback."""
+        from .sql_pricing import quote_carparks
+
+        ids = [park["id"] for park in parks]
+        if not ids:
+            return {}
+        with self.connect() as conn:
+            quotes = quote_carparks(conn, ids, vehicle, arrival, minutes)
+        if len(quotes) != len(ids) or any(
+            quote["carpark_id"] != ident or quote["status"] != "ok" or quote["cost"] is None
+            for ident, quote in zip(ids, quotes)
+        ):
+            raise RuntimeError("Car-park pricing assignments changed; retry the request")
+        return {quote["carpark_id"]: quote["cost"] for quote in quotes}
 
     def forecast_summary(self, ids, arrival, start, end, vehicle="C"):
         if not ids:

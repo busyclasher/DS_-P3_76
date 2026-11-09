@@ -501,6 +501,60 @@ passes. Application tests were not rerun for this documentation-only change.
 No benchmark, database availability check, service startup, schema/index change
 or data load was performed. No new latency or persistence evidence is claimed.
 
+## Query evidence mapping — 9 November 2026
+
+Added `docs/QUERY_COVERAGE.md` and linked it from README and the plan. The map
+connects existing history retrieval, aggregation, latest-reading and write
+workloads in both engines to implementation and recorded results. These are
+provisional workload categories: no authoritative assessment rubric was found in
+the repository, and its exact wording has been requested. No rubric sign-off or
+new application feature is claimed.
+
+Documentation checks confirmed all 23 local link targets in the new map exist.
+CSV inspection found PostgreSQL and MongoDB rows in B-06 (32 rows), B-07 (40),
+B-08 (64) and B-10 (12). Existing A-03 and A-04 JSON evidence records
+`all_match: true`. These are inspections of previously recorded evidence, not
+fresh query execution. The map explicitly distinguishes synthetic benchmark
+readings from live application storage, count/sum comparisons from full equality,
+and insert/upsert timings from complete CRUD behaviour.
+
+`git diff --check` passes. Application tests were not rerun for this
+documentation-only increment. No database connection, browser verification,
+service startup, schema installation or application-data mutation was performed.
+The next increment depends on the authoritative query-category and demonstration
+requirements; previously documented integration and real-archive gaps remain.
+
+## Live SQL pricing route integration — 9 November 2026
+
+Live cost detail and search now use `LiveStore.costs` and the existing managed
+`quote_carparks`/`tariff_quote` implementation. Search prices eligible candidates
+in one SQL statement for the selected vehicle. DemoStore retains synthetic Python
+pricing. Existing validation, eligibility, result/ranking shapes, unknown-price
+semantics and tariff metadata remain. Missing assignments, incomplete/mismatched
+batch results and SQL failures produce a service error without Python fallback.
+No new schema or frontend change is introduced; existing pricing setup is required.
+
+Ten new isolated route/store tests pass for car/motorcycle dispatch, batching,
+matching search/detail quotes, empty/ineligible/not-found requests, unknown amounts
+and ranking, missing assignments/car parks, malformed batches and database failure.
+Two opt-in PostgreSQL route tests were added alongside the existing SQL parity
+tests, but were skipped because an isolated PostgreSQL URL is not configured.
+The isolated route tests use synthetic DemoStore candidates and controlled SQL
+adapter doubles; they do not establish actual PostgreSQL query execution.
+
+Focused tests: **47 passed, 10 skipped** before adding the opt-in route tests.
+Final Python regression: **451 passed, 71 skipped**, with two existing dependency
+deprecation warnings. `uv run pytest -q` could not access the default uv cache;
+the permitted installed-environment fallback `.venv/bin/python -m pytest -q`
+produced the regression result. The isolated Node frontend suite passes **77**
+tests. Changed Python modules/tests compile and `git diff --check` passes.
+
+No database service, schema migration or data write was initiated. Fresh real
+database route execution, visual browser checks and latency measurement remain
+pending; prior benchmark timings predate this route integration. README,
+architecture, plan, schema hand-off and query coverage describe the implemented
+path and separate outstanding work.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

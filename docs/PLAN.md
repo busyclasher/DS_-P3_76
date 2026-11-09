@@ -34,6 +34,19 @@ unavailable, finish independent checks and record the specific unresolved gap.
 
 ## Proposed next implementation
 
+Live SQL pricing integration is implemented for search and cost detail through
+the existing managed tariff functions, with one pricing batch per search and
+unchanged quote responses. Fresh isolated PostgreSQL route verification, browser
+checks and post-integration latency measurements remain pending. Favourites
+routes/UI and final relational tariff authority remain separate unfinished work.
+
+For assessment-focused work, start with [database query coverage](QUERY_COVERAGE.md).
+The existing retrieval, aggregation, latest-reading and write workloads have
+recorded evidence in both engines, but are provisional categories: the exact
+assessment rubric is not present in the repository. Obtain its wording before
+choosing a new query feature. This partially addresses item 5 above; it does not
+close authoritative requirement mapping or outstanding acceptance checks.
+
 The benchmark workstream is tracked in [benchmarks/README.md](benchmarks/README.md),
 with its A/B task IDs, evidence links and evidence rules. Every task except B-02 is
 done: the SQL deliverables (A-01 to A-07) match the application's results, and the

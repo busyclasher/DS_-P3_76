@@ -185,6 +185,46 @@ def test_carpark_adapter_resolves_both_assignment_paths_and_missing_results(pg):
         sql_pricing.quote_carparks(pg, ids, 'H', arrival, 61)
 
 
+@pytest.mark.parametrize('vehicle', ['C', 'M'])
+def test_routes_use_live_sql_quotes_on_isolated_postgres(pg, monkeypatch, vehicle):
+    from contextlib import nullcontext
+    from datetime import timedelta
+    from types import SimpleNamespace
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.store import LiveStore
+
+    pg.execute('CREATE TABLE carpark (id TEXT PRIMARY KEY, rate_id TEXT REFERENCES rate_schedule(id))')
+    pg.execute('CREATE TABLE carpark_tariff (carpark_id TEXT REFERENCES carpark(id), '
+               'vehicle_category_id TEXT, rate_id TEXT REFERENCES rate_schedule(id))')
+    car = {'cents_per_minute': 7, 'night_cap_cents': 100, 'label': 'SQL car tariff'}
+    bike = {'kind': 'session', 'session_cents': 85, 'label': 'SQL motorcycle tariff'}
+    put(pg, 'car', car)
+    put(pg, 'bike', bike)
+    monkeypatch.setenv('PARKSMART_MODE', 'demo')
+    with TestClient(app) as client:
+        store = client.app.state.store
+        for park in store.parks:
+            pg.execute("INSERT INTO carpark VALUES (%s, 'car')", (park['id'],))
+            pg.execute("INSERT INTO carpark_tariff VALUES (%s, 'M', 'bike')", (park['id'],))
+        live = SimpleNamespace(connect=lambda: nullcontext(pg))
+        monkeypatch.setattr(store, 'costs', lambda parks, arrival, minutes, vehicle='C':
+                            LiveStore.costs(live, parks, arrival, minutes, vehicle))
+        monkeypatch.setattr(store, 'mode', 'live')
+        arrival = datetime.now(SG) + timedelta(hours=1)
+        query = dict(destination='Tiong Bahru Market', arrival=arrival.isoformat(), duration=61, vehicle=vehicle)
+        response = client.get('/api/search', params=query)
+        assert response.status_code == 200
+        results = response.json()['results']
+        assert results
+        expected = estimate_cost(car if vehicle == 'C' else bike, arrival, 61)
+        for row in results:
+            assert sql_pricing.decode_quote(row['cost']) == expected
+        detail = client.get(f"/api/carparks/{results[0]['id']}/cost", params=query)
+        assert detail.status_code == 200
+        assert detail.json()['cost'] == results[0]['cost']
+
+
 @pytest.mark.parametrize('system', ['electronic', 'coupon'])
 def test_overlapping_bands_order_free_unknown_and_cross_period_runs(pg, system):
     # Same price across the 22:30 boundary is one coupon run, booked into its

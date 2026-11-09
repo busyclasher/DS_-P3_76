@@ -20,7 +20,7 @@ flowchart TD
     Driver[Driver in browser] --> API[FastAPI REST API]
     API --> SQL[(PostgreSQL: reference data, accounts and tariff rules)]
     API --> Mongo[(MongoDB: observations and hourly summaries)]
-    API --> Calculations[Distance, eligibility, Python cost, history and ranking]
+    API --> Calculations[Distance, eligibility, demo cost, history and ranking]
     HDB[HDB availability] --> Poller[Ingestor: default 300 seconds]
     URA[URA availability and cached details] --> Poller
     Poller --> Mongo
@@ -29,7 +29,8 @@ flowchart TD
     Reference[Official reference feeds] --> Importer[Reference conversion and protected import]
     Importer --> SQL
     SQL --> Projection[Trigger-maintained relational tariff projection]
-    Projection --> SQLPricing[SQL pricing available for separate API integration]
+    Projection --> SQLPricing[Managed SQL pricing for live search and cost]
+    API --> SQLPricing
     Calculations --> Driver
 ```
 
@@ -82,15 +83,22 @@ pricing values. Metadata and revisions remain in JSONB. Migration preserves
 custom rules, assignments and historical audit records. Projection tables are not
 an independent editing interface.
 
-Managed SQL pricing reads the projection, while existing REST routes retain the
-Python estimator. The bridge preserves minute/session/band semantics, unknown
+Live REST search/cost routes read managed SQL pricing through `LiveStore.costs`;
+DemoStore retains the Python estimator. The bridge preserves minute/session/band semantics, unknown
 prices, ordered overlapping bands, coupon/electronic rounding and overnight caps.
 Cars still use `carpark.rate_id`; motorcycles use `carpark_tariff`. Full relational
 authority and unified vehicle assignments require later coordinated migrations.
 
-Favourites routes/UI and switching live cost/search routes to SQL pricing remain
-explicit [API/frontend hand-offs](SCHEMA_HANDOFF.md). Those features must not be
-reported as complete merely because their storage is installed.
+After distance and eligibility filtering, search sends one batch of candidate IDs
+to `quote_carparks`, which resolves vehicle assignments and invokes `tariff_quote`
+in one SQL statement. Empty searches do not query pricing. The detail endpoint
+uses the same store method after its existing not-found/eligibility checks. Missing
+assignments, incomplete results and SQL failures fail the request rather than
+substituting Python prices. An unknown amount within a valid quote remains unknown.
+No response schema or pricing DDL changes are required. Fresh database execution
+and latency measurement for this route integration remain pending.
+
+Favourites routes/UI remain an explicit [API/frontend hand-off](SCHEMA_HANDOFF.md).
 
 ## Accounts (FR-09 / PG-01)
 

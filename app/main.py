@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
 from . import accounts, admin, audit, carparks, locations, monitoring, plans, tariffs
-from .domain import SG, current_availability, distance_m, estimate_cost, forecast_evidence, prediction_from_summary, parse_time, rank
+from .domain import SG, current_availability, distance_m, forecast_evidence, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
 
@@ -457,7 +457,8 @@ def cost(request: Request, ident: str, arrival: str = Query(..., max_length=40),
         raise HTTPException(404, "Car park not found")
     if not permits(park, when, duration):
         raise HTTPException(422, "Car park does not permit parking for the requested interval")
-    return {"carpark_id": ident, "mode": store.mode, "cost": estimate_cost(park["rate"], when, duration)}
+    costs = store.costs([park], when, duration, **by_vehicle(vehicle))
+    return {"carpark_id": ident, "mode": store.mode, "cost": costs[ident]}
 
 @app.get("/api/search")
 def search(request: Request, destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
@@ -497,6 +498,7 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
             nearby.append(dict(park, distance_m=round(distance)))
 
     ids = {p["id"] for p in nearby}
+    costs = store.costs(nearby, when, duration, **by_vehicle(vehicle)) if ids else {}
     start, end = bounds(now.astimezone(timezone.utc), history_days)
     summaries = store.forecast_summary(ids, when, start, end, **by_vehicle(vehicle)) if ids else {}
     latest = store.latest(ids, end, **by_vehicle(vehicle)) if ids else {}
@@ -506,7 +508,7 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
         prediction = prediction_from_summary(summaries.get(park["id"]), reading, now)
         prediction["evidence"] = forecast_evidence(prediction, reading, when, now, start, end, history_days, store.mode)
         results.append({k:v for k,v in park.items() if k != "rate"} | {
-            "cost": estimate_cost(park["rate"], when, duration), "prediction": prediction,
+            "cost": costs[park["id"]], "prediction": prediction,
             "availability": current_availability(reading, now)})
     return {"mode": store.mode, "destination": target, "arrival": when, "duration": duration,
             "history_days": history_days, "vehicle": vehicle,

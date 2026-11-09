@@ -1,8 +1,9 @@
 # Schema integration hand-off
 
 This release delivers database structures, storage helpers, import integration
-and SQL pricing. It does not add favourites routes/UI or change live cost/search
-routes to SQL pricing. The tariff JSON remains authoritative during the bridge.
+and SQL pricing. Live cost/search routes now use the managed SQL adapter through
+`LiveStore.costs`; favourites routes/UI remain unfinished. The tariff JSON remains
+authoritative during the bridge.
 
 ## Favourites: API and frontend owner
 
@@ -59,12 +60,14 @@ no cost. A broken projection raises an error; it is not interpreted as a free or
 unassigned car park. An existing tariff with uncovered minutes has an unknown
 amount within its cost response. Keep those cases distinct.
 
-The integration must preserve existing duration/arrival validation, eligibility,
+The implemented integration preserves existing duration/arrival validation, eligibility,
 vehicle selection, inactive-car-park filtering, unknown-price handling, cost
-breakdowns, cap fields, verification metadata and public response shapes. Batch
-search pricing to avoid one database round trip per result. Existing
-`/api/carparks/{id}/cost` and `/api/search` remain on Python pricing until that
-integration is implemented and tested.
+breakdowns, cap fields, verification metadata and public response shapes.
+`/api/carparks/{id}/cost` and `/api/search` use `LiveStore.costs`, with one SQL
+pricing statement per nonempty search. Demo mode keeps synthetic Python pricing.
+Unavailable or incomplete pricing fails the request without fallback. Automated
+route/store tests cover dispatch, batching and failure handling; opt-in PostgreSQL
+route tests are included, with fresh database/browser/latency verification pending.
 
 ## Later tariff storage migration
 
