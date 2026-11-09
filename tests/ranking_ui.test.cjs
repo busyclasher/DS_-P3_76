@@ -10,6 +10,29 @@ function park(){
   return {score:55.5,ranking_evidence:{preference:'balanced',weights:{availability:.45,cost:.3,distance:.25},
     points:{availability:22.5,cost:18,distance:15},cost_scale:5,distance_scale_m:1000,availability_missing:false}};
 }
+
+function badgeContext(){
+  const context={};vm.createContext(context);
+  vm.runInContext(app.slice(app.indexOf('function resultBadge('),app.indexOf('function renderRanking(')),context);
+  return context;
+}
+test('first-result badge follows ordering rather than implying the highest score',()=>{
+  const context=badgeContext();
+  for(const [primary,label] of Object.entries({score:'Top match',cost:'Lowest known cost',
+    distance:'Nearest option',availability:'Highest estimated availability'})){
+    const p={ranking_evidence:{primary_sort:primary},cost:{amount:0},prediction:{fraction:0}};
+    assert.equal(context.resultBadge(p,0),label);
+    assert.equal(context.resultBadge(p,1),'Option 2');
+  }
+  assert.equal(context.resultBadge({},0),'Top match');
+});
+test('unknown prices or arrival estimates do not receive a priority winner badge',()=>{
+  const context=badgeContext();
+  const p={ranking_evidence:{primary_sort:'cost'},cost:{amount:null},prediction:{fraction:null}};
+  assert.equal(context.resultBadge(p,0),'Price unknown');
+  p.ranking_evidence.primary_sort='availability';
+  assert.equal(context.resultBadge(p,0),'Estimate unavailable');
+});
 test('ranking explains weights, contributions, relative scales, ties and refresh semantics',()=>{
   const html=environment().renderRanking(park());
   for(const text of ['Why this rank?','Best balance','55.5/100','45%','30%','25%','22.50','18.00','15.00','$5.00','1000 m','shorter distance, then car park ID','not probabilities','run a new search'])assert.ok(html.includes(text),text);

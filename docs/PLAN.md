@@ -93,6 +93,8 @@ auto-commit or push as part of the plan.
 ## Implemented increments — verification pending
 
 Parking-result priority controls now offer Priority first and Recommended score.
+The first-result badge follows the applied order and labels unknown costs or
+forecasts explicitly, rather than presenting them as a priority winner.
 Priority first sorts by cost, distance or forecast capacity fraction, retaining
 all eligible candidates and putting unknown values last. Existing score weights
 and default API ordering are preserved; no schema or saved-plan field is added.

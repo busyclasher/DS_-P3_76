@@ -437,6 +437,10 @@ Choose **Recommended score** to order by the existing weighted score for any
 priority. Both modes include all eligible options. Changing priority or ordering
 runs a fresh search and announces the applied order. Failed/invalid requests
 report that the new order was not applied; older responses cannot replace it.
+The first-result badge follows the applied ordering: Top match for score,
+Lowest known cost, Nearest option or Highest estimated availability. If every
+cost or arrival estimate is unknown, its badge says Price unknown or Estimate
+unavailable rather than claiming a priority winner. Known zero values stay distinct.
 The ordering selection is a current browser control and is not stored in saved
 plans; rerunning a plan uses the current ordering control.
 

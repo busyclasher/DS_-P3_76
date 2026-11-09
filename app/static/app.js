@@ -78,6 +78,14 @@ function renderForecast(prediction) {
     <ul>${evidence.warnings.map(warning=>`<li>${esc(warning)}</li>`).join('')}</ul>
     <p class="fine">No calibrated confidence interval is available. Current readings refresh separately; run a new search to recalculate this estimate.</p></details></section>`;
 }
+function resultBadge(park, index) {
+  if (index > 0) return `Option ${index+1}`;
+  const primary = park.ranking_evidence?.primary_sort ?? 'score';
+  if (primary === 'cost') return park.cost.amount == null ? 'Price unknown' : 'Lowest known cost';
+  if (primary === 'distance') return 'Nearest option';
+  if (primary === 'availability') return park.prediction.fraction == null ? 'Estimate unavailable' : 'Highest estimated availability';
+  return 'Top match';
+}
 function renderRanking(park) {
   const evidence=park.ranking_evidence;
   if(!evidence)return '';
@@ -264,7 +272,7 @@ async function search(event) {
     $('results').innerHTML = data.results.map((p,i)=> {
       const a=p.availability, f=p.prediction;
       const direction = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`;
-      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${i===0?'↗ Top match':'Option '+(i+1)}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}${p.planning_area ? ' · ' + esc(p.planning_area) : ''}</p><div class="metrics"><div class="metric"><strong>${p.cost.amount==null?'—':money(p.cost.amount)}</strong><small>${p.cost.amount==null?'price not published':'estimated total'}</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>${forecastLabel(f)}</small></div></div><div data-availability="${esc(p.id)}">${renderAvailability(a)}</div>${renderForecast(f)}<button type="button" class="favourite-button" data-favourite="${esc(p.id)}" hidden>Save favourite</button><div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div>${renderCost(p.cost)}<p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p>${renderRanking(p)}</article>`;
+      return `<article class="card ${i===0?'best':''}"><div class="card-top"><span class="badge">${esc(resultBadge(p,i))}</span><span class="id">${esc(p.id)}</span></div><h3>${esc(p.address)}</h3><p class="park-type">${esc(p.type)} · ${esc(p.operator)}${p.planning_area ? ' · ' + esc(p.planning_area) : ''}</p><div class="metrics"><div class="metric"><strong>${p.cost.amount==null?'—':money(p.cost.amount)}</strong><small>${p.cost.amount==null?'price not published':'estimated total'}</small></div><div class="metric"><strong>${p.distance_m>=1000?(p.distance_m/1000).toFixed(1):p.distance_m}<span class="unit"> ${p.distance_m>=1000?'km':'m'}</span></strong><small>from destination</small></div><div class="metric"><strong>${f.available??'—'}</strong><small>${forecastLabel(f)}</small></div></div><div data-availability="${esc(p.id)}">${renderAvailability(a)}</div>${renderForecast(f)}<button type="button" class="favourite-button" data-favourite="${esc(p.id)}" hidden>Save favourite</button><div class="card-actions"><button class="history-btn" data-park="${esc(p.id)}">View typical day ↗</button><a href="${direction}" target="_blank" rel="noopener">Directions ↗</a></div>${renderCost(p.cost)}<p class="cost-note">${p.cost.verified?'Configured tariff':'Unverified tariff estimate'} · score ${p.score}/100</p>${renderRanking(p)}</article>`;
     }).join('');
     window.parkingResults = data.results;
     window.favourites?.resultsChanged(data.results);

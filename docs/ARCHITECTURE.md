@@ -530,6 +530,9 @@ to Priority first, with Recommended score available as a separate control. Both
 controls initiate a fresh search; request generations prevent late responses
 from overwriting newer choices, including after invalid edited search details.
 The applied-order status distinguishes pending, success and failure. Ordering
+also determines the first-result badge; unknown cost or forecast values receive
+an explicit unknown/unavailable label rather than a priority winner claim. This
+presentation uses returned evidence without changing scores or ordering. Ordering
 changes do not remove eligible candidates, add store reads or persist any new
 saved-plan field; plan reuse uses the current browser ordering control.
 Two-decimal displayed points

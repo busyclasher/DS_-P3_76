@@ -655,6 +655,26 @@ native select interaction is claimed as verified. No database service was
 started and no application schema/data was changed. README, architecture and
 plan describe the two ordering modes and the remaining visual verification gap.
 
+## First-result priority badge — 9 November 2026
+
+The first card now describes its applied ordering: Top match for weighted score,
+Lowest known cost, Nearest option or Highest estimated availability. Unknown
+prices/forecast fractions receive Price unknown or Estimate unavailable instead
+of a priority winner label. Known zero stays valid. Other cards retain their
+option numbers; legacy responses without ordering evidence retain Top match.
+Scores, ordering, storage and API behaviour are unchanged.
+
+Two added isolated frontend cases cover every mode, known zero, unknown values,
+later option numbering and the legacy fallback. The focused ranking suite passes
+10 tests; the full Node suite passes **92**. `UV_CACHE_DIR=/tmp/parksmart-uv-cache
+uv run pytest -q` reports **480 passed, 72 skipped**, with two existing dependency
+deprecation warnings. JavaScript syntax and `git diff --check` pass. README,
+architecture and plan notes were updated.
+
+No fresh browser or database check was performed; the browser permission gap
+recorded above remains. These are controlled rendering checks, not evidence of
+desktop/mobile layout. No services, schemas or application data were changed.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.
