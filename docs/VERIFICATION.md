@@ -555,6 +555,29 @@ pending; prior benchmark timings predate this route integration. README,
 architecture, plan, schema hand-off and query coverage describe the implemented
 path and separate outstanding work.
 
+## SQL pricing routes on live data and benchmarks — 9 November 2026
+
+The routes at commit `2e212cb` were started read-only against the local live stack's
+databases in a throwaway container (the running API and collector were not touched)
+and compared with the running API, which still prices in Python. Thirty searches
+(five preset destinations, cars and motorcycles, 2-hour and 3-hour stays from 11:00
+and a 10-hour overnight stay from 20:00) returned no errors and 1,086 quotes identical
+field for field; the cost route returned the same quote as search for all 42 car
+parks checked. All 2,272 live car parks have a car tariff and every car park with
+motorcycle lots has a motorcycle tariff, so no live search reaches the no-fallback
+error.
+
+Benchmarks B-13 and B-14 were rerun at full size with `--arrival 11:00`, with main's
+code (`0851239`) run alongside as a Python-priced control. Search medians are 18 to
+52 ms higher with SQL pricing and its 95th percentile is at most 283 ms; throughput
+under load rises from about 20 to 27 requests per second, and 20 users stay under one
+second at the 95th percentile. See the benchmark findings.
+
+The time-of-day test in `tests/test_vehicles.py` now searches from the next 11:00
+instead of two hours from now, so a two-hour motorcycle stay never crosses a session
+boundary. Full Python suite with the isolated PostgreSQL and MongoDB test databases:
+**522 passed**. A browser check of search and cost remains pending.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

@@ -29,8 +29,8 @@ Results come from synthetic readings shaped like the real data (real HDB car par
 | B-10 | Write speed | `DONE` | [results](results/B-10-writes.csv), [chart](charts/B-10-writes.png), [capacity sync on writes (bulk write since 8 November)](results/B-10-capacity-sync.csv) |
 | B-11 | Storage size | `DONE` | [results](results/B-11-storage.csv), [chart](charts/B-11-storage.png) |
 | B-12 | Time-series storage options | `DONE` | [results](results/B-12-timeseries.csv), [structures](results/B-12-structures.csv), [chart](charts/B-12-timeseries.png) |
-| B-13 | API latency | `DONE` | [results](results/B-13-api.csv) (repeated with a daytime arrival), [chart](charts/B-13-api.png) |
-| B-14 | Concurrent users | `DONE` | [results](results/B-14-concurrency.csv) (repeated with a daytime arrival), [chart](charts/B-14-concurrency.png) |
+| B-13 | API latency | `DONE` | [results](results/B-13-api.csv) (rerun on 9 Nov with search priced in SQL), [control with Python pricing](results/B-13-api-python-pricing.csv), [chart](charts/B-13-api.png) |
+| B-14 | Concurrent users | `DONE` | [results](results/B-14-concurrency.csv) (rerun on 9 Nov with search priced in SQL), [control with Python pricing](results/B-14-concurrency-python-pricing.csv), [chart](charts/B-14-concurrency.png) |
 | B-15 | Findings | `DONE` | [findings](FINDINGS.md) |
 | B-16 | One-command rerun | `DONE` | [`scripts/bench/run_all.py`](../../scripts/bench/run_all.py), [run log](results/B-16-run-log.json) |
 
@@ -57,4 +57,4 @@ python -m scripts.bench.run_all --sizes 1M 5M      # quicker partial run
 python -m scripts.bench.run_all --source real --raw-dir /path/to/raw   # once the archive is available
 ```
 
-A full run takes about three hours on the benchmark machine; keep it on mains power with sleep blocked. `--arrival` fixes the search arrival for B-13 and B-14, which otherwise is one hour after they start and lists fewer car parks at night. A-01, B-01 and A-06's managed-pricing comparison run against the live local stack and are described in their evidence files; a full run keeps their results.
+A full run takes about three hours on the benchmark machine; keep it on mains power with sleep blocked. `--arrival` fixes the search arrival for B-13 and B-14, which otherwise is one hour after they start and lists fewer car parks at night. A-01, B-01 and A-06's managed-pricing comparison run against the live local stack and are described in their evidence files; a full run keeps their results. B-13 and B-14 were last run on 9 November at commit `2e212cb` (search priced in SQL), with main's code at `0851239` as a Python-priced control written to the `-python-pricing` files; a full run clears the control files with the other results, so keep a copy if it is still needed.

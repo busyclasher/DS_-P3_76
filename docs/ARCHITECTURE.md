@@ -95,8 +95,9 @@ in one SQL statement. Empty searches do not query pricing. The detail endpoint
 uses the same store method after its existing not-found/eligibility checks. Missing
 assignments, incomplete results and SQL failures fail the request rather than
 substituting Python prices. An unknown amount within a valid quote remains unknown.
-No response schema or pricing DDL changes are required. Fresh database execution
-and latency measurement for this route integration remain pending.
+No response schema or pricing DDL changes are required. On 9 November the routes
+returned the same quotes as the Python estimator on live data, and their latency was
+measured (benchmarks B-13 and B-14); a browser check remains pending.
 
 Favourites routes/UI remain an explicit [API/frontend hand-off](SCHEMA_HANDOFF.md).
 

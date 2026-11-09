@@ -67,7 +67,8 @@ breakdowns, cap fields, verification metadata and public response shapes.
 pricing statement per nonempty search. Demo mode keeps synthetic Python pricing.
 Unavailable or incomplete pricing fails the request without fallback. Automated
 route/store tests cover dispatch, batching and failure handling; opt-in PostgreSQL
-route tests are included, with fresh database/browser/latency verification pending.
+route tests are included. Live-data parity and latency were checked on 9 November;
+browser verification is pending.
 
 ## Later tariff storage migration
 

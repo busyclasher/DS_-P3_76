@@ -35,8 +35,8 @@ These SQL examples do not establish equivalent MongoDB rubric coverage.
 - Full-year real-archive loading remains blocked (B-02). Synthetic timing and
   parity evidence do not establish real-world forecast accuracy.
 - Live search/cost routes now use managed relational SQL pricing through one
-  batch per search. Fresh database/browser/latency verification of the route
-  integration remains pending. Favourites routes/UI and final relational tariff
+  batch per search. Its live-data parity and latency were checked on 9 November
+  (B-13, B-14); browser verification of the route integration remains pending. Favourites routes/UI and final relational tariff
   authority remain unfinished in the [schema hand-off](SCHEMA_HANDOFF.md).
 
 ## Next increment

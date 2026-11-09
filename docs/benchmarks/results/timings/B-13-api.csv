@@ -1,541 +1,541 @@
 size,readings,endpoint,case,history_days,results,results_with_history,meets_1s_p95,run,ms
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,1,71.568
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,2,78.451
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,3,72.839
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,4,73.181
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,5,71.926
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,6,72.867
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,7,78.14
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,8,72.81
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,9,74.537
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,10,74.692
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,11,71.303
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,12,76.297
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,13,70.763
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,14,74.508
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,15,70.19
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,16,74.683
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,17,72.948
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,18,75.694
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,19,70.449
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,20,72.103
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,21,69.113
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,22,69.731
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,23,70.714
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,24,73.715
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,25,75.353
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,26,73.403
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,27,83.978
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,28,69.234
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,29,75.545
-full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,30,70.662
-full,66891360,/api/search,Chinatown,30,29,21,True,1,55.412
-full,66891360,/api/search,Chinatown,30,29,21,True,2,59.675
-full,66891360,/api/search,Chinatown,30,29,21,True,3,64.001
-full,66891360,/api/search,Chinatown,30,29,21,True,4,57.497
-full,66891360,/api/search,Chinatown,30,29,21,True,5,53.5
-full,66891360,/api/search,Chinatown,30,29,21,True,6,58.786
-full,66891360,/api/search,Chinatown,30,29,21,True,7,54.902
-full,66891360,/api/search,Chinatown,30,29,21,True,8,53.612
-full,66891360,/api/search,Chinatown,30,29,21,True,9,52.595
-full,66891360,/api/search,Chinatown,30,29,21,True,10,50.599
-full,66891360,/api/search,Chinatown,30,29,21,True,11,53.063
-full,66891360,/api/search,Chinatown,30,29,21,True,12,50.666
-full,66891360,/api/search,Chinatown,30,29,21,True,13,51.311
-full,66891360,/api/search,Chinatown,30,29,21,True,14,54.129
-full,66891360,/api/search,Chinatown,30,29,21,True,15,54.325
-full,66891360,/api/search,Chinatown,30,29,21,True,16,52.512
-full,66891360,/api/search,Chinatown,30,29,21,True,17,51.103
-full,66891360,/api/search,Chinatown,30,29,21,True,18,52.76
-full,66891360,/api/search,Chinatown,30,29,21,True,19,52.279
-full,66891360,/api/search,Chinatown,30,29,21,True,20,50.214
-full,66891360,/api/search,Chinatown,30,29,21,True,21,58.778
-full,66891360,/api/search,Chinatown,30,29,21,True,22,53.803
-full,66891360,/api/search,Chinatown,30,29,21,True,23,55.037
-full,66891360,/api/search,Chinatown,30,29,21,True,24,49.911
-full,66891360,/api/search,Chinatown,30,29,21,True,25,57.592
-full,66891360,/api/search,Chinatown,30,29,21,True,26,53.547
-full,66891360,/api/search,Chinatown,30,29,21,True,27,52.241
-full,66891360,/api/search,Chinatown,30,29,21,True,28,54.331
-full,66891360,/api/search,Chinatown,30,29,21,True,29,52.685
-full,66891360,/api/search,Chinatown,30,29,21,True,30,54.306
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,1,92.629
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,2,87.595
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,3,88.201
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,4,80.859
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,5,79.786
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,6,80.174
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,7,80.875
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,8,83.817
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,9,82.519
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,10,84.939
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,11,80.433
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,12,79.634
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,13,80.328
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,14,80.686
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,15,80.275
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,16,82.394
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,17,85.641
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,18,80.277
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,19,81.337
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,20,78.494
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,21,82.203
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,22,81.521
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,23,84.378
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,24,78.804
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,25,83.579
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,26,85.612
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,27,88.493
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,28,81.676
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,29,79.936
-full,66891360,/api/search,Toa Payoh Central,30,94,71,True,30,86.053
-full,66891360,/api/search,Tampines Central,30,104,92,True,1,85.94
-full,66891360,/api/search,Tampines Central,30,104,92,True,2,93.822
-full,66891360,/api/search,Tampines Central,30,104,92,True,3,88.757
-full,66891360,/api/search,Tampines Central,30,104,92,True,4,110.328
-full,66891360,/api/search,Tampines Central,30,104,92,True,5,79.384
-full,66891360,/api/search,Tampines Central,30,104,92,True,6,83.223
-full,66891360,/api/search,Tampines Central,30,104,92,True,7,84.481
-full,66891360,/api/search,Tampines Central,30,104,92,True,8,79.984
-full,66891360,/api/search,Tampines Central,30,104,92,True,9,77.283
-full,66891360,/api/search,Tampines Central,30,104,92,True,10,76.789
-full,66891360,/api/search,Tampines Central,30,104,92,True,11,86.305
-full,66891360,/api/search,Tampines Central,30,104,92,True,12,83.803
-full,66891360,/api/search,Tampines Central,30,104,92,True,13,87.354
-full,66891360,/api/search,Tampines Central,30,104,92,True,14,86.082
-full,66891360,/api/search,Tampines Central,30,104,92,True,15,84.858
-full,66891360,/api/search,Tampines Central,30,104,92,True,16,86.75
-full,66891360,/api/search,Tampines Central,30,104,92,True,17,85.297
-full,66891360,/api/search,Tampines Central,30,104,92,True,18,93.55
-full,66891360,/api/search,Tampines Central,30,104,92,True,19,90.094
-full,66891360,/api/search,Tampines Central,30,104,92,True,20,92.99
-full,66891360,/api/search,Tampines Central,30,104,92,True,21,83.611
-full,66891360,/api/search,Tampines Central,30,104,92,True,22,91.981
-full,66891360,/api/search,Tampines Central,30,104,92,True,23,87.599
-full,66891360,/api/search,Tampines Central,30,104,92,True,24,92.057
-full,66891360,/api/search,Tampines Central,30,104,92,True,25,121.305
-full,66891360,/api/search,Tampines Central,30,104,92,True,26,119.546
-full,66891360,/api/search,Tampines Central,30,104,92,True,27,112.088
-full,66891360,/api/search,Tampines Central,30,104,92,True,28,108.023
-full,66891360,/api/search,Tampines Central,30,104,92,True,29,99.277
-full,66891360,/api/search,Tampines Central,30,104,92,True,30,96.471
-full,66891360,/api/search,Jurong East,30,41,33,True,1,57.532
-full,66891360,/api/search,Jurong East,30,41,33,True,2,56.789
-full,66891360,/api/search,Jurong East,30,41,33,True,3,55.281
-full,66891360,/api/search,Jurong East,30,41,33,True,4,60.851
-full,66891360,/api/search,Jurong East,30,41,33,True,5,55.369
-full,66891360,/api/search,Jurong East,30,41,33,True,6,60.382
-full,66891360,/api/search,Jurong East,30,41,33,True,7,56.661
-full,66891360,/api/search,Jurong East,30,41,33,True,8,55.248
-full,66891360,/api/search,Jurong East,30,41,33,True,9,59.17
-full,66891360,/api/search,Jurong East,30,41,33,True,10,56.75
-full,66891360,/api/search,Jurong East,30,41,33,True,11,61.706
-full,66891360,/api/search,Jurong East,30,41,33,True,12,62.847
-full,66891360,/api/search,Jurong East,30,41,33,True,13,56.107
-full,66891360,/api/search,Jurong East,30,41,33,True,14,55.913
-full,66891360,/api/search,Jurong East,30,41,33,True,15,60.037
-full,66891360,/api/search,Jurong East,30,41,33,True,16,58.033
-full,66891360,/api/search,Jurong East,30,41,33,True,17,57.92
-full,66891360,/api/search,Jurong East,30,41,33,True,18,58.33
-full,66891360,/api/search,Jurong East,30,41,33,True,19,67.578
-full,66891360,/api/search,Jurong East,30,41,33,True,20,60.965
-full,66891360,/api/search,Jurong East,30,41,33,True,21,56.276
-full,66891360,/api/search,Jurong East,30,41,33,True,22,58.721
-full,66891360,/api/search,Jurong East,30,41,33,True,23,60.231
-full,66891360,/api/search,Jurong East,30,41,33,True,24,57.144
-full,66891360,/api/search,Jurong East,30,41,33,True,25,58.216
-full,66891360,/api/search,Jurong East,30,41,33,True,26,56.162
-full,66891360,/api/search,Jurong East,30,41,33,True,27,58.317
-full,66891360,/api/search,Jurong East,30,41,33,True,28,55.579
-full,66891360,/api/search,Jurong East,30,41,33,True,29,56.356
-full,66891360,/api/search,Jurong East,30,41,33,True,30,55.457
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,1,9.896
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,2,8.134
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,3,8.524
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,4,9.47
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,5,8.881
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,6,8.825
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,7,8.605
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,8,9.69
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,9,9.099
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,10,8.727
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,11,8.719
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,12,8.414
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,13,8.41
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,14,8.952
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,15,8.873
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,16,9.686
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,17,7.789
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,18,9.407
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,19,9.315
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,20,8.431
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,21,9.175
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,22,8.682
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,23,11.777
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,24,9.086
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,25,8.495
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,26,9.026
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,27,8.556
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,28,10.323
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,29,10.52
-full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,30,8.735
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,1,75.141
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,2,71.676
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,3,72.084
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,4,76.191
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,5,74.161
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,6,86.309
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,7,81.055
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,8,81.594
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,9,73.438
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,10,72.815
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,11,82.171
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,12,78.008
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,13,97.827
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,14,72.749
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,15,70.838
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,16,71.48
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,17,68.621
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,18,72.146
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,19,70.661
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,20,76.137
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,21,71.345
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,22,74.323
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,23,76.771
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,24,74.547
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,25,72.614
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,26,83.014
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,27,83.189
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,28,77.792
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,29,78.115
-full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,30,76.811
-full,66891360,/api/search,Chinatown,90,29,21,True,1,53.698
-full,66891360,/api/search,Chinatown,90,29,21,True,2,57.615
-full,66891360,/api/search,Chinatown,90,29,21,True,3,55.62
-full,66891360,/api/search,Chinatown,90,29,21,True,4,51.244
-full,66891360,/api/search,Chinatown,90,29,21,True,5,53.841
-full,66891360,/api/search,Chinatown,90,29,21,True,6,51.058
-full,66891360,/api/search,Chinatown,90,29,21,True,7,53.257
-full,66891360,/api/search,Chinatown,90,29,21,True,8,54.579
-full,66891360,/api/search,Chinatown,90,29,21,True,9,50.551
-full,66891360,/api/search,Chinatown,90,29,21,True,10,53.123
-full,66891360,/api/search,Chinatown,90,29,21,True,11,52.719
-full,66891360,/api/search,Chinatown,90,29,21,True,12,51.326
-full,66891360,/api/search,Chinatown,90,29,21,True,13,52.134
-full,66891360,/api/search,Chinatown,90,29,21,True,14,56.312
-full,66891360,/api/search,Chinatown,90,29,21,True,15,51.426
-full,66891360,/api/search,Chinatown,90,29,21,True,16,52.959
-full,66891360,/api/search,Chinatown,90,29,21,True,17,51.03
-full,66891360,/api/search,Chinatown,90,29,21,True,18,54.401
-full,66891360,/api/search,Chinatown,90,29,21,True,19,55.001
-full,66891360,/api/search,Chinatown,90,29,21,True,20,52.076
-full,66891360,/api/search,Chinatown,90,29,21,True,21,57.217
-full,66891360,/api/search,Chinatown,90,29,21,True,22,52.586
-full,66891360,/api/search,Chinatown,90,29,21,True,23,70.888
-full,66891360,/api/search,Chinatown,90,29,21,True,24,52.922
-full,66891360,/api/search,Chinatown,90,29,21,True,25,54.349
-full,66891360,/api/search,Chinatown,90,29,21,True,26,51.403
-full,66891360,/api/search,Chinatown,90,29,21,True,27,51.849
-full,66891360,/api/search,Chinatown,90,29,21,True,28,54.611
-full,66891360,/api/search,Chinatown,90,29,21,True,29,51.52
-full,66891360,/api/search,Chinatown,90,29,21,True,30,50.681
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,1,85.972
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,2,80.817
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,3,81.16
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,4,83.898
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,5,83.406
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,6,79.229
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,7,83.8
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,8,82.149
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,9,79.882
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,10,83.854
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,11,81.902
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,12,78.725
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,13,82.487
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,14,83.034
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,15,83.921
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,16,84.626
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,17,90.684
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,18,82.024
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,19,86.406
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,20,86.102
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,21,81.911
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,22,84.946
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,23,79.525
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,24,83.042
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,25,80.635
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,26,87.527
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,27,78.914
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,28,83.446
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,29,82.69
-full,66891360,/api/search,Toa Payoh Central,90,94,71,True,30,80.731
-full,66891360,/api/search,Tampines Central,90,104,92,True,1,87.431
-full,66891360,/api/search,Tampines Central,90,104,92,True,2,99.449
-full,66891360,/api/search,Tampines Central,90,104,92,True,3,88.611
-full,66891360,/api/search,Tampines Central,90,104,92,True,4,90.726
-full,66891360,/api/search,Tampines Central,90,104,92,True,5,94.592
-full,66891360,/api/search,Tampines Central,90,104,92,True,6,86.362
-full,66891360,/api/search,Tampines Central,90,104,92,True,7,91.689
-full,66891360,/api/search,Tampines Central,90,104,92,True,8,86.04
-full,66891360,/api/search,Tampines Central,90,104,92,True,9,89.028
-full,66891360,/api/search,Tampines Central,90,104,92,True,10,86.579
-full,66891360,/api/search,Tampines Central,90,104,92,True,11,93.007
-full,66891360,/api/search,Tampines Central,90,104,92,True,12,87.765
-full,66891360,/api/search,Tampines Central,90,104,92,True,13,89.449
-full,66891360,/api/search,Tampines Central,90,104,92,True,14,89.051
-full,66891360,/api/search,Tampines Central,90,104,92,True,15,87.99
-full,66891360,/api/search,Tampines Central,90,104,92,True,16,86.429
-full,66891360,/api/search,Tampines Central,90,104,92,True,17,93.1
-full,66891360,/api/search,Tampines Central,90,104,92,True,18,98.386
-full,66891360,/api/search,Tampines Central,90,104,92,True,19,89.503
-full,66891360,/api/search,Tampines Central,90,104,92,True,20,90.498
-full,66891360,/api/search,Tampines Central,90,104,92,True,21,88.235
-full,66891360,/api/search,Tampines Central,90,104,92,True,22,98.25
-full,66891360,/api/search,Tampines Central,90,104,92,True,23,89.14
-full,66891360,/api/search,Tampines Central,90,104,92,True,24,95.388
-full,66891360,/api/search,Tampines Central,90,104,92,True,25,103.189
-full,66891360,/api/search,Tampines Central,90,104,92,True,26,90.296
-full,66891360,/api/search,Tampines Central,90,104,92,True,27,93.45
-full,66891360,/api/search,Tampines Central,90,104,92,True,28,89.273
-full,66891360,/api/search,Tampines Central,90,104,92,True,29,91.416
-full,66891360,/api/search,Tampines Central,90,104,92,True,30,84.962
-full,66891360,/api/search,Jurong East,90,41,33,True,1,55.906
-full,66891360,/api/search,Jurong East,90,41,33,True,2,61.728
-full,66891360,/api/search,Jurong East,90,41,33,True,3,88.543
-full,66891360,/api/search,Jurong East,90,41,33,True,4,81.066
-full,66891360,/api/search,Jurong East,90,41,33,True,5,63.568
-full,66891360,/api/search,Jurong East,90,41,33,True,6,65.381
-full,66891360,/api/search,Jurong East,90,41,33,True,7,65.798
-full,66891360,/api/search,Jurong East,90,41,33,True,8,61.223
-full,66891360,/api/search,Jurong East,90,41,33,True,9,62.614
-full,66891360,/api/search,Jurong East,90,41,33,True,10,64.293
-full,66891360,/api/search,Jurong East,90,41,33,True,11,63.317
-full,66891360,/api/search,Jurong East,90,41,33,True,12,68.698
-full,66891360,/api/search,Jurong East,90,41,33,True,13,59.957
-full,66891360,/api/search,Jurong East,90,41,33,True,14,60.841
-full,66891360,/api/search,Jurong East,90,41,33,True,15,58.757
-full,66891360,/api/search,Jurong East,90,41,33,True,16,67.833
-full,66891360,/api/search,Jurong East,90,41,33,True,17,57.172
-full,66891360,/api/search,Jurong East,90,41,33,True,18,57.267
-full,66891360,/api/search,Jurong East,90,41,33,True,19,83.038
-full,66891360,/api/search,Jurong East,90,41,33,True,20,91.92
-full,66891360,/api/search,Jurong East,90,41,33,True,21,61.416
-full,66891360,/api/search,Jurong East,90,41,33,True,22,60.068
-full,66891360,/api/search,Jurong East,90,41,33,True,23,65.718
-full,66891360,/api/search,Jurong East,90,41,33,True,24,72.724
-full,66891360,/api/search,Jurong East,90,41,33,True,25,79.143
-full,66891360,/api/search,Jurong East,90,41,33,True,26,70.701
-full,66891360,/api/search,Jurong East,90,41,33,True,27,75.646
-full,66891360,/api/search,Jurong East,90,41,33,True,28,69.236
-full,66891360,/api/search,Jurong East,90,41,33,True,29,64.79
-full,66891360,/api/search,Jurong East,90,41,33,True,30,75.942
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,1,10.556
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,2,10.173
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,3,9.747
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,4,10.949
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,5,10.938
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,6,10.711
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,7,10.444
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,8,11.746
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,9,12.163
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,10,35.346
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,11,17.72
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,12,15.356
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,13,18.72
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,14,13.5
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,15,10.237
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,16,9.75
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,17,9.539
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,18,9.431
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,19,10.22
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,20,9.568
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,21,9.394
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,22,9.999
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,23,9.297
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,24,10.843
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,25,10.26
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,26,19.373
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,27,37.795
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,28,24.603
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,29,15.716
-full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,30,14.454
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,1,75.028
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,2,76.252
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,3,79.543
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,4,87.108
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,5,86.971
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,6,79.385
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,7,94.2
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,8,76.96
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,9,75.01
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,10,78.859
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,11,76.252
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,12,74.615
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,13,80.222
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,14,76.672
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,15,98.075
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,16,81.913
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,17,96.786
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,18,80.768
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,19,82.575
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,20,76.403
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,21,77.134
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,22,77.103
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,23,83.119
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,24,76.11
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,25,82.242
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,26,77.844
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,27,77.818
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,28,78.67
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,29,76.123
-full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,30,79.887
-full,66891360,/api/search,Chinatown,365,29,21,True,1,63.952
-full,66891360,/api/search,Chinatown,365,29,21,True,2,62.093
-full,66891360,/api/search,Chinatown,365,29,21,True,3,88.924
-full,66891360,/api/search,Chinatown,365,29,21,True,4,104.546
-full,66891360,/api/search,Chinatown,365,29,21,True,5,60.055
-full,66891360,/api/search,Chinatown,365,29,21,True,6,58.009
-full,66891360,/api/search,Chinatown,365,29,21,True,7,54.136
-full,66891360,/api/search,Chinatown,365,29,21,True,8,62.955
-full,66891360,/api/search,Chinatown,365,29,21,True,9,53.548
-full,66891360,/api/search,Chinatown,365,29,21,True,10,55.844
-full,66891360,/api/search,Chinatown,365,29,21,True,11,52.996
-full,66891360,/api/search,Chinatown,365,29,21,True,12,54.658
-full,66891360,/api/search,Chinatown,365,29,21,True,13,54.55
-full,66891360,/api/search,Chinatown,365,29,21,True,14,54.969
-full,66891360,/api/search,Chinatown,365,29,21,True,15,58.08
-full,66891360,/api/search,Chinatown,365,29,21,True,16,71.861
-full,66891360,/api/search,Chinatown,365,29,21,True,17,63.295
-full,66891360,/api/search,Chinatown,365,29,21,True,18,69.045
-full,66891360,/api/search,Chinatown,365,29,21,True,19,93.957
-full,66891360,/api/search,Chinatown,365,29,21,True,20,69.732
-full,66891360,/api/search,Chinatown,365,29,21,True,21,64.196
-full,66891360,/api/search,Chinatown,365,29,21,True,22,70.727
-full,66891360,/api/search,Chinatown,365,29,21,True,23,60.672
-full,66891360,/api/search,Chinatown,365,29,21,True,24,58.831
-full,66891360,/api/search,Chinatown,365,29,21,True,25,61.982
-full,66891360,/api/search,Chinatown,365,29,21,True,26,63.872
-full,66891360,/api/search,Chinatown,365,29,21,True,27,62.976
-full,66891360,/api/search,Chinatown,365,29,21,True,28,64.64
-full,66891360,/api/search,Chinatown,365,29,21,True,29,61.154
-full,66891360,/api/search,Chinatown,365,29,21,True,30,59.882
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,1,87.432
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,2,100.699
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,3,98.961
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,4,87.642
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,5,88.995
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,6,89.312
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,7,95.689
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,8,112.102
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,9,92.243
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,10,84.998
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,11,87.964
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,12,90.077
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,13,89.609
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,14,91.433
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,15,88.504
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,16,88.857
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,17,95.983
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,18,94.089
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,19,90.06
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,20,89.451
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,21,89.554
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,22,98.859
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,23,88.497
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,24,87.206
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,25,88.451
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,26,86.252
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,27,88.985
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,28,88.005
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,29,91.269
-full,66891360,/api/search,Toa Payoh Central,365,94,71,True,30,86.429
-full,66891360,/api/search,Tampines Central,365,104,92,True,1,96.864
-full,66891360,/api/search,Tampines Central,365,104,92,True,2,98.159
-full,66891360,/api/search,Tampines Central,365,104,92,True,3,96.995
-full,66891360,/api/search,Tampines Central,365,104,92,True,4,104.486
-full,66891360,/api/search,Tampines Central,365,104,92,True,5,96.059
-full,66891360,/api/search,Tampines Central,365,104,92,True,6,120.226
-full,66891360,/api/search,Tampines Central,365,104,92,True,7,129.324
-full,66891360,/api/search,Tampines Central,365,104,92,True,8,113.413
-full,66891360,/api/search,Tampines Central,365,104,92,True,9,102.794
-full,66891360,/api/search,Tampines Central,365,104,92,True,10,98.345
-full,66891360,/api/search,Tampines Central,365,104,92,True,11,95.849
-full,66891360,/api/search,Tampines Central,365,104,92,True,12,93.729
-full,66891360,/api/search,Tampines Central,365,104,92,True,13,101.024
-full,66891360,/api/search,Tampines Central,365,104,92,True,14,95.599
-full,66891360,/api/search,Tampines Central,365,104,92,True,15,95.748
-full,66891360,/api/search,Tampines Central,365,104,92,True,16,93.282
-full,66891360,/api/search,Tampines Central,365,104,92,True,17,96.08
-full,66891360,/api/search,Tampines Central,365,104,92,True,18,95.916
-full,66891360,/api/search,Tampines Central,365,104,92,True,19,94.022
-full,66891360,/api/search,Tampines Central,365,104,92,True,20,97.462
-full,66891360,/api/search,Tampines Central,365,104,92,True,21,125.791
-full,66891360,/api/search,Tampines Central,365,104,92,True,22,116.654
-full,66891360,/api/search,Tampines Central,365,104,92,True,23,94.845
-full,66891360,/api/search,Tampines Central,365,104,92,True,24,86.254
-full,66891360,/api/search,Tampines Central,365,104,92,True,25,97.709
-full,66891360,/api/search,Tampines Central,365,104,92,True,26,86.729
-full,66891360,/api/search,Tampines Central,365,104,92,True,27,88.953
-full,66891360,/api/search,Tampines Central,365,104,92,True,28,95.886
-full,66891360,/api/search,Tampines Central,365,104,92,True,29,96.498
-full,66891360,/api/search,Tampines Central,365,104,92,True,30,93.808
-full,66891360,/api/search,Jurong East,365,41,33,True,1,58.751
-full,66891360,/api/search,Jurong East,365,41,33,True,2,62.311
-full,66891360,/api/search,Jurong East,365,41,33,True,3,75.813
-full,66891360,/api/search,Jurong East,365,41,33,True,4,63.47
-full,66891360,/api/search,Jurong East,365,41,33,True,5,59.685
-full,66891360,/api/search,Jurong East,365,41,33,True,6,62.095
-full,66891360,/api/search,Jurong East,365,41,33,True,7,59.298
-full,66891360,/api/search,Jurong East,365,41,33,True,8,61.275
-full,66891360,/api/search,Jurong East,365,41,33,True,9,60.272
-full,66891360,/api/search,Jurong East,365,41,33,True,10,62.427
-full,66891360,/api/search,Jurong East,365,41,33,True,11,59.986
-full,66891360,/api/search,Jurong East,365,41,33,True,12,64.836
-full,66891360,/api/search,Jurong East,365,41,33,True,13,61.326
-full,66891360,/api/search,Jurong East,365,41,33,True,14,59.452
-full,66891360,/api/search,Jurong East,365,41,33,True,15,59.453
-full,66891360,/api/search,Jurong East,365,41,33,True,16,60.823
-full,66891360,/api/search,Jurong East,365,41,33,True,17,60.036
-full,66891360,/api/search,Jurong East,365,41,33,True,18,61.374
-full,66891360,/api/search,Jurong East,365,41,33,True,19,62.217
-full,66891360,/api/search,Jurong East,365,41,33,True,20,62.616
-full,66891360,/api/search,Jurong East,365,41,33,True,21,62.972
-full,66891360,/api/search,Jurong East,365,41,33,True,22,59.084
-full,66891360,/api/search,Jurong East,365,41,33,True,23,61.356
-full,66891360,/api/search,Jurong East,365,41,33,True,24,59.814
-full,66891360,/api/search,Jurong East,365,41,33,True,25,60.718
-full,66891360,/api/search,Jurong East,365,41,33,True,26,58.882
-full,66891360,/api/search,Jurong East,365,41,33,True,27,64.173
-full,66891360,/api/search,Jurong East,365,41,33,True,28,59.956
-full,66891360,/api/search,Jurong East,365,41,33,True,29,62.434
-full,66891360,/api/search,Jurong East,365,41,33,True,30,57.605
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,1,15.162
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,2,14.977
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,3,14.597
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,4,13.788
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,5,14.296
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,6,15.218
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,7,13.883
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,8,14.161
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,9,15.036
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,10,16.808
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,11,15.258
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,12,14.547
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,13,15.212
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,14,14.88
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,15,15.379
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,16,14.876
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,17,14.722
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,18,14.833
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,19,14.941
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,20,16.476
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,21,14.292
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,22,14.646
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,23,14.824
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,24,18.957
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,25,15.443
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,26,17.135
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,27,15.023
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,28,16.965
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,29,14.823
-full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,30,14.528
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,1,110.011
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,2,94.733
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,3,101.663
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,4,103.83
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,5,93.931
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,6,100.321
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,7,111.082
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,8,92.894
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,9,98.863
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,10,100.612
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,11,101.688
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,12,98.738
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,13,92.232
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,14,96.935
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,15,99.493
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,16,99.403
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,17,104.744
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,18,104.473
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,19,98.036
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,20,99.991
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,21,100.784
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,22,98.11
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,23,97.024
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,24,95.609
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,25,99.483
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,26,94.913
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,27,99.833
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,28,100.317
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,29,106.496
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,30,118.929
+full,66891360,/api/search,Chinatown,30,29,21,True,1,69.898
+full,66891360,/api/search,Chinatown,30,29,21,True,2,73.635
+full,66891360,/api/search,Chinatown,30,29,21,True,3,72.276
+full,66891360,/api/search,Chinatown,30,29,21,True,4,69.46
+full,66891360,/api/search,Chinatown,30,29,21,True,5,71.76
+full,66891360,/api/search,Chinatown,30,29,21,True,6,69.464
+full,66891360,/api/search,Chinatown,30,29,21,True,7,71.314
+full,66891360,/api/search,Chinatown,30,29,21,True,8,67.317
+full,66891360,/api/search,Chinatown,30,29,21,True,9,71.47
+full,66891360,/api/search,Chinatown,30,29,21,True,10,72.08
+full,66891360,/api/search,Chinatown,30,29,21,True,11,75.371
+full,66891360,/api/search,Chinatown,30,29,21,True,12,78.331
+full,66891360,/api/search,Chinatown,30,29,21,True,13,73.97
+full,66891360,/api/search,Chinatown,30,29,21,True,14,77.719
+full,66891360,/api/search,Chinatown,30,29,21,True,15,82.042
+full,66891360,/api/search,Chinatown,30,29,21,True,16,79.072
+full,66891360,/api/search,Chinatown,30,29,21,True,17,74.869
+full,66891360,/api/search,Chinatown,30,29,21,True,18,86.892
+full,66891360,/api/search,Chinatown,30,29,21,True,19,80.7
+full,66891360,/api/search,Chinatown,30,29,21,True,20,72.136
+full,66891360,/api/search,Chinatown,30,29,21,True,21,96.894
+full,66891360,/api/search,Chinatown,30,29,21,True,22,74.235
+full,66891360,/api/search,Chinatown,30,29,21,True,23,76.223
+full,66891360,/api/search,Chinatown,30,29,21,True,24,94.411
+full,66891360,/api/search,Chinatown,30,29,21,True,25,77.587
+full,66891360,/api/search,Chinatown,30,29,21,True,26,87.216
+full,66891360,/api/search,Chinatown,30,29,21,True,27,77.591
+full,66891360,/api/search,Chinatown,30,29,21,True,28,72.473
+full,66891360,/api/search,Chinatown,30,29,21,True,29,71.186
+full,66891360,/api/search,Chinatown,30,29,21,True,30,68.951
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,1,111.334
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,2,107.832
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,3,105.086
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,4,118.592
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,5,123.46
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,6,109.266
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,7,108.729
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,8,113.587
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,9,109.737
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,10,119.75
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,11,118.117
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,12,111.76
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,13,122.185
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,14,125.442
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,15,124.938
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,16,137.281
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,17,140.929
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,18,158.731
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,19,138.448
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,20,116.412
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,21,115.978
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,22,106.056
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,23,109.407
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,24,119.287
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,25,110.446
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,26,181.382
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,27,111.672
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,28,112.14
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,29,116.96
+full,66891360,/api/search,Toa Payoh Central,30,94,71,True,30,110.098
+full,66891360,/api/search,Tampines Central,30,104,92,True,1,165.878
+full,66891360,/api/search,Tampines Central,30,104,92,True,2,161.562
+full,66891360,/api/search,Tampines Central,30,104,92,True,3,126.368
+full,66891360,/api/search,Tampines Central,30,104,92,True,4,114.791
+full,66891360,/api/search,Tampines Central,30,104,92,True,5,116.054
+full,66891360,/api/search,Tampines Central,30,104,92,True,6,117.56
+full,66891360,/api/search,Tampines Central,30,104,92,True,7,118.723
+full,66891360,/api/search,Tampines Central,30,104,92,True,8,114.928
+full,66891360,/api/search,Tampines Central,30,104,92,True,9,116.156
+full,66891360,/api/search,Tampines Central,30,104,92,True,10,120.423
+full,66891360,/api/search,Tampines Central,30,104,92,True,11,115.129
+full,66891360,/api/search,Tampines Central,30,104,92,True,12,116.281
+full,66891360,/api/search,Tampines Central,30,104,92,True,13,141.894
+full,66891360,/api/search,Tampines Central,30,104,92,True,14,132.877
+full,66891360,/api/search,Tampines Central,30,104,92,True,15,115.111
+full,66891360,/api/search,Tampines Central,30,104,92,True,16,120.495
+full,66891360,/api/search,Tampines Central,30,104,92,True,17,112.79
+full,66891360,/api/search,Tampines Central,30,104,92,True,18,114.697
+full,66891360,/api/search,Tampines Central,30,104,92,True,19,112.215
+full,66891360,/api/search,Tampines Central,30,104,92,True,20,116.148
+full,66891360,/api/search,Tampines Central,30,104,92,True,21,116.22
+full,66891360,/api/search,Tampines Central,30,104,92,True,22,127.022
+full,66891360,/api/search,Tampines Central,30,104,92,True,23,119.754
+full,66891360,/api/search,Tampines Central,30,104,92,True,24,116.579
+full,66891360,/api/search,Tampines Central,30,104,92,True,25,112.947
+full,66891360,/api/search,Tampines Central,30,104,92,True,26,109.089
+full,66891360,/api/search,Tampines Central,30,104,92,True,27,123.295
+full,66891360,/api/search,Tampines Central,30,104,92,True,28,112.592
+full,66891360,/api/search,Tampines Central,30,104,92,True,29,119.211
+full,66891360,/api/search,Tampines Central,30,104,92,True,30,113.315
+full,66891360,/api/search,Jurong East,30,41,33,True,1,76.648
+full,66891360,/api/search,Jurong East,30,41,33,True,2,85.647
+full,66891360,/api/search,Jurong East,30,41,33,True,3,77.584
+full,66891360,/api/search,Jurong East,30,41,33,True,4,76.651
+full,66891360,/api/search,Jurong East,30,41,33,True,5,74.898
+full,66891360,/api/search,Jurong East,30,41,33,True,6,74.887
+full,66891360,/api/search,Jurong East,30,41,33,True,7,78.645
+full,66891360,/api/search,Jurong East,30,41,33,True,8,74.132
+full,66891360,/api/search,Jurong East,30,41,33,True,9,74.267
+full,66891360,/api/search,Jurong East,30,41,33,True,10,74.769
+full,66891360,/api/search,Jurong East,30,41,33,True,11,78.892
+full,66891360,/api/search,Jurong East,30,41,33,True,12,80.16
+full,66891360,/api/search,Jurong East,30,41,33,True,13,83.816
+full,66891360,/api/search,Jurong East,30,41,33,True,14,78.172
+full,66891360,/api/search,Jurong East,30,41,33,True,15,80.787
+full,66891360,/api/search,Jurong East,30,41,33,True,16,81.528
+full,66891360,/api/search,Jurong East,30,41,33,True,17,75.657
+full,66891360,/api/search,Jurong East,30,41,33,True,18,90.894
+full,66891360,/api/search,Jurong East,30,41,33,True,19,95.075
+full,66891360,/api/search,Jurong East,30,41,33,True,20,83.648
+full,66891360,/api/search,Jurong East,30,41,33,True,21,83.083
+full,66891360,/api/search,Jurong East,30,41,33,True,22,73.595
+full,66891360,/api/search,Jurong East,30,41,33,True,23,73.541
+full,66891360,/api/search,Jurong East,30,41,33,True,24,71.204
+full,66891360,/api/search,Jurong East,30,41,33,True,25,76.806
+full,66891360,/api/search,Jurong East,30,41,33,True,26,72.246
+full,66891360,/api/search,Jurong East,30,41,33,True,27,74.805
+full,66891360,/api/search,Jurong East,30,41,33,True,28,76.227
+full,66891360,/api/search,Jurong East,30,41,33,True,29,80.245
+full,66891360,/api/search,Jurong East,30,41,33,True,30,75.129
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,1,8.826
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,2,10.458
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,3,9.689
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,4,10.072
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,5,11.247
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,6,9.559
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,7,9.209
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,8,9.111
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,9,10.648
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,10,9.262
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,11,9.441
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,12,8.66
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,13,8.767
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,14,8.951
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,15,9.139
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,16,8.746
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,17,8.441
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,18,9.717
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,19,9.785
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,20,8.871
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,21,8.598
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,22,9.961
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,23,10.155
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,24,9.739
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,25,10.797
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,26,9.117
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,27,8.704
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,28,8.684
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,29,9.794
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,30,8.831
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,1,91.884
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,2,96.38
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,3,122.536
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,4,93.98
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,5,94.27
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,6,94.186
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,7,97.499
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,8,98.077
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,9,95.308
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,10,102.895
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,11,103.524
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,12,98.424
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,13,121.235
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,14,98.301
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,15,98.05
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,16,100.759
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,17,103.681
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,18,94.57
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,19,94.776
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,20,92.552
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,21,96.544
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,22,91.877
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,23,96.419
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,24,91.953
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,25,117.006
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,26,94.27
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,27,96.604
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,28,90.861
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,29,95.41
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,30,92.038
+full,66891360,/api/search,Chinatown,90,29,21,True,1,67.921
+full,66891360,/api/search,Chinatown,90,29,21,True,2,80.081
+full,66891360,/api/search,Chinatown,90,29,21,True,3,81.928
+full,66891360,/api/search,Chinatown,90,29,21,True,4,86.78
+full,66891360,/api/search,Chinatown,90,29,21,True,5,87.763
+full,66891360,/api/search,Chinatown,90,29,21,True,6,77.964
+full,66891360,/api/search,Chinatown,90,29,21,True,7,76.129
+full,66891360,/api/search,Chinatown,90,29,21,True,8,71.106
+full,66891360,/api/search,Chinatown,90,29,21,True,9,70.683
+full,66891360,/api/search,Chinatown,90,29,21,True,10,74.938
+full,66891360,/api/search,Chinatown,90,29,21,True,11,70.785
+full,66891360,/api/search,Chinatown,90,29,21,True,12,70.822
+full,66891360,/api/search,Chinatown,90,29,21,True,13,65.77
+full,66891360,/api/search,Chinatown,90,29,21,True,14,69.135
+full,66891360,/api/search,Chinatown,90,29,21,True,15,69.48
+full,66891360,/api/search,Chinatown,90,29,21,True,16,81.603
+full,66891360,/api/search,Chinatown,90,29,21,True,17,75.761
+full,66891360,/api/search,Chinatown,90,29,21,True,18,309.072
+full,66891360,/api/search,Chinatown,90,29,21,True,19,85.48
+full,66891360,/api/search,Chinatown,90,29,21,True,20,69.538
+full,66891360,/api/search,Chinatown,90,29,21,True,21,71.424
+full,66891360,/api/search,Chinatown,90,29,21,True,22,69.374
+full,66891360,/api/search,Chinatown,90,29,21,True,23,74.388
+full,66891360,/api/search,Chinatown,90,29,21,True,24,67.716
+full,66891360,/api/search,Chinatown,90,29,21,True,25,68.152
+full,66891360,/api/search,Chinatown,90,29,21,True,26,69.245
+full,66891360,/api/search,Chinatown,90,29,21,True,27,71.268
+full,66891360,/api/search,Chinatown,90,29,21,True,28,67.169
+full,66891360,/api/search,Chinatown,90,29,21,True,29,70.216
+full,66891360,/api/search,Chinatown,90,29,21,True,30,74.342
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,1,107.037
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,2,109.865
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,3,117.197
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,4,117.56
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,5,151.878
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,6,132.9
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,7,113.411
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,8,117.066
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,9,114.402
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,10,121.19
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,11,112.976
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,12,119.558
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,13,118.467
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,14,133.801
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,15,137.816
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,16,119.016
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,17,117.263
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,18,122.681
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,19,114.954
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,20,110.759
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,21,115.228
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,22,209.158
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,23,231.411
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,24,125.086
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,25,112.777
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,26,108.248
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,27,108.824
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,28,105.269
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,29,107.927
+full,66891360,/api/search,Toa Payoh Central,90,94,71,True,30,123.858
+full,66891360,/api/search,Tampines Central,90,104,92,True,1,127.433
+full,66891360,/api/search,Tampines Central,90,104,92,True,2,134.348
+full,66891360,/api/search,Tampines Central,90,104,92,True,3,111.296
+full,66891360,/api/search,Tampines Central,90,104,92,True,4,115.222
+full,66891360,/api/search,Tampines Central,90,104,92,True,5,121.677
+full,66891360,/api/search,Tampines Central,90,104,92,True,6,119.03
+full,66891360,/api/search,Tampines Central,90,104,92,True,7,121.46
+full,66891360,/api/search,Tampines Central,90,104,92,True,8,143.327
+full,66891360,/api/search,Tampines Central,90,104,92,True,9,121.659
+full,66891360,/api/search,Tampines Central,90,104,92,True,10,203.687
+full,66891360,/api/search,Tampines Central,90,104,92,True,11,223.439
+full,66891360,/api/search,Tampines Central,90,104,92,True,12,130.69
+full,66891360,/api/search,Tampines Central,90,104,92,True,13,122.227
+full,66891360,/api/search,Tampines Central,90,104,92,True,14,129.659
+full,66891360,/api/search,Tampines Central,90,104,92,True,15,246.905
+full,66891360,/api/search,Tampines Central,90,104,92,True,16,146.084
+full,66891360,/api/search,Tampines Central,90,104,92,True,17,144.292
+full,66891360,/api/search,Tampines Central,90,104,92,True,18,147.986
+full,66891360,/api/search,Tampines Central,90,104,92,True,19,128.513
+full,66891360,/api/search,Tampines Central,90,104,92,True,20,127.712
+full,66891360,/api/search,Tampines Central,90,104,92,True,21,121.624
+full,66891360,/api/search,Tampines Central,90,104,92,True,22,137.144
+full,66891360,/api/search,Tampines Central,90,104,92,True,23,138.016
+full,66891360,/api/search,Tampines Central,90,104,92,True,24,135.975
+full,66891360,/api/search,Tampines Central,90,104,92,True,25,120.24
+full,66891360,/api/search,Tampines Central,90,104,92,True,26,137.449
+full,66891360,/api/search,Tampines Central,90,104,92,True,27,158.85
+full,66891360,/api/search,Tampines Central,90,104,92,True,28,176.293
+full,66891360,/api/search,Tampines Central,90,104,92,True,29,160.743
+full,66891360,/api/search,Tampines Central,90,104,92,True,30,139.863
+full,66891360,/api/search,Jurong East,90,41,33,True,1,72.883
+full,66891360,/api/search,Jurong East,90,41,33,True,2,74.237
+full,66891360,/api/search,Jurong East,90,41,33,True,3,81.605
+full,66891360,/api/search,Jurong East,90,41,33,True,4,73.993
+full,66891360,/api/search,Jurong East,90,41,33,True,5,86.134
+full,66891360,/api/search,Jurong East,90,41,33,True,6,86.979
+full,66891360,/api/search,Jurong East,90,41,33,True,7,79.863
+full,66891360,/api/search,Jurong East,90,41,33,True,8,77.822
+full,66891360,/api/search,Jurong East,90,41,33,True,9,86.821
+full,66891360,/api/search,Jurong East,90,41,33,True,10,80.281
+full,66891360,/api/search,Jurong East,90,41,33,True,11,72.796
+full,66891360,/api/search,Jurong East,90,41,33,True,12,83.171
+full,66891360,/api/search,Jurong East,90,41,33,True,13,112.608
+full,66891360,/api/search,Jurong East,90,41,33,True,14,79.63
+full,66891360,/api/search,Jurong East,90,41,33,True,15,76.846
+full,66891360,/api/search,Jurong East,90,41,33,True,16,79.534
+full,66891360,/api/search,Jurong East,90,41,33,True,17,88.495
+full,66891360,/api/search,Jurong East,90,41,33,True,18,75.835
+full,66891360,/api/search,Jurong East,90,41,33,True,19,74.123
+full,66891360,/api/search,Jurong East,90,41,33,True,20,72.924
+full,66891360,/api/search,Jurong East,90,41,33,True,21,76.137
+full,66891360,/api/search,Jurong East,90,41,33,True,22,74.995
+full,66891360,/api/search,Jurong East,90,41,33,True,23,73.773
+full,66891360,/api/search,Jurong East,90,41,33,True,24,80.733
+full,66891360,/api/search,Jurong East,90,41,33,True,25,77.735
+full,66891360,/api/search,Jurong East,90,41,33,True,26,105.118
+full,66891360,/api/search,Jurong East,90,41,33,True,27,92.439
+full,66891360,/api/search,Jurong East,90,41,33,True,28,79.479
+full,66891360,/api/search,Jurong East,90,41,33,True,29,182.103
+full,66891360,/api/search,Jurong East,90,41,33,True,30,98.534
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,1,16.187
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,2,12.443
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,3,11.809
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,4,10.419
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,5,9.857
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,6,18.702
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,7,13.108
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,8,10.881
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,9,11.339
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,10,11.064
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,11,11.307
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,12,10.464
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,13,10.689
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,14,10.415
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,15,12.006
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,16,10.701
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,17,12.512
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,18,11.274
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,19,11.468
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,20,12.499
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,21,10.988
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,22,11.109
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,23,9.778
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,24,11.301
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,25,10.692
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,26,9.855
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,27,10.992
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,28,10.661
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,29,11.281
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,30,10.876
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,1,120.802
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,2,104.842
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,3,109.011
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,4,144.949
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,5,108.309
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,6,107.872
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,7,115.632
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,8,108.451
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,9,105.219
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,10,126.221
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,11,127.745
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,12,115.631
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,13,119.228
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,14,102.535
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,15,99.753
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,16,100.63
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,17,109.097
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,18,127.813
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,19,122.889
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,20,103.035
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,21,107.417
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,22,103.714
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,23,101.742
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,24,105.284
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,25,98.247
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,26,101.867
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,27,109.755
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,28,112.093
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,29,100.591
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,30,105.777
+full,66891360,/api/search,Chinatown,365,29,21,True,1,76.436
+full,66891360,/api/search,Chinatown,365,29,21,True,2,86.213
+full,66891360,/api/search,Chinatown,365,29,21,True,3,77.318
+full,66891360,/api/search,Chinatown,365,29,21,True,4,74.49
+full,66891360,/api/search,Chinatown,365,29,21,True,5,74.603
+full,66891360,/api/search,Chinatown,365,29,21,True,6,84.373
+full,66891360,/api/search,Chinatown,365,29,21,True,7,81.678
+full,66891360,/api/search,Chinatown,365,29,21,True,8,85.9
+full,66891360,/api/search,Chinatown,365,29,21,True,9,77.829
+full,66891360,/api/search,Chinatown,365,29,21,True,10,75.593
+full,66891360,/api/search,Chinatown,365,29,21,True,11,74.026
+full,66891360,/api/search,Chinatown,365,29,21,True,12,72.793
+full,66891360,/api/search,Chinatown,365,29,21,True,13,82.479
+full,66891360,/api/search,Chinatown,365,29,21,True,14,78.899
+full,66891360,/api/search,Chinatown,365,29,21,True,15,76.785
+full,66891360,/api/search,Chinatown,365,29,21,True,16,77.322
+full,66891360,/api/search,Chinatown,365,29,21,True,17,69.856
+full,66891360,/api/search,Chinatown,365,29,21,True,18,72.72
+full,66891360,/api/search,Chinatown,365,29,21,True,19,81.455
+full,66891360,/api/search,Chinatown,365,29,21,True,20,76.503
+full,66891360,/api/search,Chinatown,365,29,21,True,21,72.029
+full,66891360,/api/search,Chinatown,365,29,21,True,22,73.43
+full,66891360,/api/search,Chinatown,365,29,21,True,23,71.015
+full,66891360,/api/search,Chinatown,365,29,21,True,24,72.455
+full,66891360,/api/search,Chinatown,365,29,21,True,25,69.985
+full,66891360,/api/search,Chinatown,365,29,21,True,26,70.891
+full,66891360,/api/search,Chinatown,365,29,21,True,27,69.092
+full,66891360,/api/search,Chinatown,365,29,21,True,28,70.77
+full,66891360,/api/search,Chinatown,365,29,21,True,29,71.276
+full,66891360,/api/search,Chinatown,365,29,21,True,30,72.717
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,1,301.782
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,2,282.587
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,3,135.526
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,4,150.404
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,5,137.424
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,6,185.758
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,7,130.523
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,8,124.662
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,9,117.328
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,10,116.098
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,11,119.5
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,12,114.582
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,13,114.166
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,14,121.572
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,15,122.82
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,16,117.439
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,17,130.575
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,18,109.447
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,19,115.869
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,20,114.235
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,21,109.126
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,22,114.519
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,23,111.952
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,24,112.931
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,25,107.916
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,26,115.195
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,27,118.592
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,28,115.071
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,29,114.048
+full,66891360,/api/search,Toa Payoh Central,365,94,71,True,30,115.821
+full,66891360,/api/search,Tampines Central,365,104,92,True,1,117.774
+full,66891360,/api/search,Tampines Central,365,104,92,True,2,124.151
+full,66891360,/api/search,Tampines Central,365,104,92,True,3,117.669
+full,66891360,/api/search,Tampines Central,365,104,92,True,4,128.981
+full,66891360,/api/search,Tampines Central,365,104,92,True,5,197.829
+full,66891360,/api/search,Tampines Central,365,104,92,True,6,139.721
+full,66891360,/api/search,Tampines Central,365,104,92,True,7,131.442
+full,66891360,/api/search,Tampines Central,365,104,92,True,8,151.506
+full,66891360,/api/search,Tampines Central,365,104,92,True,9,154.086
+full,66891360,/api/search,Tampines Central,365,104,92,True,10,144.359
+full,66891360,/api/search,Tampines Central,365,104,92,True,11,121.961
+full,66891360,/api/search,Tampines Central,365,104,92,True,12,126.713
+full,66891360,/api/search,Tampines Central,365,104,92,True,13,131.53
+full,66891360,/api/search,Tampines Central,365,104,92,True,14,123.201
+full,66891360,/api/search,Tampines Central,365,104,92,True,15,134.957
+full,66891360,/api/search,Tampines Central,365,104,92,True,16,135.277
+full,66891360,/api/search,Tampines Central,365,104,92,True,17,128.845
+full,66891360,/api/search,Tampines Central,365,104,92,True,18,122.735
+full,66891360,/api/search,Tampines Central,365,104,92,True,19,127.791
+full,66891360,/api/search,Tampines Central,365,104,92,True,20,126.581
+full,66891360,/api/search,Tampines Central,365,104,92,True,21,129.106
+full,66891360,/api/search,Tampines Central,365,104,92,True,22,128.651
+full,66891360,/api/search,Tampines Central,365,104,92,True,23,122.609
+full,66891360,/api/search,Tampines Central,365,104,92,True,24,127.199
+full,66891360,/api/search,Tampines Central,365,104,92,True,25,125.926
+full,66891360,/api/search,Tampines Central,365,104,92,True,26,128.044
+full,66891360,/api/search,Tampines Central,365,104,92,True,27,146.825
+full,66891360,/api/search,Tampines Central,365,104,92,True,28,160.733
+full,66891360,/api/search,Tampines Central,365,104,92,True,29,125.136
+full,66891360,/api/search,Tampines Central,365,104,92,True,30,129.105
+full,66891360,/api/search,Jurong East,365,41,33,True,1,79.781
+full,66891360,/api/search,Jurong East,365,41,33,True,2,86.712
+full,66891360,/api/search,Jurong East,365,41,33,True,3,96.134
+full,66891360,/api/search,Jurong East,365,41,33,True,4,82.382
+full,66891360,/api/search,Jurong East,365,41,33,True,5,109.333
+full,66891360,/api/search,Jurong East,365,41,33,True,6,89.524
+full,66891360,/api/search,Jurong East,365,41,33,True,7,79.105
+full,66891360,/api/search,Jurong East,365,41,33,True,8,81.493
+full,66891360,/api/search,Jurong East,365,41,33,True,9,85.086
+full,66891360,/api/search,Jurong East,365,41,33,True,10,77.737
+full,66891360,/api/search,Jurong East,365,41,33,True,11,80.995
+full,66891360,/api/search,Jurong East,365,41,33,True,12,84.693
+full,66891360,/api/search,Jurong East,365,41,33,True,13,76.918
+full,66891360,/api/search,Jurong East,365,41,33,True,14,84.227
+full,66891360,/api/search,Jurong East,365,41,33,True,15,82.795
+full,66891360,/api/search,Jurong East,365,41,33,True,16,75.893
+full,66891360,/api/search,Jurong East,365,41,33,True,17,76.536
+full,66891360,/api/search,Jurong East,365,41,33,True,18,83.076
+full,66891360,/api/search,Jurong East,365,41,33,True,19,85.822
+full,66891360,/api/search,Jurong East,365,41,33,True,20,100.456
+full,66891360,/api/search,Jurong East,365,41,33,True,21,82.758
+full,66891360,/api/search,Jurong East,365,41,33,True,22,92.983
+full,66891360,/api/search,Jurong East,365,41,33,True,23,174.902
+full,66891360,/api/search,Jurong East,365,41,33,True,24,111.147
+full,66891360,/api/search,Jurong East,365,41,33,True,25,96.415
+full,66891360,/api/search,Jurong East,365,41,33,True,26,434.776
+full,66891360,/api/search,Jurong East,365,41,33,True,27,143.255
+full,66891360,/api/search,Jurong East,365,41,33,True,28,85.905
+full,66891360,/api/search,Jurong East,365,41,33,True,29,90.804
+full,66891360,/api/search,Jurong East,365,41,33,True,30,78.089
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,1,14.703
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,2,15.676
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,3,15.306
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,4,16.268
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,5,16.019
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,6,15.56
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,7,15.406
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,8,15.155
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,9,15.167
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,10,14.505
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,11,15.005
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,12,15.526
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,13,14.495
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,14,52.147
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,15,44.991
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,16,25.445
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,17,16.19
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,18,19.044
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,19,20.884
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,20,17.716
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,21,22.284
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,22,15.422
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,23,16.164
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,24,18.793
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,25,15.926
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,26,17.713
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,27,19.641
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,28,15.596
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,29,17.726
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,30,15.13
