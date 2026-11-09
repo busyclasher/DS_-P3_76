@@ -26,7 +26,8 @@ executed checks from pending checks.
   `rate_schedule.rules`. JSONB stays authoritative during this bridge; existing
   live cost/search routes calculate quotes through managed PostgreSQL pricing.
   Demo mode retains the Python estimator for synthetic tariffs.
-- Favourites routes/UI, full relational tariff authority and a unified
+- Favourite car parks can now be saved, listed, removed and reused in search by
+  signed-in users. Full relational tariff authority and a unified
   car/motorcycle tariff assignment model remain unfinished. See the
   [integration hand-off](docs/SCHEMA_HANDOFF.md).
 - MongoDB keeps timestamp-based observations and derived summaries. New
@@ -81,6 +82,41 @@ It checks password/username confirmation, all-session revocation, owner-only
 cascades, retained audit attribution, optional-table compatibility, transaction
 rollback after dependent failure and concurrent login/deletion. Real database
 and visual browser verification remain pending in this environment.
+
+## Favourite car parks
+
+In live mode, signed-in users can select **Save favourite** on a search result,
+or **Remove favourite** to undo it. Open **Favourites** in the header to view saved
+car parks, filter by address or ID, and browse ten records per page. Each entry
+includes its car-park ID, so shared addresses remain distinguishable.
+**Find parking nearby** uses that entry's current coordinates and ID with the
+current vehicle, arrival and preferences; it does not guarantee the favourite
+itself will be eligible or ranked first. Inactive car parks remain saved and are
+labelled unavailable in search, with search reuse disabled; they can be removed.
+
+Favourites store membership and creation time only, independently of saved
+locations and plans. Prices, forecasts and coordinates are not persisted in the
+membership. The list reads current reference details. Repeated saves keep one
+membership and its original creation time; repeated removal is harmless. Account
+or car-park deletion cascades through memberships. Sign-out/account changes clear
+the private browser state and invalidate previous requests. Failed refreshes label
+retained data; session expiry clears it when a request returns 401. Browser state
+is not synchronised automatically across tabs; reload the list for current state.
+
+| Endpoint | Behaviour |
+| --- | --- |
+| `GET /api/favourites` | Current user's memberships with address, coordinates and active status, newest first with an ID tie-break. |
+| `POST /api/favourites` | Accepts only `{ "carpark_id": "A1" }`; idempotently saves and returns the membership (HTTP 200). |
+| `DELETE /api/favourites/{id}` | Removes only the current user's membership; returns HTTP 204 even when already absent. |
+
+All endpoints require sign-in and return private/no-store responses, including
+errors. Writes use the existing CSRF and origin checks. Missing car parks return
+404; a concurrent removal preventing addition returns 409. Missing setup returns
+503 with operator guidance. No schema is installed by these routes: the existing
+`favourite` table must be present through the documented schema procedure.
+Demo mode has no account favourites. Live persistence and visual browser checks
+for this API/UI increment remain pending; automated tests use controlled doubles
+unless isolated database URLs are explicitly configured.
 
 ## Administrator workspace (FR-12)
 
@@ -871,9 +907,10 @@ The table below records the benchmark work and its linked evidence at the record
 benchmark revisions. It is not a claim that this schema release has completed all
 progress-report features. The current schema adds checked view/index setup,
 capacities, favourite storage, source codes and the tariff bridge. Live SQL-pricing
-integration is now implemented; favourites routes/UI and final tariff cutover
-remain outstanding. B-13 and B-14 were rerun with this route integration on
-9 November; the other benchmarks do not involve pricing.
+integration and favourites routes/UI are now implemented; final tariff cutover
+remains outstanding. B-13 and B-14 were rerun with SQL route pricing on
+9 November; the other benchmarks do not involve pricing. Those timings do not
+measure the new favourites workflow.
 
 The SQL aggregation work (A tasks) and the PostgreSQL/MongoDB performance comparison (B tasks). The [evidence index](docs/benchmarks/README.md) links every result file; the [findings](docs/benchmarks/FINDINGS.md) explain the results and the [environment](docs/benchmarks/ENVIRONMENT.md) records the machine and memory budget.
 

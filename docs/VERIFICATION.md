@@ -578,6 +578,48 @@ instead of two hours from now, so a two-hour motorcycle stay never crosses a ses
 boundary. Full Python suite with the isolated PostgreSQL and MongoDB test databases:
 **522 passed**. A browser check of search and cost remains pending.
 
+## Favourite car-park API and browser integration — 9 November 2026
+
+Implemented authenticated list/add/remove routes using the existing membership
+table and helpers, plus a joined owner-scoped read model for current address,
+coordinates and optional active status. Result cards offer save/remove toggles;
+the header opens a filterable ten-entry paginated dialog. Inactive memberships
+remain visible with search reuse disabled. Nearby search reuse passes the chosen
+ID and exact coordinates through the existing saved-location destination hook.
+No quote, forecast or coordinates are stored in a membership, and no schema
+change or new dependency is required.
+
+Seventeen new isolated API/service checks cover session ownership, idempotent
+HTTP operations, owner/quote-field rejection, CSRF/origin checks, private cache
+headers on success/errors, service failures, missing-setup guidance and joined
+detail reads with/without management setup. Eight new isolated Node workflows
+cover save/remove feedback, loading/failure states, escaped labels, filtering and
+pagination, inactive entries, shared-address coordinate reuse, duplicate clicks,
+previous-account reads/writes, expiry and closing a pending dialog read. These
+use controlled database/network/DOM doubles, not real persistence or a browser.
+
+The existing opt-in database membership test now checks joined inactive details;
+an additional opt-in test exercises the HTTP routes against an isolated schema
+with controlled authentication. These database checks were not executed because
+isolated PostgreSQL/MongoDB test URLs are not configured.
+
+Final validation after incorporating upstream `f4242de`: `UV_CACHE_DIR=/tmp/parksmart-uv-cache
+uv run pytest -q` reports **468 passed, 72 skipped**, with two existing dependency
+deprecation warnings. `node --test tests/*.test.cjs` reports **85 passed**.
+Changed browser scripts pass `node --check`; changed Python modules/tests compile;
+`git diff --check` passes. An initial regression run exposed the pre-existing
+clock-dependent motorcycle-session assertion; the upstream `667fcf9` fix was
+incorporated rather than adding a separate implementation of that fix. Upstream
+SQL-pricing benchmark evidence was preserved when reconciling documentation.
+
+A temporary localhost-only in-memory browser fixture was started and then stopped.
+Actual visual checks could not run because the computer-use tool reported
+`Computer Use permissions are not granted`. No screenshot, desktop/mobile layout,
+keyboard/dialog behaviour or real favourites persistence is claimed as verified.
+No application database was contacted, migrated or modified. Real database
+execution and visual checks for this increment remain pending. README,
+architecture, plan, query coverage and schema integration notes were updated.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

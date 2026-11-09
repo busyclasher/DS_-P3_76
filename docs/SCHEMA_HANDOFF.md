@@ -2,30 +2,34 @@
 
 This release delivers database structures, storage helpers, import integration
 and SQL pricing. Live cost/search routes now use the managed SQL adapter through
-`LiveStore.costs`; favourites routes/UI remain unfinished. The tariff JSON remains
+`LiveStore.costs`; favourites routes/UI are implemented. The tariff JSON remains
 authoritative during the bridge.
 
-## Favourites: API and frontend owner
+## Favourites: implemented API and frontend integration
 
 Use `app.favourites` with the authenticated session's user ID:
 
 | Helper | Result and behaviour |
 |---|---|
 | `list_favourites(connect, user_id)` | Membership records containing `carpark_id` and `created_at`, newest first with a car-park ID tie-break. |
+| `favourite_details(connect, user_id)` | Owner-scoped membership list joined to current address, coordinates and active status, including inactive car parks. |
 | `add_favourite(connect, user_id, carpark_id)` | Existing or newly created membership. Repeated additions do not create duplicates or reset creation time. |
 | `remove_favourite(connect, user_id, carpark_id)` | Boolean indicating whether a membership was removed. Repeated removal is harmless. |
 | `is_favourite(connect, user_id, carpark_id)` | Boolean membership check scoped to the supplied owner. |
 
-The storage layer raises `FavouriteError` when the account/car park no longer
-exists or a concurrent removal prevents returning the added membership. The API
-owner must map errors consistently, derive ownership from the session rather
-than request JSON, and apply the existing CSRF/origin protections to writes.
-Private responses should use the existing no-store policy. No endpoint names or
-HTTP payloads are introduced by this release.
+`GET /api/favourites` uses `favourite_details`; `POST /api/favourites` accepts only
+`carpark_id` and returns the idempotently created membership; and
+`DELETE /api/favourites/{id}` idempotently removes it. Routes derive ownership
+from the session, apply the existing CSRF/origin protections to writes and return
+private/no-store responses for success and failure. `FavouriteError` maps missing
+accounts/car parks to 404 and an addition lost to concurrent removal to 409.
 
-Deactivation retains membership; actual car-park/user deletion cascades. The UI
-must label unavailable/deactivated saved car parks rather than promising they are
-searchable. Saved locations and saved plans remain independent of favourites.
+Result cards provide save/remove buttons and the header opens a filterable,
+paginated list. Deactivation retains membership and is labelled unavailable with
+search reuse disabled; actual car-park/user deletion cascades. Reuse passes the
+selected ID and current coordinates into a fresh nearby search. Saved locations
+and saved plans remain independent of favourites. Automated API/UI checks cover
+the integration; fresh database execution and visual browser checks remain pending.
 
 ## SQL pricing: API owner
 

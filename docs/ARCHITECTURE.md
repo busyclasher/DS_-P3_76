@@ -99,7 +99,31 @@ No response schema or pricing DDL changes are required. On 9 November the routes
 returned the same quotes as the Python estimator on live data, and their latency was
 measured (benchmarks B-13 and B-14); a browser check remains pending.
 
-Favourites routes/UI remain an explicit [API/frontend hand-off](SCHEMA_HANDOFF.md).
+### Favourite car parks
+
+The private `/api/favourites` GET/POST and `/api/favourites/{id}` DELETE routes
+derive the owner from the authenticated session, apply existing write protections
+and private/no-store response headers. They call `app.favourites` rather than
+querying reference data in the route. Existing idempotent insert/delete helpers
+preserve original creation times and owner scoping. `favourite_details` joins
+memberships to current car-park details and optional management status in one
+list query after checking management-table presence. Inactive entries remain in
+the list. No raw availability/history queries are added.
+
+`favourites.js` provides result-card toggles and a filtered, ten-entry paginated
+dialog. It ignores responses from previous account/request generations, clears
+private state on sign-out/account changes or a 401 response, serialises writes
+and labels retained records after transient failures. Account writes and saved
+data retain their existing independent workflows. Search reuse passes the ID
+and exact current coordinates through the saved-location destination hook, which
+also clears the private selection on account change. Reuse searches nearby parks
+under the current vehicle and eligibility rules; it does not guarantee inclusion.
+Browser records are in memory only, and list reload refreshes current membership
+and reference details. The membership persists no quotes, predictions or coordinates.
+
+The existing table and cascades are reused without a schema change. Fresh
+PostgreSQL persistence and visual browser verification of this API/UI increment
+remain pending. See the [integration notes](SCHEMA_HANDOFF.md).
 
 ## Accounts (FR-09 / PG-01)
 

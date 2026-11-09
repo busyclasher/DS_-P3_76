@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, admin, audit, carparks, locations, monitoring, plans, tariffs
+from . import accounts, admin, audit, carparks, favourites, locations, monitoring, plans, tariffs
 from .domain import SG, current_availability, distance_m, forecast_evidence, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -32,10 +32,12 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 async def unavailable(request, exc):
     log.error("Request failed", exc_info=exc)
     return JSONResponse(status_code=503, content={"detail": "Data service is unavailable. Check database connections and try again."},
-                        headers={"Cache-Control": "private, no-store"} if request.url.path.startswith("/api/admin/") else None)
+                        headers={"Cache-Control": "private, no-store"} if request.url.path.startswith(("/api/admin/", "/api/favourites")) else None)
 
 @app.exception_handler(UndefinedTable)
 async def missing_table(request, exc):
+    if request.url.path.startswith('/api/favourites'):
+        return JSONResponse(status_code=503, content={'detail': 'Favourites require database setup. Ask the operator to check python -m app.schema check and follow the documented backup/migration procedure.'})
     if request.url.path.startswith('/api/admin/'):
         return JSONResponse(status_code=503, content={'detail': 'Administrator tables require setup; after a PostgreSQL backup run python -m app.audit, and python -m app.carparks for car park management'})
     if request.url.path.startswith('/api/plans'):
@@ -49,7 +51,7 @@ async def missing_table(request, exc):
 @app.middleware('http')
 async def private_admin_responses(request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith('/api/admin/'):
+    if request.url.path.startswith(('/api/admin/', '/api/favourites')):
         response.headers['Cache-Control'] = 'private, no-store'
     return response
 
@@ -81,6 +83,10 @@ async def tariff_error(request, exc):
 
 @app.exception_handler(locations.LocationError)
 async def location_error(request, exc):
+    return JSONResponse(status_code=exc.status, content={'detail': exc.detail})
+
+@app.exception_handler(favourites.FavouriteError)
+async def favourite_error(request, exc):
     return JSONResponse(status_code=exc.status, content={'detail': exc.detail})
 
 @app.exception_handler(plans.PlanError)
@@ -231,6 +237,32 @@ def require_csrf(request):
         raise HTTPException(403, "Invalid CSRF token")
     if not accounts.valid_csrf(account_store(request).connect, session_token(request), supplied):
         raise HTTPException(403, "Invalid CSRF token")
+
+class FavouriteInput(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    carpark_id: str = Field(min_length=1, max_length=100)
+
+
+@app.get('/api/favourites')
+def favourite_list(request: Request):
+    user = require_user(request)
+    return favourites.favourite_details(account_store(request).connect, user['id'])
+
+
+@app.post('/api/favourites')
+def favourite_add(request: Request, payload: FavouriteInput):
+    user = require_user(request)
+    require_csrf(request)
+    return favourites.add_favourite(account_store(request).connect, user['id'], payload.carpark_id)
+
+
+@app.delete('/api/favourites/{ident}', status_code=204)
+def favourite_remove(request: Request, ident: str):
+    user = require_user(request)
+    require_csrf(request)
+    favourites.remove_favourite(account_store(request).connect, user['id'], ident)
+    return Response(status_code=204)
+
 
 @app.get('/api/locations')
 def saved_location_list(request: Request, response: Response):

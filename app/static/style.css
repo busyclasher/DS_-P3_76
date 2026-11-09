@@ -56,3 +56,14 @@ header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-botto
 .ranking-explanation th, .ranking-explanation td { text-align: left; padding: 4px; }
 /* Search form: align the fields along their top edge, so the destination help text below its box cannot push that field out of line. */
 #search-form{align-items:start}#search-form .field label{line-height:16px}#search-form #submit{margin-top:26px}@media(max-width:950px){#search-form #submit{margin-top:0}}
+
+/* Favourite controls follow the existing saved-data components. */
+.favourite-button{min-height:44px;margin:10px 0;padding:10px 12px;border:1px solid var(--green);border-radius:7px;background:white;color:var(--green);font-size:12px}
+.favourite-button[aria-pressed="true"]{background:var(--green);color:white}
+.favourite-button[hidden]{display:none}
+#favourites-dialog button:not(#favourites-close){min-height:44px}
+#favourites-dialog>label{display:block;margin:16px 0 8px}
+#favourites-list{max-height:50vh;overflow:auto}
+#favourites-status{min-height:20px}
+#favourites-feedback:empty{display:none}
+.favourite-button:disabled,#favourites-dialog button:disabled{opacity:.6;cursor:not-allowed}

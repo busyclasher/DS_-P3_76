@@ -38,7 +38,10 @@ Live SQL pricing integration is implemented for search and cost detail through
 the existing managed tariff functions, with one pricing batch per search and
 unchanged quote responses. Live-data parity and post-integration latency were
 checked on 9 November (B-13, B-14); browser checks remain pending. Favourites
-routes/UI and final relational tariff authority remain separate unfinished work.
+routes/UI are implemented: owner-scoped save/remove/list, inactive-state labels,
+filtering/pagination and exact-coordinate nearby search reuse. Fresh isolated
+database execution and visual browser verification remain pending. Final
+relational tariff authority remains separate unfinished work.
 
 For assessment-focused work, start with [database query coverage](QUERY_COVERAGE.md).
 The existing retrieval, aggregation, latest-reading and write workloads have

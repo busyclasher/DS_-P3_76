@@ -36,8 +36,11 @@ These SQL examples do not establish equivalent MongoDB rubric coverage.
   parity evidence do not establish real-world forecast accuracy.
 - Live search/cost routes now use managed relational SQL pricing through one
   batch per search. Its live-data parity and latency were checked on 9 November
-  (B-13, B-14); browser verification of the route integration remains pending. Favourites routes/UI and final relational tariff
-  authority remain unfinished in the [schema hand-off](SCHEMA_HANDOFF.md).
+  (B-13, B-14); browser verification of the route integration remains pending.
+  Favourites routes/UI now demonstrate owner-scoped
+  membership insertion, joined retrieval and deletion in the application, with
+  fresh live persistence verification pending. Final relational tariff authority
+  remains unfinished in the [schema hand-off](SCHEMA_HANDOFF.md).
 
 ## Next increment
 
