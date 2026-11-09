@@ -496,6 +496,7 @@ def cost(request: Request, ident: str, arrival: str = Query(..., max_length=40),
 def search(request: Request, destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
            duration: int = Query(120, ge=1, le=1440), radius: int = Query(1500, ge=100, le=5000),
            preference: str = Query("balanced", pattern="^(balanced|availability|cost|distance)$"),
+           ordering: str = Query("recommended", pattern="^(recommended|priority)$"),
            history_days: int = Query(30), vehicle: str = VEHICLE,
            lat: float | None = Query(None, ge=1.15, le=1.5), lon: float | None = Query(None, ge=103.55, le=104.15)):
     if history_days not in WINDOWS: raise HTTPException(422, "Choose a 7, 30, 90 or 365-day history window")
@@ -543,8 +544,8 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
             "cost": costs[park["id"]], "prediction": prediction,
             "availability": current_availability(reading, now)})
     return {"mode": store.mode, "destination": target, "arrival": when, "duration": duration,
-            "history_days": history_days, "vehicle": vehicle,
-            "distance_basis": "Straight-line distance; not a walking route", "results": rank(results, preference),
+            "history_days": history_days, "vehicle": vehicle, "ordering": ordering,
+            "distance_basis": "Straight-line distance; not a walking route", "results": rank(results, preference, ordering),
             "ranking": "Availability fraction, relative cost and relative distance; missing availability scores zero.",
             "generated_at": now}
 

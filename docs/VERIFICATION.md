@@ -620,6 +620,41 @@ No application database was contacted, migrated or modified. Real database
 execution and visual checks for this increment remain pending. README,
 architecture, plan, query coverage and schema integration notes were updated.
 
+## Parking-result priority ordering — 9 November 2026
+
+Reviewed the recent SQL-pricing and favourites changes before extending the
+existing weighted-priority control. The browser now defaults to Priority first
+and offers Recommended score separately. Priority first sorts by known cost,
+straight-line distance or estimated available-capacity fraction at arrival;
+unknown costs/fractions follow known values. Best balance still uses score.
+Eligible candidates and weighted-score calculations remain unchanged. Equal
+primary values use weighted score, then distance where relevant, then ID.
+
+The search API accepts `ordering=recommended|priority`, retaining `recommended`
+as its default for existing clients. Response/evidence fields identify the
+applied mode and primary/tie-breaking rules. Browser status messages and per-card
+explanations describe the actual ordering. New request generations invalidate
+older responses, including when newly edited search details fail form validation.
+The selection uses no schema, dependency, extra database read or saved-plan field.
+Saved-plan reuse applies the current browser ordering control.
+
+Focused Python checks report **71 passed**. Final `UV_CACHE_DIR=/tmp/parksmart-uv-cache
+uv run pytest -q` reports **480 passed, 72 skipped**, with two existing dependency
+deprecation warnings. Domain/API cases cover priority ordering, unchanged scores,
+zero versus unknown, deterministic ties, balanced-mode compatibility, validation
+and one batch each for candidates, pricing, summaries and latest readings.
+`node --test tests/*.test.cjs` reports **90 passed**. Five added isolated frontend
+cases cover accurate ordering explanations, both control-change requests, late
+success/failure responses, failed requests and invalid-input cancellation.
+JavaScript syntax, changed Python compilation and `git diff --check` pass.
+
+These are unit/API and controlled DOM/network checks. No fresh visual browser,
+database persistence or latency verification was performed. Computer-use
+permission was unavailable earlier in this session; no desktop/mobile layout or
+native select interaction is claimed as verified. No database service was
+started and no application schema/data was changed. README, architecture and
+plan describe the two ordering modes and the remaining visual verification gap.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

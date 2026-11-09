@@ -67,3 +67,9 @@ header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-botto
 #favourites-status{min-height:20px}
 #favourites-feedback:empty{display:none}
 .favourite-button:disabled,#favourites-dialog button:disabled{opacity:.6;cursor:not-allowed}
+
+.priority-controls{flex-wrap:wrap;justify-content:flex-end;white-space:normal}
+.priority-controls>div{display:flex;align-items:center;gap:8px}
+.priority-controls select{min-height:44px;max-width:100%}
+#priority-status{margin:8px 0 14px;font-size:12px}
+@media(max-width:600px){.priority-controls{align-self:stretch;justify-content:flex-start}.priority-controls>div{flex:1 1 180px;justify-content:space-between}}

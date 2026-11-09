@@ -420,7 +420,25 @@ metrics and limits. No migration or change to online forecasts is required.
 
 Expand **Why this rank?** on a result to see its active priority, weights and
 availability/cost/distance point contributions. Every priority uses all three
-factors; **Lowest cost** gives cost more weight rather than sorting by price alone.
+factors when calculating its score. The **Order results** control determines
+whether that score or the selected priority determines the first result.
+
+The browser defaults to **Priority first**:
+
+- **Best balance** orders by weighted score.
+- **Lowest cost** orders by estimated total, with known free prices first and
+  unknown prices last.
+- **Shortest distance** orders by straight-line metres from the destination.
+- **Availability** orders by estimated available-capacity fraction at arrival,
+  with unknown estimates last. This uses the forecast fraction, not the number
+  of lots or a probability of finding a space.
+
+Choose **Recommended score** to order by the existing weighted score for any
+priority. Both modes include all eligible options. Changing priority or ordering
+runs a fresh search and announces the applied order. Failed/invalid requests
+report that the new order was not applied; older responses cannot replace it.
+The ordering selection is a current browser control and is not stored in saved
+plans; rerunning a plan uses the current ordering control.
 
 | Priority | Arrival availability | Cost | Distance |
 | --- | --- | --- | --- |
@@ -437,16 +455,21 @@ and distance among this search's eligible returned options, with minimums of S$1
 and 1 m. Expanding the radius can therefore change an existing option's score.
 
 The total retains its existing one-decimal rounding. Contribution points display
-two decimals and may differ slightly from the total because of rounding. Equal
-displayed scores use shorter distance, then car park ID. Scores compare this
+two decimals and may differ slightly from the total because of rounding.
+Recommended-score ties use shorter distance, then car park ID. Priority-first
+ties use weighted score, then shorter distance (where relevant), then car park ID.
+Scores compare this
 search's options; they are not probabilities or guarantees. The existing tariff
 and forecast caveats still apply. Current-reading refreshes do not recalculate
 ranking; run a new search or change priority to recalculate it.
 
 `GET /api/search` adds `ranking_evidence` to each result: `preference`, `weights`,
 normalized `factors`, unrounded `points`, `cost_scale`, `distance_scale_m`,
-`availability_missing` and `tie_break`. Existing score and ordering behavior are
-retained, with no additional database reads or schema changes.
+`availability_missing`, `cost_missing`, `ordering`, `primary_sort` and `tie_break`.
+The optional `ordering=recommended|priority` parameter defaults to `recommended`
+for existing API clients; the browser explicitly sends its selected mode. The
+response also includes top-level `ordering`. Score calculation is unchanged and
+sorting introduces no additional database reads or schema changes.
 
 ## Historical availability analysis (FR-05)
 

@@ -91,6 +91,15 @@ regression checks and README/architecture/verification updates together. Do not
 auto-commit or push as part of the plan.
 
 ## Implemented increments — verification pending
+
+Parking-result priority controls now offer Priority first and Recommended score.
+Priority first sorts by cost, distance or forecast capacity fraction, retaining
+all eligible candidates and putting unknown values last. Existing score weights
+and default API ordering are preserved; no schema or saved-plan field is added.
+Focused domain/API and isolated frontend tests cover ordering, ties, unknowns,
+batched reads and stale/failed/invalidated requests. Fresh visual browser checks
+remain pending.
+
 FR-14 tariff draft protection is implemented with dirty-state feedback, explicit
 discard, confirmation before replacement, archive/assignment guards and late
 detail-response invalidation. Failed saves retain drafts. No API or schema change

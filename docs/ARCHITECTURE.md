@@ -503,7 +503,7 @@ interval is introduced. See `BACKTESTING.md` for commands, limits and report fie
 
 ## Ranking evidence
 
-`domain.rank` retains the existing score formula and sort order, attaching a
+`domain.rank` retains the existing score formula and default sort order, attaching a
 `ranking_evidence` object to every ranked option. The object contains the selected
 preference, weights and normalized factors for availability, cost and distance,
 their unrounded point contributions, the shared cost/distance denominators,
@@ -513,13 +513,26 @@ store reads or persistence are introduced.
 
 Availability is the forecast fraction or zero if unknown. Cost and distance
 factors are `1 - value / denominator`, where each denominator is the largest
-value in the candidate set, floored at 1. All four preferences remain weighted
-combinations. Sorting uses descending one-decimal score, ascending distance and
-ascending car park ID. The original score expression and arithmetic order are
+value in the candidate set, floored at 1. All four preference scores remain weighted
+combinations. Default `ordering=recommended` uses descending one-decimal score,
+ascending distance and ascending car park ID. Optional `ordering=priority` uses
+ascending known cost, ascending distance, or descending known arrival forecast
+fraction for the selected priority, with unknown costs/fractions last. Best
+balance still orders by score. Equal primary values use score, then distance
+(where relevant), then ID. Known zero is distinct from unknown. The selected
+`ordering`, `primary_sort` and ordered `tie_break` rules are returned in evidence,
+and the response includes top-level `ordering`. The original score expression and arithmetic order are
 preserved, including floating-point rounding at half-decimal boundaries.
 
 The browser renders a keyboard-expandable contribution table and explains the
-relative scales, missing availability and tie-breaks. Two-decimal displayed points
+relative scales, missing availability and actual sorting/tie-breaks. It defaults
+to Priority first, with Recommended score available as a separate control. Both
+controls initiate a fresh search; request generations prevent late responses
+from overwriting newer choices, including after invalid edited search details.
+The applied-order status distinguishes pending, success and failure. Ordering
+changes do not remove eligible candidates, add store reads or persist any new
+saved-plan field; plan reuse uses the current browser ordering control.
+Two-decimal displayed points
 may differ slightly from the one-decimal total. Rankings and their explanations
 remain snapshots from the displayed search when current readings refresh.
 Relative scores are neither calibrated probabilities nor comparable across

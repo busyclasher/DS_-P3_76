@@ -82,13 +82,15 @@ function renderRanking(park) {
   const evidence=park.ranking_evidence;
   if(!evidence)return '';
   const labels={balanced:'Best balance',availability:'Availability',cost:'Lowest cost',distance:'Shortest distance'};
+  const primary=evidence.primary_sort??'score';
+  const orderingText={score:'Ordered by weighted score. Equal scores use shorter distance, then car park ID.',cost:'Ordered by lowest known cost first; unknown prices last. Equal costs use weighted score, then shorter distance and car park ID.',distance:'Ordered by shortest straight-line distance first. Equal distances use weighted score, then car park ID.',availability:'Ordered by highest estimated available-capacity fraction at arrival; unknown estimates last. Equal fractions use weighted score, then shorter distance and car park ID.'}[primary]??'Ordered by weighted score.';
   const factors={availability:'Arrival availability',cost:'Relative cost',distance:'Relative distance'};
   return `<details class="ranking-explanation"><summary>Why this rank?</summary>
     <p>${esc(labels[evidence.preference]??evidence.preference)} priority · ${esc(park.score)}/100 comparative score.</p>
     <table><caption>Weighted score contributions</caption><thead><tr><th scope="col">Factor</th><th scope="col">Weight</th><th scope="col">Points</th></tr></thead><tbody>${Object.entries(factors).map(([key,label])=>`<tr><th scope="row">${label}</th><td>${esc(Math.round(evidence.weights[key]*100))}%</td><td>${esc(evidence.points[key].toFixed(2))}</td></tr>`).join('')}</tbody></table>
     <p>Availability uses the arrival estimate’s available-capacity fraction.${evidence.availability_missing?' Availability is unknown and contributes zero points; this does not mean the car park is full.':''}</p>${evidence.cost_missing?'<p>The operator publishes no price for part of this stay, so cost contributes zero points; this does not mean the car park is expensive or free.</p>':''}
     <p>Cost points = weight × (1 − estimated cost / ${esc(money(evidence.cost_scale))}) × 100. Distance points = weight × (1 − distance / ${esc(evidence.distance_scale_m)} m) × 100. Scales use this search’s largest cost and distance, with minimums of $1 and 1 m.</p>
-    <p class="fine">All priorities use all three factors. Scores depend on the returned options and are not probabilities or guarantees. Points are rounded for display; the total is rounded to one decimal. Equal scores use shorter distance, then car park ID. Current-reading refreshes do not recalculate ranking; run a new search to update it.</p></details>`;
+    <p>${orderingText}</p><p class="fine">All priority scores use all three factors. Scores depend on the returned options and are not probabilities or guarantees. Points are rounded for display; the total is rounded to one decimal. Current-reading refreshes do not recalculate ranking; run a new search to update it.</p></details>`;
 }
 function updateAvailabilityDisplays(failed = false) {
   document.querySelectorAll('[data-availability]').forEach(element => {
@@ -221,18 +223,23 @@ async function suggestions() {
 $('destination').addEventListener('input', suggestions);
 async function search(event) {
   if (event) event.preventDefault();
-  if (!$('search-form').reportValidity()) return;
   const id = ++searchId;
+  if (!$('search-form').reportValidity()) {
+    $('submit').disabled = false;
+    $('priority-status').textContent = 'Review your search details. Priority and ordering have not been applied.';
+    return;
+  }
   latestDestination = null;
   latestParkingSearch = null;
   window.savedLocations?.searchStarted();
   window.savedPlans?.searchStarted();
   $('submit').disabled = true;
   $('status').textContent = 'Finding nearby options…';
+  $('priority-status').textContent = 'Applying your priority and ordering…';
   $('results').replaceChildren();
   currentReadings.clear();
   $('availability-controls').hidden = true;
-  const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value,history_days:$('history-days').value,vehicle:$('vehicle').value});
+  const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value,history_days:$('history-days').value,vehicle:$('vehicle').value,ordering:$('ordering').value||'priority'});
   const savedCoordinates = window.savedLocations?.coordinates($('destination').value);
   if (savedCoordinates) { params.set('lat',savedCoordinates.lat); params.set('lon',savedCoordinates.lon); }
   try {
@@ -246,6 +253,9 @@ async function search(event) {
     window.savedPlans?.searchCompleted(latestParkingSearch);
     window.savedLocations?.searchCompleted(data.destination);
     $('results-title').textContent = `Parking near ${data.destination.label??data.destination.name}`;
+    const ordering=data.ordering??params.get('ordering'),priority=params.get('preference');
+    const orderLabel=ordering==='priority'&&priority!=='balanced'?{cost:'Lowest known cost first; unknown prices last.',distance:'Shortest straight-line distance first.',availability:'Highest estimated available-capacity fraction at arrival first; unknown estimates last.'}[priority]:'Weighted score first: availability, cost and distance.';
+    $('priority-status').textContent = `${orderLabel} All eligible options remain included.`;
     $('results-subtitle').textContent = `${data.results.length} options · ${data.duration/60} hour${data.duration===60?'':'s'} · ${data.history_days}-day history window · Straight-line distance`;
     $('status').textContent = data.results.length ? '' : (data.vehicle === 'M' ? 'No car parks with motorcycle lots in this area at this time.' : 'No eligible car parks in this area at this time.') + ' Try a larger radius or another destination.';
     currentReadings = new Map(data.results.map(p => [p.id, p.availability]));
@@ -262,11 +272,13 @@ async function search(event) {
     if (id !== searchId) return;
     $('status').textContent = error.message;
     $('results-title').textContent = 'Let’s try that again.';
+    $('priority-status').textContent = 'Priority and ordering could not be applied. Retry the search.';
     $('results-subtitle').textContent = 'Adjust your search or retry when the service is available.';
   } finally { if (id === searchId) $('submit').disabled = false; }
 }
 $('search-form').addEventListener('submit', search);
 $('preference').addEventListener('change', search);
+$('ordering').addEventListener('change', search);
 $('arrival').addEventListener('change', search);
 $('duration').addEventListener('change', search);
 $('radius').addEventListener('change', search);
