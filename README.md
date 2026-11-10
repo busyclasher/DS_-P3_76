@@ -750,6 +750,17 @@ subject to browser support and user-interaction rules. Drafts are not autosaved
 or stored across page reloads. Existing server permissions and revision controls
 remain authoritative; this increment needs no migration or API change.
 
+The tariff page rechecks administrator access every 60 seconds while visible,
+when returning to the tab and when restoring a cached page. Confirmed session
+expiry or administrator denial clears the identity, schedules, draft fields and
+assignment choices, hides the workspace and ignores responses from the previous
+access state. Returning after signing in reloads a clean workspace; switching
+administrator accounts also clears the previous draft. Unsaved edits are lost
+after confirmed access loss. Temporary service failures retain drafts and label
+previously loaded data. A rejected write triggers an access check so a CSRF error
+alone does not discard an authorised administrator's draft. Clearing the browser
+workspace does not undo an already accepted server write.
+
 The existing `rate_schedule.rules` JSONB stores the rules, archive status,
 verification source/notes, verifier/time, revision and creation/update metadata.
 The tariff bridge maintains checked relational pricing rows from this object;

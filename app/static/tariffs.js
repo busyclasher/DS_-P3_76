@@ -2,7 +2,28 @@ const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let schedules = [], carparks = [], selected = null, selectedPark = null, busy = false, selectionId = 0;
 let formBaseline = null;
+let accessGranted = false, accessGeneration = 0, accessUser = null, accessCheck = null;
+const staleAccess = () => Object.assign(new Error('Previous administrator access state.'), {stale:true});
 const status = message => { $('admin-status').textContent = message; };
+function clearAccess(message) {
+  ++accessGeneration; ++selectionId;
+  accessGranted=false; accessUser=null; busy=false;
+  schedules=[]; carparks=[]; selected=null; selectedPark=null; formBaseline=null;
+  $('tariff-workspace').hidden=true;
+  ['admin-identity','tariff-list','admin-carparks','assignment-tariff'].forEach(id=>{
+    $(id).textContent=''; $(id).innerHTML='';
+  });
+  ['tariff-id','tariff-label','tariff-standard','tariff-peak','tariff-cap','tariff-source','tariff-notes','tariff-filter','assignment-park','assignment-tariff'].forEach(id=>{$(id).value='';});
+  ['tariff-central','tariff-sunday','tariff-verified','show-archived'].forEach(id=>{$(id).checked=false;});
+  ['tariff-impact','tariff-verification','assignment-current','tariff-draft-status'].forEach(id=>{$(id).textContent='';});
+  $('tariff-editor-title').textContent='New tariff';
+  $('tariff-archive').hidden=true;
+  syncFields(); status(message);
+}
+function refreshFailure(error, message) {
+  if(error.stale)throw error;
+  status(message+' Showing previously loaded data; unsaved edits are retained.');
+}
 function tariffDraft() {
   return JSON.stringify(['tariff-id','tariff-label','tariff-standard','tariff-peak','tariff-cap','tariff-source','tariff-notes'].map(id=>String($(id).value))
     .concat(['tariff-central','tariff-sunday','tariff-verified'].map(id=>!!$(id).checked)));
@@ -20,27 +41,42 @@ function csrfToken() {
   return decodeURIComponent(document.cookie.split('; ').find(part=>part.startsWith('parksmart_csrf='))?.slice(15) ?? '');
 }
 async function api(path, method='GET', body) {
+  const generation=accessGeneration;
   const headers = {'Accept':'application/json'};
   if (body !== undefined) headers['Content-Type']='application/json';
   if (method !== 'GET') headers['X-CSRF-Token']=csrfToken();
-  const response = await fetch(path, {method, headers, credentials:'same-origin', body:body === undefined ? undefined : JSON.stringify(body)});
-  const data = await response.json();
+  let response, data;
+  try {
+    response = await fetch(path, {method, headers, credentials:'same-origin', cache:'no-store', body:body === undefined ? undefined : JSON.stringify(body)});
+    if(generation!==accessGeneration)throw staleAccess();
+    if(response.status===401 || (response.status===403 && method==='GET')) {
+      clearAccess(response.status===401 ? 'Session expired. Sign in from the administrator workspace, then return here.' : 'Administrator access required. Sign in with an administrator account.');
+      throw staleAccess();
+    }
+    // A rejected write may be a CSRF failure rather than a revoked role.
+    if(response.status===403 && method!=='GET') {
+      await verifyAccess();
+      if(generation!==accessGeneration)throw staleAccess();
+    }
+    data = await response.json();
+  } catch(error) { if(generation!==accessGeneration)throw staleAccess(); throw error; }
+  if(generation!==accessGeneration)throw staleAccess();
   if (!response.ok) throw new Error(response.status===401 ? 'Sign in from the parking search page, then return here.' :
     typeof data.detail === 'string' ? data.detail : 'Check the tariff fields and verification source.');
   return data;
 }
 function syncFields() {
-  $('tariff-fields').disabled = busy || !!selected?.archived;
-  $('assignment-fields').disabled = busy;
+  $('tariff-fields').disabled = !accessGranted || busy || !!selected?.archived;
+  $('assignment-fields').disabled = !accessGranted || busy;
   $('tariff-peak').disabled = !$('tariff-central').checked;
   $('tariff-peak').required = $('tariff-central').checked;
   $('tariff-source').required = $('tariff-verified').checked;
-  $('tariff-archive').disabled = busy || (!selected?.archived && (selected?.id === 'standard' || selected?.assigned_carparks > 0));
-  $('tariff-new').disabled = $('tariff-reload').disabled = busy;
+  $('tariff-archive').disabled = !accessGranted || busy || (!selected?.archived && (selected?.id === 'standard' || selected?.assigned_carparks > 0));
+  $('tariff-new').disabled = $('tariff-reload').disabled = !accessGranted || busy;
   $('tariff-discard').hidden = !unsavedTariff();
-  $('tariff-discard').disabled = busy;
+  $('tariff-discard').disabled = !accessGranted || busy;
   $('tariff-draft-status').textContent = unsavedTariff() ? 'Unsaved tariff changes. Save or discard them before changing assignments or archive status.' : '';
-  document.querySelectorAll('[data-tariff]').forEach(button=>{ button.disabled=busy; });
+  document.querySelectorAll('[data-tariff]').forEach(button=>{ button.disabled=!accessGranted || busy; });
 }
 function editor(tariff=null) {
   selected = tariff;
@@ -80,7 +116,9 @@ function parkSelection() {
   if (selectedPark && schedules.some(t=>!t.archived && t.id===selectedPark.tariff_id)) $('assignment-tariff').value = selectedPark.tariff_id;
 }
 async function loadData() {
+  const generation=accessGeneration;
   const [rates, parks] = await Promise.all([api('/api/admin/tariffs'), api('/api/admin/carparks')]);
+  if(generation!==accessGeneration)throw staleAccess();
   schedules = rates; carparks = parks;
   renderList();
   $('admin-carparks').innerHTML = carparks.map(p=>`<option value="${esc(p.id)}">${esc(p.address)}</option>`).join('');
@@ -88,11 +126,12 @@ async function loadData() {
   parkSelection();
 }
 async function mutation(action) {
-  if (busy) return;
+  if (busy || !accessGranted) return;
+  const generation=accessGeneration;
   busy=true; ++selectionId; syncFields();
   try { await action(); }
-  catch(error) { status(error.message); }
-  finally { busy=false; syncFields(); }
+  catch(error) { if(generation===accessGeneration && !error.stale) status(error.message+' Previously loaded data and unsaved edits are retained.'); }
+  finally { if(generation===accessGeneration){busy=false; syncFields();} }
 }
 $('tariff-central').addEventListener('change',syncFields);
 $('tariff-verified').addEventListener('change',syncFields);
@@ -100,29 +139,30 @@ $('show-archived').addEventListener('change',renderList);
 $('tariff-filter').addEventListener('input',renderList);
 $('assignment-park').addEventListener('input',parkSelection);
 function tariffEdited() {
+  if(!accessGranted)return;
   ++selectionId; syncFields();
   status(unsavedTariff() ? 'Unsaved tariff changes.' : 'No unsaved tariff changes.');
 }
 $('tariff-form').addEventListener('input',tariffEdited);
 $('tariff-form').addEventListener('change',tariffEdited);
 $('tariff-discard').addEventListener('click',()=>{
-  if(busy || !unsavedTariff() || !window.confirm('Discard your unsaved tariff changes?'))return;
+  if(!accessGranted || busy || !unsavedTariff() || !window.confirm('Discard your unsaved tariff changes?'))return;
   ++selectionId; editor(selected); status('Unsaved changes discarded. Use Reload data to check for newer server changes.');
 });
 window.addEventListener('beforeunload',event=>{
   if(unsavedTariff()){event.preventDefault();event.returnValue='';}
 });
-$('tariff-new').addEventListener('click',()=>{ if(busy || !allowReplacement())return; ++selectionId; editor(); status('New tariff ready to create.'); });
+$('tariff-new').addEventListener('click',()=>{ if(!accessGranted || busy || !allowReplacement())return; ++selectionId; editor(); status('New tariff ready to create.'); });
 $('tariff-list').addEventListener('click',async event=>{
   const button = event.target.closest('[data-tariff]');
-  if (!button || busy || !allowReplacement()) return;
+  if (!accessGranted || !button || busy || !allowReplacement()) return;
   const id=++selectionId;
   status('Loading tariff…');
   try { const tariff=await api('/api/admin/tariffs/'+encodeURIComponent(button.dataset.tariff)); if(id===selectionId) { editor(tariff); status('Tariff loaded.'); } }
-  catch(error) { if(id===selectionId) status(error.message); }
+  catch(error) { if(id===selectionId && !error.stale) status(error.message+' Previously loaded data and unsaved edits are retained.'); }
 });
 $('tariff-reload').addEventListener('click',()=>{
-  if(busy || !allowReplacement())return;
+  if(!accessGranted || busy || !allowReplacement())return;
   return mutation(async()=>{
     const id=selected?.id;
     await loadData();
@@ -132,6 +172,7 @@ $('tariff-reload').addEventListener('click',()=>{
 });
 $('tariff-form').addEventListener('submit',event=>{
   event.preventDefault();
+  if(!accessGranted)return;
   if (!$('tariff-form').reportValidity() || selected?.archived) return;
   const payload = {label:$('tariff-label').value, cents_per_minute:Number($('tariff-standard').value),
     central:$('tariff-central').checked, peak_cents_per_minute:$('tariff-central').checked ? Number($('tariff-peak').value) : null,
@@ -143,21 +184,23 @@ $('tariff-form').addEventListener('submit',event=>{
     const saved=await api(selected ? '/api/admin/tariffs/'+encodeURIComponent(selected.id) : '/api/admin/tariffs', selected ? 'PUT' : 'POST', payload);
     editor(saved);
     status('Tariff saved.');
-    try { await loadData(); } catch (_) { status('Tariff saved, but the list could not refresh. Use Reload data.'); }
+    try { await loadData(); } catch (error) { refreshFailure(error,'Tariff saved, but the list could not refresh. Use Reload data.'); }
   });
 });
 $('tariff-archive').addEventListener('click',()=>{
+  if(!accessGranted)return;
   if(!requireSavedTariff())return;
   if (!selected || busy || (!selected.archived && !window.confirm(`Archive ${selected.id}? It will no longer be available for new assignments.`))) return;
   mutation(async()=>{
     const saved = await api('/api/admin/tariffs/'+encodeURIComponent(selected.id)+'/archive','PATCH',{archived:!selected.archived, revision:selected.revision});
     editor(saved);
     status(saved.archived ? 'Tariff archived.' : 'Tariff restored.');
-    try { await loadData(); } catch (_) { status('Archive status saved, but the list could not refresh. Use Reload data.'); }
+    try { await loadData(); } catch (error) { refreshFailure(error,'Archive status saved, but the list could not refresh. Use Reload data.'); }
   });
 });
 $('assignment-form').addEventListener('submit',event=>{
   event.preventDefault();
+  if(!accessGranted)return;
   if(!requireSavedTariff())return;
   if (!$('assignment-form').reportValidity()) return;
   if(!selectedPark) { status('Choose a valid car park ID.'); return; }
@@ -167,16 +210,32 @@ $('assignment-form').addEventListener('submit',event=>{
     const saved=await api('/api/admin/carparks/'+encodeURIComponent(park.id)+'/tariff','PUT',payload);
     Object.assign(park, saved); parkSelection(); status('Car park tariff assigned.');
     try { await loadData(); if(selected) editor(await api('/api/admin/tariffs/'+encodeURIComponent(selected.id))); }
-    catch (_) { status('Tariff assigned, but the list could not refresh. Use Reload data.'); }
+    catch (error) { refreshFailure(error,'Tariff assigned, but the list could not refresh. Use Reload data.'); }
   });
 });
-(async()=>{
+async function checkAccess() {
+  const generation=accessGeneration;
   try {
     const user=await api('/api/account/me');
-    if(user.role !== 'admin') throw new Error('Administrator access required. Sign in with an existing administrator account.');
+    if(generation!==accessGeneration)return;
+    if(user.role !== 'admin') { clearAccess('Administrator access required. Sign in with an existing administrator account.'); return; }
+    const identity=user.id ?? user.username;
+    if(accessUser!==null && identity!==accessUser)clearAccess('Administrator account changed. Loading current account data…');
+    accessUser=identity; accessGranted=true;
     $('admin-identity').textContent=`Signed in as ${user.username}`;
-    await loadData(); editor();
-    $('tariff-workspace').hidden=false;
-    status('Tariff management ready.');
-  } catch(error) { status(error.message); }
-})();
+    if($('tariff-workspace').hidden) {
+      await loadData(); editor();
+      $('tariff-workspace').hidden=false;
+      status('Tariff management ready.');
+    }
+  } catch(error) { if(!error.stale)status(error.message+(accessGranted ? ' Access could not be rechecked. Previously loaded data and unsaved edits are retained.' : ' Use the administrator workspace to sign in, then return to retry.')); }
+  finally { syncFields(); }
+}
+function verifyAccess() {
+  if(!accessCheck)accessCheck=checkAccess().finally(()=>{accessCheck=null;});
+  return accessCheck;
+}
+setInterval(()=>{if(!document.hidden)verifyAccess();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifyAccess();});
+window.addEventListener('pageshow',event=>{if(event.persisted)verifyAccess();});
+verifyAccess();

@@ -57,34 +57,59 @@ PostgreSQL/MongoDB comparison ran at 1M to 66.9M synthetic readings with a run
 manifest, raw timings, query plans and before/after schema inventories. Item 4
 above is covered for stored summaries on synthetic data (B-05, B-13); the same
 checks on the real full year wait on the archive (B-02).
-The management-page proposal below remains pending as a separate workstream.
+FR-14 tariff-page access-loss handling is implemented with focused isolated
+frontend checks: confirmed expiry/role denial clears private records, identity,
+draft fields and assignments; older responses are invalidated; return-time and
+visible-page periodic checks revalidate access. Temporary failures preserve
+drafts and label retained data. Write 403 responses recheck identity to distinguish
+CSRF failure from role loss. Visual browser and real-session checks remain pending.
 
-Review FR-12 management-page access-loss handling, starting with FR-14 tariffs,
-for parity with the central administrator workspace. The tariff page currently
-checks the administrator at entry; failed later requests show errors while the
-previous workspace remains displayed. Audit the other module pages before
-choosing shared code or page-specific changes.
-
-The proposed increment should clear private records, identity, draft fields and
-assignment choices after confirmed session expiry or role denial; ignore late
-responses from the previous access state; and revalidate on returning to the
-page. Ordinary transient service failures should preserve drafts and identify
-retained data. Existing server-side authorization, CSRF and revision controls
-remain authoritative. Acceptance checks should cover expired/revoked sessions,
-role changes, pending requests, unsaved drafts and transient errors. This is
-proposed work, not an implemented or newly numbered requirement.
+The other management pages remain a separate workstream. Code inspection found
+entry-only checks/error retention on car-park management; audit and monitoring
+already have denial-aware cleanup, and monitoring has periodic checks. Audit
+their complete return-time, pending-request and account-switch behaviour before
+selecting shared code or further page-specific changes. No parity completion is
+claimed for those modules. Existing server-side authorisation, CSRF and revision
+controls remain authoritative; no new requirement number is assigned.
 
 ## Deferred scope and dependencies
 
 - Start/cancel/restart ingestion controls need an execution model, concurrency
   and cancellation semantics, permissions, audit behavior and partial-write
   recovery requirements before implementation. Monitoring remains read-only.
-- OneMap geocoding and pedestrian routing need agreed providers, credentials,
-  request limits and failure behavior. Current lookup/distance labels remain.
+- OneMap arbitrary-place geocoding has agreed failure behaviour below, but
+  credentials, an authenticated provider check and request-limit handling remain
+  prerequisites to implementation. Pedestrian routing remains separate deferred
+  scope. Current lookup/distance labels remain.
 - Carpark-specific verified tariffs and holiday rules need authoritative sources
   and supported-rule definitions. Existing tariffs remain explicitly qualified.
 - TinyTimeMixer remains optional until baseline backtesting demonstrates a
   concrete accuracy gap and a model evaluation/deployment plan is agreed.
+
+### Agreed OneMap lookup failure behaviour — 10 November 2026
+
+This is an implementation contract, not implemented or verified functionality.
+
+| Situation | Application behaviour |
+| --- | --- |
+| Credentials missing | Label external lookup unavailable; keep existing preset/ID/address lookup usable. |
+| No matches | Show “No places found”; preserve the typed query. |
+| Expired token | Refresh once on the server; stop if authentication still fails. |
+| Rate limited | Show “Place lookup is temporarily busy”; avoid automatic retry loops. |
+| Timeout/provider failure | Show a retry message; retain entered inputs and any explicitly selected coordinates. |
+| Invalid provider response | Reject unusable results; never substitute guessed coordinates. |
+| Older response arrives | Ignore it after newer input or selection. |
+
+Credentials and provider tokens must remain server-side. Coordinate retention
+does not permit silently applying a previous selection to newly edited text;
+preserve existing destination-identity and explicit-coordinate contracts.
+Provider checks must inspect authentication errors in response bodies as well
+as HTTP status. Before implementation, configure credentials locally and verify
+one authenticated search without logging credentials or tokens. See the official
+[Search](https://www.onemap.gov.sg/apidocs/search),
+[authentication](https://www.onemap.gov.sg/apidocs/authentication) and
+[token verification](https://www.onemap.gov.sg/apidocs/docs/verifyingsearchapitoken)
+documentation. No provider quota or rate-limit value has been established here.
 
 For each selected increment, finish focused implementation/tests, appropriate
 regression checks and README/architecture/verification updates together. Do not

@@ -380,6 +380,23 @@ GET cannot overwrite a newly edited draft. The native beforeunload guard request
 a leave-page warning only for unsaved fields; browser behavior is not guaranteed.
 No local/session storage, draft API, schema or authorization changes are added.
 
+The tariff page also maintains an access generation independently of the detail
+selection generation. Confirmed 401 responses, denied reads, non-admin identity
+checks and administrator-account changes clear private arrays, identity, editor
+fields, assignment choices and the dirty baseline. Reads, writes and refresh
+continuations from earlier generations are ignored, including delayed errors and
+post-save refresh failures. This does not cancel or reverse accepted server writes.
+Write 403 responses revalidate identity before discarding data, distinguishing
+CSRF failures from confirmed role loss; a failed identity check during a transient
+outage preserves the draft and leaves server authorisation authoritative.
+
+Access checks are serialised and run on entry, every 60 seconds while visible,
+on visibility return and on persisted pageshow. Successful same-account checks
+preserve the displayed editor; returning after access loss loads fresh data.
+Ordinary service failures preserve drafts and identify retained data. Other
+management pages retain their own existing access handling; no shared browser
+access module or backend contract is introduced by this increment.
+
 ## MongoDB model
 
 Six collections are provisioned by explicit schema setup. In addition to raw

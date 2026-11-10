@@ -675,6 +675,53 @@ No fresh browser or database check was performed; the browser permission gap
 recorded above remains. These are controlled rendering checks, not evidence of
 desktop/mobile layout. No services, schemas or application data were changed.
 
+## OneMap lookup prerequisite review — 10 November 2026
+
+Recorded the user-agreed lookup failure contract in `PLAN.md`. Official OneMap
+documentation was reviewed for authenticated search, token generation/expiry and
+authentication errors in JSON response bodies. Presence-only inspection found no
+configured values for `ONEMAP_EMAIL`, `ONEMAP_PASSWORD`, `ONEMAP_EMAIL_PASSWORD`,
+`ONEMAP_ACCESS_TOKEN` or `ONEMAP_TOKEN` in the process environment or local `.env`.
+No credential values were printed. This checks conventional names only, not all
+possible credential stores.
+
+No authenticated provider call, integration, browser verification or database
+operation was performed. Request limits and authenticated access remain
+unverified. This is documentation-only work; application tests were not rerun.
+
+## Tariff-page administrator access loss — 10 November 2026
+
+FR-14 tariff management now clears private identity, schedules, draft fields,
+assignment choices and dirty-state tracking after confirmed session expiry or
+administrator denial. It rechecks access on entry, every 60 seconds while
+visible, on visibility return and on persisted pageshow. Administrator-account
+changes clear the previous editor before loading current data. Access generations
+invalidate older reads, writes, failures and post-save refresh continuations.
+Write 403 responses recheck identity to distinguish CSRF rejection from confirmed
+role loss; temporary failures retain drafts and identify previously loaded data.
+Server-side permissions, CSRF, revisions and transactional writes are unchanged.
+
+The focused tariff suite now contains **23 passing isolated frontend tests**,
+including 13 new cases for 401/403 cleanup (including non-JSON denials), returning
+after demotion/sign-in, transient failures, CSRF versus role denial, delayed write
+success/failure across sessions, pending details/parallel reads, denial during
+post-save refresh, administrator-account changes and serialised visibility/cache
+restore checks. These tests use controlled DOM, timers and network responses.
+
+Full validation: `UV_CACHE_DIR=/tmp/parksmart-uv-cache uv run pytest -q` reports
+**480 passed, 72 skipped**, with the two existing dependency deprecation warnings.
+The final `node --test tests/*.test.cjs` run reports **105 passed**. Both changed
+JavaScript files pass `node --check`; `git diff --check` passes. No Python module
+was changed. Earlier uncommitted OneMap planning documentation was preserved.
+
+No real-session/database or visual browser checks were performed. Chrome access
+was denied by the computer-use tool earlier in this session, so native browser
+return/cache behaviour remains unverified. No service was started, schema
+installed, account modified or application database contacted. Other management
+pages were inspected only: car-park management retains entry-only checks, while
+audit/monitoring have denial-aware cleanup. Their full access-loss parity remains
+separate work. README, architecture and plan describe this tariff-only increment.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.
