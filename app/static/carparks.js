@@ -1,15 +1,50 @@
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let parks=[],rates=[],selected=null,busy=false,page=0,selectionId=0,formBaseline=null;
+let accessGranted=false,accessGeneration=0,accessUser=null,accessCheck=null;
+const staleAccess=()=>Object.assign(new Error('Previous administrator access state.'),{stale:true});
 const PAGE_SIZE=25;
 const status=message=>{$('park-status').textContent=message;};
+function clearAccess(message){
+  ++accessGeneration;++selectionId;
+  accessGranted=false;accessUser=null;busy=false;
+  parks=[];rates=[];selected=null;formBaseline=null;page=0;
+  $('park-workspace').hidden=true;
+  ['park-identity','park-list','park-tariff','park-provenance','park-count','park-page'].forEach(id=>{
+    $(id).textContent='';$(id).innerHTML='';
+  });
+  ['park-id','park-address','park-lat','park-lon','park-type','park-short-term','park-night','park-tariff','park-filter'].forEach(id=>{$(id).value='';});
+  $('park-show-inactive').checked=false;$('park-protection-filter').value='all';
+  $('park-editor-title').textContent='Add car park';
+  ['park-toggle','park-protection','park-discard'].forEach(id=>{$(id).hidden=true;});
+  controls();status(message);
+}
+function refreshFailure(error,message){
+  if(error.stale)throw error;
+  status(message+' Showing previously loaded data; unsaved edits are retained.');
+}
 function csrfToken(){return decodeURIComponent(document.cookie.split('; ').find(part=>part.startsWith('parksmart_csrf='))?.slice(15)??'');}
 async function api(path,method='GET',body){
+  const generation=accessGeneration;
   const headers={'Accept':'application/json'};
   if(body!==undefined) headers['Content-Type']='application/json';
   if(method!=='GET') headers['X-CSRF-Token']=csrfToken();
-  const response=await fetch(path,{method,headers,credentials:'same-origin',cache:'no-store',body:body===undefined?undefined:JSON.stringify(body)});
-  const data=await response.json();
+  let response,data;
+  try{
+    response=await fetch(path,{method,headers,credentials:'same-origin',cache:'no-store',body:body===undefined?undefined:JSON.stringify(body)});
+    if(generation!==accessGeneration)throw staleAccess();
+    if(response.status===401||(response.status===403&&method==='GET')){
+      clearAccess(response.status===401?'Session expired. Sign in from the administrator workspace, then return here.':'Administrator access required.');
+      throw staleAccess();
+    }
+    // Recheck identity: write denial can also mean an invalid CSRF token.
+    if(response.status===403&&method!=='GET'){
+      await verifyAccess();
+      if(generation!==accessGeneration)throw staleAccess();
+    }
+    data=await response.json();
+  }catch(error){if(generation!==accessGeneration)throw staleAccess();throw error;}
+  if(generation!==accessGeneration)throw staleAccess();
   if(!response.ok) throw new Error(response.status===401?'Sign in from parking search, then return here.':typeof data.detail==='string'?data.detail:'Check the address, Singapore coordinates, parking hours and tariff.');
   return data;
 }
@@ -22,12 +57,13 @@ function draft(){return{address:$('park-address').value,lat:Number($('park-lat')
   short_term:$('park-short-term').value,night_parking:$('park-night').value,tariff_id:$('park-tariff').value};}
 function unsavedFields(){return selected&&formBaseline&&Object.entries(draft()).some(([key,value])=>value!==formBaseline[key]);}
 function controls(){
-  $('park-fields').disabled=busy;
-  $('park-protection').disabled=$('park-discard').disabled=busy;
-  $('park-new').disabled=$('park-reload').disabled=$('park-toggle').disabled=busy;
-  $('park-previous').disabled=busy||page===0;
-  $('park-next').disabled=busy||(page+1)*PAGE_SIZE>=filtered().length;
-  document.querySelectorAll('[data-park-id]').forEach(button=>{button.disabled=busy;});
+  const blocked=!accessGranted||busy;
+  $('park-fields').disabled=blocked;
+  $('park-protection').disabled=$('park-discard').disabled=blocked;
+  $('park-new').disabled=$('park-reload').disabled=$('park-toggle').disabled=blocked;
+  $('park-previous').disabled=blocked||page===0;
+  $('park-next').disabled=blocked||(page+1)*PAGE_SIZE>=filtered().length;
+  document.querySelectorAll('[data-park-id]').forEach(button=>{button.disabled=blocked;});
 }
 function renderList(){
   const visible=filtered();page=Math.min(page,Math.max(0,Math.ceil(visible.length/PAGE_SIZE)-1));
@@ -54,63 +90,87 @@ function editor(record=null){
   controls();
 }
 async function load(){
+  const generation=accessGeneration;
   const [records,tariffs]=await Promise.all([api('/api/admin/carparks?full=true'),api('/api/admin/tariffs')]);
+  if(generation!==accessGeneration)throw staleAccess();
   parks=records;rates=tariffs;renderList();
 }
 async function mutation(action){
-  if(busy)return;busy=true;++selectionId;controls();
-  try{await action();}catch(error){status(error.message);}finally{busy=false;controls();}
+  if(busy||!accessGranted)return;
+  const generation=accessGeneration;busy=true;++selectionId;controls();
+  try{await action();}
+  catch(error){if(generation===accessGeneration&&!error.stale)status(error.message+' Previously loaded data and unsaved edits are retained.');}
+  finally{if(generation===accessGeneration){busy=false;controls();}}
 }
 $('park-filter').addEventListener('input',()=>{page=0;renderList();});
 $('park-protection-filter').addEventListener('change',()=>{page=0;renderList();});
 $('park-show-inactive').addEventListener('change',()=>{page=0;renderList();});
-$('park-previous').addEventListener('click',()=>{if(!busy&&page>0){page--;renderList();}});
-$('park-next').addEventListener('click',()=>{if(!busy&&(page+1)*PAGE_SIZE<filtered().length){page++;renderList();}});
-$('park-new').addEventListener('click',()=>{if(!busy){++selectionId;editor();status('Enter the new car park details.');}});
+$('park-previous').addEventListener('click',()=>{if(accessGranted&&!busy&&page>0){page--;renderList();}});
+$('park-next').addEventListener('click',()=>{if(accessGranted&&!busy&&(page+1)*PAGE_SIZE<filtered().length){page++;renderList();}});
+$('park-new').addEventListener('click',()=>{if(accessGranted&&!busy){++selectionId;editor();status('Enter the new car park details.');}});
+$('park-form').addEventListener('input',()=>{++selectionId;});
+$('park-form').addEventListener('change',()=>{++selectionId;});
 $('park-list').addEventListener('click',async event=>{
-  const button=event.target.closest('[data-park-id]');if(!button||busy)return;
+  const button=event.target.closest('[data-park-id]');if(!accessGranted||!button||busy)return;
   const id=++selectionId;
   try{const record=await api('/api/admin/carparks/'+encodeURIComponent(button.dataset.parkId));if(id===selectionId){editor(record);status('Car park loaded.');}}
-  catch(error){if(id===selectionId)status(error.message);}
+  catch(error){if(id===selectionId&&!error.stale)status(error.message+' Previously loaded data and unsaved edits are retained.');}
 });
 $('park-reload').addEventListener('click',()=>mutation(async()=>{
   const id=selected?.id;await load();editor(id?await api('/api/admin/carparks/'+encodeURIComponent(id)):null);status('Car park records reloaded.');
 }));
 $('park-form').addEventListener('submit',event=>{
-  event.preventDefault();if(!$('park-form').reportValidity())return;
+  event.preventDefault();if(!accessGranted||!$('park-form').reportValidity())return;
   const payload=draft();
   if(selected&&!window.confirm(`Save changes to ${selected.id}? These details will be protected from reference imports.`))return;
   mutation(async()=>{
     if(selected)payload.version=selected.version;else payload.id=$('park-id').value;
     const record=await api(selected?'/api/admin/carparks/'+encodeURIComponent(selected.id):'/api/admin/carparks',selected?'PUT':'POST',payload);
     editor(record);status('Car park saved.');
-    try{await load();}catch(_){status('Car park saved, but the list could not refresh. Use Reload records.');}
+    try{await load();}catch(error){refreshFailure(error,'Car park saved, but the list could not refresh. Use Reload records.');}
   });
 });
-$('park-discard').addEventListener('click',()=>{if(!busy&&selected){editor(selected);status('Unsaved field edits discarded. Use Reload records to check for newer changes.');}});
+$('park-discard').addEventListener('click',()=>{if(accessGranted&&!busy&&selected){++selectionId;editor(selected);status('Unsaved field edits discarded. Use Reload records to check for newer changes.');}});
 $('park-protection').addEventListener('click',()=>{
-  if(!selected||busy)return;
+  if(!accessGranted||!selected||busy)return;
   if(unsavedFields()){status('Save your edited fields or discard them before changing import protection.');return;}
   const protectedDetails=!selected.reference_locked;
   if(!window.confirm(protectedDetails?`Protect ${selected.id} from reference imports?`:`Allow reference updates for ${selected.id}? The next matching import may replace its address, coordinates, type and parking hours. Tariff and active status are retained. This does not run an import.`))return;
   mutation(async()=>{
     const record=await api('/api/admin/carparks/'+encodeURIComponent(selected.id)+'/import-protection','PATCH',{protected:protectedDetails,version:selected.version});
     editor(record);status(record.reference_locked?'Car park details protected from reference imports.':'Reference updates allowed. Details change only when a matching reference import runs.');
-    try{await load();}catch(_){status('Import protection saved, but the list could not refresh. Use Reload records.');}
+    try{await load();}catch(error){refreshFailure(error,'Import protection saved, but the list could not refresh. Use Reload records.');}
   });
 });
 $('park-toggle').addEventListener('click',()=>{
-  if(!selected||busy)return;
+  if(!accessGranted||!selected||busy)return;
   if(unsavedFields()){status('Save your edited fields or discard them before changing active status.');return;}
   if(!window.confirm(selected.active?`Deactivate ${selected.id}? It will be hidden from parking search; its history is retained.`:`Reactivate ${selected.id} for parking search?`))return;
   mutation(async()=>{
     const record=await api('/api/admin/carparks/'+encodeURIComponent(selected.id)+'/status','PATCH',{active:!selected.active,version:selected.version});
     editor(record);status(record.active?'Car park reactivated.':'Car park deactivated; history retained.');
-    try{await load();}catch(_){status('Status saved, but the list could not refresh. Use Reload records.');}
+    try{await load();}catch(error){refreshFailure(error,'Status saved, but the list could not refresh. Use Reload records.');}
   });
 });
-(async()=>{
-  try{const user=await api('/api/account/me');if(user.role!=='admin')throw new Error('Administrator access required.');
-    $('park-identity').textContent=`Signed in as ${user.username}`;await load();editor();$('park-workspace').hidden=false;status('Car park management ready.');}
-  catch(error){status(error.message);}
-})();
+async function checkAccess(){
+  const generation=accessGeneration;
+  try{
+    const user=await api('/api/account/me');
+    if(generation!==accessGeneration)return;
+    if(user.role!=='admin'){clearAccess('Administrator access required.');return;}
+    const identity=user.id??user.username;
+    if(accessUser!==null&&identity!==accessUser)clearAccess('Administrator account changed. Loading current account data…');
+    accessUser=identity;accessGranted=true;
+    $('park-identity').textContent=`Signed in as ${user.username}`;
+    if($('park-workspace').hidden){await load();editor();$('park-workspace').hidden=false;status('Car park management ready.');}
+  }catch(error){if(!error.stale)status(error.message+(accessGranted?' Access could not be rechecked. Previously loaded data and unsaved edits are retained.':' Use the administrator workspace to sign in, then return to retry.'));}
+  finally{controls();}
+}
+function verifyAccess(){
+  if(!accessCheck)accessCheck=checkAccess().finally(()=>{accessCheck=null;});
+  return accessCheck;
+}
+setInterval(()=>{if(!document.hidden)verifyAccess();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifyAccess();});
+window.addEventListener('pageshow',event=>{if(event.persisted)verifyAccess();});
+verifyAccess();

@@ -337,6 +337,21 @@ Dirty state compares against the displayed editor baseline, allowing metadata
 changes even when a legacy archived tariff cannot be selected. Explicit discard
 restores the loaded record; reloading is still required to fetch newer versions.
 
+The car-park page tracks an access generation separately from its detail-selection
+generation. Confirmed expiry or denied reads, non-admin identity checks and
+administrator-account changes clear the catalogue, tariffs, identity, editor,
+version baseline and filters. Older reads/writes and post-mutation refreshes
+cannot repopulate cleared data or replace the access-loss message. This does not
+cancel or undo accepted server writes. Write 403 responses recheck identity to
+distinguish CSRF rejection from role loss; transient failures preserve drafts and
+identify retained data. The server remains authoritative for every operation.
+
+Serialised access checks run on entry, every 60 seconds while visible, on tab
+return and persisted pageshow. Same-account success preserves the current editor;
+returning after access loss reloads a clean workspace. Input/change and explicit
+discard invalidate pending detail reads. No schema, API or shared access module
+is introduced.
+
 ## Tariff administration (FR-14)
 
 Administrator-only APIs and `/admin/tariffs` manage car schedules in the existing

@@ -64,13 +64,19 @@ visible-page periodic checks revalidate access. Temporary failures preserve
 drafts and label retained data. Write 403 responses recheck identity to distinguish
 CSRF failure from role loss. Visual browser and real-session checks remain pending.
 
-The other management pages remain a separate workstream. Code inspection found
-entry-only checks/error retention on car-park management; audit and monitoring
-already have denial-aware cleanup, and monitoring has periodic checks. Audit
-their complete return-time, pending-request and account-switch behaviour before
-selecting shared code or further page-specific changes. No parity completion is
-claimed for those modules. Existing server-side authorisation, CSRF and revision
-controls remain authoritative; no new requirement number is assigned.
+FR-13 car-park management now has the same access-loss handling: private catalogue,
+identity, editor fields, tariff choices and filters clear on confirmed loss;
+older responses are ignored, and visible/return-time checks revalidate access.
+Transient errors retain drafts; write 403 responses distinguish CSRF rejection
+from confirmed role loss. Focused isolated frontend checks pass; visual browser
+and real-session verification remain pending.
+
+Audit and monitoring remain a separate workstream. They already have denial-aware
+cleanup, and monitoring has periodic checks. Audit their complete return-time,
+pending-request and account-switch behaviour before selecting shared code or
+further page-specific changes. No parity completion is claimed for those modules.
+Existing server-side authorisation, CSRF and revision controls remain
+authoritative; no new requirement number is assigned.
 
 ## Deferred scope and dependencies
 

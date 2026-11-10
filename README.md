@@ -677,6 +677,17 @@ choose **Discard unsaved field edits**; use **Reload records** for the latest
 server version. This improvement uses the existing metadata and audit tables and
 needs no additional migration.
 
+Car-park management rechecks administrator access every 60 seconds while visible,
+on returning to the tab and on restoring a cached page. Confirmed session expiry
+or administrator denial clears the identity, catalogue, editor fields, tariff
+choices and filters, then hides the workspace. Older responses cannot restore
+the previous state. Signing in again or switching administrator accounts loads
+a clean editor; unsaved drafts are discarded after confirmed access loss.
+Temporary service failures preserve drafts and label retained data. Write 403
+responses recheck identity, so a CSRF error alone does not discard an authorised
+administrator's draft. Clearing the page does not undo accepted server writes.
+Editing or discarding the displayed fields also invalidates pending detail reads.
+
 The feature uses an additive `carpark_management` table. Existing searches and
 imports continue to work before setup. On a preserved stack rebuilt with this
 code, pause the collector, back up PostgreSQL and install the metadata table:

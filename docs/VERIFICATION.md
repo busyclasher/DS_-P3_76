@@ -722,6 +722,39 @@ pages were inspected only: car-park management retains entry-only checks, while
 audit/monitoring have denial-aware cleanup. Their full access-loss parity remains
 separate work. README, architecture and plan describe this tariff-only increment.
 
+## Car-park management administrator access loss — 10 November 2026
+
+FR-13 car-park management now clears identity, catalogue, editor fields, tariff
+choices, version baseline and filters after confirmed expiry or administrator
+denial. Serialised checks run on entry, every 60 seconds while visible, on tab
+return and on persisted pageshow. An administrator-account change reloads a clean
+editor. Access generations reject responses/errors from earlier sessions,
+including pending details, parallel list loads, writes and post-save/protection/
+status refreshes. Write 403 responses recheck identity before discarding a draft;
+CSRF-only denial and temporary failures preserve edits and label retained data.
+Input/change and explicit discard also invalidate pending detail reads.
+
+The focused suite passes **25 isolated frontend tests**, including 16 new cases
+for 401/403 cleanup, non-JSON denials, return-time role changes/recovery, retained
+draft/version after transient failures, CSRF rejection, late write success/error,
+pending detail and parallel list responses, denied refreshes after all three
+mutation types, administrator-ID changes, hidden-page polling, serialised
+visibility/cache restore checks and edit/discard invalidation. Existing create,
+edit, activation, import-protection, stale-version and filtering workflows pass.
+These are controlled DOM/network/timer tests, not real browser or database checks.
+
+Full regression: `UV_CACHE_DIR=/tmp/parksmart-uv-cache uv run pytest -q` reports
+**480 passed, 72 skipped**, with two existing dependency deprecation warnings.
+`node --test tests/*.test.cjs` reports **121 passed**. Both changed JavaScript files
+pass `node --check`, and `git diff --check` passes. No Python module changed.
+
+README, architecture and plan describe the implemented behaviour. Visual browser
+and real-session checks remain pending; the earlier computer-use permission gap
+was not resolved or retested here. No service was started, schema installed or
+application database contacted. No server-side permission, CSRF, version,
+import-protection or transactional-audit contract changed. Clearing browser state
+does not cancel or undo accepted writes. Audit/monitoring parity remains separate.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

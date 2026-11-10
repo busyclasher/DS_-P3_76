@@ -14,9 +14,11 @@ function environment(role='admin'){
     short_term:'WHOLE DAY',night_parking:'YES',tariff_id:'standard',active:i<30,reference_locked:false,revision:0,version:'0'.repeat(64)}));
   const requests=[];let confirm=true,conflict=false;
   const rates=[{id:'standard',archived:false,rules:{label:'Standard'}},{id:'old',archived:true,rules:{label:'Old'}}];
+  const windowEvents={},documentEvents={},timers=[];
   const context={console,Number,String,JSON,Promise,encodeURIComponent,decodeURIComponent,
-    document:{cookie:'parksmart_csrf=csrf',getElementById:id=>{assert.ok(elements[id],`HTML must contain ${id}`);return elements[id];},querySelectorAll:()=>[]},
-    window:{confirm:()=>confirm},fetch:async(url,options)=>{
+    setInterval:(fn,ms)=>{timers.push({fn,ms});},
+    document:{hidden:false,addEventListener:(name,fn)=>{documentEvents[name]=fn;},cookie:'parksmart_csrf=csrf',getElementById:id=>{assert.ok(elements[id],`HTML must contain ${id}`);return elements[id];},querySelectorAll:()=>[]},
+    window:{confirm:()=>confirm,addEventListener:(name,fn)=>{windowEvents[name]=fn;}},fetch:async(url,options)=>{
       requests.push({url,...options});const body=options.body?JSON.parse(options.body):null;let data,status=200;
       if(url==='/api/account/me')data={username:'operator',role};
       else if(url==='/api/admin/tariffs')data=rates;
@@ -40,7 +42,7 @@ function environment(role='admin'){
     }};
   vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(root,'app/static/carparks.js'),'utf8'),context);
   async function settled(){for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));}
-  return{elements,requests,records,settled,failEdits:()=>{conflict=true;},cancel:()=>{confirm=false;},
+  return{elements,requests,records,settled,context,windowEvents,documentEvents,timers,failEdits:()=>{conflict=true;},cancel:()=>{confirm=false;},
     fire:async(id,event,dataset)=>{await elements[id].events[event]({preventDefault(){},target:{closest:()=>dataset?{dataset}:null}});await settled();}};
 }
 
@@ -142,4 +144,150 @@ test('metadata-only protection change preserves a legacy unavailable tariff assi
   await env.fire('park-list','click',{parkId:'P0'});assert.equal(e['park-tariff'].value,'');
   await env.fire('park-protection','click');assert.equal(env.records[0].reference_locked,true);
   assert.equal(env.records[0].tariff_id,'old');assert.equal(env.records[0].active,true);
+});
+
+const response=(status,data)=>({ok:status<400,status,json:async()=>structuredClone(data)});
+const returnToPage=async env=>{env.documentEvents.visibilitychange();await env.settled();};
+async function privateDraft(env){
+  await env.settled();await env.fire('park-list','click',{parkId:'P0'});
+  env.elements['park-address'].value='Private draft address';
+  env.elements['park-lat'].value='1.32';
+  await env.fire('park-form','input');
+}
+function assertCleared(env){
+  const e=env.elements;
+  assert.equal(e['park-workspace'].hidden,true);
+  for(const id of ['park-identity','park-list','park-tariff','park-provenance','park-count','park-page']){
+    assert.equal(e[id].textContent,'');assert.equal(e[id].innerHTML,'');
+  }
+  for(const id of ['park-id','park-address','park-lat','park-lon','park-type','park-short-term','park-night','park-tariff','park-filter'])assert.equal(e[id].value,'');
+  for(const id of ['park-fields','park-new','park-reload','park-toggle','park-protection','park-discard','park-previous','park-next'])assert.equal(e[id].disabled,true);
+  for(const id of ['park-toggle','park-protection','park-discard'])assert.equal(e[id].hidden,true);
+}
+
+for(const code of [401,403])test(`car-park read ${code} clears records, identity, editor and tariff choices`,async()=>{
+  const env=environment();await privateDraft(env);
+  env.context.fetch=async()=>({ok:false,status:code,json:async()=>{throw new Error('Not JSON');}});
+  await env.fire('park-reload','click');assertCleared(env);
+  assert.match(env.elements['park-status'].textContent,code===401?/Session expired/:/Administrator access required/);
+  env.context.fetch=async()=>{assert.fail('Locked workspace must not make management requests');};
+  for(const [id,event,dataset] of [['park-new','click'],['park-form','submit'],['park-discard','click'],['park-protection','click'],['park-toggle','click'],['park-list','click',{parkId:'P0'}]])await env.fire(id,event,dataset);
+  assertCleared(env);
+});
+
+test('return-time demotion clears drafts and signing in again opens a clean editor',async()=>{
+  const env=environment();await privateDraft(env);const original=env.context.fetch;
+  env.context.fetch=async(url,options)=>url==='/api/account/me'?response(200,{username:'operator',role:'user'}):original(url,options);
+  await returnToPage(env);assertCleared(env);
+  env.context.fetch=original;await returnToPage(env);
+  assert.equal(env.elements['park-workspace'].hidden,false);
+  assert.equal(env.elements['park-address'].value,'');assert.equal(env.elements['park-id'].value,'');
+  assert.equal(env.elements['park-protection'].hidden,true);
+});
+
+test('temporary access-check and reload failures retain editor fields, version and catalogue',async()=>{
+  const env=environment();await privateDraft(env);const original=env.context.fetch;
+  const list=env.elements['park-list'].innerHTML;
+  env.context.fetch=async()=>{throw new Error('Temporarily offline');};
+  await returnToPage(env);await env.fire('park-reload','click');
+  assert.equal(env.elements['park-address'].value,'Private draft address');
+  assert.equal(env.elements['park-lat'].value,'1.32');
+  assert.equal(env.elements['park-list'].innerHTML,list);
+  assert.equal(env.elements['park-workspace'].hidden,false);assert.equal(env.elements['park-fields'].disabled,false);
+  assert.match(env.elements['park-status'].textContent,/retained/);
+  env.context.fetch=original;await returnToPage(env);
+  assert.equal(env.elements['park-address'].value,'Private draft address');
+  await env.fire('park-form','submit');
+  assert.equal(env.records[0].address,'Private draft address');
+  assert.equal(JSON.parse(env.requests.find(r=>r.method==='PUT').body).version,'0'.repeat(64));
+});
+
+test('write CSRF rejection preserves an authorised administrator draft after rechecking access',async()=>{
+  const env=environment();await privateDraft(env);const original=env.context.fetch;
+  env.context.fetch=async(url,options)=>options.method==='PUT'?response(403,{detail:'Invalid CSRF token'}):original(url,options);
+  const before=env.requests.filter(r=>r.url==='/api/account/me').length;
+  await env.fire('park-form','submit');
+  assert.equal(env.requests.filter(r=>r.url==='/api/account/me').length,before+1);
+  assert.equal(env.elements['park-address'].value,'Private draft address');
+  assert.equal(env.elements['park-workspace'].hidden,false);assert.match(env.elements['park-status'].textContent,/Invalid CSRF token/);
+});
+
+test('non-JSON write denial checks identity and clears data after confirmed role loss',async()=>{
+  const env=environment();await privateDraft(env);
+  env.context.fetch=async(url)=>url==='/api/account/me'?response(200,{username:'operator',role:'user'}):{ok:false,status:403,json:async()=>{throw new Error('Not JSON');}};
+  await env.fire('park-form','submit');assertCleared(env);
+  assert.match(env.elements['park-status'].textContent,/Administrator access required/);
+});
+
+for(const outcome of ['success','failure'])test(`late car-park write ${outcome} cannot restore previous-session data`,async()=>{
+  const env=environment();await privateDraft(env);const original=env.context.fetch;let release;
+  env.context.fetch=(url,options)=>options.method==='PUT'?new Promise((resolve,reject)=>{release=()=>outcome==='success'?resolve(response(200,env.records[0])):reject(new Error('Old write failed'));}):original(url,options);
+  const pending=env.fire('park-form','submit');await env.settled();
+  env.context.fetch=async(url,options)=>url==='/api/account/me'?response(401,{detail:'Expired'}):original(url,options);
+  await returnToPage(env);assertCleared(env);
+  env.context.fetch=original;await returnToPage(env);
+  const status=env.elements['park-status'].textContent;
+  release();await pending;
+  assert.equal(env.elements['park-address'].value,'');assert.equal(env.elements['park-status'].textContent,status);
+  assert.equal(env.elements['park-fields'].disabled,false);
+});
+
+test('delayed detail responses cannot restore records after access loss',async()=>{
+  const env=environment();await env.settled();const original=env.context.fetch;let release;
+  env.context.fetch=(url,options)=>url==='/api/admin/carparks/P0'?new Promise(resolve=>{release=()=>resolve(response(200,env.records[0]));}):original(url,options);
+  const pending=env.fire('park-list','click',{parkId:'P0'});await env.settled();
+  env.context.fetch=async(url,options)=>url==='/api/account/me'?response(403,{detail:'Denied'}):original(url,options);
+  await returnToPage(env);assertCleared(env);
+  release();await pending;assertCleared(env);
+});
+
+test('parallel catalogue loads cannot repopulate a denied workspace',async()=>{
+  const env=environment();await privateDraft(env);let release;
+  env.context.fetch=(url)=>url==='/api/admin/carparks?full=true'?new Promise(resolve=>{release=()=>resolve(response(200,env.records));}):Promise.resolve(response(401,{detail:'Expired'}));
+  await env.fire('park-reload','click');assertCleared(env);
+  release();await env.settled();assertCleared(env);
+});
+
+for(const action of ['park-form','park-protection','park-toggle'])test(`denial during ${action} post-save refresh retains the access-loss message`,async()=>{
+  const env=environment();await env.settled();await env.fire('park-list','click',{parkId:'P0'});
+  const original=env.context.fetch;
+  env.context.fetch=async(url,options)=>url==='/api/admin/carparks?full=true'?response(401,{detail:'Expired'}):original(url,options);
+  await env.fire(action,action==='park-form'?'submit':'click');assertCleared(env);
+  assert.match(env.elements['park-status'].textContent,/Session expired/);
+});
+
+test('administrator ID changes discard drafts and pending writes even with the same username',async()=>{
+  const env=environment();await privateDraft(env);const original=env.context.fetch;let release;
+  // Establish an ID for the original session before switching to a different ID.
+  env.context.fetch=async(url,options)=>url==='/api/account/me'?response(200,{id:'first-admin',username:'operator',role:'admin'}):original(url,options);
+  await returnToPage(env);await env.fire('park-list','click',{parkId:'P0'});
+  env.elements['park-address'].value='Old administrator draft';
+  env.context.fetch=(url,options)=>options.method==='PUT'?new Promise(resolve=>{release=()=>resolve(response(200,env.records[0]));}):url==='/api/account/me'?Promise.resolve(response(200,{id:'second-admin',username:'operator',role:'admin'})):original(url,options);
+  const pending=env.fire('park-form','submit');await env.settled();await returnToPage(env);
+  assert.equal(env.elements['park-address'].value,'');
+  release();await pending;assert.equal(env.elements['park-address'].value,'');
+  assert.equal(env.elements['park-fields'].disabled,false);
+});
+
+test('visibility and cached-page checks serialize while hidden-page polling pauses',async()=>{
+  const env=environment();await env.settled();const original=env.context.fetch;const before=env.requests.length;
+  assert.equal(env.timers[0].ms,60000);env.context.document.hidden=true;
+  env.timers[0].fn();env.documentEvents.visibilitychange();await env.settled();assert.equal(env.requests.length,before);
+  let checks=0,release;
+  env.context.fetch=(url,options)=>url==='/api/account/me'?new Promise(resolve=>{checks++;release=()=>resolve(response(200,{username:'operator',role:'admin'}));}):original(url,options);
+  env.context.document.hidden=false;env.documentEvents.visibilitychange();env.timers[0].fn();env.windowEvents.pageshow({persisted:true});
+  assert.equal(checks,1);release();await env.settled();
+  env.windowEvents.pageshow({persisted:true});assert.equal(checks,2);release();await env.settled();
+});
+
+test('editing or discarding the current editor invalidates pending car-park details',async()=>{
+  const env=environment();await env.settled();await env.fire('park-list','click',{parkId:'P0'});
+  const original=env.context.fetch;let release;
+  env.context.fetch=(url,options)=>url==='/api/admin/carparks/P1'?new Promise(resolve=>{release=()=>resolve(response(200,env.records[1]));}):original(url,options);
+  const pending=env.fire('park-list','click',{parkId:'P1'});await env.settled();
+  env.elements['park-address'].value='Edited while loading';await env.fire('park-form','input');
+  release();await pending;assert.equal(env.elements['park-address'].value,'Edited while loading');
+  const another=env.fire('park-list','click',{parkId:'P1'});await env.settled();
+  await env.fire('park-discard','click');release();await another;
+  assert.equal(env.elements['park-id'].value,'P0');assert.equal(env.elements['park-address'].value,'Imported park 0');
 });
