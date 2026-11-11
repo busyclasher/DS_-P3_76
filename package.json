@@ -1,0 +1,11 @@
+{
+  "name": "parksmart-browser-checks",
+  "private": true,
+  "scripts": {
+    "test:browser": "playwright test",
+    "test:frontend": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0"
+  }
+}

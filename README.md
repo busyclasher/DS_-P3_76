@@ -916,7 +916,26 @@ Forecasts and the typical-day chart average stored hourly summaries rather than 
 
 ```sh
 uv run pytest -q
+node --test tests/*.test.cjs
 ```
+
+For actual renderer checks, use the pinned Playwright suite:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:browser
+```
+
+It runs headless Chromium at desktop/mobile sizes against a localhost-only demo
+server, with fresh browser contexts. Search uses actual synthetic demo APIs;
+private workflows use explicitly labelled response fixtures and do not establish
+real persistence or authentication. It does not control open Chrome tabs.
+See [headless browser and isolated database checks](docs/BROWSER_TESTING.md) for
+scope, reports, screenshots and the separate disposable PostgreSQL/MongoDB setup.
+With explicit isolated-test URLs configured, `uv run python -m
+scripts.verify_isolated_databases` runs the database-enabled suite and existing
+feature smoke scripts; it refuses to proceed when services are unavailable.
 
 The suite covers tariff boundaries, timezones, data normalization, coordinate conversion, ranking, parking eligibility, forecasts, API validation and empty results. To test actual database persistence inside the running Compose application:
 

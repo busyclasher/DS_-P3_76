@@ -26,6 +26,21 @@ these counts are historical evidence, not a fresh run for this plan update.
 | 4 | Recheck live data sufficiency and performance | Run the read-only dataset audit and representative 365-day timing checks against stored summaries; capture dataset size, coverage, environment and measured latency. |
 | 5 | Reconcile requirements with evidence | Map authoritative FR wording to implementation, tests and remaining acceptance gaps. Keep undocumented FR numbers unassigned; select the next increment from an observed gap. |
 
+The headless Chromium increment on 11 November covers part of item 1 with
+24 desktop/mobile renderer checks: actual synthetic-demo search plus labelled
+account/admin response fixtures. Native dialogs, keyboard focus return, delayed
+search responses, draft retention, sign-out and periodic role-loss cleanup are
+covered. Real authentication/persistence, native tab/BFCache behaviour, native
+datalist popup selection and other browser engines remain unverified. See
+[BROWSER_TESTING.md](BROWSER_TESTING.md) for exact scope and reproducible commands.
+Item 2 remains blocked locally: test URLs are absent and Docker is not usable.
+A separate disposable test Compose file and fail-fast isolated-database runner
+are prepared. An explicitly requested Docker/test-project startup on 11 November
+created the test containers and briefly reached PostgreSQL health, but the engine
+failed with disk-space errors before MongoDB health was confirmed. Recover host
+space/Desktop and recheck both services before running integration checks. No
+main-project startup or volume cleanup was performed. See `VERIFICATION.md`.
+
 Database work depends on reachable services, preserved volumes and the existing
 backup/TTL migration procedure. Inspect availability first; this plan does not
 start services, install schemas, change roles or authorize destructive resets.

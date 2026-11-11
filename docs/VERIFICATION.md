@@ -794,6 +794,113 @@ permission, audit storage or ingestion behaviour changed. Monitoring remains
 read-only; OneMap and ingestion controls remain deferred. Real-session and visual
 verification of the four management pages remain outstanding.
 
+## Headless core workflows and database preflight — 11 November 2026
+
+Added pinned Playwright 1.65.0 test tooling, a localhost-only demo web-server
+configuration and 12 browser scenarios, each run in desktop (1280 × 900) and
+mobile/touch-emulated (390 × 844) headless Chromium. The isolated Chromium build
+was downloaded to `/tmp/parksmart-playwright-browsers`; no open Chrome tabs or
+personal browser profiles were used. No application implementation changed.
+
+Final `PLAYWRIGHT_BROWSERS_PATH=/tmp/parksmart-playwright-browsers npm run
+test:browser`: **24 passed**. Actual demo-API checks cover priority ordering,
+destination-error recovery, history dialog keyboard open/Escape/focus return,
+and an older search response arriving after a newer request. Account workflows
+use explicit per-test response fixtures with a visible synthetic/simulated-data
+banner: sign-in/out, favourites save/remove/filter/coordinate reuse/expiry,
+saved-location creation/reload/reuse, saved-plan inputs/duplicate draft/rerun,
+all four management pages' periodic role-loss cleanup, tariff discard cancellation
+and failed-save draft retention, and administrator workspace links/sign-out.
+Browser page errors fail tests. Tested search, favourites and management screens
+pass document-width overflow assertions at both viewport sizes.
+
+Screenshots are attached in the local HTML report `playwright-report/index.html`;
+raw artifacts are in `test-results/`, both ignored by Git. Visually inspected
+desktop search/history-dialog and mobile favourites/change-history screenshots.
+This is renderer evidence for these cases, not screen-reader certification,
+native datalist popup selection, back/forward-cache/visibility restoration,
+OS leave warnings, Safari/Firefox or physical-device verification. Controlled
+browser timers drive role-loss checks. Private fixtures do not establish backend
+authentication, CSRF enforcement or database persistence; their assertions cover
+browser requests/state only. Live parking/forecast accuracy remains unverified.
+
+Real-database checks could not execute: neither isolated-test URL was configured,
+and Docker was unreachable even after a permitted read-only daemon check outside
+the filesystem sandbox. The targeted schema/vehicle/capacity/favourites/SQL-cost
+test attempt reported **10 passed, 40 skipped**; the passes use controlled
+adapters, not actual databases. No persistence pass is claimed.
+
+Prepared `compose.test.yaml`: a separate disposable PostgreSQL 16/MongoDB 7
+project with localhost ports, tmpfs storage and no project volumes or collectors.
+Its Compose configuration validates. Added `scripts.verify_isolated_databases`,
+which requires explicit URLs/reachable engine versions and runs the full Python
+suite plus seven existing isolated-schema smoke scripts. Missing-URL preflight
+was checked to exit **2** with setup guidance. Successful runner/database execution
+remains pending. No database service, schema, record or persistent volume was
+started/modified, and the headless demo server stopped after its test run.
+
+Regression: `UV_CACHE_DIR=/tmp/parksmart-uv-cache uv run pytest -q` reports
+**480 passed, 72 skipped**, with the two existing dependency deprecation warnings.
+`node --test tests/*.test.cjs` reports **140 passed**. New JavaScript files pass
+`node --check`, the Python runner compiles, and `git diff --check` passes. README,
+plan and `BROWSER_TESTING.md` document execution, evidence boundaries and remaining
+database prerequisites. Browser tooling adds no frontend build step.
+
+## Docker startup checklist and attempt — 11 November 2026
+
+Added a reusable startup/verification checklist to `BROWSER_TESTING.md`, covering
+working-tree preservation, disk space, Desktop/daemon readiness, port availability,
+separate Compose selection, health, isolated-test URLs, evidence and scoped cleanup.
+
+At the user's request, `docker desktop start --timeout 60` initially succeeded;
+`docker info` reported engine **29.4.1**. An existing unrelated `postgres-db`
+container was observed on port 5433; no container-specific command targeted it.
+Localhost test ports 15432/17017 were free and the test Compose definition validated.
+`docker compose -f compose.test.yaml up -d --wait --wait-timeout 90` created and
+started only `parksmart-verification-postgres-1` and
+`parksmart-verification-mongo-1`. PostgreSQL reached healthy; MongoDB health was
+not confirmed before the daemon became unavailable. The hanging Compose wait was
+interrupted. No real-database tests ran after this attempt.
+
+Docker Desktop logs reported a failed update download and Linux engine/VM log
+write failures with **no space left on device**. A subsequent disk check showed
+about **3.7 GiB** available on the host data filesystem (99% reported capacity).
+Desktop status reported stopped while the start command reported already running;
+daemon calls returned `Docker Desktop is unable to start`. A normal
+`docker desktop stop --timeout 60` timed out with processes still running. No
+forced termination, reset, prune, volume removal or personal-file cleanup was
+performed. Test containers may remain created; their final runtime state could
+not be inspected after the engine failure. Existing data integrity is not verified
+by these startup checks.
+
+Further startup/integration execution is blocked pending additional host disk
+space and recovery of Docker Desktop. Resume by checking Desktop/daemon state
+and the test project's containers before reissuing its scoped startup command.
+Do not treat the initially healthy PostgreSQL service as evidence that the whole
+test environment is ready. `git diff --check` passes; application tests were not
+rerun for this documentation/startup-only work. Earlier browser/test changes were
+preserved.
+
+## Real-session admin verification preflight — 11 November 2026
+
+At the user's request, rechecked readiness for actual FR-12–FR-16 sessions.
+Neither `PARKSMART_SCHEMA_TEST_PG_URL` nor
+`PARKSMART_SCHEMA_TEST_MONGO_URL` is configured. Disposable database ports
+15432/17017 and test API ports 8877/8878 are unavailable. Docker Desktop could not
+retrieve its status; a separate read-only daemon check outside the filesystem
+sandbox timed out after eight seconds. The host disk check showed about 4.8 GiB
+free. No new Docker restart, database/schema/account mutation or session test
+was attempted after this failed preflight.
+
+Added the FR-by-FR real-session acceptance matrix to `BROWSER_TESTING.md`,
+including expiry/revocation/demotion, actual 401/403/private-cache responses,
+private-view/draft/filter cleanup, stale responses, CSRF-only rejection and
+transient failures. This matrix is pending work, not executed evidence. Existing
+fixture browser results do not confirm real-session behaviour. Real-session
+verification remains blocked until isolated database services and a test API
+are available. `git diff --check` passes; application tests were not rerun for
+these documentation/preflight-only changes. Existing staged changes were retained.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

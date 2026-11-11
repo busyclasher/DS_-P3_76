@@ -1,0 +1,25 @@
+# Explicit opt-in test services. No project volumes, reference feeds or collector.
+name: parksmart-verification
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: parksmart_test
+      POSTGRES_PASSWORD: disposable-test-only
+      POSTGRES_DB: parksmart_test
+    ports: ["127.0.0.1:15432:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parksmart_test -d parksmart_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  mongo:
+    image: mongo:7
+    ports: ["127.0.0.1:17017:27017"]
+    tmpfs: ["/data/db", "/data/configdb"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
