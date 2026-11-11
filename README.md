@@ -167,6 +167,17 @@ and username, a server timestamp, record type/ID, action and before/after values
 Filters support exact record ID, username, type and action; 25-event pages use
 cursor pagination. Snapshot details are expandable and displayed safely as text.
 
+Change history rechecks administrator access every 60 seconds while visible,
+on returning to the tab and on restoring a cached page. Successful same-account
+checks preserve displayed events, expanded details, pagination and entered
+filters; use **Apply filters / refresh** to fetch events. Confirmed expiry or
+administrator denial clears events, filter values and pagination. A detected
+administrator-account change also clears that state before loading the first
+unfiltered page. Temporary failures retain and label earlier results. Return-time
+checks supersede pending page requests; late results/errors cannot restore an
+older view. An interrupted page request is replaced using the last successfully
+applied filters and page, preserving any unsubmitted filter edits.
+
 After deploying the updated code, pause administrator edits and install the
 additive audit table explicitly after a PostgreSQL backup:
 
@@ -211,6 +222,14 @@ reading/summary counts, summary-build readiness, and the live collector's last
 attempt, successful update, accepted/rejected row counts and consecutive failures.
 It refreshes every 60 seconds while visible and supports manual refresh. Failed
 refreshes label retained values as belonging to the previous check.
+
+Monitoring also refreshes on returning to the tab and restoring a cached page,
+revalidating administrator access first. These return-time checks supersede
+pending requests, so late responses cannot replace current diagnostics or restore
+cleared data. Confirmed access loss and detected administrator-account changes
+clear all prior diagnostics, attempt/job tables and the checked timestamp.
+Temporary same-account failures retain labelled results. Neither this refresh
+behaviour nor the dashboard starts or cancels ingestion jobs.
 
 Deploy both the updated API and ingestor with `docker compose up -d --build`.
 The next live polling cycle creates/updates one MongoDB `ingestion_status` document;

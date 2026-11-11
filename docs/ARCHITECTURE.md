@@ -669,6 +669,16 @@ refreshes preserve and label earlier values after transient errors, clear them o
 access denial and pause automatic refresh while the page is hidden. Summary count
 readiness does not verify complete historical coverage or up-to-date summaries.
 
+Monitoring now refreshes on visibility return and persisted pageshow, coalescing
+overlapping return events for the current request. A return-time refresh can
+supersede a pending refresh. Request generations reject stale identity/snapshot
+responses, delayed JSON bodies and late errors, and prevent old finalisers from
+unlocking newer requests. Confirmed denial and detected administrator-ID changes
+clear every diagnostic table and checked timestamp before replacement data is
+loaded. A failed request after an account change cannot retain the previous
+account's snapshot. These are browser-only, read-only changes; ingestion and
+monitoring-storage contracts are unchanged.
+
 ## Administrator event history (FR-16)
 
 `python -m app.audit` explicitly installs `admin_event` and indexes after a
@@ -697,3 +707,19 @@ owner can still disable guards, so this is not a tamper-proof external audit log
 It covers existing management workflows, all event actions, pagination/filtering,
 setup idempotence, immutable-event guards and atomic rollback on simulated event
 storage failure. The application schema and user records are never modified by it.
+
+The event viewer checks administrator access every 60 seconds while visible,
+on visibility return and persisted pageshow. Same-account background checks leave
+filter controls enabled and preserve displayed/expanded events, applied filters,
+cursor history and unsubmitted filter fields. Explicit filter requests supersede
+those checks. Return-time checks supersede pending data requests; replacement
+loads use the last successfully applied page/filters. Concurrent return events
+for the current generation share a request.
+
+The viewer clears event HTML, filter inputs, applied filters and all cursors on
+confirmed 401/403 denial or non-admin identity; a detected administrator-ID change
+clears them before fetching an unfiltered first page. Denial is recognised before
+JSON parsing, including non-JSON error responses. Generation checks cover both
+fetch and JSON parsing so old successes/errors cannot repopulate a cleared view
+or overwrite newer state. Transient failures preserve labelled results for the
+same account. No backend endpoint, event query or persistence contract changes.

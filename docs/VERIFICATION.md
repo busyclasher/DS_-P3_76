@@ -755,6 +755,45 @@ application database contacted. No server-side permission, CSRF, version,
 import-protection or transactional-audit contract changed. Clearing browser state
 does not cancel or undo accepted writes. Audit/monitoring parity remains separate.
 
+## Change-history and monitoring access handling — 11 November 2026
+
+FR-16 change history and FR-15 monitoring now revalidate on visibility return and
+persisted pageshow. Return-time requests can supersede pending identity/data
+requests; generation checks reject older responses, late errors and delayed JSON
+bodies, including their finalisers. Concurrent return events for the current
+generation share a request. Both clear private results on confirmed denial and
+detected administrator-ID changes before loading replacement data. Non-JSON
+401/403 responses are handled as denial. Same-account transient failures retain
+labelled results; failures after account changes cannot retain the prior view.
+
+Change history also checks access every 60 seconds while visible without
+rebuilding same-account events or disabling filter controls. Explicit requests
+supersede background checks. Confirmed access loss clears filter inputs, applied
+filters and all pagination state; account changes load the first unfiltered page.
+Same-account checks preserve expanded event DOM, cursors and unsubmitted filter
+fields. Monitoring retains its existing periodic read-only snapshot refresh and
+clears results, attempt/job tables and the checked timestamp on access loss.
+
+Focused isolated frontend suites pass **31 tests** (13 history and 18 monitoring),
+including 19 new cases covering non-JSON denial/recovery, return/cache checks,
+hidden-page polling, coalesced events, account changes with replacement-request
+failure, preserved filters/cursors, late successes/denials/network errors,
+superseded identity checks, delayed JSON and filter interaction during background
+checks. These use controlled DOM/network/timer fixtures, not actual browsers.
+
+Full regression: `UV_CACHE_DIR=/tmp/parksmart-uv-cache uv run pytest -q` reports
+**480 passed, 72 skipped**, with the two existing dependency deprecation warnings.
+The final `node --test tests/*.test.cjs` run reports **140 passed**. All four changed
+JavaScript files pass `node --check`; `git diff --check` passes. No Python modules
+changed. README, architecture and plan describe this increment.
+
+No visual browser, native focus/cache-restore or real-session/database checks
+were performed; the earlier browser-permission gap was not retested. No service
+was started, schema installed or application database contacted. No backend query,
+permission, audit storage or ingestion behaviour changed. Monitoring remains
+read-only; OneMap and ingestion controls remain deferred. Real-session and visual
+verification of the four management pages remain outstanding.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

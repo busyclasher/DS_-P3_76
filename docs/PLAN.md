@@ -71,12 +71,18 @@ Transient errors retain drafts; write 403 responses distinguish CSRF rejection
 from confirmed role loss. Focused isolated frontend checks pass; visual browser
 and real-session verification remain pending.
 
-Audit and monitoring remain a separate workstream. They already have denial-aware
-cleanup, and monitoring has periodic checks. Audit their complete return-time,
-pending-request and account-switch behaviour before selecting shared code or
-further page-specific changes. No parity completion is claimed for those modules.
-Existing server-side authorisation, CSRF and revision controls remain
-authoritative; no new requirement number is assigned.
+FR-16 change history and FR-15 monitoring now have return-time/cache-restore
+checks, request-generation guards and detected account-change cleanup. Change
+history also checks access every 60 seconds while visible without rebuilding
+same-account events or disabling filter edits; confirmed denial clears filters
+and pagination as well as events. Monitoring preserves its existing periodic
+snapshot refresh and clears all diagnostics before loading another account's
+snapshot. Both preserve labelled results on transient same-account failures and
+ignore old results/errors after a superseding return-time request. Focused isolated
+frontend checks pass; real-session and visual-browser verification remain pending
+for all four management pages. Existing server-side authorisation, CSRF, revision,
+read-only monitoring and persistence contracts remain authoritative; no new
+requirement number is assigned.
 
 ## Deferred scope and dependencies
 
