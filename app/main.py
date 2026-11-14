@@ -10,8 +10,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, admin, audit, carparks, locations, monitoring, plans, tariffs
-from .domain import SG, current_availability, distance_m, estimate_cost, forecast_evidence, prediction_from_summary, parse_time, rank
+from . import accounts, admin, audit, carparks, favourites, locations, monitoring, plans, tariffs
+from .domain import SG, current_availability, distance_m, forecast_evidence, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
 
@@ -32,10 +32,12 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 async def unavailable(request, exc):
     log.error("Request failed", exc_info=exc)
     return JSONResponse(status_code=503, content={"detail": "Data service is unavailable. Check database connections and try again."},
-                        headers={"Cache-Control": "private, no-store"} if request.url.path.startswith("/api/admin/") else None)
+                        headers={"Cache-Control": "private, no-store"} if request.url.path.startswith(("/api/admin/", "/api/favourites")) else None)
 
 @app.exception_handler(UndefinedTable)
 async def missing_table(request, exc):
+    if request.url.path.startswith('/api/favourites'):
+        return JSONResponse(status_code=503, content={'detail': 'Favourites require database setup. Ask the operator to check python -m app.schema check and follow the documented backup/migration procedure.'})
     if request.url.path.startswith('/api/admin/'):
         return JSONResponse(status_code=503, content={'detail': 'Administrator tables require setup; after a PostgreSQL backup run python -m app.audit, and python -m app.carparks for car park management'})
     if request.url.path.startswith('/api/plans'):
@@ -49,7 +51,7 @@ async def missing_table(request, exc):
 @app.middleware('http')
 async def private_admin_responses(request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith('/api/admin/'):
+    if request.url.path.startswith(('/api/admin/', '/api/favourites')):
         response.headers['Cache-Control'] = 'private, no-store'
     return response
 
@@ -81,6 +83,10 @@ async def tariff_error(request, exc):
 
 @app.exception_handler(locations.LocationError)
 async def location_error(request, exc):
+    return JSONResponse(status_code=exc.status, content={'detail': exc.detail})
+
+@app.exception_handler(favourites.FavouriteError)
+async def favourite_error(request, exc):
     return JSONResponse(status_code=exc.status, content={'detail': exc.detail})
 
 @app.exception_handler(plans.PlanError)
@@ -231,6 +237,32 @@ def require_csrf(request):
         raise HTTPException(403, "Invalid CSRF token")
     if not accounts.valid_csrf(account_store(request).connect, session_token(request), supplied):
         raise HTTPException(403, "Invalid CSRF token")
+
+class FavouriteInput(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    carpark_id: str = Field(min_length=1, max_length=100)
+
+
+@app.get('/api/favourites')
+def favourite_list(request: Request):
+    user = require_user(request)
+    return favourites.favourite_details(account_store(request).connect, user['id'])
+
+
+@app.post('/api/favourites')
+def favourite_add(request: Request, payload: FavouriteInput):
+    user = require_user(request)
+    require_csrf(request)
+    return favourites.add_favourite(account_store(request).connect, user['id'], payload.carpark_id)
+
+
+@app.delete('/api/favourites/{ident}', status_code=204)
+def favourite_remove(request: Request, ident: str):
+    user = require_user(request)
+    require_csrf(request)
+    favourites.remove_favourite(account_store(request).connect, user['id'], ident)
+    return Response(status_code=204)
+
 
 @app.get('/api/locations')
 def saved_location_list(request: Request, response: Response):
@@ -457,12 +489,14 @@ def cost(request: Request, ident: str, arrival: str = Query(..., max_length=40),
         raise HTTPException(404, "Car park not found")
     if not permits(park, when, duration):
         raise HTTPException(422, "Car park does not permit parking for the requested interval")
-    return {"carpark_id": ident, "mode": store.mode, "cost": estimate_cost(park["rate"], when, duration)}
+    costs = store.costs([park], when, duration, **by_vehicle(vehicle))
+    return {"carpark_id": ident, "mode": store.mode, "cost": costs[ident]}
 
 @app.get("/api/search")
 def search(request: Request, destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
            duration: int = Query(120, ge=1, le=1440), radius: int = Query(1500, ge=100, le=5000),
            preference: str = Query("balanced", pattern="^(balanced|availability|cost|distance)$"),
+           ordering: str = Query("recommended", pattern="^(recommended|priority)$"),
            history_days: int = Query(30), vehicle: str = VEHICLE,
            lat: float | None = Query(None, ge=1.15, le=1.5), lon: float | None = Query(None, ge=103.55, le=104.15)):
     if history_days not in WINDOWS: raise HTTPException(422, "Choose a 7, 30, 90 or 365-day history window")
@@ -497,6 +531,7 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
             nearby.append(dict(park, distance_m=round(distance)))
 
     ids = {p["id"] for p in nearby}
+    costs = store.costs(nearby, when, duration, **by_vehicle(vehicle)) if ids else {}
     start, end = bounds(now.astimezone(timezone.utc), history_days)
     summaries = store.forecast_summary(ids, when, start, end, **by_vehicle(vehicle)) if ids else {}
     latest = store.latest(ids, end, **by_vehicle(vehicle)) if ids else {}
@@ -506,11 +541,11 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
         prediction = prediction_from_summary(summaries.get(park["id"]), reading, now)
         prediction["evidence"] = forecast_evidence(prediction, reading, when, now, start, end, history_days, store.mode)
         results.append({k:v for k,v in park.items() if k != "rate"} | {
-            "cost": estimate_cost(park["rate"], when, duration), "prediction": prediction,
+            "cost": costs[park["id"]], "prediction": prediction,
             "availability": current_availability(reading, now)})
     return {"mode": store.mode, "destination": target, "arrival": when, "duration": duration,
-            "history_days": history_days, "vehicle": vehicle,
-            "distance_basis": "Straight-line distance; not a walking route", "results": rank(results, preference),
+            "history_days": history_days, "vehicle": vehicle, "ordering": ordering,
+            "distance_basis": "Straight-line distance; not a walking route", "results": rank(results, preference, ordering),
             "ranking": "Availability fraction, relative cost and relative distance; missing availability scores zero.",
             "generated_at": now}
 

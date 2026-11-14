@@ -1,10 +1,24 @@
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stamp=value=>new Date(value).toLocaleString('en-SG',{timeZone:'Asia/Singapore',dateStyle:'medium',timeStyle:'medium'});
-let busy=false,filters={},cursor=null,previous=[],next=null;
-async function api(url){
-  const response=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
-  const data=await response.json();
+let busy=false,checking=false,filters={},cursor=null,previous=[],next=null,generation=0,accessUser=null,resuming=null;
+const staleRequest=()=>Object.assign(new Error('Previous history request.'),{stale:true});
+function clearPrivate(){
+  $('audit-workspace').hidden=true;$('audit-list').innerHTML='';$('audit-page').textContent='';
+  ['audit-entity','audit-id','audit-actor','audit-action'].forEach(id=>{$(id).value='';});
+  filters={};cursor=null;previous=[];next=null;accessUser=null;
+}
+async function api(url,id){
+  let response,data;
+  try{
+    response=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+    if(id!==generation)throw staleRequest();
+    if(response.status===401||response.status===403){
+      const error=new Error(response.status===401?'Sign in from parking search, then return here.':'Administrator access required.');error.denied=true;throw error;
+    }
+    data=await response.json();
+  }catch(error){if(id!==generation)throw staleRequest();throw error;}
+  if(id!==generation)throw staleRequest();
   if(!response.ok){const error=new Error(response.status===401?'Sign in from parking search, then return here.':response.status===403?'Administrator access required.':typeof data.detail==='string'?data.detail:'History is unavailable. Try again.');error.denied=response.status===401||response.status===403;throw error;}
   return data;
 }
@@ -20,21 +34,32 @@ function render(items){
   }).join(''):'<p>No change events match these filters.</p>';
   $('audit-page').textContent=`Page ${previous.length+1}`;
 }
-async function load(target=null,trail=[],query=filters){
-  if(busy)return;busy=true;controls();$('audit-retry').hidden=true;
+async function load(target=null,trail=[],query=filters,force=false,accessOnly=false){
+  if(busy&&!force)return;
+  const id=++generation;
+  busy=!accessOnly||$('audit-workspace').hidden;checking=!busy;
+  controls();if(!accessOnly)$('audit-retry').hidden=true;
   try{
-    const user=await api('/api/account/me');
+    const user=await api('/api/account/me',id);
+    if(id!==generation)return;
     if(user.role!=='admin'){const error=new Error('Administrator access required.');error.denied=true;throw error;}
+    const identity=user.id??user.username;
+    if(accessUser!==null&&identity!==accessUser){clearPrivate();target=null;trail=[];query={};}
+    accessUser=identity;
+    if(accessOnly&&!$('audit-workspace').hidden)return;
+    busy=true;checking=false;controls();
     const params=new URLSearchParams({...query,limit:'25'});if(target!==null)params.set('before',target);
-    const data=await api('/api/admin/events?'+params);
+    const data=await api('/api/admin/events?'+params,id);
+    if(id!==generation)return;
     filters={...query};cursor=target;previous=[...trail];next=data.next_cursor;
     render(data.items);$('audit-workspace').hidden=false;
     $('audit-status').textContent=`Loaded ${data.items.length} change event(s).`;
   }catch(error){
-    if(error.denied){$('audit-workspace').hidden=true;$('audit-list').innerHTML='';$('audit-page').textContent='';previous=[];next=null;}
+    if(id!==generation||error.stale)return;
+    if(error.denied)clearPrivate();
     $('audit-status').textContent=error.message+(!$('audit-workspace').hidden?' Displayed events are from the previous successful request.':'');
     $('audit-retry').hidden=false;
-  }finally{busy=false;controls();}
+  }finally{if(id===generation){busy=false;checking=false;controls();}}
 }
 $('audit-filter').addEventListener('submit',event=>{
   event.preventDefault();const query={};
@@ -46,4 +71,16 @@ $('audit-filter').addEventListener('submit',event=>{
 $('audit-next').addEventListener('click',()=>{if(next!==null)load(next,[...previous,cursor]);});
 $('audit-previous').addEventListener('click',()=>{if(previous.length)load(previous.at(-1),previous.slice(0,-1));});
 $('audit-retry').addEventListener('click',()=>load(cursor,previous));
+function resume(){
+  if(document.hidden)return;
+  if(!resuming||resuming.generation!==generation){
+    const request={};
+    request.promise=load(cursor,previous,filters,true,!busy).finally(()=>{if(resuming===request)resuming=null;});
+    request.generation=generation;resuming=request;
+  }
+  return resuming.promise;
+}
+setInterval(()=>{if(!document.hidden&&!checking)load(cursor,previous,filters,false,true);},60000);
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('pageshow',event=>{if(event.persisted)resume();});
 load();

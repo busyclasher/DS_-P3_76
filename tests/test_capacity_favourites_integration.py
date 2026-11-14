@@ -133,6 +133,11 @@ def test_favourites_are_private_idempotent_and_cascade(installed):
         conn.execute("INSERT INTO carpark_management (carpark_id,active,created_by,updated_by) "
                      "VALUES ('A1',FALSE,'test','test')")
     assert favourites.list_favourites(connect,alice) == [first]
+    details = favourites.favourite_details(connect, alice)
+    assert len(details) == 1 and details[0]['carpark_id'] == 'A1'
+    assert details[0]['active'] is False and details[0]['address'] == 'A1'
+    assert details[0]['lat'] == 1.3 and details[0]['lon'] == 103.8
+    assert favourites.favourite_details(connect, bob) == []
     with pytest.raises(favourites.FavouriteError,match='not found'):
         favourites.add_favourite(connect,alice,'missing')
     favourites.add_favourite(connect,bob,'A2')
@@ -190,6 +195,37 @@ def test_ura_sql_failure_keeps_hdb_raw_readings_and_records_failed_write(install
     monitoring.collect_once(store, live.fetch, live.normalize, after_write=live.persist_capacities)
     assert stored(connect,'URA-A1') == (30,fetched_at,'ura_details')
     assert store.db[monitoring.COLLECTION].find_one({})['last_result'] == 'success'
+
+
+def test_favourites_http_routes_on_isolated_database(installed, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import accounts
+    from app.main import app
+
+    connect = installed[0]
+    owner = uuid4()
+    with connect() as conn:
+        conn.execute('INSERT INTO app_user (id,username,password_hash,display_name) VALUES (%s,%s,%s,%s)',
+                     (owner, 'favourite-api', 'test-only', 'Favourite API'))
+    monkeypatch.setenv('PARKSMART_MODE', 'demo')
+    monkeypatch.setattr(accounts, 'current_user', lambda *_: {'id': owner})
+    monkeypatch.setattr(accounts, 'valid_csrf', lambda *_: True)
+    with TestClient(app) as api:
+        api.app.state.store = SimpleNamespace(mode='live', connect=connect, close=lambda: None)
+        api.cookies.set('parksmart_csrf', 'fixture')
+        headers = {'x-csrf-token': 'fixture'}
+        assert api.get('/api/favourites').json() == []
+        first = api.post('/api/favourites', json={'carpark_id': 'A1'}, headers=headers)
+        assert first.status_code == 200
+        assert api.post('/api/favourites', json={'carpark_id': 'A1'}, headers=headers).json() == first.json()
+        listing = api.get('/api/favourites')
+        assert listing.headers['cache-control'] == 'private, no-store'
+        assert [row['carpark_id'] for row in listing.json()] == ['A1']
+        assert listing.json()[0]['active'] is True
+        assert api.post('/api/favourites', json={'carpark_id': 'missing'}, headers=headers).status_code == 404
+        for _ in range(2):
+            assert api.delete('/api/favourites/A1', headers=headers).status_code == 204
+        assert favourites.list_favourites(connect, owner) == []
 
 
 def test_concurrent_duplicate_favourite_additions_share_one_membership(installed):

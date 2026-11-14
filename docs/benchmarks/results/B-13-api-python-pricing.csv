@@ -1,0 +1,19 @@
+size,readings,endpoint,case,history_days,results,results_with_history,runs,min_ms,p50_ms,p95_ms,max_ms,mean_ms,stdev_ms,meets_1s_p95
+full,66891360,/api/search,Tiong Bahru Market,30,71,55,30,66.85,71.4,90.8,103.86,75.17,8.38,True
+full,66891360,/api/search,Chinatown,30,29,21,30,47.11,51.82,56.46,56.8,51.45,2.84,True
+full,66891360,/api/search,Toa Payoh Central,30,94,71,30,72.16,81.48,91.85,111.03,83.39,8.04,True
+full,66891360,/api/search,Tampines Central,30,104,92,30,78.17,85.27,102.53,124.45,88.06,9.25,True
+full,66891360,/api/search,Jurong East,30,41,33,30,52.96,56.82,81.28,82.16,61.17,8.75,True
+full,66891360,/api/carparks/{ident}/history,TE9,30,24,,30,8.51,9.57,12.1,17.02,9.95,1.63,True
+full,66891360,/api/search,Tiong Bahru Market,90,71,55,30,65.89,71.18,87.28,88.14,73.31,6.36,True
+full,66891360,/api/search,Chinatown,90,29,21,30,47.62,52.8,69.86,118.53,56.53,13.05,True
+full,66891360,/api/search,Toa Payoh Central,90,94,71,30,75.64,80.84,130.45,134.91,86.34,14.43,True
+full,66891360,/api/search,Tampines Central,90,104,92,30,79.38,82.65,97.18,121.8,85.06,7.79,True
+full,66891360,/api/search,Jurong East,90,41,33,30,52.62,57.16,92.53,127.57,62.36,15.02,True
+full,66891360,/api/carparks/{ident}/history,TE9,90,24,,30,9.04,10.4,14.4,17.39,10.86,1.69,True
+full,66891360,/api/search,Tiong Bahru Market,365,71,55,30,67.33,70.73,93.96,109.33,74.61,9.09,True
+full,66891360,/api/search,Chinatown,365,29,21,30,48.76,52.57,83.5,101.1,59.62,13.2,True
+full,66891360,/api/search,Toa Payoh Central,365,94,71,30,80.15,85.4,102.99,103.4,86.3,5.32,True
+full,66891360,/api/search,Tampines Central,365,104,92,30,85.76,94.86,128.76,185.78,101.47,19.47,True
+full,66891360,/api/search,Jurong East,365,41,33,30,53.47,59.35,87.51,93.64,62.29,8.59,True
+full,66891360,/api/carparks/{ident}/history,TE9,365,24,,30,13.92,14.72,16.5,17.88,14.98,0.84,True

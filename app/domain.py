@@ -312,16 +312,24 @@ def forecast_evidence(prediction, latest, arrival, now, start, end, history_days
             'capacity_stale':reading['stale'], 'synthetic':mode == 'demo',
             'explanation':explanation, 'warnings':warnings}
 
-def rank(options, preference="balanced"):
+def rank(options, preference="balanced", ordering="recommended"):
     weights = {"balanced": (.45, .30, .25), "availability": (.7, .15, .15), "cost": (.2, .65, .15), "distance": (.2, .15, .65)}
     if preference not in weights:
         raise ValueError("Unknown ranking preference")
+    if ordering not in {"recommended", "priority"}:
+        raise ValueError("Unknown result ordering")
     if not options:
         return []
     # An unknown price (operator publishes none for part of the stay) earns no cost points.
     max_cost = max(1, max((o["cost"]["amount"] for o in options if o["cost"]["amount"] is not None), default=0))
     max_dist = max(1, max(o["distance_m"] for o in options))
     wa, wc, wd = weights[preference]
+    primary = preference if ordering == "priority" and preference != "balanced" else "score"
+    secondary = ["score_desc", "distance_m_asc", "id_asc"]
+    order_rules = {"score": secondary,
+                   "cost": ["known_cost_first", "cost_asc", *secondary],
+                   "availability": ["known_availability_first", "fraction_desc", *secondary],
+                   "distance": ["distance_m_asc", "score_desc", "id_asc"]}
     for o in options:
         fraction = o["prediction"]["fraction"]
         amount = o["cost"]["amount"]
@@ -337,6 +345,18 @@ def rank(options, preference="balanced"):
             "cost_scale": max_cost, "distance_scale_m": max_dist,
             "availability_missing": fraction is None,
             "cost_missing": amount is None,
-            "tie_break": ["score_desc", "distance_m_asc", "id_asc"],
+            "ordering": ordering, "primary_sort": primary,
+            "tie_break": order_rules[primary],
         }
-    return sorted(options, key=lambda o: (-o["score"], o["distance_m"], o["id"]))
+    def sort_key(option):
+        fallback = (-option["score"], option["distance_m"], option["id"])
+        if primary == "cost":
+            amount = option["cost"]["amount"]
+            return (amount is None, amount if amount is not None else 0, *fallback)
+        if primary == "availability":
+            fraction = option["prediction"]["fraction"]
+            return (fraction is None, -fraction if fraction is not None else 0, *fallback)
+        if primary == "distance":
+            return (option["distance_m"], -option["score"], option["id"])
+        return fallback
+    return sorted(options, key=sort_key)

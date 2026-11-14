@@ -2,14 +2,26 @@ const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stamp = value => value ? new Date(value).toLocaleString('en-SG',{timeZone:'Asia/Singapore',dateStyle:'medium',timeStyle:'medium'}) : 'Not recorded';
 const count = value => value == null ? 'Unavailable' : Number(value).toLocaleString('en-SG');
-let busy=false;
-async function api(url){
-  const response=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
-  if(!response.ok){
-    const error=new Error(response.status===401?'Sign in from parking search, then return here.':response.status===403?'Administrator access required.':'Monitoring is unavailable. Try refreshing.');
-    error.denied=response.status===401||response.status===403;throw error;
-  }
-  return response.json();
+let busy=false,generation=0,accessUser=null,resuming=null;
+const staleRequest=()=>Object.assign(new Error('Previous monitoring request.'),{stale:true});
+function clearPrivate(){
+  $('monitor-workspace').hidden=true;
+  ['monitor-results','monitor-attempts','monitor-jobs'].forEach(id=>{$(id).innerHTML='';});
+  $('monitor-checked').textContent='';accessUser=null;
+}
+async function api(url,id){
+  let response,data;
+  try{
+    response=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+    if(id!==generation)throw staleRequest();
+    if(!response.ok){
+      const error=new Error(response.status===401?'Sign in from parking search, then return here.':response.status===403?'Administrator access required.':'Monitoring is unavailable. Try refreshing.');
+      error.denied=response.status===401||response.status===403;throw error;
+    }
+    data=await response.json();
+  }catch(error){if(id!==generation)throw staleRequest();throw error;}
+  if(id!==generation)throw staleRequest();
+  return data;
 }
 function render(data){
   const reference=data.reference,history=data.history,collector=data.collector;
@@ -54,18 +66,37 @@ function renderAttempts(history){
     <thead><tr><th scope="col">Started · SGT</th><th scope="col">Result</th><th scope="col">Finished · SGT</th><th scope="col">Duration</th><th scope="col">Validated rows</th><th scope="col">Accepted rows</th><th scope="col">Rejected rows</th><th scope="col">Failure stage</th><th scope="col">Latest observation · SGT</th></tr></thead>
     <tbody>${history.items.map(item=>`<tr><td>${esc(stamp(item.started_at))}</td><td>${esc(item.result??'unknown')}</td><td>${esc(stamp(item.finished_at))}</td><td>${esc(item.duration_ms==null?'Not recorded':count(item.duration_ms)+' ms')}</td><td>${esc(count(item.validated_rows))}</td><td>${esc(count(item.accepted_rows))}</td><td>${esc(count(item.rejected_rows))}</td><td>${esc(stages[item.failure_stage]??'Not recorded')}</td><td>${esc(stamp(item.latest_observation))}</td></tr>`).join('')}</tbody></table></div>`;
 }
-async function refresh(){
-  if(busy)return;busy=true;$('monitor-refresh').disabled=true;
+async function refresh(force=false){
+  if(busy&&!force)return;
+  const id=++generation;busy=true;$('monitor-refresh').disabled=true;
   try{
     // Revalidate access every refresh and clear private results when access ends.
-    const user=await api('/api/account/me');
+    const user=await api('/api/account/me',id);
+    if(id!==generation)return;
     if(user.role!=='admin'){const error=new Error('Administrator access required.');error.denied=true;throw error;}
-    const data=await api('/api/admin/monitoring');render(data);$('monitor-workspace').hidden=false;
+    const identity=user.id??user.username;
+    if(accessUser!==null&&identity!==accessUser)clearPrivate();
+    accessUser=identity;
+    const data=await api('/api/admin/monitoring',id);
+    if(id!==generation)return;
+    render(data);$('monitor-workspace').hidden=false;
   }catch(error){
-    if(error.denied){$('monitor-workspace').hidden=true;$('monitor-results').innerHTML='';$('monitor-attempts').innerHTML='';$('monitor-jobs').innerHTML='';$('monitor-checked').textContent='';}
+    if(id!==generation||error.stale)return;
+    if(error.denied)clearPrivate();
     $('monitor-status').textContent=error.message+(!$('monitor-workspace').hidden?' Displayed values are from the previous check.':'');
-  }finally{busy=false;$('monitor-refresh').disabled=false;}
+  }finally{if(id===generation){busy=false;$('monitor-refresh').disabled=false;}}
 }
-$('monitor-refresh').addEventListener('click',refresh);
+$('monitor-refresh').addEventListener('click',()=>refresh());
 setInterval(()=>{if(!document.hidden)refresh();},60000);
+function resume(){
+  if(document.hidden)return;
+  if(!resuming||resuming.generation!==generation){
+    const request={};
+    request.promise=refresh(true).finally(()=>{if(resuming===request)resuming=null;});
+    request.generation=generation;resuming=request;
+  }
+  return resuming.promise;
+}
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('pageshow',event=>{if(event.persisted)resume();});
 refresh();

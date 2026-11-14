@@ -1,7 +1,7 @@
 """Managed PostgreSQL pricing over typed tariffs, with the existing quote shape.
 
-This is an explicit integration point for the API team. Existing routes keep
-their Python estimator until that team adopts and validates this adapter.
+Live cost and search routes use this adapter through LiveStore.costs. Demo mode
+retains the Python estimator for its explicitly synthetic tariffs.
 """
 from .domain import parse_time
 

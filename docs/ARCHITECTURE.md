@@ -20,7 +20,7 @@ flowchart TD
     Driver[Driver in browser] --> API[FastAPI REST API]
     API --> SQL[(PostgreSQL: reference data, accounts and tariff rules)]
     API --> Mongo[(MongoDB: observations and hourly summaries)]
-    API --> Calculations[Distance, eligibility, Python cost, history and ranking]
+    API --> Calculations[Distance, eligibility, demo cost, history and ranking]
     HDB[HDB availability] --> Poller[Ingestor: default 300 seconds]
     URA[URA availability and cached details] --> Poller
     Poller --> Mongo
@@ -29,7 +29,8 @@ flowchart TD
     Reference[Official reference feeds] --> Importer[Reference conversion and protected import]
     Importer --> SQL
     SQL --> Projection[Trigger-maintained relational tariff projection]
-    Projection --> SQLPricing[SQL pricing available for separate API integration]
+    Projection --> SQLPricing[Managed SQL pricing for live search and cost]
+    API --> SQLPricing
     Calculations --> Driver
 ```
 
@@ -82,15 +83,47 @@ pricing values. Metadata and revisions remain in JSONB. Migration preserves
 custom rules, assignments and historical audit records. Projection tables are not
 an independent editing interface.
 
-Managed SQL pricing reads the projection, while existing REST routes retain the
-Python estimator. The bridge preserves minute/session/band semantics, unknown
+Live REST search/cost routes read managed SQL pricing through `LiveStore.costs`;
+DemoStore retains the Python estimator. The bridge preserves minute/session/band semantics, unknown
 prices, ordered overlapping bands, coupon/electronic rounding and overnight caps.
 Cars still use `carpark.rate_id`; motorcycles use `carpark_tariff`. Full relational
 authority and unified vehicle assignments require later coordinated migrations.
 
-Favourites routes/UI and switching live cost/search routes to SQL pricing remain
-explicit [API/frontend hand-offs](SCHEMA_HANDOFF.md). Those features must not be
-reported as complete merely because their storage is installed.
+After distance and eligibility filtering, search sends one batch of candidate IDs
+to `quote_carparks`, which resolves vehicle assignments and invokes `tariff_quote`
+in one SQL statement. Empty searches do not query pricing. The detail endpoint
+uses the same store method after its existing not-found/eligibility checks. Missing
+assignments, incomplete results and SQL failures fail the request rather than
+substituting Python prices. An unknown amount within a valid quote remains unknown.
+No response schema or pricing DDL changes are required. On 9 November the routes
+returned the same quotes as the Python estimator on live data, and their latency was
+measured (benchmarks B-13 and B-14); a browser check remains pending.
+
+### Favourite car parks
+
+The private `/api/favourites` GET/POST and `/api/favourites/{id}` DELETE routes
+derive the owner from the authenticated session, apply existing write protections
+and private/no-store response headers. They call `app.favourites` rather than
+querying reference data in the route. Existing idempotent insert/delete helpers
+preserve original creation times and owner scoping. `favourite_details` joins
+memberships to current car-park details and optional management status in one
+list query after checking management-table presence. Inactive entries remain in
+the list. No raw availability/history queries are added.
+
+`favourites.js` provides result-card toggles and a filtered, ten-entry paginated
+dialog. It ignores responses from previous account/request generations, clears
+private state on sign-out/account changes or a 401 response, serialises writes
+and labels retained records after transient failures. Account writes and saved
+data retain their existing independent workflows. Search reuse passes the ID
+and exact current coordinates through the saved-location destination hook, which
+also clears the private selection on account change. Reuse searches nearby parks
+under the current vehicle and eligibility rules; it does not guarantee inclusion.
+Browser records are in memory only, and list reload refreshes current membership
+and reference details. The membership persists no quotes, predictions or coordinates.
+
+The existing table and cascades are reused without a schema change. Fresh
+PostgreSQL persistence and visual browser verification of this API/UI increment
+remain pending. See the [integration notes](SCHEMA_HANDOFF.md).
 
 ## Accounts (FR-09 / PG-01)
 
@@ -304,6 +337,21 @@ Dirty state compares against the displayed editor baseline, allowing metadata
 changes even when a legacy archived tariff cannot be selected. Explicit discard
 restores the loaded record; reloading is still required to fetch newer versions.
 
+The car-park page tracks an access generation separately from its detail-selection
+generation. Confirmed expiry or denied reads, non-admin identity checks and
+administrator-account changes clear the catalogue, tariffs, identity, editor,
+version baseline and filters. Older reads/writes and post-mutation refreshes
+cannot repopulate cleared data or replace the access-loss message. This does not
+cancel or undo accepted server writes. Write 403 responses recheck identity to
+distinguish CSRF rejection from role loss; transient failures preserve drafts and
+identify retained data. The server remains authoritative for every operation.
+
+Serialised access checks run on entry, every 60 seconds while visible, on tab
+return and persisted pageshow. Same-account success preserves the current editor;
+returning after access loss reloads a clean workspace. Input/change and explicit
+discard invalidate pending detail reads. No schema, API or shared access module
+is introduced.
+
 ## Tariff administration (FR-14)
 
 Administrator-only APIs and `/admin/tariffs` manage car schedules in the existing
@@ -346,6 +394,23 @@ Form input/change events advance the selection generation so a pending detail
 GET cannot overwrite a newly edited draft. The native beforeunload guard requests
 a leave-page warning only for unsaved fields; browser behavior is not guaranteed.
 No local/session storage, draft API, schema or authorization changes are added.
+
+The tariff page also maintains an access generation independently of the detail
+selection generation. Confirmed 401 responses, denied reads, non-admin identity
+checks and administrator-account changes clear private arrays, identity, editor
+fields, assignment choices and the dirty baseline. Reads, writes and refresh
+continuations from earlier generations are ignored, including delayed errors and
+post-save refresh failures. This does not cancel or reverse accepted server writes.
+Write 403 responses revalidate identity before discarding data, distinguishing
+CSRF failures from confirmed role loss; a failed identity check during a transient
+outage preserves the draft and leaves server authorisation authoritative.
+
+Access checks are serialised and run on entry, every 60 seconds while visible,
+on visibility return and on persisted pageshow. Successful same-account checks
+preserve the displayed editor; returning after access loss loads fresh data.
+Ordinary service failures preserve drafts and identify retained data. Other
+management pages retain their own existing access handling; no shared browser
+access module or backend contract is introduced by this increment.
 
 ## MongoDB model
 
@@ -470,7 +535,7 @@ interval is introduced. See `BACKTESTING.md` for commands, limits and report fie
 
 ## Ranking evidence
 
-`domain.rank` retains the existing score formula and sort order, attaching a
+`domain.rank` retains the existing score formula and default sort order, attaching a
 `ranking_evidence` object to every ranked option. The object contains the selected
 preference, weights and normalized factors for availability, cost and distance,
 their unrounded point contributions, the shared cost/distance denominators,
@@ -480,13 +545,29 @@ store reads or persistence are introduced.
 
 Availability is the forecast fraction or zero if unknown. Cost and distance
 factors are `1 - value / denominator`, where each denominator is the largest
-value in the candidate set, floored at 1. All four preferences remain weighted
-combinations. Sorting uses descending one-decimal score, ascending distance and
-ascending car park ID. The original score expression and arithmetic order are
+value in the candidate set, floored at 1. All four preference scores remain weighted
+combinations. Default `ordering=recommended` uses descending one-decimal score,
+ascending distance and ascending car park ID. Optional `ordering=priority` uses
+ascending known cost, ascending distance, or descending known arrival forecast
+fraction for the selected priority, with unknown costs/fractions last. Best
+balance still orders by score. Equal primary values use score, then distance
+(where relevant), then ID. Known zero is distinct from unknown. The selected
+`ordering`, `primary_sort` and ordered `tie_break` rules are returned in evidence,
+and the response includes top-level `ordering`. The original score expression and arithmetic order are
 preserved, including floating-point rounding at half-decimal boundaries.
 
 The browser renders a keyboard-expandable contribution table and explains the
-relative scales, missing availability and tie-breaks. Two-decimal displayed points
+relative scales, missing availability and actual sorting/tie-breaks. It defaults
+to Priority first, with Recommended score available as a separate control. Both
+controls initiate a fresh search; request generations prevent late responses
+from overwriting newer choices, including after invalid edited search details.
+The applied-order status distinguishes pending, success and failure. Ordering
+also determines the first-result badge; unknown cost or forecast values receive
+an explicit unknown/unavailable label rather than a priority winner claim. This
+presentation uses returned evidence without changing scores or ordering. Ordering
+changes do not remove eligible candidates, add store reads or persist any new
+saved-plan field; plan reuse uses the current browser ordering control.
+Two-decimal displayed points
 may differ slightly from the one-decimal total. Rankings and their explanations
 remain snapshots from the displayed search when current readings refresh.
 Relative scores are neither calibrated probabilities nor comparable across
@@ -588,6 +669,16 @@ refreshes preserve and label earlier values after transient errors, clear them o
 access denial and pause automatic refresh while the page is hidden. Summary count
 readiness does not verify complete historical coverage or up-to-date summaries.
 
+Monitoring now refreshes on visibility return and persisted pageshow, coalescing
+overlapping return events for the current request. A return-time refresh can
+supersede a pending refresh. Request generations reject stale identity/snapshot
+responses, delayed JSON bodies and late errors, and prevent old finalisers from
+unlocking newer requests. Confirmed denial and detected administrator-ID changes
+clear every diagnostic table and checked timestamp before replacement data is
+loaded. A failed request after an account change cannot retain the previous
+account's snapshot. These are browser-only, read-only changes; ingestion and
+monitoring-storage contracts are unchanged.
+
 ## Administrator event history (FR-16)
 
 `python -m app.audit` explicitly installs `admin_event` and indexes after a
@@ -616,3 +707,19 @@ owner can still disable guards, so this is not a tamper-proof external audit log
 It covers existing management workflows, all event actions, pagination/filtering,
 setup idempotence, immutable-event guards and atomic rollback on simulated event
 storage failure. The application schema and user records are never modified by it.
+
+The event viewer checks administrator access every 60 seconds while visible,
+on visibility return and persisted pageshow. Same-account background checks leave
+filter controls enabled and preserve displayed/expanded events, applied filters,
+cursor history and unsubmitted filter fields. Explicit filter requests supersede
+those checks. Return-time checks supersede pending data requests; replacement
+loads use the last successfully applied page/filters. Concurrent return events
+for the current generation share a request.
+
+The viewer clears event HTML, filter inputs, applied filters and all cursors on
+confirmed 401/403 denial or non-admin identity; a detected administrator-ID change
+clears them before fetching an unfiltered first page. Denial is recognised before
+JSON parsing, including non-JSON error responses. Generation checks cover both
+fetch and JSON parsing so old successes/errors cannot repopulate a cleared view
+or overwrite newer state. Transient failures preserve labelled results for the
+same account. No backend endpoint, event query or persistence contract changes.

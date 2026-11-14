@@ -71,12 +71,52 @@ def test_relative_scores_change_when_search_options_change():
     assert updated["ranking_evidence"]["cost_scale"] == 10
 
 
+@pytest.mark.parametrize('preference,rows,expected', [
+    ('cost', [option('unknown', 1, None, 0), option('paid', 1, 1, 0), option('free', 0, 0, 5000)],
+     ['free', 'paid', 'unknown']),
+    ('distance', [option('far', 1, 0, 5000), option('near', 0, 100, 1)], ['near', 'far']),
+    ('availability', [option('unknown', None, 0, 0), option('full', 0, 100, 5000),
+                      option('available', .01, 100, 5000)], ['available', 'full', 'unknown']),
+])
+def test_priority_first_orders_by_selected_metric_and_keeps_unknowns_last(preference, rows, expected):
+    result = rank(deepcopy(rows), preference, 'priority')
+    assert [row['id'] for row in result] == expected
+    assert {row['id'] for row in result} == {row['id'] for row in rows}
+    recommended = {row['id']: row['score'] for row in rank(deepcopy(rows), preference)}
+    assert all(row['score'] == recommended[row['id']] for row in result)
+    assert all(row['ranking_evidence']['primary_sort'] == preference for row in result)
+
+
+@pytest.mark.parametrize('preference', ['cost', 'distance', 'availability'])
+def test_priority_ties_use_score_then_distance_and_id(preference):
+    rows = [option('Z', .5, 2, 100), option('A', .5, 2, 100), option('better', .9, 0, 1)]
+    if preference == 'cost':
+        for row in rows: row['cost']['amount'] = 2
+    elif preference == 'distance':
+        for row in rows: row['distance_m'] = 100
+    else:
+        for row in rows: row['prediction']['fraction'] = .5
+    assert [row['id'] for row in rank(rows, preference, 'priority')] == ['better', 'A', 'Z']
+
+
+def test_balanced_priority_preserves_recommended_order_and_validates_empty_input():
+    rows = [option('A'), option('B', cost=1, distance=200)]
+    recommended = rank(deepcopy(rows))
+    priority = rank(deepcopy(rows), 'balanced', 'priority')
+    assert [row['id'] for row in priority] == [row['id'] for row in recommended]
+    assert all(row['ranking_evidence']['primary_sort'] == 'score' for row in priority)
+    assert rank([], 'cost', 'priority') == []
+    with pytest.raises(ValueError, match='ordering'):
+        rank([], 'cost', 'invalid')
+
+
 @pytest.mark.parametrize("preference", ["balanced", "availability", "cost", "distance"])
-def test_search_exposes_ranking_without_additional_storage_reads(monkeypatch, preference):
+@pytest.mark.parametrize('ordering', ['recommended', 'priority'])
+def test_search_exposes_ranking_without_additional_storage_reads(monkeypatch, preference, ordering):
     monkeypatch.setenv("PARKSMART_MODE", "demo")
     with TestClient(app) as client:
         store = client.app.state.store
-        calls = {name: 0 for name in ("carparks", "latest", "forecast_summary")}
+        calls = {name: 0 for name in ("carparks", "latest", "forecast_summary", "costs")}
         park_queries, batch_ids = [], {}
         for name in calls:
             original = getattr(store, name)
@@ -84,21 +124,36 @@ def test_search_exposes_ranking_without_additional_storage_reads(monkeypatch, pr
                 calls[_name] += 1
                 if _name == 'carparks':
                     park_queries.append(kwargs)
+                elif _name == 'costs':
+                    batch_ids[_name] = {park['id'] for park in args[0]}
                 else:
                     batch_ids[_name] = set(args[0])
                 return _original(*args, **kwargs)
             monkeypatch.setattr(store, name, counted)
         response = client.get("/api/search", params={
-            "destination": "Tiong Bahru Market", "preference": preference,
+            "destination": "Tiong Bahru Market", "preference": preference, 'ordering': ordering,
             "arrival": (datetime.now(SG)+timedelta(hours=1)).isoformat(),
         })
         assert response.status_code == 200
         rows = response.json()["results"]
-        assert rows and calls == {'carparks': 1, 'latest': 1, 'forecast_summary': 1}
+        assert rows and calls == {'carparks': 1, 'latest': 1, 'forecast_summary': 1, 'costs': 1}
+        assert response.json()['ordering'] == ordering
         assert park_queries == [{}]
         assert batch_ids['latest'] == batch_ids['forecast_summary'] == {row['id'] for row in rows}
         for row in rows:
             evidence = row["ranking_evidence"]
             assert evidence["preference"] == preference
+            assert evidence['ordering'] == ordering
             assert abs(sum(evidence["points"].values())-row["score"]) <= .050001
             assert evidence["availability_missing"] == (row["prediction"]["fraction"] is None)
+
+
+def test_search_rejects_invalid_ordering_before_store_reads(monkeypatch):
+    monkeypatch.setenv('PARKSMART_MODE', 'demo')
+    with TestClient(app) as client:
+        def unexpected(*_, **__):
+            raise AssertionError('Invalid ordering queried storage')
+        monkeypatch.setattr(client.app.state.store, 'carparks', unexpected)
+        response = client.get('/api/search', params={'destination': 'Tiong Bahru Market',
+                              'ordering': 'invalid', 'arrival': datetime.now(SG).isoformat()})
+        assert response.status_code == 422

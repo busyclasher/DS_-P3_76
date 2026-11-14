@@ -6,6 +6,9 @@ __pycache__/
 *.db-*
 .DS_Store
 raw/
+node_modules/
+playwright-report/
+test-results/
 # Local agent instructions and installed skills
 AGENTS.md
 SKILLS.md

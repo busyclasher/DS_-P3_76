@@ -501,6 +501,438 @@ passes. Application tests were not rerun for this documentation-only change.
 No benchmark, database availability check, service startup, schema/index change
 or data load was performed. No new latency or persistence evidence is claimed.
 
+## Query evidence mapping — 9 November 2026
+
+Added `docs/QUERY_COVERAGE.md` and linked it from README and the plan. The map
+connects existing history retrieval, aggregation, latest-reading and write
+workloads in both engines to implementation and recorded results. These are
+provisional workload categories: no authoritative assessment rubric was found in
+the repository, and its exact wording has been requested. No rubric sign-off or
+new application feature is claimed.
+
+Documentation checks confirmed all 23 local link targets in the new map exist.
+CSV inspection found PostgreSQL and MongoDB rows in B-06 (32 rows), B-07 (40),
+B-08 (64) and B-10 (12). Existing A-03 and A-04 JSON evidence records
+`all_match: true`. These are inspections of previously recorded evidence, not
+fresh query execution. The map explicitly distinguishes synthetic benchmark
+readings from live application storage, count/sum comparisons from full equality,
+and insert/upsert timings from complete CRUD behaviour.
+
+`git diff --check` passes. Application tests were not rerun for this
+documentation-only increment. No database connection, browser verification,
+service startup, schema installation or application-data mutation was performed.
+The next increment depends on the authoritative query-category and demonstration
+requirements; previously documented integration and real-archive gaps remain.
+
+## Live SQL pricing route integration — 9 November 2026
+
+Live cost detail and search now use `LiveStore.costs` and the existing managed
+`quote_carparks`/`tariff_quote` implementation. Search prices eligible candidates
+in one SQL statement for the selected vehicle. DemoStore retains synthetic Python
+pricing. Existing validation, eligibility, result/ranking shapes, unknown-price
+semantics and tariff metadata remain. Missing assignments, incomplete/mismatched
+batch results and SQL failures produce a service error without Python fallback.
+No new schema or frontend change is introduced; existing pricing setup is required.
+
+Ten new isolated route/store tests pass for car/motorcycle dispatch, batching,
+matching search/detail quotes, empty/ineligible/not-found requests, unknown amounts
+and ranking, missing assignments/car parks, malformed batches and database failure.
+Two opt-in PostgreSQL route tests were added alongside the existing SQL parity
+tests, but were skipped because an isolated PostgreSQL URL is not configured.
+The isolated route tests use synthetic DemoStore candidates and controlled SQL
+adapter doubles; they do not establish actual PostgreSQL query execution.
+
+Focused tests: **47 passed, 10 skipped** before adding the opt-in route tests.
+Final Python regression: **451 passed, 71 skipped**, with two existing dependency
+deprecation warnings. `uv run pytest -q` could not access the default uv cache;
+the permitted installed-environment fallback `.venv/bin/python -m pytest -q`
+produced the regression result. The isolated Node frontend suite passes **77**
+tests. Changed Python modules/tests compile and `git diff --check` passes.
+
+No database service, schema migration or data write was initiated. Fresh real
+database route execution, visual browser checks and latency measurement remain
+pending; prior benchmark timings predate this route integration. README,
+architecture, plan, schema hand-off and query coverage describe the implemented
+path and separate outstanding work.
+
+## SQL pricing routes on live data and benchmarks — 9 November 2026
+
+The routes at commit `2e212cb` were started read-only against the local live stack's
+databases in a throwaway container (the running API and collector were not touched)
+and compared with the running API, which still prices in Python. Thirty searches
+(five preset destinations, cars and motorcycles, 2-hour and 3-hour stays from 11:00
+and a 10-hour overnight stay from 20:00) returned no errors and 1,086 quotes identical
+field for field; the cost route returned the same quote as search for all 42 car
+parks checked. All 2,272 live car parks have a car tariff and every car park with
+motorcycle lots has a motorcycle tariff, so no live search reaches the no-fallback
+error.
+
+Benchmarks B-13 and B-14 were rerun at full size with `--arrival 11:00`, with main's
+code (`0851239`) run alongside as a Python-priced control. Search medians are 18 to
+52 ms higher with SQL pricing and its 95th percentile is at most 283 ms; throughput
+under load rises from about 20 to 27 requests per second, and 20 users stay under one
+second at the 95th percentile. See the benchmark findings.
+
+The time-of-day test in `tests/test_vehicles.py` now searches from the next 11:00
+instead of two hours from now, so a two-hour motorcycle stay never crosses a session
+boundary. Full Python suite with the isolated PostgreSQL and MongoDB test databases:
+**522 passed**. A browser check of search and cost remains pending.
+
+## Favourite car-park API and browser integration — 9 November 2026
+
+Implemented authenticated list/add/remove routes using the existing membership
+table and helpers, plus a joined owner-scoped read model for current address,
+coordinates and optional active status. Result cards offer save/remove toggles;
+the header opens a filterable ten-entry paginated dialog. Inactive memberships
+remain visible with search reuse disabled. Nearby search reuse passes the chosen
+ID and exact coordinates through the existing saved-location destination hook.
+No quote, forecast or coordinates are stored in a membership, and no schema
+change or new dependency is required.
+
+Seventeen new isolated API/service checks cover session ownership, idempotent
+HTTP operations, owner/quote-field rejection, CSRF/origin checks, private cache
+headers on success/errors, service failures, missing-setup guidance and joined
+detail reads with/without management setup. Eight new isolated Node workflows
+cover save/remove feedback, loading/failure states, escaped labels, filtering and
+pagination, inactive entries, shared-address coordinate reuse, duplicate clicks,
+previous-account reads/writes, expiry and closing a pending dialog read. These
+use controlled database/network/DOM doubles, not real persistence or a browser.
+
+The existing opt-in database membership test now checks joined inactive details;
+an additional opt-in test exercises the HTTP routes against an isolated schema
+with controlled authentication. These database checks were not executed because
+isolated PostgreSQL/MongoDB test URLs are not configured.
+
+Final validation after incorporating upstream `f4242de`: `UV_CACHE_DIR=/tmp/parksmart-uv-cache
+uv run pytest -q` reports **468 passed, 72 skipped**, with two existing dependency
+deprecation warnings. `node --test tests/*.test.cjs` reports **85 passed**.
+Changed browser scripts pass `node --check`; changed Python modules/tests compile;
+`git diff --check` passes. An initial regression run exposed the pre-existing
+clock-dependent motorcycle-session assertion; the upstream `667fcf9` fix was
+incorporated rather than adding a separate implementation of that fix. Upstream
+SQL-pricing benchmark evidence was preserved when reconciling documentation.
+
+A temporary localhost-only in-memory browser fixture was started and then stopped.
+Actual visual checks could not run because the computer-use tool reported
+`Computer Use permissions are not granted`. No screenshot, desktop/mobile layout,
+keyboard/dialog behaviour or real favourites persistence is claimed as verified.
+No application database was contacted, migrated or modified. Real database
+execution and visual checks for this increment remain pending. README,
+architecture, plan, query coverage and schema integration notes were updated.
+
+## Parking-result priority ordering — 9 November 2026
+
+Reviewed the recent SQL-pricing and favourites changes before extending the
+existing weighted-priority control. The browser now defaults to Priority first
+and offers Recommended score separately. Priority first sorts by known cost,
+straight-line distance or estimated available-capacity fraction at arrival;
+unknown costs/fractions follow known values. Best balance still uses score.
+Eligible candidates and weighted-score calculations remain unchanged. Equal
+primary values use weighted score, then distance where relevant, then ID.
+
+The search API accepts `ordering=recommended|priority`, retaining `recommended`
+as its default for existing clients. Response/evidence fields identify the
+applied mode and primary/tie-breaking rules. Browser status messages and per-card
+explanations describe the actual ordering. New request generations invalidate
+older responses, including when newly edited search details fail form validation.
+The selection uses no schema, dependency, extra database read or saved-plan field.
+Saved-plan reuse applies the current browser ordering control.
+
+Focused Python checks report **71 passed**. Final `UV_CACHE_DIR=/tmp/parksmart-uv-cache
+uv run pytest -q` reports **480 passed, 72 skipped**, with two existing dependency
+deprecation warnings. Domain/API cases cover priority ordering, unchanged scores,
+zero versus unknown, deterministic ties, balanced-mode compatibility, validation
+and one batch each for candidates, pricing, summaries and latest readings.
+`node --test tests/*.test.cjs` reports **90 passed**. Five added isolated frontend
+cases cover accurate ordering explanations, both control-change requests, late
+success/failure responses, failed requests and invalid-input cancellation.
+JavaScript syntax, changed Python compilation and `git diff --check` pass.
+
+These are unit/API and controlled DOM/network checks. No fresh visual browser,
+database persistence or latency verification was performed. Computer-use
+permission was unavailable earlier in this session; no desktop/mobile layout or
+native select interaction is claimed as verified. No database service was
+started and no application schema/data was changed. README, architecture and
+plan describe the two ordering modes and the remaining visual verification gap.
+
+## First-result priority badge — 9 November 2026
+
+The first card now describes its applied ordering: Top match for weighted score,
+Lowest known cost, Nearest option or Highest estimated availability. Unknown
+prices/forecast fractions receive Price unknown or Estimate unavailable instead
+of a priority winner label. Known zero stays valid. Other cards retain their
+option numbers; legacy responses without ordering evidence retain Top match.
+Scores, ordering, storage and API behaviour are unchanged.
+
+Two added isolated frontend cases cover every mode, known zero, unknown values,
+later option numbering and the legacy fallback. The focused ranking suite passes
+10 tests; the full Node suite passes **92**. `UV_CACHE_DIR=/tmp/parksmart-uv-cache
+uv run pytest -q` reports **480 passed, 72 skipped**, with two existing dependency
+deprecation warnings. JavaScript syntax and `git diff --check` pass. README,
+architecture and plan notes were updated.
+
+No fresh browser or database check was performed; the browser permission gap
+recorded above remains. These are controlled rendering checks, not evidence of
+desktop/mobile layout. No services, schemas or application data were changed.
+
+## OneMap lookup prerequisite review — 10 November 2026
+
+Recorded the user-agreed lookup failure contract in `PLAN.md`. Official OneMap
+documentation was reviewed for authenticated search, token generation/expiry and
+authentication errors in JSON response bodies. Presence-only inspection found no
+configured values for `ONEMAP_EMAIL`, `ONEMAP_PASSWORD`, `ONEMAP_EMAIL_PASSWORD`,
+`ONEMAP_ACCESS_TOKEN` or `ONEMAP_TOKEN` in the process environment or local `.env`.
+No credential values were printed. This checks conventional names only, not all
+possible credential stores.
+
+No authenticated provider call, integration, browser verification or database
+operation was performed. Request limits and authenticated access remain
+unverified. This is documentation-only work; application tests were not rerun.
+
+## Tariff-page administrator access loss — 10 November 2026
+
+FR-14 tariff management now clears private identity, schedules, draft fields,
+assignment choices and dirty-state tracking after confirmed session expiry or
+administrator denial. It rechecks access on entry, every 60 seconds while
+visible, on visibility return and on persisted pageshow. Administrator-account
+changes clear the previous editor before loading current data. Access generations
+invalidate older reads, writes, failures and post-save refresh continuations.
+Write 403 responses recheck identity to distinguish CSRF rejection from confirmed
+role loss; temporary failures retain drafts and identify previously loaded data.
+Server-side permissions, CSRF, revisions and transactional writes are unchanged.
+
+The focused tariff suite now contains **23 passing isolated frontend tests**,
+including 13 new cases for 401/403 cleanup (including non-JSON denials), returning
+after demotion/sign-in, transient failures, CSRF versus role denial, delayed write
+success/failure across sessions, pending details/parallel reads, denial during
+post-save refresh, administrator-account changes and serialised visibility/cache
+restore checks. These tests use controlled DOM, timers and network responses.
+
+Full validation: `UV_CACHE_DIR=/tmp/parksmart-uv-cache uv run pytest -q` reports
+**480 passed, 72 skipped**, with the two existing dependency deprecation warnings.
+The final `node --test tests/*.test.cjs` run reports **105 passed**. Both changed
+JavaScript files pass `node --check`; `git diff --check` passes. No Python module
+was changed. Earlier uncommitted OneMap planning documentation was preserved.
+
+No real-session/database or visual browser checks were performed. Chrome access
+was denied by the computer-use tool earlier in this session, so native browser
+return/cache behaviour remains unverified. No service was started, schema
+installed, account modified or application database contacted. Other management
+pages were inspected only: car-park management retains entry-only checks, while
+audit/monitoring have denial-aware cleanup. Their full access-loss parity remains
+separate work. README, architecture and plan describe this tariff-only increment.
+
+## Car-park management administrator access loss — 10 November 2026
+
+FR-13 car-park management now clears identity, catalogue, editor fields, tariff
+choices, version baseline and filters after confirmed expiry or administrator
+denial. Serialised checks run on entry, every 60 seconds while visible, on tab
+return and on persisted pageshow. An administrator-account change reloads a clean
+editor. Access generations reject responses/errors from earlier sessions,
+including pending details, parallel list loads, writes and post-save/protection/
+status refreshes. Write 403 responses recheck identity before discarding a draft;
+CSRF-only denial and temporary failures preserve edits and label retained data.
+Input/change and explicit discard also invalidate pending detail reads.
+
+The focused suite passes **25 isolated frontend tests**, including 16 new cases
+for 401/403 cleanup, non-JSON denials, return-time role changes/recovery, retained
+draft/version after transient failures, CSRF rejection, late write success/error,
+pending detail and parallel list responses, denied refreshes after all three
+mutation types, administrator-ID changes, hidden-page polling, serialised
+visibility/cache restore checks and edit/discard invalidation. Existing create,
+edit, activation, import-protection, stale-version and filtering workflows pass.
+These are controlled DOM/network/timer tests, not real browser or database checks.
+
+Full regression: `UV_CACHE_DIR=/tmp/parksmart-uv-cache uv run pytest -q` reports
+**480 passed, 72 skipped**, with two existing dependency deprecation warnings.
+`node --test tests/*.test.cjs` reports **121 passed**. Both changed JavaScript files
+pass `node --check`, and `git diff --check` passes. No Python module changed.
+
+README, architecture and plan describe the implemented behaviour. Visual browser
+and real-session checks remain pending; the earlier computer-use permission gap
+was not resolved or retested here. No service was started, schema installed or
+application database contacted. No server-side permission, CSRF, version,
+import-protection or transactional-audit contract changed. Clearing browser state
+does not cancel or undo accepted writes. Audit/monitoring parity remains separate.
+
+## Change-history and monitoring access handling — 11 November 2026
+
+FR-16 change history and FR-15 monitoring now revalidate on visibility return and
+persisted pageshow. Return-time requests can supersede pending identity/data
+requests; generation checks reject older responses, late errors and delayed JSON
+bodies, including their finalisers. Concurrent return events for the current
+generation share a request. Both clear private results on confirmed denial and
+detected administrator-ID changes before loading replacement data. Non-JSON
+401/403 responses are handled as denial. Same-account transient failures retain
+labelled results; failures after account changes cannot retain the prior view.
+
+Change history also checks access every 60 seconds while visible without
+rebuilding same-account events or disabling filter controls. Explicit requests
+supersede background checks. Confirmed access loss clears filter inputs, applied
+filters and all pagination state; account changes load the first unfiltered page.
+Same-account checks preserve expanded event DOM, cursors and unsubmitted filter
+fields. Monitoring retains its existing periodic read-only snapshot refresh and
+clears results, attempt/job tables and the checked timestamp on access loss.
+
+Focused isolated frontend suites pass **31 tests** (13 history and 18 monitoring),
+including 19 new cases covering non-JSON denial/recovery, return/cache checks,
+hidden-page polling, coalesced events, account changes with replacement-request
+failure, preserved filters/cursors, late successes/denials/network errors,
+superseded identity checks, delayed JSON and filter interaction during background
+checks. These use controlled DOM/network/timer fixtures, not actual browsers.
+
+Full regression: `UV_CACHE_DIR=/tmp/parksmart-uv-cache uv run pytest -q` reports
+**480 passed, 72 skipped**, with the two existing dependency deprecation warnings.
+The final `node --test tests/*.test.cjs` run reports **140 passed**. All four changed
+JavaScript files pass `node --check`; `git diff --check` passes. No Python modules
+changed. README, architecture and plan describe this increment.
+
+No visual browser, native focus/cache-restore or real-session/database checks
+were performed; the earlier browser-permission gap was not retested. No service
+was started, schema installed or application database contacted. No backend query,
+permission, audit storage or ingestion behaviour changed. Monitoring remains
+read-only; OneMap and ingestion controls remain deferred. Real-session and visual
+verification of the four management pages remain outstanding.
+
+## Headless core workflows and database preflight — 11 November 2026
+
+Added pinned Playwright 1.65.0 test tooling, a localhost-only demo web-server
+configuration and 12 browser scenarios, each run in desktop (1280 × 900) and
+mobile/touch-emulated (390 × 844) headless Chromium. The isolated Chromium build
+was downloaded to `/tmp/parksmart-playwright-browsers`; no open Chrome tabs or
+personal browser profiles were used. No application implementation changed.
+
+Final `PLAYWRIGHT_BROWSERS_PATH=/tmp/parksmart-playwright-browsers npm run
+test:browser`: **24 passed**. Actual demo-API checks cover priority ordering,
+destination-error recovery, history dialog keyboard open/Escape/focus return,
+and an older search response arriving after a newer request. Account workflows
+use explicit per-test response fixtures with a visible synthetic/simulated-data
+banner: sign-in/out, favourites save/remove/filter/coordinate reuse/expiry,
+saved-location creation/reload/reuse, saved-plan inputs/duplicate draft/rerun,
+all four management pages' periodic role-loss cleanup, tariff discard cancellation
+and failed-save draft retention, and administrator workspace links/sign-out.
+Browser page errors fail tests. Tested search, favourites and management screens
+pass document-width overflow assertions at both viewport sizes.
+
+Screenshots are attached in the local HTML report `playwright-report/index.html`;
+raw artifacts are in `test-results/`, both ignored by Git. Visually inspected
+desktop search/history-dialog and mobile favourites/change-history screenshots.
+This is renderer evidence for these cases, not screen-reader certification,
+native datalist popup selection, back/forward-cache/visibility restoration,
+OS leave warnings, Safari/Firefox or physical-device verification. Controlled
+browser timers drive role-loss checks. Private fixtures do not establish backend
+authentication, CSRF enforcement or database persistence; their assertions cover
+browser requests/state only. Live parking/forecast accuracy remains unverified.
+
+Real-database checks could not execute: neither isolated-test URL was configured,
+and Docker was unreachable even after a permitted read-only daemon check outside
+the filesystem sandbox. The targeted schema/vehicle/capacity/favourites/SQL-cost
+test attempt reported **10 passed, 40 skipped**; the passes use controlled
+adapters, not actual databases. No persistence pass is claimed.
+
+Prepared `compose.test.yaml`: a separate disposable PostgreSQL 16/MongoDB 7
+project with localhost ports, tmpfs storage and no project volumes or collectors.
+Its Compose configuration validates. Added `scripts.verify_isolated_databases`,
+which requires explicit URLs/reachable engine versions and runs the full Python
+suite plus seven existing isolated-schema smoke scripts. Missing-URL preflight
+was checked to exit **2** with setup guidance. Successful runner/database execution
+remains pending. No database service, schema, record or persistent volume was
+started/modified, and the headless demo server stopped after its test run.
+
+Regression: `UV_CACHE_DIR=/tmp/parksmart-uv-cache uv run pytest -q` reports
+**480 passed, 72 skipped**, with the two existing dependency deprecation warnings.
+`node --test tests/*.test.cjs` reports **140 passed**. New JavaScript files pass
+`node --check`, the Python runner compiles, and `git diff --check` passes. README,
+plan and `BROWSER_TESTING.md` document execution, evidence boundaries and remaining
+database prerequisites. Browser tooling adds no frontend build step.
+
+## Docker startup checklist and attempt — 11 November 2026
+
+Added a reusable startup/verification checklist to `BROWSER_TESTING.md`, covering
+working-tree preservation, disk space, Desktop/daemon readiness, port availability,
+separate Compose selection, health, isolated-test URLs, evidence and scoped cleanup.
+
+At the user's request, `docker desktop start --timeout 60` initially succeeded;
+`docker info` reported engine **29.4.1**. An existing unrelated `postgres-db`
+container was observed on port 5433; no container-specific command targeted it.
+Localhost test ports 15432/17017 were free and the test Compose definition validated.
+`docker compose -f compose.test.yaml up -d --wait --wait-timeout 90` created and
+started only `parksmart-verification-postgres-1` and
+`parksmart-verification-mongo-1`. PostgreSQL reached healthy; MongoDB health was
+not confirmed before the daemon became unavailable. The hanging Compose wait was
+interrupted. No real-database tests ran after this attempt.
+
+Docker Desktop logs reported a failed update download and Linux engine/VM log
+write failures with **no space left on device**. A subsequent disk check showed
+about **3.7 GiB** available on the host data filesystem (99% reported capacity).
+Desktop status reported stopped while the start command reported already running;
+daemon calls returned `Docker Desktop is unable to start`. A normal
+`docker desktop stop --timeout 60` timed out with processes still running. No
+forced termination, reset, prune, volume removal or personal-file cleanup was
+performed. Test containers may remain created; their final runtime state could
+not be inspected after the engine failure. Existing data integrity is not verified
+by these startup checks.
+
+Further startup/integration execution is blocked pending additional host disk
+space and recovery of Docker Desktop. Resume by checking Desktop/daemon state
+and the test project's containers before reissuing its scoped startup command.
+Do not treat the initially healthy PostgreSQL service as evidence that the whole
+test environment is ready. `git diff --check` passes; application tests were not
+rerun for this documentation/startup-only work. Earlier browser/test changes were
+preserved.
+
+## Real-session admin verification preflight — 11 November 2026
+
+At the user's request, rechecked readiness for actual FR-12–FR-16 sessions.
+Neither `PARKSMART_SCHEMA_TEST_PG_URL` nor
+`PARKSMART_SCHEMA_TEST_MONGO_URL` is configured. Disposable database ports
+15432/17017 and test API ports 8877/8878 are unavailable. Docker Desktop could not
+retrieve its status; a separate read-only daemon check outside the filesystem
+sandbox timed out after eight seconds. The host disk check showed about 4.8 GiB
+free. No new Docker restart, database/schema/account mutation or session test
+was attempted after this failed preflight.
+
+Added the FR-by-FR real-session acceptance matrix to `BROWSER_TESTING.md`,
+including expiry/revocation/demotion, actual 401/403/private-cache responses,
+private-view/draft/filter cleanup, stale responses, CSRF-only rejection and
+transient failures. This matrix is pending work, not executed evidence. Existing
+fixture browser results do not confirm real-session behaviour. Real-session
+verification remains blocked until isolated database services and a test API
+are available. `git diff --check` passes; application tests were not rerun for
+these documentation/preflight-only changes. Existing staged changes were retained.
+
+## Schema-safety integration with cody — 15 November 2026
+
+Reviewed Gin's schema-safety branch at `86584a3` and merged GitHub PR #7 into
+`main` as `d1181fb`. GitHub reported a cleanly mergeable, non-draft PR with no
+submitted reviews, commit statuses or check runs. Its recorded isolated-database
+evidence is in `SCHEMA_VERIFICATION.md`; that evidence was reviewed, not rerun
+locally. A fresh branch-only run passed 484 Python tests with 80 skipped and
+77 isolated frontend tests. Focused migration/index checks passed 44 with 56
+database-dependent skips; the branch diff passed `git diff --check`.
+
+Merged the updated `main` into `cody` without conflicts. Existing favourites,
+SQL pricing, priority ordering and administrator access-handling code was retained.
+Combined regression: 523 Python tests passed, 83 skipped, with the two existing
+dependency deprecation warnings; 140 isolated frontend tests passed. Headless
+Chromium passed all 24 desktop/mobile scenarios using the temporary browser at
+`/tmp/parksmart-review-browsers`. These cover the synthetic demo and labelled
+account/admin response fixtures, not real account sessions or persistence.
+
+Frozen migration bytes, both accepted deployed ledger checksums, current schema
+source/contract hash and changed Python syntax passed local checks. The staged
+integration diff passed `git diff --cached --check`. Before merging `cody` into
+`main`, normalised CRLF endings in its eight changed benchmark CSV files to LF.
+Parsed CSV rows and values are identical before and after this cleanup. The
+full branch diff and working-tree whitespace checks now pass. This cleanup
+changes no application code or benchmark measurements.
+
+No database service was started, schema applied, ledger rewritten or stored index
+modified. Isolated database URLs remain absent, so fresh combined database and
+real-session acceptance remain pending. The JSON-authoritative tariff bridge is
+unchanged: relational authority and unified vehicle assignments require a separate
+coordinated cutover after the favourites/SQL-pricing integration reaches `main`.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

@@ -24,9 +24,10 @@ executed checks from pending checks.
   Existing car-park IDs, historical observations and custom assignments remain.
 - Typed tariff tables are synchronised by a one-way trigger from
   `rate_schedule.rules`. JSONB stays authoritative during this bridge; existing
-  routes continue using Python pricing. Managed SQL pricing is ready for a
-  separate API integration, not automatically used by search.
-- Favourites routes/UI, full relational tariff authority and a unified
+  live cost/search routes calculate quotes through managed PostgreSQL pricing.
+  Demo mode retains the Python estimator for synthetic tariffs.
+- Favourite car parks can now be saved, listed, removed and reused in search by
+  signed-in users. Full relational tariff authority and a unified
   car/motorcycle tariff assignment model remain unfinished. See the
   [integration hand-off](docs/SCHEMA_HANDOFF.md).
 - MongoDB keeps timestamp-based observations and derived summaries. New
@@ -82,6 +83,41 @@ cascades, retained audit attribution, optional-table compatibility, transaction
 rollback after dependent failure and concurrent login/deletion. Real database
 and visual browser verification remain pending in this environment.
 
+## Favourite car parks
+
+In live mode, signed-in users can select **Save favourite** on a search result,
+or **Remove favourite** to undo it. Open **Favourites** in the header to view saved
+car parks, filter by address or ID, and browse ten records per page. Each entry
+includes its car-park ID, so shared addresses remain distinguishable.
+**Find parking nearby** uses that entry's current coordinates and ID with the
+current vehicle, arrival and preferences; it does not guarantee the favourite
+itself will be eligible or ranked first. Inactive car parks remain saved and are
+labelled unavailable in search, with search reuse disabled; they can be removed.
+
+Favourites store membership and creation time only, independently of saved
+locations and plans. Prices, forecasts and coordinates are not persisted in the
+membership. The list reads current reference details. Repeated saves keep one
+membership and its original creation time; repeated removal is harmless. Account
+or car-park deletion cascades through memberships. Sign-out/account changes clear
+the private browser state and invalidate previous requests. Failed refreshes label
+retained data; session expiry clears it when a request returns 401. Browser state
+is not synchronised automatically across tabs; reload the list for current state.
+
+| Endpoint | Behaviour |
+| --- | --- |
+| `GET /api/favourites` | Current user's memberships with address, coordinates and active status, newest first with an ID tie-break. |
+| `POST /api/favourites` | Accepts only `{ "carpark_id": "A1" }`; idempotently saves and returns the membership (HTTP 200). |
+| `DELETE /api/favourites/{id}` | Removes only the current user's membership; returns HTTP 204 even when already absent. |
+
+All endpoints require sign-in and return private/no-store responses, including
+errors. Writes use the existing CSRF and origin checks. Missing car parks return
+404; a concurrent removal preventing addition returns 409. Missing setup returns
+503 with operator guidance. No schema is installed by these routes: the existing
+`favourite` table must be present through the documented schema procedure.
+Demo mode has no account favourites. Live persistence and visual browser checks
+for this API/UI increment remain pending; automated tests use controlled doubles
+unless isolated database URLs are explicitly configured.
+
 ## Administrator workspace (FR-12)
 
 Administrators can open `/admin` directly and sign in there, or use **Admin
@@ -131,6 +167,17 @@ and username, a server timestamp, record type/ID, action and before/after values
 Filters support exact record ID, username, type and action; 25-event pages use
 cursor pagination. Snapshot details are expandable and displayed safely as text.
 
+Change history rechecks administrator access every 60 seconds while visible,
+on returning to the tab and on restoring a cached page. Successful same-account
+checks preserve displayed events, expanded details, pagination and entered
+filters; use **Apply filters / refresh** to fetch events. Confirmed expiry or
+administrator denial clears events, filter values and pagination. A detected
+administrator-account change also clears that state before loading the first
+unfiltered page. Temporary failures retain and label earlier results. Return-time
+checks supersede pending page requests; late results/errors cannot restore an
+older view. An interrupted page request is replaced using the last successfully
+applied filters and page, preserving any unsubmitted filter edits.
+
 After deploying the updated code, pause administrator edits and install the
 additive audit table explicitly after a PostgreSQL backup:
 
@@ -175,6 +222,14 @@ reading/summary counts, summary-build readiness, and the live collector's last
 attempt, successful update, accepted/rejected row counts and consecutive failures.
 It refreshes every 60 seconds while visible and supports manual refresh. Failed
 refreshes label retained values as belonging to the previous check.
+
+Monitoring also refreshes on returning to the tab and restoring a cached page,
+revalidating administrator access first. These return-time checks supersede
+pending requests, so late responses cannot replace current diagnostics or restore
+cleared data. Confirmed access loss and detected administrator-account changes
+clear all prior diagnostics, attempt/job tables and the checked timestamp.
+Temporary same-account failures retain labelled results. Neither this refresh
+behaviour nor the dashboard starts or cancels ingestion jobs.
 
 Deploy both the updated API and ingestor with `docker compose up -d --build`.
 The next live polling cycle creates/updates one MongoDB `ingestion_status` document;
@@ -384,7 +439,29 @@ metrics and limits. No migration or change to online forecasts is required.
 
 Expand **Why this rank?** on a result to see its active priority, weights and
 availability/cost/distance point contributions. Every priority uses all three
-factors; **Lowest cost** gives cost more weight rather than sorting by price alone.
+factors when calculating its score. The **Order results** control determines
+whether that score or the selected priority determines the first result.
+
+The browser defaults to **Priority first**:
+
+- **Best balance** orders by weighted score.
+- **Lowest cost** orders by estimated total, with known free prices first and
+  unknown prices last.
+- **Shortest distance** orders by straight-line metres from the destination.
+- **Availability** orders by estimated available-capacity fraction at arrival,
+  with unknown estimates last. This uses the forecast fraction, not the number
+  of lots or a probability of finding a space.
+
+Choose **Recommended score** to order by the existing weighted score for any
+priority. Both modes include all eligible options. Changing priority or ordering
+runs a fresh search and announces the applied order. Failed/invalid requests
+report that the new order was not applied; older responses cannot replace it.
+The first-result badge follows the applied ordering: Top match for score,
+Lowest known cost, Nearest option or Highest estimated availability. If every
+cost or arrival estimate is unknown, its badge says Price unknown or Estimate
+unavailable rather than claiming a priority winner. Known zero values stay distinct.
+The ordering selection is a current browser control and is not stored in saved
+plans; rerunning a plan uses the current ordering control.
 
 | Priority | Arrival availability | Cost | Distance |
 | --- | --- | --- | --- |
@@ -401,16 +478,21 @@ and distance among this search's eligible returned options, with minimums of S$1
 and 1 m. Expanding the radius can therefore change an existing option's score.
 
 The total retains its existing one-decimal rounding. Contribution points display
-two decimals and may differ slightly from the total because of rounding. Equal
-displayed scores use shorter distance, then car park ID. Scores compare this
+two decimals and may differ slightly from the total because of rounding.
+Recommended-score ties use shorter distance, then car park ID. Priority-first
+ties use weighted score, then shorter distance (where relevant), then car park ID.
+Scores compare this
 search's options; they are not probabilities or guarantees. The existing tariff
 and forecast caveats still apply. Current-reading refreshes do not recalculate
 ranking; run a new search or change priority to recalculate it.
 
 `GET /api/search` adds `ranking_evidence` to each result: `preference`, `weights`,
 normalized `factors`, unrounded `points`, `cost_scale`, `distance_scale_m`,
-`availability_missing` and `tie_break`. Existing score and ordering behavior are
-retained, with no additional database reads or schema changes.
+`availability_missing`, `cost_missing`, `ordering`, `primary_sort` and `tie_break`.
+The optional `ordering=recommended|priority` parameter defaults to `recommended`
+for existing API clients; the browser explicitly sends its selected mode. The
+response also includes top-level `ordering`. Score calculation is unchanged and
+sorting introduces no additional database reads or schema changes.
 
 ## Historical availability analysis (FR-05)
 
@@ -614,6 +696,17 @@ choose **Discard unsaved field edits**; use **Reload records** for the latest
 server version. This improvement uses the existing metadata and audit tables and
 needs no additional migration.
 
+Car-park management rechecks administrator access every 60 seconds while visible,
+on returning to the tab and on restoring a cached page. Confirmed session expiry
+or administrator denial clears the identity, catalogue, editor fields, tariff
+choices and filters, then hides the workspace. Older responses cannot restore
+the previous state. Signing in again or switching administrator accounts loads
+a clean editor; unsaved drafts are discarded after confirmed access loss.
+Temporary service failures preserve drafts and label retained data. Write 403
+responses recheck identity, so a CSRF error alone does not discard an authorised
+administrator's draft. Clearing the page does not undo accepted server writes.
+Editing or discarding the displayed fields also invalidates pending detail reads.
+
 The feature uses an additive `carpark_management` table. Existing searches and
 imports continue to work before setup. On a preserved stack rebuilt with this
 code, pause the collector, back up PostgreSQL and install the metadata table:
@@ -686,6 +779,17 @@ The page requests the browser's standard leave-page warning for an unsaved draft
 subject to browser support and user-interaction rules. Drafts are not autosaved
 or stored across page reloads. Existing server permissions and revision controls
 remain authoritative; this increment needs no migration or API change.
+
+The tariff page rechecks administrator access every 60 seconds while visible,
+when returning to the tab and when restoring a cached page. Confirmed session
+expiry or administrator denial clears the identity, schedules, draft fields and
+assignment choices, hides the workspace and ignores responses from the previous
+access state. Returning after signing in reloads a clean workspace; switching
+administrator accounts also clears the previous draft. Unsaved edits are lost
+after confirmed access loss. Temporary service failures retain drafts and label
+previously loaded data. A rejected write triggers an access check so a CSRF error
+alone does not discard an authorised administrator's draft. Clearing the browser
+workspace does not undo an already accepted server write.
 
 The existing `rate_schedule.rules` JSONB stores the rules, archive status,
 verification source/notes, verifier/time, revision and creation/update metadata.
@@ -812,7 +916,26 @@ Forecasts and the typical-day chart average stored hourly summaries rather than 
 
 ```sh
 uv run pytest -q
+node --test tests/*.test.cjs
 ```
+
+For actual renderer checks, use the pinned Playwright suite:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:browser
+```
+
+It runs headless Chromium at desktop/mobile sizes against a localhost-only demo
+server, with fresh browser contexts. Search uses actual synthetic demo APIs;
+private workflows use explicitly labelled response fixtures and do not establish
+real persistence or authentication. It does not control open Chrome tabs.
+See [headless browser and isolated database checks](docs/BROWSER_TESTING.md) for
+scope, reports, screenshots and the separate disposable PostgreSQL/MongoDB setup.
+With explicit isolated-test URLs configured, `uv run python -m
+scripts.verify_isolated_databases` runs the database-enabled suite and existing
+feature smoke scripts; it refuses to proceed when services are unavailable.
 
 The suite covers tariff boundaries, timezones, data normalization, coordinate conversion, ranking, parking eligibility, forecasts, API validation and empty results. To test actual database persistence inside the running Compose application:
 
@@ -851,11 +974,30 @@ It uses five warmups and 30 timed runs per case, and also times the stored-summa
 
 ## Benchmarks
 
+Live `/api/search` and `/api/carparks/{id}/cost` use the existing managed
+`tariff_quote` function through `LiveStore.costs`. Search quotes all eligible
+nearby candidates in one SQL statement, using car or motorcycle assignments.
+Response fields, caps, breakdowns, verification labels and unknown amounts are
+preserved. Missing assignments or unavailable pricing return a service error;
+there is no Python-price fallback. Existing schema migration/setup must already
+be complete; requests do not install pricing objects. The route integration has
+automated coverage. On 9 November, on live data, it returned the same 1,086 quotes
+as the Python-priced API (30 searches, cars and motorcycles, three stays), and its
+latency was measured in B-13 and B-14. A browser check remains pending.
+
+The [database query coverage map](docs/QUERY_COVERAGE.md) links implemented
+PostgreSQL/MongoDB workloads to code and recorded evidence, with outstanding
+rubric and demonstration gaps. The exact assessment query categories still need
+to be supplied before rubric coverage can be confirmed.
+
 The table below records the benchmark work and its linked evidence at the recorded
 benchmark revisions. It is not a claim that this schema release has completed all
 progress-report features. The current schema adds checked view/index setup,
 capacities, favourite storage, source codes and the tariff bridge. Live SQL-pricing
-integration, favourites routes/UI and final tariff cutover remain outstanding.
+integration and favourites routes/UI are now implemented; final tariff cutover
+remains outstanding. B-13 and B-14 were rerun with SQL route pricing on
+9 November; the other benchmarks do not involve pricing. Those timings do not
+measure the new favourites workflow.
 
 The SQL aggregation work (A tasks) and the PostgreSQL/MongoDB performance comparison (B tasks). The [evidence index](docs/benchmarks/README.md) links every result file; the [findings](docs/benchmarks/FINDINGS.md) explain the results and the [environment](docs/benchmarks/ENVIRONMENT.md) records the machine and memory budget.
 
@@ -877,7 +1019,7 @@ The benchmarks run in their own containers (`python -m scripts.bench.infra up`, 
 | A-03 | Occupancy by weekday and hour in SQL | Same output as the MongoDB hourly summaries, on the same car parks and window. Results match. Done: two-level `GROUP BY` with equal day weighting; identical keys and sample-day counts against MongoDB raw readings and summaries, largest difference 6.7e-16. [Parity](docs/benchmarks/results/A-03-occupancy-parity.json) | B-03 | `DONE` |
 | A-04 | Latest reading per car park in SQL | Two versions, `DISTINCT ON` and `ROW_NUMBER()`. Both match the MongoDB result. Done, plus a third version (`LATERAL ... LIMIT 1`); all three match MongoDB for 1, 20 and 29 car parks. [Parity](docs/benchmarks/results/A-04-latest-parity.json) | B-03 | `DONE` |
 | A-05 | Nearby search in SQL | Bounding box on the indexed `(lat, lon)` columns. Same car parks as the current Python filter for the five presets. Done: identical car parks for all 5 presets at 500 m, 1.5 km and 5 km; the bounding box reaches the `carpark_coordinates` index through the view, and since 4 November the planner combines it with the new `carpark_rate_id_idx`. [Parity](docs/benchmarks/results/A-05-nearby-parity.json) | None | `DONE` |
-| A-06 | Cost estimate as a SQL function | Expand the stay per minute with `generate_series`, classify normal, peak and night minutes, cap each night with `GROUP BY` and `LEAST`, then sum. Matches the Python estimator on 1,000 random stays. If the app calls it, add it to the schema setup like A-01. Done as `bench.estimate_cost_cents`, now covering every tariff kind the app has: HDB minute rates, motorcycle sessions (`count(DISTINCT ...)` over sessions) and URA time bands (electronic charged pro rata and summed exactly over an `lcm` aggregate, coupon charged per started block over each stretch found with a gaps-and-islands window query, and NULL when a minute has no published rate). 0 mismatches over 3,548 stays, including HDB's real tariffs and 436 unknown-cost stays; five deliberate faults each cause between 34 and 542 mismatches, so the check catches errors. The recorded benchmark function stays in `bench`; this schema release separately provides managed relational SQL pricing, with live route integration still pending. Measured on the local stack (7 Nov, repeated on 8 Nov on the latest code): that pricing (`quote_carparks`) gives the same quote as the Python estimator for all 1,203 car parks in the preset searches (cars and motorcycles, three stays); per search of cars it takes 15 to 40 ms against 6 to 26 ms in Python for 2- and 3-hour stays, and 23 to 55 ms against 33 to 96 ms for a 10-hour overnight stay. [Parity](docs/benchmarks/results/A-06-cost-parity.json), [managed pricing](docs/benchmarks/results/A-06-managed-pricing.json) | None | `DONE` |
+| A-06 | Cost estimate as a SQL function | Expand the stay per minute with `generate_series`, classify normal, peak and night minutes, cap each night with `GROUP BY` and `LEAST`, then sum. Matches the Python estimator on 1,000 random stays. If the app calls it, add it to the schema setup like A-01. Done as `bench.estimate_cost_cents`, now covering every tariff kind the app has: HDB minute rates, motorcycle sessions (`count(DISTINCT ...)` over sessions) and URA time bands (electronic charged pro rata and summed exactly over an `lcm` aggregate, coupon charged per started block over each stretch found with a gaps-and-islands window query, and NULL when a minute has no published rate). 0 mismatches over 3,548 stays, including HDB's real tariffs and 436 unknown-cost stays; five deliberate faults each cause between 34 and 542 mismatches, so the check catches errors. The recorded benchmark function stays in `bench`; this schema release separately provides managed relational SQL pricing. Live route integration was pending at that benchmark revision and is now implemented: on 9 November the SQL-priced routes returned the same 1,086 quotes as the Python-priced live API (30 searches, cars and motorcycles, three stays). Measured on the local stack (7 Nov, repeated on 8 Nov on the latest code): that pricing (`quote_carparks`) gives the same quote as the Python estimator for all 1,203 car parks in the preset searches (cars and motorcycles, three stays); per search of cars it takes 15 to 40 ms against 6 to 26 ms in Python for 2- and 3-hour stays, and 23 to 55 ms against 33 to 96 ms for a 10-hour overnight stay. [Parity](docs/benchmarks/results/A-06-cost-parity.json), [managed pricing](docs/benchmarks/results/A-06-managed-pricing.json) | None | `DONE` |
 | A-07 | Hourly occupancy materialized view | PostgreSQL materialized view, refreshed with `REFRESH MATERIALIZED VIEW CONCURRENTLY`. Matches the MongoDB summaries. Done as `bench.hourly_occupancy`: identical to MongoDB `hourly_summaries` row for row (254,069 rows at 1M, largest difference 1.1e-16). [Parity and timings](docs/benchmarks/results/A-07-matview-parity.json) | B-03 | `DONE` |
 | B-01 | Run the latest `main` locally | Back up both databases, drop the old 90-day expiry index, stop the app and collector, rebuild **both** images (`docker compose build api ingestor`), run `python -m app.schema check`, `apply` (from the schema release on, `migrate --dry-run` and `migrate` for an existing database), `check`, restart, then `python -m app.ingest summaries`. `/api/health` reports everything ready. Redone on 5 Nov after main's query optimisations: backups restore-checked, schema check found exactly the 4 indexes the optimisations added, `apply` and the recheck report `ready` with no warnings, both summaries rebuilt, and health is ready for every component. Redone on 7 Nov for the schema release: backups restore-checked, `check` blocked as expected (22 missing objects, `carpark` without `source_code`), `migrate --dry-run` recognised the 13-table schema, `migrate` took 2 s, the recheck reports `ready` with no warnings, every count is unchanged, and the first poll filled the new capacity table. Redone on 8 Nov for the bulk capacity write, the retired reading indexes and the single-query latest reading: both images rebuilt, `check` reported the two indexes as retired, `apply` dropped them, every count unchanged, the first poll took about 0.5 s from fetch to stored (1.5 s before) and health is ready. [Evidence](docs/benchmarks/results/B-01-local-setup.md) | None | `DONE` |
 | B-02 | Load the full year | Load the one-year archive with `python -m app.ingest backfill` and rebuild the summaries. Counts recorded. | The raw archive (about 870 MB, not in Git), B-01 | `BLOCKED` |
@@ -891,8 +1033,8 @@ The benchmarks run in their own containers (`python -m scripts.bench.infra up`, 
 | B-10 | Write speed | Bulk inserts of 2,000-reading batches and a 1M load in both databases, with and without indexes. Rows per second. Done. One poll of 2,000 readings with the unique key: PostgreSQL `COPY` 295,421 rows/s, MongoDB `insert_many` 120,337 rows/s; on the collector's upsert path PostgreSQL 44,524 and MongoDB 31,944 rows/s. Loading 1M readings: PostgreSQL 1.7 s, MongoDB 6.0 s. Since the schema release each write also synchronises current capacities into PostgreSQL. With a read and an upsert per car park (7 Nov) that took 1.67 s per collector poll and 2.79 s per backfill batch, about 2.6 hours over the year's archive. Since 8 Nov it is one read and one multi-row upsert per call: 68 ms per poll (whole write 214 ms instead of 1.8 s) and 1.0 s per batch, about an hour over the archive, most of it the read-back of each car park's latest reading from MongoDB. [Results](docs/benchmarks/results/B-10-writes.csv), [chart](docs/benchmarks/charts/B-10-writes.png), [capacity sync](docs/benchmarks/results/B-10-capacity-sync.csv) | B-03, B-04 | `DONE` |
 | B-11 | Storage size | Table plus index size against collection plus index size, every size. Done. On disk per reading, including indexes: PostgreSQL 83.7 bytes, MongoDB 51.1 bytes thanks to compression, the same at every size. Full size: 5.3 GB against 3.3 GB. From 4 to 8 Nov two more indexes on readings raised MongoDB to 63.6 bytes (4.1 GB); they served no query and were retired on 8 Nov. [Results](docs/benchmarks/results/B-11-storage.csv), [chart](docs/benchmarks/charts/B-11-storage.png) | B-03 | `DONE` |
 | B-12 | Time-series storage options | BRIN against B-tree index on time in PostgreSQL, and a native time-series collection against a normal collection in MongoDB. Speed and storage. Done. Full size: BRIN on time is 0.125 MB against 458 MB for a B-tree and nearly as fast (24 against 20 ms for one day across all car parks). MongoDB's native time-series collection takes 106 MB against 3.3 GB and is faster per car park (6.9 against 11.1 ms), but slower for all-car-park time slices (354 against 151 ms with a timestamp index). [Results](docs/benchmarks/results/B-12-timeseries.csv), [structures](docs/benchmarks/results/B-12-structures.csv), [chart](docs/benchmarks/charts/B-12-timeseries.png) | B-03, B-04 | `DONE` |
-| B-13 | API latency | `/api/search` and the history chart at 30, 90 and 365 days. Is the 95th percentile under one second? Done. Full size, on the 8 Nov code: search's 95th percentile is at most 126 ms across five destinations and three windows (up to 104 car parks per search), the history chart at most 35 ms, so the one-second target is met. With the single-query latest reading back, search medians are 5 to 30 ms lower than on 5 Nov (30-day window, same car parks), close to their 31 Oct speed. Repeated with `--arrival 11:00` because the run reached it at night, when search lists fewer car parks. [Results](docs/benchmarks/results/B-13-api.csv), [chart](docs/benchmarks/charts/B-13-api.png) | B-02 | `DONE` |
-| B-14 | Concurrent users | 1, 5, 10 and 20 users on `/api/search`, idle and while the collector is inserting. Requests per second and 95th percentile. Done. Throughput levels off at about 18 requests per second from 5 users (16 on 5 Nov with the per-car-park latest reading, 21 on 31 Oct; one application process), and latency then grows with the queue: 10 users stay well under one second at the 95th percentile (0.66 s), 20 users do not (1.35 s). Repeated with a daytime arrival, as B-13. Writing at 60 times the collector's rate made no measurable difference; 0 errors. [Results](docs/benchmarks/results/B-14-concurrency.csv), [chart](docs/benchmarks/charts/B-14-concurrency.png) | B-13 | `DONE` |
+| B-13 | API latency | `/api/search` and the history chart at 30, 90 and 365 days. Is the 95th percentile under one second? Done. Full size, with search priced in SQL (9 Nov, `--arrival 11:00`): search's 95th percentile is at most 283 ms across five destinations and three windows (up to 104 car parks per search), the history chart at most 45 ms, so the one-second target is met. SQL pricing adds 18 to 52 ms to a search median against a Python-priced control run the same evening. On the 8 Nov code, with the single-query latest reading back, search medians were 5 to 30 ms lower than on 5 Nov (30-day window, same car parks), close to their 31 Oct speed. [Results](docs/benchmarks/results/B-13-api.csv), [control with Python pricing](docs/benchmarks/results/B-13-api-python-pricing.csv), [chart](docs/benchmarks/charts/B-13-api.png) | B-02 | `DONE` |
+| B-14 | Concurrent users | 1, 5, 10 and 20 users on `/api/search`, idle and while the collector is inserting. Requests per second and 95th percentile. Done. With search priced in SQL (9 Nov), throughput levels off at about 27 requests per second from 10 users, against about 20 with Python pricing in a control run the same evening (18 that morning, 16 on 5 Nov, 21 on 31 Oct; one application process), because the pricing work moved into PostgreSQL. Latency then grows with the queue, but 20 users now stay under one second at the 95th percentile (0.95 s, against 1.31 s with Python pricing). Writing at 60 times the collector's rate made little difference; 0 errors. [Results](docs/benchmarks/results/B-14-concurrency.csv), [control with Python pricing](docs/benchmarks/results/B-14-concurrency-python-pricing.csv), [chart](docs/benchmarks/charts/B-14-concurrency.png) | B-13 | `DONE` |
 | B-15 | Findings | Latency against data size charts, and for each benchmark which database wins, by how much, why (query plan evidence) and when to choose which. Written in `docs/benchmarks/FINDINGS.md`. Done: [findings](docs/benchmarks/FINDINGS.md) with a when-to-choose-which summary, a result table and conclusion for every benchmark, the explanation for MongoDB's per-car-park slowdown backed by query plans, and caveats. Nine [charts](docs/benchmarks/charts) from `python -m scripts.bench.charts`. Rewritten from the 9 November rerun on the 8 November code, with a section for each code change measured. Main's query optimisations (5 Nov): the per-car-park latest reading 28 times slower, search medians 24 to 39 ms higher, throughput down from 21 to 16 requests per second, the bounding box speeding coordinate searches 2 to 15 times, and two extra indexes adding 0.8 GB and 460 s of index build. The schema release (7 Nov): migration in 2 s with every count unchanged, identical search, SQL pricing with the same quotes as Python, and a capacity sync costing 1.7 s per poll. The 8 Nov changes: latest reading 30 times faster again, search 5 to 30 ms faster and 18 requests per second, MongoDB back to 51 bytes per reading and a 105 s index build, and the capacity sync 25 times faster per poll. The plans show one kind of spill to disk, PostgreSQL's sort for `DISTINCT ON` and `ROW_NUMBER()` in B-08. [Evidence index](docs/benchmarks/README.md) | All B tasks | `DONE` |
 | B-16 | One-command rerun | One script that runs every benchmark and regenerates all CSVs and charts, so anyone can reproduce the results. Done: `python -m scripts.bench.run_all` starts the databases, loads every size and runs every benchmark in order, rewriting all results. It also runs the A parity checks before any timing, writes a [run manifest](docs/benchmarks/results/manifest.json) (commit, machine, memory settings read back from the servers, datasets, IDs, windows and indexes), keeps every timed run in [results/timings](docs/benchmarks/results/timings), takes application schema inventories [before](docs/benchmarks/results/inventory-before.json) and [after](docs/benchmarks/results/inventory-after.json) (both environments unchanged), redraws the charts and rewrites the results table below with `python -m scripts.bench.summary`. The 9 November run on the 8 November code completed in one go in 174 minutes ([run log](docs/benchmarks/results/B-16-run-log.json)); B-13 and B-14 were then repeated with a daytime arrival. `--arrival HH:MM` fixes that arrival for runs at any hour. Since the schema release the setup step runs `python -m app.schema migrate` instead of `apply`, so benchmark databases set up earlier are upgraded rather than blocked, and the suite also runs B-10's capacity-sync test. `--source real --raw-dir <folder>` runs the same suite on the real archive, tested on a sample of real readings; `--sizes`, `--skip-app` and `--harness-size` give partial runs. | All B tasks | `DONE` |
 
@@ -935,9 +1077,9 @@ Headline results, generated from the result CSVs by `python -m scripts.bench.sum
 | 9 Nov 2026 | B-12 | PostgreSQL | 66.9M | yes | 24.3 ms | 26.8 ms | All car parks, one day: BRIN on ts |
 | 9 Nov 2026 | B-12 | MongoDB | 66.9M | yes | 151.4 ms | 201.2 ms | All car parks, one day: normal collection + timestamp index |
 | 9 Nov 2026 | B-12 | MongoDB | 66.9M | yes | 353.6 ms | 369.7 ms | All car parks, one day: native time-series collection |
-| 9 Nov 2026 | B-13 | Both | 66.9M | yes | 96.1 ms | 125.8 ms | Slowest search (Tampines Central, 365 days); one-second target met |
-| 9 Nov 2026 | B-14 | Both | 66.9M | yes | 1.1 s | 1.3 s | 20 users, idle: 18.2 requests/s, 0 errors |
-| 9 Nov 2026 | B-14 | Both | 66.9M | yes | 1.1 s | 1.4 s | 20 users, while writing: 18.0 requests/s, 0 errors |
+| 9 Nov 2026 | B-13 | Both | 66.9M | yes | 116.1 ms | 282.6 ms | Slowest search (Toa Payoh Central, 365 days); one-second target met |
+| 9 Nov 2026 | B-14 | Both | 66.9M | yes | 734.3 ms | 947.7 ms | 20 users, idle: 26.8 requests/s, 0 errors |
+| 9 Nov 2026 | B-14 | Both | 66.9M | yes | 759.7 ms | 982.5 ms | 20 users, while writing: 25.6 requests/s, 0 errors |
 
 ## Project layout
 
