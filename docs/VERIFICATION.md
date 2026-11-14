@@ -921,9 +921,11 @@ account/admin response fixtures, not real account sessions or persistence.
 
 Frozen migration bytes, both accepted deployed ledger checksums, current schema
 source/contract hash and changed Python syntax passed local checks. The staged
-integration diff passed `git diff --cached --check`. The existing benchmark CSV
-CRLF whitespace findings in the full `cody` versus `main` diff remain separate
-cleanup; they are not changes introduced by this integration.
+integration diff passed `git diff --cached --check`. Before merging `cody` into
+`main`, normalised CRLF endings in its eight changed benchmark CSV files to LF.
+Parsed CSV rows and values are identical before and after this cleanup. The
+full branch diff and working-tree whitespace checks now pass. This cleanup
+changes no application code or benchmark measurements.
 
 No database service was started, schema applied, ledger rewritten or stored index
 modified. Isolated database URLs remain absent, so fresh combined database and
