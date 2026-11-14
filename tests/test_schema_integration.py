@@ -227,20 +227,57 @@ def test_equivalent_custom_mongo_index_name_survives_startup(databases):
 
 def test_retired_reading_indexes_are_reported_then_dropped_by_apply(databases):
     connect, db, name, _ = databases
-    db.availability_readings.create_index([('carpark_id',1),('timestamp',-1)], name='custom_history')
+    db.availability_readings.create_index([('carpark_id',1),('timestamp',-1)], unique=False)
     db.availability_readings.create_index([('location','2dsphere')])
+    # MongoDB 7 adds these server options to the historical declarations. They
+    # are recognised explicitly; an unknown sphere/index version is preserved.
+    descriptors = {item['name']: dict(item) for item in db.availability_readings.list_indexes()}
+    assert descriptors['carpark_id_1_timestamp_-1'] == {
+        'v': 2, 'key': {'carpark_id': 1, 'timestamp': -1}, 'name': 'carpark_id_1_timestamp_-1'}
+    assert descriptors['location_2dsphere'] == {
+        'v': 2, 'key': {'location': '2dsphere'}, 'name': 'location_2dsphere', '2dsphereIndexVersion': 3}
     checked = schema.inspect_mongo(db)
     assert not checked['incompatible'] and {
-        'retired index:availability_readings:custom_history (apply drops it)',
+        'retired index:availability_readings:carpark_id_1_timestamp_-1 (apply drops it)',
         'retired index:availability_readings:location_2dsphere (apply drops it)'} <= set(checked['warnings'])
     result = apply(databases)
     assert result['status'] == 'ready' and sorted(result['retired_indexes_dropped']) == [
-        'availability_readings:custom_history', 'availability_readings:location_2dsphere']
+        'availability_readings:carpark_id_1_timestamp_-1', 'availability_readings:location_2dsphere']
     store = object.__new__(LiveStore)
     store.connect, store.collection, store.summaries = connect, db.availability_readings, db.hourly_summaries
     store.initialize()   # startup neither recreates nor needs them
     assert set(db.availability_readings.index_information()) == {'_id_', 'carpark_id_1_lot_type_1_timestamp_-1'}
     assert not [item for item in schema.inspect_mongo(db)['warnings'] if 'index' in item]
+
+
+@pytest.mark.parametrize('name,options', [
+    ('team_custom_history', {}),
+    ('carpark_id_1_timestamp_-1', {'partialFilterExpression': {'source': 'ura'}}),
+    ('carpark_id_1_timestamp_-1', {'sparse': True}),
+    ('carpark_id_1_timestamp_-1', {'hidden': True}),
+    ('carpark_id_1_timestamp_-1', {'collation': {'locale': 'en', 'strength': 2}}),
+])
+def test_retirement_preserves_custom_history_indexes(databases, name, options):
+    _, db, _, _ = databases
+    db.availability_readings.create_index([('carpark_id', 1), ('timestamp', -1)], name=name, **options)
+    before = next(dict(item) for item in db.availability_readings.list_indexes() if item['name'] == name)
+    checked = schema.inspect_mongo(db)
+    assert not checked['incompatible']
+    assert f'extra index:availability_readings:{name}' in checked['warnings']
+    assert not any(item.startswith('retired index:') for item in checked['warnings'])
+    result = apply(databases)
+    assert result['status'] == 'ready' and not result.get('retired_indexes_dropped')
+    after = next(dict(item) for item in db.availability_readings.list_indexes() if item['name'] == name)
+    assert after == before
+
+
+def test_retirement_preserves_custom_sphere_index_name(databases):
+    _, db, _, _ = databases
+    db.availability_readings.create_index([('location', '2dsphere')], name='team_location')
+    before = db.availability_readings.index_information()['team_location']
+    result = apply(databases)
+    assert result['status'] == 'ready' and not result.get('retired_indexes_dropped')
+    assert db.availability_readings.index_information()['team_location'] == before
 
 
 def test_cross_database_partial_failure_is_explicit(databases, monkeypatch):

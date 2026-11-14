@@ -1,4 +1,36 @@
-# Schema verification — 6 November 2026
+# Schema safety verification — 14 November 2026
+
+Implemented on `codex/schema-safety-fixes`, based on `0851239`. This release fixes
+migration identity and MongoDB index retirement. It does not perform the later
+relational-authority or unified-assignment cutover. The target remains 19 SQL
+tables and six MongoDB collections; the PostgreSQL catalogue is unchanged.
+
+| Check | Actual result |
+|---|---|
+| Full Python suite with isolated database URLs configured | **564 passed**, no failures or skips, two existing dependency deprecation warnings; 112.88 seconds. |
+| JavaScript suite, `node --test tests/*.test.cjs` | **77 passed**, no failures or skips. |
+| Historical releases | Four-, ten- and thirteen-table upgrades passed. Both nineteen-table release fixtures passed inspection, preview, apply and repeated migration while preserving their original checksum, `applied_at` and customised tariff. |
+| Migration identity | Frozen bridge payload checksum verified; changing runtime DDL does not change migration identity. Unknown IDs/checksums, missing predecessors, payload tampering and incompatible catalogues are rejected. |
+| Index retirement | Only both exact historical default definitions were removed. Custom names, partial/sparse/hidden/collated variants and custom sphere indexes survived setup unchanged. TTL blocking and preservation tests passed. |
+| Generated artefacts | SQL export matches canonical output; source hash and 19-table/six-collection contract checks passed. No ERD changes were needed. |
+| Packaged application | Built `parksmart-schema-safety:20261114`; verified frozen payload bytes and loaded the 19-table contract inside that image without database access. |
+
+Verification used disposable PostgreSQL 16.15 and MongoDB 7.0.45 containers with
+loopback ports 55436/57076, no project-volume mounts and TTL monitoring disabled.
+Each database test created and removed its own random SQL schema/Mongo database.
+The disposable containers, their test volumes and the temporary image were removed
+after verification. An independent code review found no actionable safety issues.
+The deterministic daytime motorcycle test correction from `cody` is included
+unchanged so its expected single-session price no longer depends on wall-clock time.
+
+No project or teammate database was migrated. Real-data backup restoration,
+production-scale benchmarks, live feed downloads and browser interactions were
+not repeated for this safety release. `cody` remains its owner's merge dependency;
+the larger tariff-storage/assignment PR follows after that merge.
+
+---
+
+# Archived schema verification — 6 November 2026
 
 Implemented on `codex/schema-completion`, based on `8ba1de8`. The target is
 **18 business tables plus `schema_migration` (19 SQL tables), and six MongoDB
