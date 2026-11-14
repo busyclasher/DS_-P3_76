@@ -200,10 +200,11 @@ def inspect_postgres(conn, expected, namespace='public'):
     from . import schema_migrations, tariff_pricing
     compatible = catalogue_tables(expected, result)
     if 'schema_migration' in compatible:
-        missing, errors = schema_migrations.inspect_ledger(conn, DDL)
-        if missing:
-            result['missing'].append('migration:' + schema_migrations.MIGRATION_ID)
-        result['incompatible'].extend(errors)
+        history = schema_migrations.ledger_status(conn)
+        result['pending_migrations'] = history['pending_migrations']
+        result['applied_migrations'] = history['applied_migrations']
+        result['missing'].extend('migration:' + ident for ident in history['pending_migrations'])
+        result['incompatible'].extend(history['incompatible'])
     if 'rate_schedule' in compatible:
         result['tariff_errors'] = tariff_pricing.validate_existing(conn)
         result['incompatible'].extend('tariff:' + item['rate_id'] for item in result['tariff_errors'])
@@ -304,15 +305,16 @@ def add_missing_constraints(conn, expected, namespace, keys_only=False):
                     sql.Identifier(name), sql.Identifier(item['name'])) + sql.SQL(item['definition']))
 
 
-def install_postgres(conn, expected, namespace):
+def install_postgres(conn, expected, namespace, *, ddl=None):
     """Install only after a successful preflight, inside the caller's transaction."""
     from . import schema_migrations, tariff_pricing
+    statements = DDL if ddl is None else ddl
     add_missing_constraints(conn, expected, namespace, keys_only=True)
-    conn.execute(DDL[0])
+    conn.execute(statements[0])
     conn.execute("INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES ('standard','C',%s) "
                  'ON CONFLICT DO NOTHING', (Jsonb(DEFAULT_RATE),))
-    for ddl in DDL[1:]:
-        conn.execute(ddl)
+    for statement in statements[1:]:
+        conn.execute(statement)
     add_missing_constraints(conn, expected, namespace)
     tariff_pricing.backfill(conn)
     schema_migrations.record(conn, DDL)

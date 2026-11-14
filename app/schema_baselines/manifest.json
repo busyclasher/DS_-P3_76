@@ -27,6 +27,24 @@
       "sql_sha256": "fba8cfd1648a0667d384e4f5d61fbe9fb58c8cd1d9bc9e2aa868436612290302",
       "tables": 13,
       "contract": "schema_thirteen_8ba1de8.json"
+    },
+    {
+      "id": "schema_nineteen_78af17a",
+      "commit": "78af17abc757660ff9a384f8f869f3e7b12058fa",
+      "source": "docs/schema.sql",
+      "sql": "schema_nineteen_78af17a.sql",
+      "sql_sha256": "af9a2cdbfb1ba45972e87542e473468669c8b94f660619c8be98c95efe57904f",
+      "tables": 19,
+      "contract": "schema_nineteen_78af17a.json"
+    },
+    {
+      "id": "schema_nineteen_0851239",
+      "commit": "085123965f7a873f022d98d5fe9d3e50c361159c",
+      "source": "docs/schema.sql",
+      "sql": "schema_nineteen_0851239.sql",
+      "sql_sha256": "42f78d385ac660e705224e2d7b886c3b2065fa255aabc68b7dd1dd078f847c3b",
+      "tables": 19,
+      "contract": "schema_nineteen_0851239.json"
     }
   ]
 }

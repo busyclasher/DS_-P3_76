@@ -19,11 +19,13 @@ from pymongo import MongoClient, monitoring
 from pymongo.errors import DuplicateKeyError
 import pytest
 
-from app import schema
+from app import schema, schema_migration_registry as registry
 
 
 BASELINES = Path(__file__).resolve().parents[1] / 'app' / 'schema_baselines'
 PROFILES = json.loads((BASELINES / 'manifest.json').read_text(encoding='utf-8'))['profiles']
+OLD_PROFILES = [profile for profile in PROFILES if profile['tables'] < 19]
+BRIDGE_PROFILES = [profile for profile in PROFILES if profile['tables'] == 19]
 MONGO_WRITES = {'create', 'createIndexes', 'insert', 'update', 'delete', 'drop', 'collMod',
                 'dropIndexes', 'renameCollection', 'findAndModify'}
 
@@ -94,7 +96,7 @@ def assert_ready(connect, db, name, expected):
 
 
 def test_historical_fixture_provenance_is_pinned():
-    assert [profile['tables'] for profile in PROFILES] == [4, 10, 13]
+    assert [profile['tables'] for profile in PROFILES] == [4, 10, 13, 19, 19]
     for profile in PROFILES:
         content = (BASELINES / profile['sql']).read_bytes()
         assert hashlib.sha256(content).hexdigest() == profile['sql_sha256']
@@ -102,7 +104,8 @@ def test_historical_fixture_provenance_is_pinned():
         assert len(profile['commit']) == 40
         # Do not turn these into aliases of current application constants.
         assert content.count(b'CREATE TABLE IF NOT EXISTS ') == profile['tables']
-        assert b'source_code' not in content
+        if profile['tables'] < 19:
+            assert b'source_code' not in content
         contract = json.loads((BASELINES / profile['contract']).read_text(encoding='utf-8'))
         assert contract['source_sha256'] == profile['sql_sha256']
         assert contract['postgres_major'] == 16
@@ -112,7 +115,7 @@ def test_historical_fixture_provenance_is_pinned():
 
 def test_postcommit_verification_outage_reports_partial(databases, monkeypatch):
     connect, db, name, _, _ = databases
-    install_baseline(connect, PROFILES[-1])
+    install_baseline(connect, OLD_PROFILES[-1])
     original = schema.inspect_mongo
     calls = 0
 
@@ -132,7 +135,7 @@ def test_postcommit_verification_outage_reports_partial(databases, monkeypatch):
     assert schema.migrate(connect, db, schema.load_contract(), name)['status'] == 'ready'
 
 
-@pytest.mark.parametrize('profile', PROFILES, ids=lambda item: item['id'])
+@pytest.mark.parametrize('profile', OLD_PROFILES, ids=lambda item: item['id'])
 def test_actual_historical_upgrade_preserves_records_and_is_repeatable(databases, profile):
     connect, db, name, commands, read_only_connect = databases
     expected = schema.load_contract()
@@ -236,7 +239,7 @@ def test_fresh_setup_has_nineteen_tables_and_readonly_inspection(databases):
 ])
 def test_migration_refuses_unknown_drift_without_writes(databases, mutation):
     connect, db, name, commands, _ = databases
-    install_baseline(connect, PROFILES[-1])
+    install_baseline(connect, OLD_PROFILES[-1])
     with connect() as conn:
         conn.execute(mutation)
     before = snapshot(connect, name)
@@ -289,9 +292,10 @@ def test_missing_view_indexes_and_new_seeds_are_inspected_and_repaired(databases
 def test_migration_failure_rolls_back_column_tables_and_ledger(databases, monkeypatch):
     connect, db, name, commands, _ = databases
     expected = schema.load_contract()
-    install_baseline(connect, PROFILES[-1])
+    install_baseline(connect, OLD_PROFILES[-1])
     before = snapshot(connect, name)
-    monkeypatch.setattr(schema, 'DDL', (*schema.DDL, 'SELECT 1 / 0;'))
+    frozen = registry.bridge_ddl()
+    monkeypatch.setattr(registry, 'bridge_ddl', lambda: frozen + '\nSELECT 1 / 0;')
     commands.names.clear()
     result = schema.migrate(connect, db, expected, name)
     assert result['status'] == 'failed', result
@@ -321,7 +325,7 @@ def test_ttl_blocks_migration_without_removing_index_or_records(databases):
 
 def test_unsupported_legacy_tariff_cannot_be_silently_repriced(databases):
     connect, db, name, commands, _ = databases
-    install_baseline(connect, PROFILES[-1])
+    install_baseline(connect, OLD_PROFILES[-1])
     rules = {'kind': 'unrecognised_scheme', 'label': 'Review this tariff', 'price': 17}
     with connect() as conn:
         conn.execute("INSERT INTO rate_schedule VALUES ('needs-review','C',%s)", (Jsonb(rules),))
@@ -349,7 +353,7 @@ def test_migration_missing_namespace_never_uses_public(databases):
 def test_mongo_failure_after_sql_migration_is_partial_and_retryable(databases, monkeypatch):
     connect, db, name, _, _ = databases
     expected = schema.load_contract()
-    install_baseline(connect, PROFILES[-1])
+    install_baseline(connect, OLD_PROFILES[-1])
     original = schema.ensure_indexes
 
     def fail_indexes(_):
@@ -370,3 +374,67 @@ def test_mongo_failure_after_sql_migration_is_partial_and_retryable(databases, m
     assert_ready(connect, db, name, expected)
     with connect() as conn:
         assert conn.execute('SELECT * FROM schema_migration ORDER BY id').fetchall() == history
+
+
+@pytest.mark.parametrize('profile', BRIDGE_PROFILES, ids=lambda item: item['id'])
+def test_both_nineteen_table_releases_keep_checksum_timestamp_and_records(databases, profile):
+    connect, db, name, commands, read_only_connect = databases
+    expected = schema.load_contract()
+    install_baseline(connect, profile)
+    with connect() as conn:
+        history = conn.execute('SELECT id,checksum,applied_at FROM schema_migration ORDER BY id').fetchall()
+        assert history[0][1] in (registry.BRIDGE_CHECKSUM, registry.BRIDGE_COMMENT_CHECKSUM)
+        conn.execute("UPDATE rate_schedule SET rules=%s WHERE id='standard'",
+                     (Jsonb({'label': 'Keep customised tariff', 'cents_per_minute': 11, 'revision': 7}),))
+    before = snapshot(connect, name)
+    commands.names.clear()
+    checks = schema.check(read_only_connect, db, expected, name)
+    assert not checks['postgres']['incompatible'], checks
+    assert checks['postgres']['pending_migrations'] == []
+    preview = schema.migrate(read_only_connect, db, expected, name, dry_run=True)
+    assert preview['status'] == 'planned', preview
+    assert preview['pending_migrations'] == []
+    assert not set(commands.names) & MONGO_WRITES
+    assert snapshot(connect, name) == before
+    for operation in (schema.apply, schema.migrate, schema.migrate):
+        result = operation(connect, db, expected, name)
+        assert result['status'] == 'ready', result
+        with connect() as conn:
+            assert conn.execute('SELECT id,checksum,applied_at FROM schema_migration ORDER BY id').fetchall() == history
+            assert conn.execute("SELECT rules FROM rate_schedule WHERE id='standard'").fetchone()[0] == {
+                'label': 'Keep customised tariff', 'cents_per_minute': 11, 'revision': 7}
+    assert_ready(connect, db, name, expected)
+
+
+@pytest.mark.parametrize('mutation', [
+    "UPDATE schema_migration SET checksum='unknown'",
+    "INSERT INTO schema_migration (id,checksum) VALUES ('29990101_newer_schema','unknown')",
+])
+def test_unknown_ledger_entries_block_all_setup_paths_without_rewriting(databases, mutation):
+    connect, db, name, commands, _ = databases
+    expected = schema.load_contract()
+    install_baseline(connect, BRIDGE_PROFILES[0])
+    with connect() as conn:
+        conn.execute(mutation)
+        history = conn.execute('SELECT * FROM schema_migration ORDER BY id').fetchall()
+    before = snapshot(connect, name)
+    commands.names.clear()
+    for operation in (schema.apply, schema.migrate):
+        result = operation(connect, db, expected, name)
+        assert result['status'] == 'blocked', result
+        assert not result['postgres_committed']
+    assert not set(commands.names) & MONGO_WRITES
+    assert snapshot(connect, name) == before
+    with connect() as conn:
+        assert conn.execute('SELECT * FROM schema_migration ORDER BY id').fetchall() == history
+
+
+def test_accepted_ledger_does_not_hide_incompatible_catalogue(databases):
+    connect, db, name, _, _ = databases
+    install_baseline(connect, BRIDGE_PROFILES[0])
+    with connect() as conn:
+        conn.execute("ALTER TABLE operator ALTER COLUMN name SET DEFAULT 'drift'")
+    before = snapshot(connect, name)
+    result = schema.migrate(connect, db, schema.load_contract(), name)
+    assert result['status'] == 'blocked', result
+    assert snapshot(connect, name) == before

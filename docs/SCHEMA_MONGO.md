@@ -29,7 +29,10 @@ reading query filters on car park and lot type, so the unique index serves all o
 including the latest-reading lookup (one `DISTINCT_SCAN`). A non-unique
 `(carpark_id ASC, timestamp DESC)` index and a `location: 2dsphere` index were declared
 from 4 to 8 November 2026; no query used them and no reading has a `location` field.
-`check` reports them as retired-index warnings and `apply` or `migrate` drops them.
+`check` reports an index as retired only when its historical default name, ordered
+keys and effective options match the recognised definition. `apply` or `migrate`
+drops only that exact definition. Custom names and partial, sparse, hidden or
+collated variants are preserved as extra indexes. Any TTL still blocks setup.
 Search uses SQL coordinates; there is no MongoDB proximity search.
 
 Live polling upserts by the compound identity and refreshes affected summaries.

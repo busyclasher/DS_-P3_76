@@ -222,8 +222,13 @@ def client(monkeypatch):
 
 
 def search(client, **params):
-    arrival = (datetime.now(SG) + timedelta(hours=2)).replace(second=0, microsecond=0).isoformat()
-    return client.get('/api/search', params={'destination': 'Tiong Bahru Market', 'arrival': arrival} | params)
+    # The next 11:00: a two-hour stay then sits inside one motorcycle day session (07:00 to 22:30),
+    # so the expected price does not depend on when the tests run.
+    now = datetime.now(SG).replace(second=0, microsecond=0)
+    arrival = now.replace(hour=11, minute=0)
+    if arrival < now:
+        arrival += timedelta(days=1)
+    return client.get('/api/search', params={'destination': 'Tiong Bahru Market', 'arrival': arrival.isoformat()} | params)
 
 
 def test_motorcycle_search_lists_only_car_parks_with_motorcycle_tariffs(client):
