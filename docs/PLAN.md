@@ -49,6 +49,14 @@ unavailable, finish independent checks and record the specific unresolved gap.
 
 ## Proposed next implementation
 
+Schema-safety PR #7 merged into `main` on 15 November 2026 (`d1181fb`). Its
+immutable migration registry and precise MongoDB index retirement are integrated
+with `cody`'s existing favourites and live SQL-pricing work. The safety fix is
+independent of that feature integration. The later relational-tariff authority
+and unified vehicle-assignment cutover remains separate work; it must build on
+the integrated routes rather than replace or duplicate them. See the combined
+regression evidence in `VERIFICATION.md`.
+
 Live SQL pricing integration is implemented for search and cost detail through
 the existing managed tariff functions, with one pricing batch per search and
 unchanged quote responses. Live-data parity and post-integration latency were

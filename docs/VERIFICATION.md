@@ -901,6 +901,36 @@ verification remains blocked until isolated database services and a test API
 are available. `git diff --check` passes; application tests were not rerun for
 these documentation/preflight-only changes. Existing staged changes were retained.
 
+## Schema-safety integration with cody — 15 November 2026
+
+Reviewed Gin's schema-safety branch at `86584a3` and merged GitHub PR #7 into
+`main` as `d1181fb`. GitHub reported a cleanly mergeable, non-draft PR with no
+submitted reviews, commit statuses or check runs. Its recorded isolated-database
+evidence is in `SCHEMA_VERIFICATION.md`; that evidence was reviewed, not rerun
+locally. A fresh branch-only run passed 484 Python tests with 80 skipped and
+77 isolated frontend tests. Focused migration/index checks passed 44 with 56
+database-dependent skips; the branch diff passed `git diff --check`.
+
+Merged the updated `main` into `cody` without conflicts. Existing favourites,
+SQL pricing, priority ordering and administrator access-handling code was retained.
+Combined regression: 523 Python tests passed, 83 skipped, with the two existing
+dependency deprecation warnings; 140 isolated frontend tests passed. Headless
+Chromium passed all 24 desktop/mobile scenarios using the temporary browser at
+`/tmp/parksmart-review-browsers`. These cover the synthetic demo and labelled
+account/admin response fixtures, not real account sessions or persistence.
+
+Frozen migration bytes, both accepted deployed ledger checksums, current schema
+source/contract hash and changed Python syntax passed local checks. The staged
+integration diff passed `git diff --cached --check`. The existing benchmark CSV
+CRLF whitespace findings in the full `cody` versus `main` diff remain separate
+cleanup; they are not changes introduced by this integration.
+
+No database service was started, schema applied, ledger rewritten or stored index
+modified. Isolated database URLs remain absent, so fresh combined database and
+real-session acceptance remain pending. The JSON-authoritative tariff bridge is
+unchanged: relational authority and unified vehicle assignments require a separate
+coordinated cutover after the favourites/SQL-pricing integration reaches `main`.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

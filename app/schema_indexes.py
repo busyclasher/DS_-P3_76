@@ -1,4 +1,6 @@
 """Shared MongoDB index declarations for normal startup and explicit setup."""
+from collections.abc import Mapping
+
 from .history import MOTORCYCLE_SUMMARY_COLLECTION, SUMMARY_COLLECTION
 from .monitoring import COLLECTION, ATTEMPTS, JOBS
 
@@ -15,15 +17,44 @@ MONGO_INDEXES = {
 
 # Declared from 4 to 8 November 2026 and no longer used: every reading query filters on
 # carpark_id and lot_type, which the unique index serves, and no reading has a location
-# field. Startup leaves them in place; `python -m app.schema apply` (or `migrate`) drops them.
+# field. Startup leaves them in place. Explicit setup drops only the recognised
+# historical definitions below; custom names and customised options are retained.
 RETIRED_INDEXES = {
-    'availability_readings': [[('carpark_id', 1), ('timestamp', -1)], [('location', '2dsphere')]],
+    'availability_readings': {
+        'carpark_id_1_timestamp_-1': {
+            'keys': [('carpark_id', 1), ('timestamp', -1)],
+            'server_options': {'v': 2},
+        },
+        'location_2dsphere': {
+            'keys': [('location', '2dsphere')],
+            'server_options': {'v': 2, '2dsphereIndexVersion': 3},
+        },
+    },
 }
 
 
 def retired(collection_name, item):
-    """True for an existing non-unique index whose keys match a retired declaration."""
-    return not item.get('unique') and list(item['key'].items()) in RETIRED_INDEXES.get(collection_name, [])
+    """Recognise only historical indexes, never arbitrary matching key patterns.
+
+    MongoDB 7's ``list_indexes`` includes ``v: 2`` and, for the default sphere
+    index, ``2dsphereIndexVersion: 3``. These server-added fields are part of the
+    recognised descriptor, not unexplained custom options. Omitted boolean
+    defaults and explicit false are equivalent. Unknown fields/versions, custom
+    names, TTL, partial filters and collations are deliberately not normalised
+    away: explicit setup must preserve those indexes for review.
+    """
+    expected = RETIRED_INDEXES.get(collection_name, {}).get(item.get('name'))
+    if expected is None or not isinstance(item.get('key'), Mapping):
+        return False
+    if list(item['key'].items()) != expected['keys']:
+        return False
+    defaults = {'unique', 'sparse', 'hidden'}
+    allowed = {'name', 'key', *defaults, *expected['server_options']}
+    if set(item) - allowed:
+        return False
+    if any(item.get(option, False) is not False for option in defaults):
+        return False
+    return all(item.get(option) == value for option, value in expected['server_options'].items())
 
 
 def ensure_indexes(collection):
@@ -38,7 +69,7 @@ def ensure_indexes(collection):
 
 
 def drop_retired_indexes(collection):
-    """Drop retired indexes by key, whatever their name; returns the names dropped."""
+    """Drop only recognised historical definitions; return their exact names."""
     dropped = [item['name'] for item in collection.list_indexes() if retired(collection.name, item)]
     for name in dropped:
         collection.drop_index(name)

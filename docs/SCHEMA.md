@@ -122,13 +122,23 @@ does not read `.env` itself; Compose supplies the configured environment.
 | `export-sql` | Prints ordered SQL for a fresh database/review without connecting. It does not provide historical migration, drift inspection or MongoDB preflight. |
 
 Historical SQL/catalogue snapshots are pinned under `app/schema_baselines` to
-`283e82e` (four tables), `638a10d` (ten) and `8ba1de8` (thirteen). They are not
-regenerated from current DDL. Unknown column/index/view/trigger changes are
+`283e82e` (four tables), `638a10d` (ten), `8ba1de8` (thirteen), and both released
+nineteen-table installations (`78af17a` and `0851239`). They are not regenerated
+from current DDL. Migration identities come from immutable, verified payloads,
+separate from the source hash used to check generated documentation. The two
+released bridge checksums are recognised without changing existing ledger rows
+or application timestamps. Unknown migration IDs/checksums and missing
+predecessors block setup; inspection reports recognised pending migrations.
+Unknown column/index/view/trigger changes are
 refused rather than automatically rewritten. Extra valid non-unique indexes are
 warnings; extra constraints and unique indexes can change accepted data and are
 incompatible. The two reading indexes retired on 8 November 2026 (`carpark_id, timestamp`
-and `location` 2dsphere) are reported as retired-index warnings, and `apply` or `migrate`
-drops them. The target SQL namespace must already exist to prevent search-path
+and `location` 2dsphere) are reported as retired-index warnings only when their
+historical default names, ordered keys and effective options match exactly.
+`apply` or `migrate` drops only those recognised definitions. Custom names,
+partial filters, sparse/hidden settings, collations and other customised options
+are preserved. TTL indexes always block setup before writes. The target SQL
+namespace must already exist to prevent search-path
 fallback. MongoDB validators, capped/time-series options and collations are not
 silently changed.
 

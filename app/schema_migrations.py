@@ -8,8 +8,10 @@ import hashlib
 import json
 from pathlib import Path
 
+from . import schema_migration_registry as registry
 
-MIGRATION_ID = '20261106_schema_bridge'
+
+MIGRATION_ID = registry.BRIDGE_ID
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_migration (
  id TEXT PRIMARY KEY,
@@ -17,12 +19,14 @@ CREATE TABLE IF NOT EXISTS schema_migration (
  applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 """
-UPGRADE_SQL = 'ALTER TABLE carpark ADD COLUMN source_code VARCHAR(20);'
+UPGRADE_SQL = registry.bridge_upgrade_sql()
 BASELINES = Path(__file__).with_name('schema_baselines')
 
 
-def checksum(ddl):
-    return hashlib.sha256((UPGRADE_SQL + '\n' + '\n'.join(ddl)).encode()).hexdigest()
+def checksum(ddl=None):
+    """Compatibility entry point; historical identity never depends on current DDL."""
+    registry.verify_payloads()
+    return registry.BRIDGE_CHECKSUM
 
 
 def profiles():
@@ -62,18 +66,17 @@ migration; the only changed existing column list is carpark.source_code.
     return None, target
 
 
-def inspect_ledger(conn, ddl):
-    rows = conn.execute('SELECT id,checksum FROM schema_migration ORDER BY id').fetchall()
-    expected_checksum = checksum(ddl)
-    errors = [f'migration:{ident}:checksum' for ident, value in rows
-              if ident != MIGRATION_ID or value != expected_checksum]
-    missing = not any(ident == MIGRATION_ID for ident, _ in rows)
-    return missing, errors
+def ledger_status(conn):
+    return registry.ledger_status(conn)
 
 
-def record(conn, ddl):
-    conn.execute('INSERT INTO schema_migration (id,checksum) VALUES (%s,%s) ON CONFLICT DO NOTHING',
-                 (MIGRATION_ID, checksum(ddl)))
+def inspect_ledger(conn, ddl=None):
+    status = ledger_status(conn)
+    return bool(status['pending_migrations']), status['incompatible']
+
+
+def record(conn, ddl=None):
+    registry.record(conn)
 
 
 def migrate(connect, db, expected, namespace='public', dry_run=False):
@@ -105,6 +108,8 @@ def migrate(connect, db, expected, namespace='public', dry_run=False):
                     return outcome | {'status': 'blocked', 'tariff_errors': errors}
             outcome['from_profile'] = profile
             outcome['migration'] = MIGRATION_ID
+            outcome['pending_migrations'] = (ledger_status(conn)['pending_migrations']
+                if 'schema_migration' in actual['tables'] else [MIGRATION_ID])
         if dry_run:
             return outcome | {'status': 'planned'}
     except Exception as exc:
@@ -122,6 +127,8 @@ def migrate(connect, db, expected, namespace='public', dry_run=False):
             profile, _ = recognise(again, expected)
             if profile is None:
                 raise ValueError('PostgreSQL schema changed during migration preflight')
+            if 'schema_migration' in again['tables'] and ledger_status(conn)['incompatible']:
+                raise ValueError('Migration ledger changed during migration preflight')
             if 'rate_schedule' in again['tables']:
                 conn.execute('LOCK TABLE rate_schedule IN SHARE ROW EXCLUSIVE MODE')
                 if tariff_pricing.validate_existing(conn):
@@ -130,11 +137,12 @@ def migrate(connect, db, expected, namespace='public', dry_run=False):
                 columns = again['tables']['carpark']['columns']
                 if not any(column['name'] == 'source_code' for column in columns):
                     conn.execute(UPGRADE_SQL)
-            schema.install_postgres(conn, expected, namespace)
+            schema.install_postgres(conn, expected, namespace, ddl=(registry.bridge_ddl(),))
         outcome['postgres_committed'] = True
         stage = 'mongo'
         schema.install_mongo(db, outcome)
         outcome['checks'] = schema.check(connect, db, expected, namespace)
+        outcome['pending_migrations'] = outcome['checks']['postgres'].get('pending_migrations', [])
         outcome['status'] = 'ready' if schema.result_status(outcome['checks']) == 'ready' else 'partial'
     except Exception as exc:
         outcome.update(status='partial' if outcome['postgres_committed'] else 'failed',
