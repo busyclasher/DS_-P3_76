@@ -6,6 +6,11 @@ Results come from synthetic readings shaped like the real data (real HDB car par
 
 **Status:** `TODO` · `IN PROGRESS` · `DONE` · `BLOCKED`
 
+The table below retains its original evidence. The 16 November relational tariff
+cutover has [separate synthetic smoke results](results/schema-cutover-20261116/README.md)
+and [schema verification](../SCHEMA_VERIFICATION.md); these are not new full-size
+benchmark runs on the team's archive.
+
 ## Tasks and evidence
 
 | ID | Task | Status | Evidence |

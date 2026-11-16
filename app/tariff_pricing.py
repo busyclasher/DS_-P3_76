@@ -1,16 +1,19 @@
-"""Typed, transactionally maintained projection of the authoritative tariff JSON.
+"""Authoritative relational tariffs with a lossless legacy API serializer.
 
-Applications continue writing ``rate_schedule.rules``. These tables deliberately
-have no independent edit API: the source-row trigger validates and replaces the
-projection in the same transaction. Metadata and revision fields stay untouched.
+The caller owns each write transaction. JSON metadata contains annotations and
+representation hints only; all prices, clocks and charging flags live in SQL.
 """
+from copy import deepcopy
 import re
 
+from psycopg.types.json import Jsonb
+
 TABLES = ("tariff_pricing", "tariff_band", "tariff_band_price")
-FUNCTION_NAMES = (
-    "tariff_rule_integer", "tariff_rule_clock", "tariff_validate_rules",
-    "tariff_project_rules", "tariff_sync_rules", "tariff_guard_projection",
-)
+PRICING_FIELDS = ('kind', 'cents_per_minute', 'peak_cents_per_minute', 'central',
+                  'night_cap_cents', 'free_sunday', 'session_cents', 'system', 'bands')
+DAYS = ('weekday', 'saturday', 'sunday_ph')
+FUNCTION_NAMES = ('tariff_validate_metadata', 'tariff_assert_complete', 'tariff_lock_parent',
+                  'tariff_check_deferred', 'tariff_reject_truncate', 'tariff_rules')
 
 SCHEMA = r"""
 CREATE TABLE IF NOT EXISTS tariff_pricing (
@@ -47,168 +50,205 @@ CREATE TABLE IF NOT EXISTS tariff_band_price (
     CHECK ((cents IS NULL) = (block_minutes IS NULL))
 );
 
-CREATE OR REPLACE FUNCTION tariff_rule_integer(value JSONB, required BOOLEAN DEFAULT FALSE)
-RETURNS BIGINT LANGUAGE plpgsql IMMUTABLE AS $$
-BEGIN
-    IF value IS NULL OR value = 'null'::jsonb THEN
-        IF required THEN RAISE EXCEPTION 'Required tariff integer is missing' USING ERRCODE = '23514'; END IF;
-        RETURN NULL;
-    END IF;
-    IF jsonb_typeof(value) <> 'number' OR value::text !~ '^[0-9]+$'
-       OR value::numeric > 9223372036854775807 THEN
-        RAISE EXCEPTION 'Tariff prices must be non-negative integers within BIGINT range' USING ERRCODE = '23514';
-    END IF;
-    RETURN value::text::bigint;
-END $$;
-
-CREATE OR REPLACE FUNCTION tariff_rule_clock(value TEXT)
-RETURNS SMALLINT LANGUAGE plpgsql IMMUTABLE AS $$
-DECLARE h INTEGER; m INTEGER;
-BEGIN
-    IF value IS NULL OR value !~ '^[0-9]{1,2}:[0-9]{1,2}$' THEN
-        RAISE EXCEPTION 'Invalid tariff clock' USING ERRCODE = '23514';
-    END IF;
-    h := split_part(value, ':', 1)::int; m := split_part(value, ':', 2)::int;
-    IF h > 23 OR m > 59 THEN RAISE EXCEPTION 'Invalid tariff clock' USING ERRCODE = '23514'; END IF;
-    RETURN (h * 60 + m)::smallint;
-END $$;
-
-CREATE OR REPLACE FUNCTION tariff_validate_rules(rules JSONB)
+CREATE OR REPLACE FUNCTION tariff_validate_metadata(value JSONB)
 RETURNS VOID LANGUAGE plpgsql IMMUTABLE AS $$
-DECLARE kind TEXT; band JSONB; price JSONB; day TEXT; field TEXT; block BIGINT;
+DECLARE hints JSONB; band JSONB; element JSONB; field TEXT;
+        fields TEXT[] := ARRAY['kind','cents_per_minute','peak_cents_per_minute','central',
+            'night_cap_cents','free_sunday','session_cents','system','bands'];
 BEGIN
-    IF rules IS NULL OR jsonb_typeof(rules) <> 'object' THEN
-        RAISE EXCEPTION 'Tariff rules must be an object' USING ERRCODE = '23514';
+    IF value IS NULL OR jsonb_typeof(value) <> 'object' OR value ?| fields THEN
+        RAISE EXCEPTION 'Tariff metadata must be an object without pricing fields' USING ERRCODE = '23514';
     END IF;
-    kind := COALESCE(rules->>'kind', 'minute');
-    IF kind = 'minute' THEN
-        PERFORM tariff_rule_integer(rules->'cents_per_minute', TRUE);
-        PERFORM tariff_rule_integer(rules->'peak_cents_per_minute');
-        PERFORM tariff_rule_integer(rules->'night_cap_cents');
-        FOREACH field IN ARRAY ARRAY['central', 'free_sunday'] LOOP
-            IF rules ? field AND jsonb_typeof(rules->field) NOT IN ('boolean', 'null') THEN
-                RAISE EXCEPTION 'Tariff flags must be booleans' USING ERRCODE = '23514';
+    IF NOT value ? '_wire_format' THEN RETURN; END IF;
+    hints := value->'_wire_format';
+    IF jsonb_typeof(hints) <> 'object' OR hints->'version' IS DISTINCT FROM '1'::jsonb
+       OR NOT hints ?& ARRAY['version','fields','nulls','bands']
+       OR (hints - ARRAY['version','fields','nulls','bands']) <> '{}'::jsonb
+       OR jsonb_typeof(hints->'fields') <> 'array' OR jsonb_typeof(hints->'nulls') <> 'array'
+       OR jsonb_typeof(hints->'bands') <> 'array' THEN
+        RAISE EXCEPTION 'Invalid tariff representation hints' USING ERRCODE = '23514';
+    END IF;
+    FOR element IN SELECT x FROM jsonb_array_elements(hints->'fields') x LOOP
+        IF jsonb_typeof(element) <> 'string' OR NOT (element #>> '{}') = ANY(fields) THEN
+            RAISE EXCEPTION 'Invalid tariff field hint' USING ERRCODE = '23514';
+        END IF;
+    END LOOP;
+    FOR element IN SELECT x FROM jsonb_array_elements(hints->'nulls') x LOOP
+        field := element #>> '{}';
+        IF jsonb_typeof(element) <> 'string' OR NOT field = ANY(ARRAY['kind',
+            'peak_cents_per_minute','central','night_cap_cents','free_sunday'])
+            OR NOT hints->'fields' ? field THEN
+            RAISE EXCEPTION 'Invalid tariff null hint' USING ERRCODE = '23514';
+        END IF;
+    END LOOP;
+    FOR band IN SELECT x FROM jsonb_array_elements(hints->'bands') x LOOP
+        IF jsonb_typeof(band) <> 'object' OR NOT band ?& ARRAY['fields','widths','extras']
+           OR (band - ARRAY['fields','widths','extras']) <> '{}'::jsonb
+           OR jsonb_typeof(band->'fields') <> 'array' OR jsonb_typeof(band->'widths') <> 'array'
+           OR jsonb_array_length(band->'widths') <> 4 OR jsonb_typeof(band->'extras') <> 'object'
+           OR band->'extras' ?| ARRAY['start','end','weekday','saturday','sunday_ph','_wire_format'] THEN
+            RAISE EXCEPTION 'Invalid tariff band representation hints' USING ERRCODE = '23514';
+        END IF;
+        FOR element IN SELECT x FROM jsonb_array_elements(band->'fields') x LOOP
+            IF jsonb_typeof(element) <> 'string' OR NOT (element #>> '{}') = ANY(ARRAY['weekday','saturday','sunday_ph']) THEN
+                RAISE EXCEPTION 'Invalid tariff band day hint' USING ERRCODE = '23514';
             END IF;
         END LOOP;
-        IF COALESCE((rules->>'central')::boolean, FALSE)
-           AND rules ? 'peak_cents_per_minute' AND rules->'peak_cents_per_minute' = 'null'::jsonb THEN
-            RAISE EXCEPTION 'Central peak rate cannot be explicitly null' USING ERRCODE = '23514';
-        END IF;
-    ELSIF kind = 'session' THEN
-        PERFORM tariff_rule_integer(rules->'session_cents', TRUE);
-    ELSIF kind = 'bands' THEN
-        IF rules ? 'system' AND COALESCE(rules->>'system', '') NOT IN ('coupon', 'electronic') THEN
-            RAISE EXCEPTION 'Unsupported tariff payment system' USING ERRCODE = '23514';
-        END IF;
-        IF rules ? 'bands' AND jsonb_typeof(rules->'bands') <> 'array' THEN
-            RAISE EXCEPTION 'Tariff bands must be an array' USING ERRCODE = '23514';
-        END IF;
-        FOR band IN SELECT value FROM jsonb_array_elements(COALESCE(rules->'bands', '[]'::jsonb)) LOOP
-            IF jsonb_typeof(band) <> 'object' THEN
-                RAISE EXCEPTION 'Tariff band must be an object' USING ERRCODE = '23514';
+        FOR element IN SELECT x FROM jsonb_array_elements(band->'widths') x LOOP
+            IF element NOT IN ('1'::jsonb, '2'::jsonb) THEN
+                RAISE EXCEPTION 'Invalid tariff clock width hint' USING ERRCODE = '23514';
             END IF;
-            PERFORM tariff_rule_clock(band->>'start'); PERFORM tariff_rule_clock(band->>'end');
-            FOREACH day IN ARRAY ARRAY['weekday', 'saturday', 'sunday_ph'] LOOP
-                price := band->day;
-                IF price IS NULL OR price = 'null'::jsonb THEN CONTINUE; END IF;
-                IF jsonb_typeof(price) <> 'array' OR jsonb_array_length(price) <> 2 THEN
-                    RAISE EXCEPTION 'Tariff band price must be null or [cents, minutes]' USING ERRCODE = '23514';
-                END IF;
-                PERFORM tariff_rule_integer(price->0, TRUE);
-                block := tariff_rule_integer(price->1, TRUE);
-                IF block < 1 OR block > 2147483647 THEN
-                    RAISE EXCEPTION 'Tariff block minutes must be positive integers within INTEGER range' USING ERRCODE = '23514';
+        END LOOP;
+    END LOOP;
+END $$;
+
+CREATE OR REPLACE FUNCTION tariff_assert_complete(target_id TEXT)
+RETURNS VOID LANGUAGE plpgsql STABLE AS $$
+DECLARE parent_metadata JSONB; pricing_kind TEXT; n BIGINT; first_ordinal INTEGER; last_ordinal INTEGER;
+BEGIN
+    SELECT metadata INTO parent_metadata FROM rate_schedule WHERE id = target_id;
+    IF NOT FOUND THEN RETURN; END IF;
+    PERFORM tariff_validate_metadata(parent_metadata);
+    SELECT kind INTO pricing_kind FROM tariff_pricing WHERE rate_id = target_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Tariff % requires exactly one pricing row', target_id USING ERRCODE = '23514';
+    END IF;
+    SELECT count(*), min(ordinal), max(ordinal) INTO n, first_ordinal, last_ordinal
+    FROM tariff_band WHERE rate_id = target_id;
+    IF n > 0 AND (pricing_kind <> 'bands' OR first_ordinal <> 0 OR last_ordinal <> n - 1) THEN
+        RAISE EXCEPTION 'Tariff % has bands of the wrong kind or non-contiguous ordinals', target_id USING ERRCODE = '23514';
+    END IF;
+    IF EXISTS (SELECT 1 FROM tariff_band b LEFT JOIN tariff_band_price p
+               ON p.rate_id = b.rate_id AND p.ordinal = b.ordinal
+               WHERE b.rate_id = target_id GROUP BY b.ordinal HAVING count(p.day_type) <> 3) THEN
+        RAISE EXCEPTION 'Each tariff band requires all three day rows' USING ERRCODE = '23514';
+    END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION tariff_lock_parent()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE old_id TEXT; new_id TEXT; target_id TEXT;
+BEGIN
+    IF TG_OP <> 'INSERT' THEN old_id := OLD.rate_id; END IF;
+    IF TG_OP <> 'DELETE' THEN new_id := NEW.rate_id; END IF;
+    FOR target_id IN SELECT DISTINCT x FROM unnest(ARRAY[old_id,new_id]) x WHERE x IS NOT NULL ORDER BY x LOOP
+        -- A row-version touch also makes stale REPEATABLE READ writers fail
+        -- serialization. A lock alone cannot refresh their old child snapshot.
+        UPDATE rate_schedule SET metadata = metadata WHERE id = target_id;
+    END LOOP;
+    IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION tariff_check_deferred()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+DECLARE old_id TEXT; new_id TEXT; target_id TEXT;
+BEGIN
+    IF TG_TABLE_NAME = 'rate_schedule' THEN
+        IF TG_OP <> 'INSERT' THEN old_id := OLD.id; END IF;
+        IF TG_OP <> 'DELETE' THEN new_id := NEW.id; END IF;
+    ELSE
+        IF TG_OP <> 'INSERT' THEN old_id := OLD.rate_id; END IF;
+        IF TG_OP <> 'DELETE' THEN new_id := NEW.rate_id; END IF;
+    END IF;
+    FOR target_id IN SELECT DISTINCT x FROM unnest(ARRAY[old_id,new_id]) x WHERE x IS NOT NULL ORDER BY x LOOP
+        -- Lock first, then validate in a separate statement with a fresh snapshot.
+        -- Child writers use the same parent lock; parent deletion may cascade.
+        PERFORM 1 FROM rate_schedule WHERE id = target_id FOR UPDATE;
+        PERFORM tariff_assert_complete(target_id);
+    END LOOP;
+    RETURN NULL;
+END $$;
+
+CREATE OR REPLACE FUNCTION tariff_reject_truncate()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'TRUNCATE would bypass tariff completeness; use transactional DELETE' USING ERRCODE = '23514';
+END $$;
+
+CREATE OR REPLACE FUNCTION tariff_rules(target_id TEXT)
+RETURNS JSONB LANGUAGE plpgsql STABLE AS $$
+DECLARE metadata JSONB; hints JSONB; fields JSONB; nulls JSONB; output JSONB;
+        p tariff_pricing%ROWTYPE; b tariff_band%ROWTYPE; price tariff_band_price%ROWTYPE;
+        band_hint JSONB; band_output JSONB; band_outputs JSONB := '[]'::jsonb;
+        clock_name TEXT; clock_value INTEGER; width_offset INTEGER; hour_text TEXT; minute_text TEXT;
+BEGIN
+    SELECT r.metadata INTO metadata FROM rate_schedule r WHERE r.id = target_id;
+    IF NOT FOUND THEN RETURN NULL; END IF;
+    PERFORM tariff_assert_complete(target_id);
+    SELECT * INTO STRICT p FROM tariff_pricing WHERE rate_id = target_id;
+    hints := metadata->'_wire_format'; fields := hints->'fields'; nulls := hints->'nulls';
+    output := metadata - '_wire_format';
+    IF p.kind <> 'minute' OR hints IS NULL OR fields ? 'kind' THEN
+        output := output || jsonb_build_object('kind', CASE WHEN p.kind = 'minute' AND nulls ? 'kind'
+                                                          THEN NULL ELSE p.kind END);
+    END IF;
+    IF p.kind = 'minute' THEN
+        output := output || jsonb_build_object('cents_per_minute', p.cents_per_minute);
+        IF hints IS NULL OR fields ? 'peak_cents_per_minute' OR p.peak_cents_per_minute IS NOT NULL THEN
+            output := output || jsonb_build_object('peak_cents_per_minute', p.peak_cents_per_minute);
+        END IF;
+        IF hints IS NULL OR fields ? 'night_cap_cents' OR p.night_cap_cents IS NOT NULL THEN
+            output := output || jsonb_build_object('night_cap_cents', p.night_cap_cents);
+        END IF;
+        IF hints IS NULL OR fields ? 'central' OR p.central THEN
+            output := output || jsonb_build_object('central', CASE WHEN NOT p.central AND nulls ? 'central' THEN NULL ELSE p.central END);
+        END IF;
+        IF hints IS NULL OR fields ? 'free_sunday' OR p.free_sunday THEN
+            output := output || jsonb_build_object('free_sunday', CASE WHEN NOT p.free_sunday AND nulls ? 'free_sunday' THEN NULL ELSE p.free_sunday END);
+        END IF;
+    ELSIF p.kind = 'session' THEN
+        output := output || jsonb_build_object('session_cents', p.session_cents);
+    ELSE
+        IF hints IS NULL OR fields ? 'system' OR p.system <> 'electronic' THEN
+            output := output || jsonb_build_object('system', p.system);
+        END IF;
+        FOR b IN SELECT * FROM tariff_band WHERE rate_id = target_id ORDER BY ordinal LOOP
+            band_hint := hints->'bands'->b.ordinal;
+            band_output := COALESCE(band_hint->'extras', '{}'::jsonb);
+            FOREACH clock_name IN ARRAY ARRAY['start','end'] LOOP
+                clock_value := CASE clock_name WHEN 'start' THEN b.start_minute ELSE b.end_minute END;
+                width_offset := CASE clock_name WHEN 'start' THEN 0 ELSE 2 END;
+                hour_text := (clock_value / 60)::text; minute_text := (clock_value % 60)::text;
+                band_output := band_output || jsonb_build_object(clock_name,
+                    lpad(hour_text, greatest(length(hour_text), COALESCE((band_hint->'widths'->>width_offset)::int, 2)), '0') || ':' ||
+                    lpad(minute_text, greatest(length(minute_text), COALESCE((band_hint->'widths'->>(width_offset + 1))::int, 2)), '0'));
+            END LOOP;
+            FOR price IN SELECT * FROM tariff_band_price WHERE rate_id = target_id AND ordinal = b.ordinal ORDER BY day_type LOOP
+                IF band_hint IS NULL OR band_hint->'fields' ? price.day_type OR price.cents IS NOT NULL THEN
+                    band_output := band_output || jsonb_build_object(price.day_type,
+                        CASE WHEN price.cents IS NOT NULL THEN jsonb_build_array(price.cents, price.block_minutes) END);
                 END IF;
             END LOOP;
+            band_outputs := band_outputs || jsonb_build_array(band_output);
         END LOOP;
-    ELSE
-        RAISE EXCEPTION 'Unsupported tariff kind' USING ERRCODE = '23514';
+        IF hints IS NULL OR fields ? 'bands' OR jsonb_array_length(band_outputs) > 0 THEN
+            output := output || jsonb_build_object('bands', band_outputs);
+        END IF;
     END IF;
+    RETURN output;
 END $$;
 
-CREATE OR REPLACE FUNCTION tariff_guard_projection()
-RETURNS TRIGGER LANGUAGE plpgsql AS $$
-BEGIN
-    -- This is a consistency guard for the application role, not an owner-proof
-    -- security boundary. Parent deletion is allowed to cascade naturally.
-    IF current_setting('parksmart.tariff_projection', TRUE) = 'on' THEN
-        IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;
-    END IF;
-    IF TG_OP = 'DELETE' AND NOT EXISTS (SELECT 1 FROM rate_schedule WHERE id = OLD.rate_id) THEN RETURN OLD; END IF;
-    RAISE EXCEPTION 'Edit rate_schedule.rules; typed tariffs are a managed projection' USING ERRCODE = '23514';
-END $$;
-
-CREATE OR REPLACE FUNCTION tariff_project_rules(target_id TEXT)
-RETURNS VOID LANGUAGE plpgsql AS $$
-DECLARE rules JSONB; kind TEXT; old_guard TEXT;
-BEGIN
-    SELECT r.rules INTO rules FROM rate_schedule r WHERE r.id = target_id FOR UPDATE;
-    IF NOT FOUND THEN RAISE EXCEPTION 'Unknown tariff %', target_id USING ERRCODE = '23503'; END IF;
-    PERFORM tariff_validate_rules(rules);
-    kind := COALESCE(rules->>'kind', 'minute');
-    old_guard := current_setting('parksmart.tariff_projection', TRUE);
-    PERFORM set_config('parksmart.tariff_projection', 'on', TRUE);
-    DELETE FROM tariff_pricing WHERE rate_id = target_id;
-    INSERT INTO tariff_pricing (rate_id, kind, cents_per_minute, peak_cents_per_minute,
-                               central, night_cap_cents, free_sunday, session_cents, system)
-    VALUES (target_id, kind,
-        CASE WHEN kind = 'minute' THEN tariff_rule_integer(rules->'cents_per_minute', TRUE) END,
-        CASE WHEN kind = 'minute' THEN tariff_rule_integer(rules->'peak_cents_per_minute') END,
-        CASE WHEN kind = 'minute' THEN COALESCE((rules->>'central')::boolean, FALSE) ELSE FALSE END,
-        CASE WHEN kind = 'minute' THEN tariff_rule_integer(rules->'night_cap_cents') END,
-        CASE WHEN kind = 'minute' THEN COALESCE((rules->>'free_sunday')::boolean, FALSE) ELSE FALSE END,
-        CASE WHEN kind = 'session' THEN tariff_rule_integer(rules->'session_cents', TRUE) END,
-        CASE WHEN kind = 'bands' THEN COALESCE(rules->>'system', 'electronic') END);
-    IF kind = 'bands' THEN
-        INSERT INTO tariff_band (rate_id, ordinal, start_minute, end_minute)
-        SELECT target_id, (x.ordinality - 1)::integer,
-               tariff_rule_clock(x.band->>'start'), tariff_rule_clock(x.band->>'end')
-        FROM jsonb_array_elements(COALESCE(rules->'bands', '[]'::jsonb)) WITH ORDINALITY AS x(band, ordinality);
-        INSERT INTO tariff_band_price (rate_id, ordinal, day_type, cents, block_minutes)
-        SELECT target_id, (x.ordinality - 1)::integer, d.day,
-               tariff_rule_integer(x.band->d.day->0), tariff_rule_integer(x.band->d.day->1)::integer
-        FROM jsonb_array_elements(COALESCE(rules->'bands', '[]'::jsonb)) WITH ORDINALITY AS x(band, ordinality)
-        CROSS JOIN unnest(ARRAY['weekday', 'saturday', 'sunday_ph']) AS d(day);
-    END IF;
-    PERFORM set_config('parksmart.tariff_projection', COALESCE(old_guard, ''), TRUE);
-EXCEPTION WHEN OTHERS THEN
-    PERFORM set_config('parksmart.tariff_projection', COALESCE(old_guard, ''), TRUE);
-    RAISE;
-END $$;
-
-CREATE OR REPLACE FUNCTION tariff_sync_rules()
-RETURNS TRIGGER LANGUAGE plpgsql AS $$
-BEGIN
-    PERFORM tariff_project_rules(NEW.id);
-    RETURN NEW;
-END $$;
-
-DO $$ BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'rate_schedule'::regclass AND tgname = 'rate_schedule_pricing_sync') THEN
-        CREATE TRIGGER rate_schedule_pricing_sync AFTER INSERT OR UPDATE OF rules ON rate_schedule
-        FOR EACH ROW EXECUTE FUNCTION tariff_sync_rules();
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'tariff_pricing'::regclass AND tgname = 'tariff_pricing_managed') THEN
-        CREATE TRIGGER tariff_pricing_managed BEFORE INSERT OR UPDATE OR DELETE ON tariff_pricing
-        FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection();
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'tariff_band'::regclass AND tgname = 'tariff_band_managed') THEN
-        CREATE TRIGGER tariff_band_managed BEFORE INSERT OR UPDATE OR DELETE ON tariff_band
-        FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection();
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'tariff_band_price'::regclass AND tgname = 'tariff_band_price_managed') THEN
-        CREATE TRIGGER tariff_band_price_managed BEFORE INSERT OR UPDATE OR DELETE ON tariff_band_price
-        FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection();
-    END IF;
+DO $$ DECLARE table_name TEXT; BEGIN
+    FOREACH table_name IN ARRAY ARRAY['rate_schedule','tariff_pricing','tariff_band','tariff_band_price'] LOOP
+        IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = table_name::regclass AND tgname = table_name || '_complete') THEN
+            EXECUTE format('CREATE CONSTRAINT TRIGGER %I AFTER INSERT OR UPDATE OR DELETE ON %I DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tariff_check_deferred()', table_name || '_complete', table_name);
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = table_name::regclass AND tgname = table_name || '_no_truncate') THEN
+            EXECUTE format('CREATE TRIGGER %I BEFORE TRUNCATE ON %I FOR EACH STATEMENT EXECUTE FUNCTION tariff_reject_truncate()', table_name || '_no_truncate', table_name);
+        END IF;
+        IF table_name <> 'rate_schedule' AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = table_name::regclass AND tgname = table_name || '_parent_lock') THEN
+            EXECUTE format('CREATE TRIGGER %I BEFORE INSERT OR UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION tariff_lock_parent()', table_name || '_parent_lock', table_name);
+        END IF;
+    END LOOP;
 END $$;
 """
 
 
 def validate_rules(rules):
-    """Read-only preflight before the SQL validation functions are installed.
+    """Validate the legacy/API shape without writes or database dependencies.
 
-    Raises ValueError without including the rule payload. SQL repeats validation
-    inside the write transaction, so this check is never the integrity boundary.
+    Raises ValueError without including the rule payload. Typed SQL constraints
+    enforce prices and completeness independently of this input check.
     """
     def integer(value, required=False, maximum=9223372036854775807):
         if value is None and not required:
@@ -260,8 +300,135 @@ def validate_rules(rules):
         raise ValueError('Unsupported tariff kind')
 
 
+def encode_rules(rules):
+    """Split an API tariff without storing a second copy of any pricing value.
+
+    Explicit nulls, absent keys and clock widths affect the existing DTO and
+    editor eligibility. Only those representation details are kept as hints.
+    Unsupported inactive pricing keys must be reviewed rather than discarded.
+    """
+    validate_rules(rules)
+    if '_wire_format' in rules:
+        raise ValueError('The _wire_format metadata key is reserved')
+    kind = rules.get('kind') or 'minute'
+    active = {'kind'} | {
+        'minute': {'cents_per_minute', 'peak_cents_per_minute', 'central', 'night_cap_cents', 'free_sunday'},
+        'session': {'session_cents'}, 'bands': {'system', 'bands'},
+    }[kind]
+    if (set(rules) & set(PRICING_FIELDS)) - active:
+        raise ValueError('Inactive tariff pricing fields cannot be migrated losslessly')
+    hints = {'version': 1, 'fields': [field for field in PRICING_FIELDS if field in rules],
+             'nulls': [field for field in PRICING_FIELDS if field in rules and rules[field] is None],
+             'bands': []}
+    for band in rules.get('bands', []):
+        if '_wire_format' in band:
+            raise ValueError('The _wire_format band metadata key is reserved')
+        hints['bands'].append({
+            'fields': [day for day in DAYS if day in band],
+            'widths': [len(part) for clock in ('start', 'end') for part in band[clock].split(':')],
+            'extras': deepcopy({key: value for key, value in band.items() if key not in ('start', 'end', *DAYS)}),
+        })
+    metadata = deepcopy({key: value for key, value in rules.items() if key not in PRICING_FIELDS})
+    metadata['_wire_format'] = hints
+    pricing, bands, prices = _expected_rows(None, rules)
+    return metadata, pricing[1:], [row[1:] for row in bands], [row[1:] for row in prices]
+
+
+def write_tariff(conn, ident, category, rules, *, insert_only=False):
+    """Write one complete tariff in the caller's transaction, taking its parent lock.
+
+    Insert-only imports preserve every existing field and return False for a
+    duplicate ID. The ordinary path updates metadata and typed children together;
+    audit work can share the transaction and roll everything back on failure.
+    """
+    metadata, pricing, bands, prices = encode_rules(rules)
+    conflict = 'DO NOTHING' if insert_only else (
+        'DO UPDATE SET vehicle_category_id=EXCLUDED.vehicle_category_id, metadata=EXCLUDED.metadata')
+    row = conn.execute('INSERT INTO rate_schedule (id,vehicle_category_id,metadata) VALUES (%s,%s,%s) '
+                       f'ON CONFLICT (id) {conflict} RETURNING id',
+                       (ident, category, Jsonb(metadata))).fetchone()
+    if row is None:
+        return False
+    conn.execute('DELETE FROM tariff_pricing WHERE rate_id=%s', (ident,))
+    conn.execute('INSERT INTO tariff_pricing (rate_id,kind,cents_per_minute,peak_cents_per_minute,central,'
+                 'night_cap_cents,free_sunday,session_cents,system) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+                 (ident, *pricing))
+    if bands:
+        with conn.cursor() as cur:
+            cur.executemany('INSERT INTO tariff_band (rate_id,ordinal,start_minute,end_minute) VALUES (%s,%s,%s,%s)',
+                            [(ident, *row) for row in bands])
+            cur.executemany('INSERT INTO tariff_band_price (rate_id,ordinal,day_type,cents,block_minutes) '
+                            'VALUES (%s,%s,%s,%s,%s)', [(ident, *row) for row in prices])
+    return True
+
+
+def load_tariff(conn, ident, *, lock=False):
+    """Load the legacy DTO; an editor locks first and reads in a fresh statement."""
+    if lock and conn.execute('SELECT id FROM rate_schedule WHERE id=%s FOR UPDATE', (ident,)).fetchone() is None:
+        return None
+    row = conn.execute('SELECT id,vehicle_category_id,tariff_rules(id) AS rules FROM rate_schedule WHERE id=%s',
+                       (ident,)).fetchone()
+    if row is None:
+        return None
+    return (row['id'], row['vehicle_category_id'], row['rules']) if isinstance(row, dict) else tuple(row)
+
+
+def _has_metadata(conn):
+    return bool(conn.execute("SELECT 1 FROM pg_attribute WHERE attrelid='rate_schedule'::regclass "
+                             "AND attname='metadata' AND NOT attisdropped").fetchone())
+
+
+def _valid_metadata(value):
+    if not isinstance(value, dict) or set(value) & set(PRICING_FIELDS):
+        return False
+    if '_wire_format' not in value:
+        return True
+    hints = value['_wire_format']
+    if (not isinstance(hints, dict) or set(hints) != {'version', 'fields', 'nulls', 'bands'}
+            or type(hints['version']) is not int or hints['version'] != 1
+            or any(not isinstance(hints[key], list) for key in ('fields', 'nulls', 'bands'))):
+        return False
+    if any(not isinstance(field, str) or field not in PRICING_FIELDS for field in hints['fields']):
+        return False
+    if any(not isinstance(field, str) or field not in ('kind', 'peak_cents_per_minute', 'central',
+            'night_cap_cents', 'free_sunday') or field not in hints['fields'] for field in hints['nulls']):
+        return False
+    for band in hints['bands']:
+        if (not isinstance(band, dict) or set(band) != {'fields', 'widths', 'extras'}
+                or not isinstance(band['fields'], list) or any(day not in DAYS for day in band['fields'])
+                or not isinstance(band['widths'], list) or len(band['widths']) != 4
+                or any(type(width) is not int or width not in (1, 2) for width in band['widths'])
+                or not isinstance(band['extras'], dict)
+                or set(band['extras']) & {'start', 'end', *DAYS, '_wire_format'}):
+            return False
+    return True
+
+
+def integrity_errors(conn):
+    """Inspect relational completeness without triggering writes or SQL errors."""
+    stored = _stored_rows(conn)
+    errors = []
+    for row in conn.execute('SELECT id,metadata FROM rate_schedule ORDER BY id'):
+        ident, metadata = (row['id'], row['metadata']) if isinstance(row, dict) else row
+        if not _valid_metadata(metadata):
+            errors.append(f'tariff_metadata:{ident}')
+        pricing, bands, prices = stored.pop(ident, (None, [], []))
+        if pricing is None:
+            errors.append(f'tariff_pricing:{ident}:missing')
+            continue
+        if bands and (pricing[1] != 'bands' or [row[1] for row in bands] != list(range(len(bands)))):
+            errors.append(f'tariff_bands:{ident}:kind_or_order')
+        expected_days = {(ordinal, day) for _, ordinal, _, _ in bands for day in DAYS}
+        if {(row[1], row[2]) for row in prices} != expected_days:
+            errors.append(f'tariff_band_prices:{ident}:incomplete')
+    errors.extend(f'tariff_pricing:{ident}:orphan' for ident in sorted(stored))
+    return errors
+
+
 def validate_existing(conn):
-    """Return invalid source identifiers and reasons, with no writes or DDL."""
+    """Read-only validation for both historical JSON and the relational target."""
+    if _has_metadata(conn):
+        return [{'rate_id': error.split(':')[1], 'reason': error} for error in integrity_errors(conn)]
     errors = []
     for row in conn.execute('SELECT id, rules FROM rate_schedule ORDER BY id'):
         ident, rules = (row['id'], row['rules']) if isinstance(row, dict) else row
@@ -310,11 +477,13 @@ def _stored_rows(conn):
 
 
 def projection_errors(conn):
-    """Read-only comparison of every typed row with its authoritative rules.
+    """Inspect the frozen historical bridge, or the relational target's integrity.
 
-    Call only after all three projection tables exist. This also detects
+    The historical comparison requires all three typed tables. It also detects
     missing/extra band-day rows and changed ordering, not only missing parents.
     """
+    if _has_metadata(conn):
+        return integrity_errors(conn)
     stored = _stored_rows(conn)
     errors = []
     for row in conn.execute('SELECT id, rules FROM rate_schedule ORDER BY id'):
@@ -331,12 +500,17 @@ def projection_errors(conn):
 
 
 def backfill(conn):
-    """Rebuild projections in the caller's transaction; preserve source records.
+    """Support the frozen historical bridge without rewriting target tariffs.
 
-    Repeating this operation produces identical rows. Sorting and locking the
-    source rows keeps concurrent editors/importers from racing the projection.
-    The caller owns commit/rollback, including installation of the DDL above.
+    Historical JSON databases can rebuild their old projection. Once metadata
+    replaces rules, this function only validates completeness and returns zero.
+    The caller owns commit/rollback throughout the recognised migration path.
     """
+    if _has_metadata(conn):
+        errors = integrity_errors(conn)
+        if errors:
+            raise ValueError('Relational tariffs require explicit repair: ' + ', '.join(errors))
+        return 0
     rows = conn.execute('SELECT id, rules FROM rate_schedule ORDER BY id FOR UPDATE').fetchall()
     stored = _stored_rows(conn)
     changed = 0

@@ -1,9 +1,9 @@
 """A-06 (managed pricing): the schema release's SQL pricing against the app's Python estimator, per search.
 
 Since the schema release, PostgreSQL can price car parks itself: app.sql_pricing.quote_carparks
-resolves each car park's tariff (carpark.rate_id for cars, carpark_tariff for motorcycles) and
-prices the stay with tariff_quote, over the typed tariff tables, in one statement. Search still
-prices in Python (app.domain.estimate_cost over the tariff rules it has already read). For the car
+resolves both vehicle categories through carpark_tariff and prices the stay with tariff_quote,
+over the authoritative typed tariff tables, in one statement. Live search uses this SQL path;
+the Python estimator is a compatibility oracle for this benchmark. For the car
 parks one search returns (every preset destination, 1.5 km, cars and motorcycles) and three stays
 (a weekday morning, a weekday night with the overnight cap, a Sunday), this checks that both give
 the same quote, field for field, and times each: Python over the rows search already holds, against
@@ -11,9 +11,11 @@ one SQL round trip. Read-only.
 
 Run inside the api container (live data has the motorcycle tariff links the benchmark data lacks):
   docker cp scripts/bench/a06_managed_pricing.py parksmart-baseline-api-1:/tmp/
-  docker exec parksmart-baseline-api-1 python /tmp/a06_managed_pricing.py > docs/benchmarks/results/A-06-managed-pricing.json
+  docker exec parksmart-baseline-api-1 python /tmp/a06_managed_pricing.py > A-06-managed-pricing-current.json
+Keep the earlier benchmark reports as historical evidence.
 """
 import json
+import math
 import statistics
 import sys
 import time
@@ -32,23 +34,26 @@ STAYS = [("weekday 08:30, 2 h", datetime(2026, 11, 16, 8, 30, tzinfo=SG), 120),
          ("Sunday 10:00, 3 h", datetime(2026, 11, 15, 10, 0, tzinfo=SG), 180)]
 
 
-def timed(fn):
-    for _ in range(WARMUPS):
+def timed(fn, *, warmups=WARMUPS, runs=RUNS):
+    for _ in range(warmups):
         fn()
     samples = []
-    for _ in range(RUNS):
+    for _ in range(runs):
         t0 = time.perf_counter(); fn(); samples.append((time.perf_counter() - t0) * 1000)
     ordered = sorted(samples)
-    return {"p50_ms": round(statistics.median(ordered), 3), "p95_ms": round(ordered[int(len(ordered) * .95) - 1], 3)}
+    return {"p50_ms": round(statistics.median(ordered), 3),
+            "p95_ms": round(ordered[math.ceil(len(ordered) * .95) - 1], 3)}
 
 
-def main():
-    store = LiveStore()
-    out = {"run": datetime.now(timezone.utc).isoformat(), "radius_m": RADIUS, "runs": RUNS, "cases": [], "no_candidates": []}
+def benchmark(store, *, warmups=WARMUPS, runs=RUNS):
+    if runs < 1 or warmups < 0:
+        raise ValueError('Require positive timed runs and non-negative warm-ups')
+    out = {"run": datetime.now(timezone.utc).isoformat(), "radius_m": RADIUS, "runs": runs,
+           "warmups": warmups, "cases": [], "no_candidates": []}
     with store.connect() as conn:
         conn.row_factory = dict_row
         tariffs = conn.execute("SELECT count(*) AS n FROM tariff_pricing").fetchone()["n"]
-        out["tariffs_projected"] = tariffs
+        out["authoritative_tariffs"] = tariffs
         for vehicle in ("C", "M"):
             parks = store.carparks(vehicle)
             for dest in DESTINATIONS:
@@ -60,18 +65,32 @@ def main():
                 for label, arrival, minutes in STAYS:
                     python = [estimate_cost(p["rate"], arrival, minutes) for p in rows]
                     managed = sql_pricing.quote_carparks(conn, ids, vehicle, arrival, minutes)
-                    mismatches = [p["id"] for p, a, b in zip(rows, python, managed) if b["status"] != "ok" or b["cost"] != a]
+                    mismatches = [p["id"] for p, a, b in zip(rows, python, managed)
+                                  if b['carpark_id'] != p['id'] or b["status"] != "ok" or b["cost"] != a]
+                    if len(managed) != len(rows):
+                        mismatches.append('quote_count_mismatch')
                     out["cases"].append({
                         "destination": dest["name"], "vehicle": vehicle, "stay": label, "car_parks": len(rows),
                         "identical": not mismatches, "mismatches": mismatches[:5],
-                        "python": timed(lambda: [estimate_cost(p["rate"], arrival, minutes) for p in rows]),
-                        "sql": timed(lambda: sql_pricing.quote_carparks(conn, ids, vehicle, arrival, minutes))})
+                        "python": timed(lambda: [estimate_cost(p["rate"], arrival, minutes) for p in rows],
+                                        warmups=warmups, runs=runs),
+                        "sql": timed(lambda: sql_pricing.quote_carparks(conn, ids, vehicle, arrival, minutes),
+                                     warmups=warmups, runs=runs)})
                     conn.rollback()
-    store.close()
-    out["all_identical"] = all(c["identical"] for c in out["cases"])
+    out["all_identical"] = bool(out['cases']) and all(c["identical"] for c in out["cases"])
     out["quotes_compared"] = sum(c["car_parks"] for c in out["cases"])
+    return out
+
+
+def main():
+    store = LiveStore()
+    try:
+        out = benchmark(store)
+    finally:
+        store.close()
     print(json.dumps(out, indent=2, default=str))
+    return 0 if out['all_identical'] else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

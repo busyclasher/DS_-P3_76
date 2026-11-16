@@ -19,7 +19,8 @@ from . import accounts, areas, audit, carparks, locations, plans, vehicle_tariff
 from . import capacities, favourites, schema_migrations, tariff_pricing, sql_pricing
 from .history import SUMMARY_COLLECTION
 from .schema_indexes import MONGO_INDEXES, drop_retired_indexes, ensure_indexes, retired
-from .store import DEFAULT_RATE, SCHEMA
+from .store import DEFAULT_RATE, SCHEMA, SEARCH_SCHEMA
+from . import schema_migration_registry as registry
 
 TABLES = ('operator', 'vehicle_category', 'rate_schedule', 'carpark', 'app_user',
           'auth_session', 'saved_location', 'parking_plan', 'carpark_management', 'admin_event',
@@ -28,19 +29,39 @@ TABLES = ('operator', 'vehicle_category', 'rate_schedule', 'carpark', 'app_user'
 DDL = (SCHEMA, accounts.ACCOUNT_SCHEMA, locations.LOCATION_SCHEMA, plans.PLAN_SCHEMA,
        carparks.MANAGEMENT_SCHEMA, audit.SCHEMA, vehicle_tariffs.TARIFF_LINK_SCHEMA, areas.AREA_SCHEMA,
        capacities.CAPACITY_SCHEMA, favourites.FAVOURITE_SCHEMA, tariff_pricing.SCHEMA,
-       sql_pricing.SCHEMA, schema_migrations.SCHEMA)
+       sql_pricing.SCHEMA, SEARCH_SCHEMA, schema_migrations.SCHEMA)
 CONTRACT = Path(__file__).with_name('schema_contract.json')
 VIEWS = ('carpark_search',)
-FUNCTIONS = ('reject_admin_event_change', *tariff_pricing.FUNCTION_NAMES, *sql_pricing.FUNCTION_NAMES)
+LEGACY_FUNCTIONS = ('tariff_rule_integer', 'tariff_rule_clock', 'tariff_validate_rules',
+                    'tariff_project_rules', 'tariff_sync_rules', 'tariff_guard_projection')
+FUNCTIONS = tuple(dict.fromkeys(('reject_admin_event_change', *tariff_pricing.FUNCTION_NAMES,
+                                 *sql_pricing.FUNCTION_NAMES, *LEGACY_FUNCTIONS)))
+
+
+def seed_sql():
+    """Fresh-install default, inserted only when the parent is newly created."""
+    metadata, pricing, bands, prices = tariff_pricing.encode_rules(DEFAULT_RATE)
+    if bands or prices:
+        raise ValueError('The default seed must remain a minute tariff')
+    def literal(value):
+        if value is None: return 'NULL'
+        if isinstance(value, bool): return 'TRUE' if value else 'FALSE'
+        if isinstance(value, int): return str(value)
+        return "'" + str(value).replace("'", "''") + "'"
+    meta = literal(json.dumps(metadata, ensure_ascii=False)) + '::jsonb'
+    fields = ','.join(literal(value) for value in pricing)
+    return ("WITH inserted AS (INSERT INTO rate_schedule(id,vehicle_category_id,metadata) "
+            f"VALUES ('standard','C',{meta}) ON CONFLICT DO NOTHING RETURNING id) "
+            "INSERT INTO tariff_pricing(rate_id,kind,cents_per_minute,peak_cents_per_minute,central,"
+            f"night_cap_cents,free_sunday,session_cents,system) SELECT id,{fields} FROM inserted;")
 
 
 def export_sql():
-    seed = json.dumps(DEFAULT_RATE, ensure_ascii=False).replace("'", "''")
-    chunks = [DDL[0], "INSERT INTO rate_schedule (id,vehicle_category_id,rules) "
-              f"VALUES ('standard','C','{seed}'::jsonb) ON CONFLICT DO NOTHING;", *DDL[1:],
-              'SELECT tariff_project_rules(id) FROM rate_schedule ORDER BY id;',
-              'INSERT INTO schema_migration (id,checksum) VALUES '
-              f"('{schema_migrations.MIGRATION_ID}','{schema_migrations.checksum(DDL)}') ON CONFLICT DO NOTHING;"]
+    registry.verify_payloads()
+    chunks = [*DDL, seed_sql()]
+    chunks += ['INSERT INTO schema_migration (id,checksum) VALUES '
+               f"('{item.id}','{item.checksum}') ON CONFLICT DO NOTHING;" for item in registry.MIGRATIONS]
+    chunks.append('SET CONSTRAINTS ALL IMMEDIATE;')
     return '-- Generated from app schema constants; review before use.\nBEGIN;\n' + '\n'.join(chunks) + '\nCOMMIT;\n'
 
 
@@ -180,11 +201,28 @@ def compare_catalogues(actual, expected):
 
 
 def inspect_postgres(conn, expected, namespace='public'):
+    from . import schema_migrations, tariff_pricing
     if not conn.execute('SELECT 1 FROM pg_namespace WHERE nspname=%s', (namespace,)).fetchone():
         return report() | {'incompatible': [f'missing target schema:{namespace}']}
-    result = compare_catalogues(catalogue(conn, namespace), expected)
-    # Report namespace collisions too: CREATE INDEX IF NOT EXISTS otherwise skips them.
-    required_names = {item['name']: name for name, table in expected['tables'].items() for item in table['indexes']}
+    actual = catalogue(conn, namespace)
+    target = compare_catalogues(actual, expected)
+    # Keep this set tied to the target layout, before historical differences are
+    # reclassified. A legacy rules column must never be queried as metadata.
+    compatible = catalogue_tables(expected, target)
+    profile, historical = schema_migrations.recognise(actual, expected)
+    migration_required = profile is not None and profile != 'current'
+    result = historical if migration_required else target
+    result.update(migration_required=migration_required, from_profile=profile)
+    if migration_required:
+        result['target_differences'] = {key: target[key] for key in ('missing', 'incompatible')}
+
+    # Catalogue matching cannot see names occupied by unrelated relations. Keep
+    # these blockers for recognised upgrades as well as current installations.
+    installations = [expected]
+    if migration_required:
+        installations.append(dict(schema_migrations.profiles())['schema_nineteen_78af17a'])
+    required_names = {item['name']: name for contract in installations
+                      for name, table in contract['tables'].items() for item in table['indexes']}
     for name, kind, owner in conn.execute('SELECT c.relname,c.relkind,t.relname FROM pg_class c '
                                   'JOIN pg_namespace n ON n.oid=c.relnamespace '
                                   'LEFT JOIN pg_index i ON i.indexrelid=c.oid LEFT JOIN pg_class t ON t.oid=i.indrelid '
@@ -194,23 +232,36 @@ def inspect_postgres(conn, expected, namespace='public'):
             result['incompatible'].append(f'index name occupied:{name}')
     for table, ident in [('operator', 'HDB'), ('operator', 'URA'), ('vehicle_category', 'C'),
                          ('vehicle_category', 'M'), ('rate_schedule', 'standard')]:
-        if table in catalogue_tables(expected, result):
+        if table in compatible:
             if not conn.execute(sql.SQL('SELECT 1 FROM {} WHERE id=%s').format(sql.Identifier(table)), (ident,)).fetchone():
                 result['missing'].append(f'seed:{table}:{ident}')
-    from . import schema_migrations, tariff_pricing
-    compatible = catalogue_tables(expected, result)
+
+    history = None
     if 'schema_migration' in compatible:
         history = schema_migrations.ledger_status(conn)
+    elif 'schema_migration' not in actual['tables']:
+        history = registry.inspect_rows([])
+    if history is not None:
         result['pending_migrations'] = history['pending_migrations']
         result['applied_migrations'] = history['applied_migrations']
         result['missing'].extend('migration:' + ident for ident in history['pending_migrations'])
         result['incompatible'].extend(history['incompatible'])
-    if 'rate_schedule' in compatible:
+        if migration_required:
+            if registry.CUTOVER_ID in history['applied_migrations']:
+                result['incompatible'].append('migration:cutover:catalogue')
+            if registry.BRIDGE_ID in history['applied_migrations'] and not profile.startswith('schema_nineteen_'):
+                result['incompatible'].append('migration:bridge:catalogue')
+    if migration_required:
+        result['tariff_errors'] = schema_migrations._legacy_preflight(conn, actual)
+        for item in result['tariff_errors']:
+            key = 'carpark_id' if 'carpark_id' in item else 'rate_id'
+            result['incompatible'].append(('assignment:' if key == 'carpark_id' else 'tariff:') + item[key])
+    elif 'rate_schedule' in compatible and all(name in compatible for name in tariff_pricing.TABLES):
         result['tariff_errors'] = tariff_pricing.validate_existing(conn)
         result['incompatible'].extend('tariff:' + item['rate_id'] for item in result['tariff_errors'])
-        if all(name in compatible for name in tariff_pricing.TABLES) and not result['tariff_errors']:
-            result['projection_errors'] = tariff_pricing.projection_errors(conn)
-            result['incompatible'].extend(result['projection_errors'])
+        if not result['tariff_errors']:
+            result['integrity_errors'] = tariff_pricing.integrity_errors(conn)
+            result['incompatible'].extend(result['integrity_errors'])
     return result
 
 
@@ -305,19 +356,17 @@ def add_missing_constraints(conn, expected, namespace, keys_only=False):
                     sql.Identifier(name), sql.Identifier(item['name'])) + sql.SQL(item['definition']))
 
 
-def install_postgres(conn, expected, namespace, *, ddl=None):
+def install_postgres(conn, expected, namespace):
     """Install only after a successful preflight, inside the caller's transaction."""
     from . import schema_migrations, tariff_pricing
-    statements = DDL if ddl is None else ddl
     add_missing_constraints(conn, expected, namespace, keys_only=True)
-    conn.execute(statements[0])
-    conn.execute("INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES ('standard','C',%s) "
-                 'ON CONFLICT DO NOTHING', (Jsonb(DEFAULT_RATE),))
-    for statement in statements[1:]:
+    for statement in DDL:
         conn.execute(statement)
     add_missing_constraints(conn, expected, namespace)
-    tariff_pricing.backfill(conn)
-    schema_migrations.record(conn, DDL)
+    tariff_pricing.write_tariff(conn, 'standard', 'C', DEFAULT_RATE, insert_only=True)
+    conn.execute('SET CONSTRAINTS ALL IMMEDIATE')
+    for migration in registry.MIGRATIONS:
+        registry.record(conn, migration.id)
     final = inspect_postgres(conn, expected, namespace)
     if final['missing'] or final['incompatible']:
         raise ValueError('PostgreSQL postflight failed: ' + ', '.join(final['missing'] + final['incompatible']))
@@ -340,7 +389,21 @@ def install_mongo(db, outcome):
 
 
 def result_status(checks, incomplete='missing'):
-    return 'blocked' if blocked(checks) else incomplete if any(item['missing'] for item in checks.values()) else 'ready'
+    if blocked(checks):
+        return 'blocked'
+    if any(item.get('migration_required') for item in checks.values()):
+        return 'migration_required'
+    return incomplete if any(item['missing'] for item in checks.values()) else 'ready'
+
+
+def require_ready(connect, db):
+    """Read-only startup gate: runtime processes never install or upgrade storage."""
+    with connect() as conn:
+        namespace = conn.execute('SELECT current_schema()').fetchone()[0]
+    checks = check(connect, db, load_contract(), namespace)
+    if result_status(checks) != 'ready':
+        raise RuntimeError('Schema setup or migration required; stop writers and run '
+                           'python -m app.schema check, then the documented explicit setup/migration')
 
 
 def migrate(connect, db, expected, namespace='public', dry_run=False):
@@ -351,7 +414,7 @@ def migrate(connect, db, expected, namespace='public', dry_run=False):
 def apply(connect, db, expected, namespace='public'):
     results = check(connect, db, expected, namespace)
     outcome = {'operation': 'apply', 'postgres_committed': False, 'mongo_started': False, 'checks': results}
-    if blocked(results):
+    if blocked(results) or any(item.get('migration_required') for item in results.values()):
         outcome['status'] = 'blocked'
         return outcome
     stage = 'postgres'
@@ -360,15 +423,14 @@ def apply(connect, db, expected, namespace='public'):
             configure(conn, namespace)
             conn.execute('SELECT pg_advisory_xact_lock(hashtext(current_schema()),1347635025)')
             again = inspect_postgres(conn, expected, namespace)
-            if again['incompatible']:
+            if again['incompatible'] or again.get('migration_required'):
                 raise ValueError('PostgreSQL schema changed during preflight')
             install_postgres(conn, expected, namespace)
         outcome['postgres_committed'] = True
         stage = 'mongo'
         install_mongo(db, outcome)
         outcome['checks'] = check(connect, db, expected, namespace)
-        outcome['status'] = 'ready' if not blocked(outcome['checks']) and not any(
-            item['missing'] for item in outcome['checks'].values()) else 'partial'
+        outcome['status'] = 'ready' if result_status(outcome['checks']) == 'ready' else 'partial'
     except Exception as exc:
         outcome['status'] = 'partial' if outcome['postgres_committed'] else 'failed'
         outcome['error'] = type(exc).__name__
@@ -413,7 +475,7 @@ def main():
             result = migrate(connect, db, expected, dry_run=args.dry_run)
         else:
             checks = check(connect, db, expected)
-            status = 'blocked' if blocked(checks) else 'missing' if any(item['missing'] for item in checks.values()) else 'ready'
+            status = result_status(checks)
             result = {'operation': 'check', 'status': status, 'checks': checks}
         print(json.dumps(result, indent=2))
         return 0 if result['status'] in ('ready', 'planned') else 1

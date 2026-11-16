@@ -187,7 +187,8 @@ def test_actual_historical_upgrade_preserves_records_and_is_repeatable(databases
     with connect() as conn:
         assert conn.execute("SELECT address,source_code FROM carpark WHERE id='CUSTOM-PARK'").fetchone() == (
             'Keep this address', None)
-        assert conn.execute("SELECT rules FROM rate_schedule WHERE id='standard'").fetchone()[0] == rules
+        assert conn.execute("SELECT tariff_rules(id) FROM rate_schedule WHERE id='standard'").fetchone()[0] == rules
+        assert conn.execute("SELECT rate_id FROM carpark_tariff WHERE carpark_id='CUSTOM-PARK' AND vehicle_category_id='C'").fetchone() == ('standard',)
         assert conn.execute("SELECT cents_per_minute FROM tariff_pricing WHERE rate_id='standard'").fetchone()[0] == 9
         assert conn.execute('SELECT count(*) FROM carpark_capacity').fetchone()[0] == 0
         assert conn.execute('SELECT count(*) FROM favourite').fetchone()[0] == 0
@@ -276,12 +277,12 @@ def test_missing_view_indexes_and_new_seeds_are_inspected_and_repaired(databases
     assert schema.apply(connect, db, expected, name)['status'] == 'ready'
     with connect() as conn:
         conn.execute('DROP VIEW carpark_search')
-        conn.execute('DROP INDEX carpark_operator_id_idx; DROP INDEX carpark_rate_id_idx')
+        conn.execute('DROP INDEX carpark_operator_id_idx; DROP INDEX carpark_tariff_rate')
         conn.execute("DELETE FROM operator WHERE id='URA'; DELETE FROM vehicle_category WHERE id='M'")
     missing = schema.check(connect, db, expected, name)['postgres']['missing']
     assert any('carpark_search' in item for item in missing), missing
     assert 'indexes:carpark:carpark_operator_id_idx' in missing
-    assert 'indexes:carpark:carpark_rate_id_idx' in missing
+    assert 'indexes:carpark_tariff:carpark_tariff_rate' in missing
     assert 'seed:operator:URA' in missing
     assert 'seed:vehicle_category:M' in missing
     result = schema.apply(connect, db, expected, name)
@@ -390,18 +391,22 @@ def test_both_nineteen_table_releases_keep_checksum_timestamp_and_records(databa
     commands.names.clear()
     checks = schema.check(read_only_connect, db, expected, name)
     assert not checks['postgres']['incompatible'], checks
-    assert checks['postgres']['pending_migrations'] == []
+    assert checks['postgres']['migration_required']
+    assert checks['postgres']['pending_migrations'] == [registry.CUTOVER_ID]
     preview = schema.migrate(read_only_connect, db, expected, name, dry_run=True)
     assert preview['status'] == 'planned', preview
-    assert preview['pending_migrations'] == []
+    assert preview['pending_migrations'] == [registry.CUTOVER_ID]
     assert not set(commands.names) & MONGO_WRITES
     assert snapshot(connect, name) == before
-    for operation in (schema.apply, schema.migrate, schema.migrate):
+    assert schema.apply(connect, db, expected, name)['status'] == 'blocked'
+    for operation in (schema.migrate, schema.apply, schema.migrate):
         result = operation(connect, db, expected, name)
         assert result['status'] == 'ready', result
         with connect() as conn:
-            assert conn.execute('SELECT id,checksum,applied_at FROM schema_migration ORDER BY id').fetchall() == history
-            assert conn.execute("SELECT rules FROM rate_schedule WHERE id='standard'").fetchone()[0] == {
+            rows = conn.execute('SELECT id,checksum,applied_at FROM schema_migration ORDER BY id').fetchall()
+            assert rows[:1] == history
+            assert rows[1][0:2] == (registry.CUTOVER_ID, registry.CUTOVER_CHECKSUM)
+            assert conn.execute("SELECT tariff_rules(id) FROM rate_schedule WHERE id='standard'").fetchone()[0] == {
                 'label': 'Keep customised tariff', 'cents_per_minute': 11, 'revision': 7}
     assert_ready(connect, db, name, expected)
 
@@ -438,3 +443,115 @@ def test_accepted_ledger_does_not_hide_incompatible_catalogue(databases):
     result = schema.migrate(connect, db, schema.load_contract(), name)
     assert result['status'] == 'blocked', result
     assert snapshot(connect, name) == before
+
+
+@pytest.mark.parametrize('profile', PROFILES, ids=lambda item: item['id'])
+def test_all_releases_preserve_exact_metadata_prices_and_absent_car_assignment(databases, profile):
+    from tests.test_tariff_authority import CASES
+    from app.domain import estimate_cost, SG
+    from app.sql_pricing import quote_tariff
+    connect, db, name, _, _ = databases
+    install_baseline(connect, profile)
+    with connect() as conn:
+        conn.execute("INSERT INTO vehicle_category VALUES ('M','Motorcycle') ON CONFLICT DO NOTHING")
+        for index, rules in enumerate(CASES):
+            conn.execute('INSERT INTO rate_schedule VALUES (%s,%s,%s)',
+                         (f'exact-{index}', 'M' if rules.get('kind') == 'session' else 'C', Jsonb(rules)))
+        conn.execute("INSERT INTO carpark(id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term) VALUES "
+                     "('linked','Keep linked',1.3,103.8,'HDB','exact-0','SURFACE','YES','WHOLE DAY'),"
+                     "('unassigned','Keep absent',1.31,103.81,'HDB',NULL,'SURFACE','YES','WHOLE DAY')")
+        if profile['tables'] >= 13:
+            conn.execute("INSERT INTO carpark_tariff VALUES ('unassigned','M','exact-3')")
+        before = conn.execute('SELECT id,vehicle_category_id,rules FROM rate_schedule ORDER BY id').fetchall()
+    result = schema.migrate(connect, db, schema.load_contract(), name)
+    assert result['status'] == 'ready', result
+    with connect() as conn:
+        assert conn.execute('SELECT id,vehicle_category_id,tariff_rules(id) FROM rate_schedule ORDER BY id').fetchall() == before
+        assert conn.execute("SELECT carpark_id,vehicle_category_id,rate_id FROM carpark_tariff ORDER BY 1,2").fetchall() == (
+            [('linked', 'C', 'exact-0'), ('unassigned', 'M', 'exact-3')] if profile['tables'] >= 13
+            else [('linked', 'C', 'exact-0')])
+        assert not conn.execute("SELECT 1 FROM information_schema.columns WHERE table_schema=%s "
+                                "AND ((table_name='carpark' AND column_name='rate_id') "
+                                "OR (table_name='rate_schedule' AND column_name='rules'))", (name,)).fetchone()
+        for ident, _, rules in before:
+            arrival = datetime(2026, 11, 15, 22, 30, tzinfo=SG)
+            assert quote_tariff(conn, ident, arrival, 720) == estimate_cost(rules, arrival, 720)
+
+
+@pytest.mark.parametrize('rules', [
+    {'cents_per_minute': 2, '_wire_format': {'team': 'reserved collision'}},
+    {'cents_per_minute': 2, 'session_cents': 65},
+    {'kind': 'bands', 'bands': [{'start': '0:0', 'end': '0:0', '_wire_format': {}}]},
+])
+def test_metadata_blockers_report_tariff_ids_without_writes(databases, rules):
+    connect, db, name, commands, read_only_connect = databases
+    install_baseline(connect, OLD_PROFILES[0])
+    with connect() as conn:
+        conn.execute("INSERT INTO rate_schedule VALUES ('collision','C',%s)", (Jsonb(rules),))
+    before = snapshot(connect, name)
+    commands.names.clear()
+    for operation, kwargs in ((schema.migrate, {'dry_run': True}), (schema.migrate, {})):
+        result = operation(read_only_connect, db, schema.load_contract(), name, **kwargs)
+        assert result['status'] == 'blocked', result
+        assert 'collision' in json.dumps(result)
+        assert not result['postgres_committed']
+    assert snapshot(connect, name) == before
+    assert not set(commands.names) & MONGO_WRITES
+
+
+def test_legacy_projection_drift_is_blocked_without_repair(databases):
+    connect, db, name, commands, read_only_connect = databases
+    install_baseline(connect, BRIDGE_PROFILES[0])
+    with connect() as conn:
+        conn.execute('ALTER TABLE tariff_pricing DISABLE TRIGGER tariff_pricing_managed')
+        conn.execute("UPDATE tariff_pricing SET cents_per_minute=91 WHERE rate_id='standard'")
+        conn.execute('ALTER TABLE tariff_pricing ENABLE TRIGGER tariff_pricing_managed')
+    before = snapshot(connect, name)
+    commands.names.clear()
+    result = schema.migrate(read_only_connect, db, schema.load_contract(), name, dry_run=True)
+    assert result['status'] == 'blocked', result
+    assert 'standard' in json.dumps(result) and 'projection' in json.dumps(result).lower()
+    assert snapshot(connect, name) == before
+    with connect() as conn:
+        assert conn.execute("SELECT cents_per_minute FROM tariff_pricing WHERE rate_id='standard'").fetchone() == (91,)
+    assert not set(commands.names) & MONGO_WRITES
+
+
+def test_car_category_mismatch_reports_park_without_reclassification(databases):
+    connect, db, name, commands, _ = databases
+    install_baseline(connect, BRIDGE_PROFILES[0])
+    with connect() as conn:
+        conn.execute("INSERT INTO rate_schedule VALUES ('motorcycle','M',%s)", (Jsonb({'kind': 'session', 'session_cents': 65}),))
+        conn.execute("INSERT INTO carpark(id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term) VALUES "
+                     "('wrong-category','Wrong car link',1.3,103.8,'HDB','motorcycle','SURFACE','YES','WHOLE DAY')")
+    before = snapshot(connect, name)
+    commands.names.clear()
+    result = schema.migrate(connect, db, schema.load_contract(), name)
+    assert result['status'] == 'blocked', result
+    assert 'wrong-category' in json.dumps(result)
+    assert snapshot(connect, name) == before
+    with connect() as conn:
+        assert conn.execute("SELECT vehicle_category_id FROM rate_schedule WHERE id='motorcycle'").fetchone() == ('M',)
+    assert not set(commands.names) & MONGO_WRITES
+
+
+@pytest.mark.parametrize('profile', [OLD_PROFILES[0], BRIDGE_PROFILES[1]], ids=lambda item: item['id'])
+def test_failure_after_removing_legacy_storage_restores_data_and_ledger(databases, monkeypatch, profile):
+    connect, db, name, commands, _ = databases
+    install_baseline(connect, profile)
+    with connect() as conn:
+        before_rules = conn.execute('SELECT * FROM rate_schedule ORDER BY id').fetchall()
+        before_history = (conn.execute('SELECT * FROM schema_migration ORDER BY id').fetchall()
+                          if profile['tables'] == 19 else None)
+    before = snapshot(connect, name)
+    frozen = registry.cutover_payload()
+    monkeypatch.setattr(registry, 'cutover_payload', lambda: frozen + '\nSELECT 1/0;')
+    commands.names.clear()
+    result = schema.migrate(connect, db, schema.load_contract(), name)
+    assert result['status'] == 'failed' and not result['postgres_committed'], result
+    assert snapshot(connect, name) == before
+    with connect() as conn:
+        assert conn.execute('SELECT * FROM rate_schedule ORDER BY id').fetchall() == before_rules
+        if before_history is not None:
+            assert conn.execute('SELECT * FROM schema_migration ORDER BY id').fetchall() == before_history
+    assert not set(commands.names) & MONGO_WRITES

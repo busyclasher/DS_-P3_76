@@ -6,9 +6,8 @@ import os
 from uuid import uuid4
 import psycopg
 from psycopg import sql
-from psycopg.types.json import Jsonb
 from app import audit, tariffs
-from app.store import DEFAULT_RATE, SCHEMA
+from scripts.schema_fixture import install_current_schema
 from scripts.verify_carparks import verify as verify_carparks
 
 
@@ -58,9 +57,7 @@ def main():
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
     def connect():return psycopg.connect(url,options=f'-csearch_path={schema}',connect_timeout=5)
     try:
-        with connect() as conn:
-            conn.execute(SCHEMA)
-            conn.execute('INSERT INTO rate_schedule VALUES (%s,%s,%s)',('standard','C',Jsonb(DEFAULT_RATE)))
+        install_current_schema(connect)
         verify(connect)
     finally:
         with psycopg.connect(url,autocommit=True) as conn:

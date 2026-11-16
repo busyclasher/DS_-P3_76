@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "fixture": "10 synthetic HDB parks; 5 motorcycle assignments",
+  "run_at": "2026-11-16 07:25:00+00:00",
+  "postgres_major": 16,
+  "mongo_major": 7,
+  "query_parity_rows": 15,
+  "pricing_cases": 30,
+  "quotes_compared": 63,
+  "capacity_paths": 2,
+  "capacity_rows_per_path": 15,
+  "http_api_comparison": "not_run",
+  "full_size_benchmark": "not_run",
+  "schema_source_sha256": "44b6fefe53eb0e768535f7fed73f03e8c2c046d0861b6fbae8d34f8104e1eb08"
+}

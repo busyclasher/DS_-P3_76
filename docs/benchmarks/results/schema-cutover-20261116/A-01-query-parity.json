@@ -1,0 +1,14 @@
+{
+  "fixture": "synthetic",
+  "query_level": {
+    "C": {
+      "rows": 10,
+      "identical": true
+    },
+    "M": {
+      "rows": 5,
+      "identical": true
+    }
+  },
+  "api_status": "not_run"
+}

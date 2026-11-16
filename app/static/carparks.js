@@ -78,8 +78,13 @@ function editor(record=null){
   $('park-address').value=record?.address??'';$('park-lat').value=record?.lat??'';$('park-lon').value=record?.lon??'';
   $('park-type').value=record?.type??'SURFACE CAR PARK';$('park-short-term').value=record?.short_term??'WHOLE DAY';$('park-night').value=record?.night_parking??'YES';
   const active=rates.filter(r=>!r.archived);
-  $('park-tariff').innerHTML='<option value="">Choose a tariff</option>'+active.map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.rules.label)}</option>`).join('');
-  $('park-tariff').value=active.some(r=>r.id===record?.tariff_id)?record.tariff_id:record?'':active.some(r=>r.id==='standard')?'standard':'';
+  const current=record?.tariff_id??'';
+  const retained=current&&!active.some(r=>r.id===current)
+    ?`<option value="${esc(current)}">${esc(current)} · Current assignment (unchanged)</option>`:'';
+  $('park-tariff').innerHTML=`<option value="">${record&&!current?'No car tariff (unchanged)':'Choose a tariff'}</option>`+
+    retained+active.map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.rules.label)}</option>`).join('');
+  $('park-tariff').value=record?current:active.some(r=>r.id==='standard')?'standard':'';
+  $('park-tariff').required=!record||!!current;
   $('park-editor-title').textContent=record?`${record.active?'Edit':'Inactive'} car park · ${record.id}`:'Add car park';
   $('park-save').textContent=record?'Save changes':'Create car park';
   $('park-protection').hidden=$('park-discard').hidden=!record;
@@ -122,6 +127,10 @@ $('park-reload').addEventListener('click',()=>mutation(async()=>{
 $('park-form').addEventListener('submit',event=>{
   event.preventDefault();if(!accessGranted||!$('park-form').reportValidity())return;
   const payload=draft();
+  if(selected){
+    if(payload.tariff_id===(selected.tariff_id??''))delete payload.tariff_id;
+    else if(!payload.tariff_id){status('Choose an active tariff or keep the current assignment. Removing a car tariff is not supported.');return;}
+  }
   if(selected&&!window.confirm(`Save changes to ${selected.id}? These details will be protected from reference imports.`))return;
   mutation(async()=>{
     if(selected)payload.version=selected.version;else payload.id=$('park-id').value;

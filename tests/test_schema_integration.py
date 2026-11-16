@@ -6,6 +6,7 @@ Never use production credentials: tests intentionally create incompatible fixtur
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 import os
+from pathlib import Path
 from uuid import uuid4
 
 import psycopg
@@ -15,7 +16,7 @@ from pymongo import MongoClient, monitoring
 from pymongo.errors import DuplicateKeyError
 import pytest
 
-from app import schema
+from app import schema, tariff_pricing
 from app.store import SCHEMA, LiveStore
 
 PG = os.environ.get('PARKSMART_SCHEMA_TEST_PG_URL')
@@ -65,13 +66,13 @@ def test_fresh_readonly_check_apply_and_repeat(databases):
     assert apply(databases)['status'] == 'ready'
     with connect() as conn:
         assert schema.catalogue(conn, name) == expected
-        conn.execute("UPDATE rate_schedule SET rules=%s WHERE id='standard'", (Jsonb({'label':'Custom', 'cents_per_minute':7}),))
+        tariff_pricing.write_tariff(conn, 'standard', 'C', {'label':'Custom', 'cents_per_minute':7})
         before = schema.catalogue(conn, name)
     db.ingestion_jobs.insert_one({'kind':'backfill', 'result':'running'})
     assert apply(databases)['status'] == 'ready'
     with connect() as conn:
         assert schema.catalogue(conn, name) == before
-        assert conn.execute("SELECT rules FROM rate_schedule WHERE id='standard'").fetchone()[0]['cents_per_minute'] == 7
+        assert conn.execute("SELECT tariff_rules('standard')").fetchone()[0]['cents_per_minute'] == 7
     assert db.ingestion_jobs.count_documents({}) == 1
     commands.names.clear()
     assert not schema.blocked(schema.check(connect, db, expected, name))
@@ -81,16 +82,21 @@ def test_fresh_readonly_check_apply_and_repeat(databases):
 def test_baseline_upgrade_preserves_data_and_summaries(databases):
     connect, db, name, _ = databases
     with connect() as conn:
-        conn.execute(SCHEMA)
-        conn.execute("INSERT INTO rate_schedule VALUES ('standard','C',%s)", (Jsonb({'cents_per_minute':9}),))
+        baseline = Path(__file__).resolve().parents[1] / 'app/schema_baselines/original_four_283e82e.sql'
+        conn.execute('\n'.join(line for line in baseline.read_text(encoding='utf-8').splitlines()
+                               if line not in ('BEGIN;', 'COMMIT;')))
+        conn.execute("UPDATE rate_schedule SET rules=%s WHERE id='standard'", (Jsonb({'cents_per_minute':9}),))
         conn.execute("INSERT INTO carpark VALUES ('TEST','Before upgrade',1.3,103.8,'HDB','standard','SURFACE','YES','WHOLE DAY')")
     row = {'carpark_id':'TEST','lot_type':'C','timestamp':datetime.now(timezone.utc)-timedelta(days=200),
            'available':40,'total':100,'source':'fixture'}
     db.availability_readings.insert_one(deepcopy(row))
-    assert apply(databases)['status'] == 'ready'
+    assert apply(databases)['status'] == 'blocked'  # An old schema requires an explicit migration.
+    migrated = schema.migrate(connect, db, schema.load_contract(), name)
+    assert migrated['status'] == 'ready', migrated
     with connect() as conn:
         assert conn.execute('SELECT address FROM carpark').fetchone()[0] == 'Before upgrade'
-        assert conn.execute('SELECT rules FROM rate_schedule').fetchone()[0] == {'cents_per_minute':9}
+        assert conn.execute("SELECT tariff_rules('standard')").fetchone()[0] == {'cents_per_minute':9}
+        assert conn.execute("SELECT rate_id FROM carpark_tariff WHERE carpark_id='TEST' AND vehicle_category_id='C'").fetchone() == ('standard',)
     assert db.availability_readings.count_documents({}) == 1
     with pytest.raises(DuplicateKeyError): db.availability_readings.insert_one(deepcopy(row))
     assert db.hourly_summaries.count_documents({}) == 0
@@ -176,6 +182,8 @@ def test_ttl_preflight_prevents_postgres_writes(databases):
     result = apply(databases)
     assert result['status'] == 'blocked' and not result['postgres_committed']
     assert any(item.startswith('TTL:') for item in result['checks']['mongo']['incompatible'])
+    with pytest.raises(RuntimeError, match='Schema setup or migration required'):
+        schema.require_ready(connect, db)
     with connect() as conn: assert schema.catalogue(conn, name)['tables'] == {}
     assert 'expireAfterSeconds' in db.availability_readings.index_information()['timestamp_1']
 
@@ -192,7 +200,8 @@ def test_sql_failure_rolls_back_new_tables(databases):
     with connect() as conn:
         conn.execute(SCHEMA)
         conn.execute('ALTER TABLE carpark DROP CONSTRAINT carpark_lat_check')
-        conn.execute("INSERT INTO carpark VALUES ('BAD','Invalid existing row',100,103.8,NULL,NULL,'SURFACE','YES','WHOLE DAY')")
+        conn.execute("INSERT INTO carpark(id,address,lat,lon,type,night_parking,short_term) "
+                     "VALUES ('BAD','Invalid existing row',100,103.8,'SURFACE','YES','WHOLE DAY')")
     result = apply(databases)
     assert result['status'] == 'failed' and not result['postgres_committed']
     with connect() as conn:
@@ -215,12 +224,17 @@ def test_workspace_partial_setup_verifier(databases):
 
 
 def test_equivalent_custom_mongo_index_name_survives_startup(databases):
-    connect, db, name, _ = databases
+    _, db, name, commands = databases
     db.availability_readings.create_index([('carpark_id',1),('lot_type',1),('timestamp',-1)], unique=True, name='custom_readings')
     assert apply(databases)['status'] == 'ready'
+    def read_only_connect():
+        return psycopg.connect(PG, options=f'-csearch_path={name} -cdefault_transaction_read_only=on')
     store = object.__new__(LiveStore)
-    store.connect, store.collection, store.summaries = connect, db.availability_readings, db.hourly_summaries
+    store.connect, store.db, store.collection, store.summaries = read_only_connect, db, db.availability_readings, db.hourly_summaries
+    commands.names.clear()
     store.initialize()
+    assert not set(commands.names) & {'create', 'createIndexes', 'insert', 'update', 'delete',
+                                     'drop', 'collMod', 'dropIndexes'}
     assert 'custom_readings' in db.availability_readings.index_information()
     assert not schema.inspect_mongo(db)['incompatible']
 
@@ -244,7 +258,7 @@ def test_retired_reading_indexes_are_reported_then_dropped_by_apply(databases):
     assert result['status'] == 'ready' and sorted(result['retired_indexes_dropped']) == [
         'availability_readings:carpark_id_1_timestamp_-1', 'availability_readings:location_2dsphere']
     store = object.__new__(LiveStore)
-    store.connect, store.collection, store.summaries = connect, db.availability_readings, db.hourly_summaries
+    store.connect, store.db, store.collection, store.summaries = connect, db, db.availability_readings, db.hourly_summaries
     store.initialize()   # startup neither recreates nor needs them
     assert set(db.availability_readings.index_information()) == {'_id_', 'carpark_id_1_lot_type_1_timestamp_-1'}
     assert not [item for item in schema.inspect_mongo(db)['warnings'] if 'index' in item]

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "a528a04040da9021910bcd3894db895a5f651257aaffab04f9bb8a15d154b7d0",
+  "source_sha256": "44b6fefe53eb0e768535f7fed73f03e8c2c046d0861b6fbae8d34f8104e1eb08",
   "postgres_major": 16,
   "catalogue": {
     "tables": {
@@ -382,14 +382,6 @@
             "generated": ""
           },
           {
-            "name": "rate_id",
-            "type": "text",
-            "not_null": false,
-            "default": null,
-            "identity": "",
-            "generated": ""
-          },
-          {
             "name": "type",
             "type": "text",
             "not_null": true,
@@ -454,12 +446,6 @@
             "validated": true
           },
           {
-            "name": "carpark_rate_id_fkey",
-            "type": "f",
-            "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id)",
-            "validated": true
-          },
-          {
             "name": "carpark_source_code_check",
             "type": "c",
             "definition": "CHECK (((source_code IS NULL) OR (((source_code)::text <> ''::text) AND ((source_code)::text = btrim((source_code)::text)))))",
@@ -500,13 +486,6 @@
             "valid": true,
             "ready": true,
             "unique": true
-          },
-          {
-            "name": "carpark_rate_id_idx",
-            "definition": "CREATE INDEX carpark_rate_id_idx ON carpark USING btree (rate_id)",
-            "valid": true,
-            "ready": true,
-            "unique": false
           }
         ],
         "triggers": []
@@ -808,12 +787,6 @@
             "name": "carpark_tariff_carpark_id_fkey",
             "type": "f",
             "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE",
-            "validated": true
-          },
-          {
-            "name": "carpark_tariff_not_car",
-            "type": "c",
-            "definition": "CHECK ((vehicle_category_id <> 'C'::text))",
             "validated": true
           },
           {
@@ -1295,19 +1268,31 @@
             "generated": ""
           },
           {
-            "name": "rules",
+            "name": "metadata",
             "type": "jsonb",
             "not_null": true,
-            "default": null,
+            "default": "'{}'::jsonb",
             "identity": "",
             "generated": ""
           }
         ],
         "constraints": [
           {
+            "name": "rate_schedule_complete",
+            "type": "t",
+            "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+            "validated": true
+          },
+          {
             "name": "rate_schedule_id_vehicle_category_key",
             "type": "u",
             "definition": "UNIQUE (id, vehicle_category_id)",
+            "validated": true
+          },
+          {
+            "name": "rate_schedule_metadata_check",
+            "type": "c",
+            "definition": "CHECK (((jsonb_typeof(metadata) = 'object'::text) AND (NOT (metadata ?| ARRAY['kind'::text, 'cents_per_minute'::text, 'peak_cents_per_minute'::text, 'central'::text, 'night_cap_cents'::text, 'free_sunday'::text, 'session_cents'::text, 'system'::text, 'bands'::text]))))",
             "validated": true
           },
           {
@@ -1341,8 +1326,13 @@
         ],
         "triggers": [
           {
-            "name": "rate_schedule_pricing_sync",
-            "definition": "CREATE TRIGGER rate_schedule_pricing_sync AFTER INSERT OR UPDATE OF rules ON rate_schedule FOR EACH ROW EXECUTE FUNCTION tariff_sync_rules()",
+            "name": "rate_schedule_complete",
+            "definition": "CREATE CONSTRAINT TRIGGER rate_schedule_complete AFTER INSERT OR DELETE OR UPDATE ON rate_schedule DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tariff_check_deferred()",
+            "enabled": "O"
+          },
+          {
+            "name": "rate_schedule_no_truncate",
+            "definition": "CREATE TRIGGER rate_schedule_no_truncate BEFORE TRUNCATE ON rate_schedule FOR EACH STATEMENT EXECUTE FUNCTION tariff_reject_truncate()",
             "enabled": "O"
           }
         ]
@@ -1565,6 +1555,12 @@
         ],
         "constraints": [
           {
+            "name": "tariff_band_complete",
+            "type": "t",
+            "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+            "validated": true
+          },
+          {
             "name": "tariff_band_end_minute_check",
             "type": "c",
             "definition": "CHECK (((end_minute >= 0) AND (end_minute <= 1439)))",
@@ -1606,8 +1602,18 @@
         ],
         "triggers": [
           {
-            "name": "tariff_band_managed",
-            "definition": "CREATE TRIGGER tariff_band_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_band FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()",
+            "name": "tariff_band_complete",
+            "definition": "CREATE CONSTRAINT TRIGGER tariff_band_complete AFTER INSERT OR DELETE OR UPDATE ON tariff_band DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tariff_check_deferred()",
+            "enabled": "O"
+          },
+          {
+            "name": "tariff_band_no_truncate",
+            "definition": "CREATE TRIGGER tariff_band_no_truncate BEFORE TRUNCATE ON tariff_band FOR EACH STATEMENT EXECUTE FUNCTION tariff_reject_truncate()",
+            "enabled": "O"
+          },
+          {
+            "name": "tariff_band_parent_lock",
+            "definition": "CREATE TRIGGER tariff_band_parent_lock BEFORE INSERT OR DELETE OR UPDATE ON tariff_band FOR EACH ROW EXECUTE FUNCTION tariff_lock_parent()",
             "enabled": "O"
           }
         ]
@@ -1679,6 +1685,12 @@
             "validated": true
           },
           {
+            "name": "tariff_band_price_complete",
+            "type": "t",
+            "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+            "validated": true
+          },
+          {
             "name": "tariff_band_price_day_type_check",
             "type": "c",
             "definition": "CHECK ((day_type = ANY (ARRAY['weekday'::text, 'saturday'::text, 'sunday_ph'::text])))",
@@ -1708,8 +1720,18 @@
         ],
         "triggers": [
           {
-            "name": "tariff_band_price_managed",
-            "definition": "CREATE TRIGGER tariff_band_price_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_band_price FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()",
+            "name": "tariff_band_price_complete",
+            "definition": "CREATE CONSTRAINT TRIGGER tariff_band_price_complete AFTER INSERT OR DELETE OR UPDATE ON tariff_band_price DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tariff_check_deferred()",
+            "enabled": "O"
+          },
+          {
+            "name": "tariff_band_price_no_truncate",
+            "definition": "CREATE TRIGGER tariff_band_price_no_truncate BEFORE TRUNCATE ON tariff_band_price FOR EACH STATEMENT EXECUTE FUNCTION tariff_reject_truncate()",
+            "enabled": "O"
+          },
+          {
+            "name": "tariff_band_price_parent_lock",
+            "definition": "CREATE TRIGGER tariff_band_price_parent_lock BEFORE INSERT OR DELETE OR UPDATE ON tariff_band_price FOR EACH ROW EXECUTE FUNCTION tariff_lock_parent()",
             "enabled": "O"
           }
         ]
@@ -1807,6 +1829,12 @@
             "validated": true
           },
           {
+            "name": "tariff_pricing_complete",
+            "type": "t",
+            "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+            "validated": true
+          },
+          {
             "name": "tariff_pricing_kind_check",
             "type": "c",
             "definition": "CHECK ((kind = ANY (ARRAY['minute'::text, 'session'::text, 'bands'::text])))",
@@ -1860,8 +1888,18 @@
         ],
         "triggers": [
           {
-            "name": "tariff_pricing_managed",
-            "definition": "CREATE TRIGGER tariff_pricing_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_pricing FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()",
+            "name": "tariff_pricing_complete",
+            "definition": "CREATE CONSTRAINT TRIGGER tariff_pricing_complete AFTER INSERT OR DELETE OR UPDATE ON tariff_pricing DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tariff_check_deferred()",
+            "enabled": "O"
+          },
+          {
+            "name": "tariff_pricing_no_truncate",
+            "definition": "CREATE TRIGGER tariff_pricing_no_truncate BEFORE TRUNCATE ON tariff_pricing FOR EACH STATEMENT EXECUTE FUNCTION tariff_reject_truncate()",
+            "enabled": "O"
+          },
+          {
+            "name": "tariff_pricing_parent_lock",
+            "definition": "CREATE TRIGGER tariff_pricing_parent_lock BEFORE INSERT OR DELETE OR UPDATE ON tariff_pricing FOR EACH ROW EXECUTE FUNCTION tariff_lock_parent()",
             "enabled": "O"
           }
         ]
@@ -1925,23 +1963,23 @@
         "argument_defaults": null
       },
       {
-        "name": "tariff_cost_periods",
-        "arguments": "target_id text, arrival timestamp with time zone, minutes integer",
-        "body": "\nDECLARE p tariff_pricing%ROWTYPE;\nBEGIN\n    IF minutes IS NULL OR minutes < 1 OR minutes > 1440 THEN\n        RAISE EXCEPTION 'Duration must be between 1 and 1440 minutes' USING ERRCODE = '22023';\n    END IF;\n    IF arrival IS NULL OR NOT isfinite(arrival) THEN\n        RAISE EXCEPTION 'Arrival must be a finite timestamp' USING ERRCODE = '22023';\n    END IF;\n    SELECT * INTO p FROM tariff_pricing WHERE rate_id = target_id;\n    IF NOT FOUND THEN RAISE EXCEPTION 'Unknown or unprojected tariff %', target_id USING ERRCODE = '22023'; END IF;\n\n    IF p.kind = 'minute' THEN\n        RETURN QUERY\n        WITH classified AS (\n            SELECT s.*, p.free_sunday AND s.dow = 7 AND NOT s.night AS is_free,\n                   p.central AND s.dow <= 6 AND s.clock >= 420 AND s.clock < 1020 AS is_peak\n            FROM tariff_stay_minutes(arrival, minutes) s\n        ), grouped AS (\n            SELECT s.night, min(s.t) AS first_at, max(s.t) + interval '1 minute' AS last_at,\n                   count(*)::int AS n,\n                   count(*) FILTER (WHERE NOT s.is_free AND NOT s.is_peak)::int AS standard_n,\n                   count(*) FILTER (WHERE NOT s.is_free AND s.is_peak)::int AS peak_n,\n                   count(*) FILTER (WHERE s.is_free)::int AS free_n,\n                   sum(CASE WHEN s.is_free THEN 0 WHEN s.is_peak THEN COALESCE(p.peak_cents_per_minute, p.cents_per_minute)\n                            ELSE p.cents_per_minute END)::numeric AS subtotal,\n                   CASE WHEN s.night THEN p.night_cap_cents END AS cap\n            FROM classified s GROUP BY s.night, s.period_date\n        )\n        SELECT CASE WHEN g.night THEN 'overnight' ELSE 'daytime' END,\n               g.first_at AT TIME ZONE 'Asia/Singapore', g.last_at AT TIME ZONE 'Asia/Singapore',\n               g.n, g.standard_n, g.peak_n, g.free_n, 0, g.subtotal,\n               CASE WHEN g.cap IS NOT NULL THEN least(g.subtotal, g.cap) ELSE g.subtotal END, g.cap\n        FROM grouped g ORDER BY g.first_at;\n    ELSIF p.kind = 'session' THEN\n        RETURN QUERY\n        SELECT CASE WHEN s.night THEN 'overnight' ELSE 'daytime' END,\n               min(s.t) AT TIME ZONE 'Asia/Singapore', (max(s.t) + interval '1 minute') AT TIME ZONE 'Asia/Singapore',\n               count(*)::int, count(*)::int, 0, 0, 0, p.session_cents::numeric, p.session_cents::numeric, NULL::bigint\n        FROM tariff_stay_minutes(arrival, minutes) s GROUP BY s.night, s.period_date ORDER BY min(s.t);\n    ELSE\n        RETURN QUERY\n        WITH priced AS (\n            SELECT s.*, b.ordinal,\n                   CASE WHEN bp.cents > 0 THEN bp.cents END AS cents,\n                   CASE WHEN bp.cents > 0 THEN bp.block_minutes END AS block,\n                   CASE WHEN bp.cents > 0 THEN concat_ws(':', s.day_type, bp.cents, bp.block_minutes) END AS k\n            FROM tariff_stay_minutes(arrival, minutes) s\n            LEFT JOIN LATERAL (\n                SELECT tb.ordinal FROM tariff_band tb WHERE tb.rate_id = target_id\n                  AND CASE WHEN tb.start_minute = tb.end_minute THEN TRUE\n                           WHEN tb.start_minute < tb.end_minute THEN s.clock >= tb.start_minute AND s.clock < tb.end_minute\n                           ELSE s.clock >= tb.start_minute OR s.clock < tb.end_minute END\n                ORDER BY tb.ordinal LIMIT 1\n            ) b ON TRUE\n            LEFT JOIN tariff_band_price bp ON bp.rate_id = target_id AND bp.ordinal = b.ordinal AND bp.day_type = s.day_type\n        ), runs AS (\n            SELECT z.*, sum(CASE WHEN z.k IS NOT DISTINCT FROM z.previous_k THEN 0 ELSE 1 END) OVER (ORDER BY z.i) AS run\n            FROM (SELECT m.*, lag(m.k) OVER (ORDER BY m.i) AS previous_k FROM priced m) z\n        ), coupons AS (\n            -- A continuous equal-price run may cross 22:30 or 07:00. Python\n            -- books its entire started-block charge into the first minute's\n            -- period, so retain that placement as well as the total.\n            SELECT min(r.i) AS first_i, div(count(*)::numeric + min(r.block) - 1, min(r.block)) * min(r.cents) AS charge\n            FROM runs r WHERE r.k IS NOT NULL AND p.system = 'coupon' GROUP BY r.run\n        ), denominators AS (\n            SELECT m.night, m.period_date,\n                   CASE WHEN p.system = 'coupon' THEN 1::numeric ELSE tariff_lcm_agg(COALESCE(m.block, 1)::numeric) END AS den\n            FROM priced m GROUP BY m.night, m.period_date\n        ), grouped AS (\n            SELECT m.night, min(m.t) AS first_at, max(m.t) + interval '1 minute' AS last_at,\n                   count(*)::int AS n,\n                   count(*) FILTER (WHERE m.cents IS NOT NULL)::int AS standard_n,\n                   count(*) FILTER (WHERE m.ordinal IS NOT NULL AND m.cents IS NULL)::int AS free_n,\n                   count(*) FILTER (WHERE m.ordinal IS NULL)::int AS unknown_n,\n                   sum(CASE WHEN p.system = 'coupon' THEN COALESCE(c.charge, 0)\n                            WHEN m.cents IS NOT NULL THEN m.cents * div(d.den, m.block) ELSE 0 END) AS num, d.den\n            FROM priced m JOIN denominators d ON d.night = m.night AND d.period_date = m.period_date\n            LEFT JOIN coupons c ON c.first_i = m.i\n            GROUP BY m.night, m.period_date, d.den\n        )\n        SELECT CASE WHEN g.night THEN 'overnight' ELSE 'daytime' END,\n               g.first_at AT TIME ZONE 'Asia/Singapore', g.last_at AT TIME ZONE 'Asia/Singapore',\n               g.n, g.standard_n, 0, g.free_n, g.unknown_n,\n               div(2 * g.num + g.den, 2 * g.den), div(2 * g.num + g.den, 2 * g.den), NULL::bigint\n        FROM grouped g ORDER BY g.first_at;\n    END IF;\nEND ",
+        "name": "tariff_assert_complete",
+        "arguments": "target_id text",
+        "body": "\nDECLARE parent_metadata JSONB; pricing_kind TEXT; n BIGINT; first_ordinal INTEGER; last_ordinal INTEGER;\nBEGIN\n    SELECT metadata INTO parent_metadata FROM rate_schedule WHERE id = target_id;\n    IF NOT FOUND THEN RETURN; END IF;\n    PERFORM tariff_validate_metadata(parent_metadata);\n    SELECT kind INTO pricing_kind FROM tariff_pricing WHERE rate_id = target_id;\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'Tariff % requires exactly one pricing row', target_id USING ERRCODE = '23514';\n    END IF;\n    SELECT count(*), min(ordinal), max(ordinal) INTO n, first_ordinal, last_ordinal\n    FROM tariff_band WHERE rate_id = target_id;\n    IF n > 0 AND (pricing_kind <> 'bands' OR first_ordinal <> 0 OR last_ordinal <> n - 1) THEN\n        RAISE EXCEPTION 'Tariff % has bands of the wrong kind or non-contiguous ordinals', target_id USING ERRCODE = '23514';\n    END IF;\n    IF EXISTS (SELECT 1 FROM tariff_band b LEFT JOIN tariff_band_price p\n               ON p.rate_id = b.rate_id AND p.ordinal = b.ordinal\n               WHERE b.rate_id = target_id GROUP BY b.ordinal HAVING count(p.day_type) <> 3) THEN\n        RAISE EXCEPTION 'Each tariff band requires all three day rows' USING ERRCODE = '23514';\n    END IF;\nEND ",
         "language": "plpgsql",
-        "result": "TABLE(period text, period_start timestamp with time zone, period_end timestamp with time zone, minute_count integer, standard_minutes integer, peak_minutes integer, free_minutes integer, unpublished_minutes integer, subtotal_cents numeric, charged_cents numeric, cap_cents bigint)",
+        "result": "void",
         "security_definer": false,
         "config": null,
         "volatility": "s",
         "strict": false,
         "parallel": "u",
-        "returns_set": true,
+        "returns_set": false,
         "argument_defaults": null
       },
       {
-        "name": "tariff_guard_projection",
+        "name": "tariff_check_deferred",
         "arguments": "",
-        "body": "\nBEGIN\n    -- This is a consistency guard for the application role, not an owner-proof\n    -- security boundary. Parent deletion is allowed to cascade naturally.\n    IF current_setting('parksmart.tariff_projection', TRUE) = 'on' THEN\n        IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;\n    END IF;\n    IF TG_OP = 'DELETE' AND NOT EXISTS (SELECT 1 FROM rate_schedule WHERE id = OLD.rate_id) THEN RETURN OLD; END IF;\n    RAISE EXCEPTION 'Edit rate_schedule.rules; typed tariffs are a managed projection' USING ERRCODE = '23514';\nEND ",
+        "body": "\nDECLARE old_id TEXT; new_id TEXT; target_id TEXT;\nBEGIN\n    IF TG_TABLE_NAME = 'rate_schedule' THEN\n        IF TG_OP <> 'INSERT' THEN old_id := OLD.id; END IF;\n        IF TG_OP <> 'DELETE' THEN new_id := NEW.id; END IF;\n    ELSE\n        IF TG_OP <> 'INSERT' THEN old_id := OLD.rate_id; END IF;\n        IF TG_OP <> 'DELETE' THEN new_id := NEW.rate_id; END IF;\n    END IF;\n    FOR target_id IN SELECT DISTINCT x FROM unnest(ARRAY[old_id,new_id]) x WHERE x IS NOT NULL ORDER BY x LOOP\n        -- Lock first, then validate in a separate statement with a fresh snapshot.\n        -- Child writers use the same parent lock; parent deletion may cascade.\n        PERFORM 1 FROM rate_schedule WHERE id = target_id FOR UPDATE;\n        PERFORM tariff_assert_complete(target_id);\n    END LOOP;\n    RETURN NULL;\nEND ",
         "language": "plpgsql",
         "result": "trigger",
         "security_definer": false,
@@ -1950,6 +1988,20 @@
         "strict": false,
         "parallel": "u",
         "returns_set": false,
+        "argument_defaults": null
+      },
+      {
+        "name": "tariff_cost_periods",
+        "arguments": "target_id text, arrival timestamp with time zone, minutes integer",
+        "body": "\nDECLARE p tariff_pricing%ROWTYPE;\nBEGIN\n    IF minutes IS NULL OR minutes < 1 OR minutes > 1440 THEN\n        RAISE EXCEPTION 'Duration must be between 1 and 1440 minutes' USING ERRCODE = '22023';\n    END IF;\n    IF arrival IS NULL OR NOT isfinite(arrival) THEN\n        RAISE EXCEPTION 'Arrival must be a finite timestamp' USING ERRCODE = '22023';\n    END IF;\n    SELECT * INTO p FROM tariff_pricing WHERE rate_id = target_id;\n    IF NOT FOUND THEN RAISE EXCEPTION 'Unknown or incomplete tariff %', target_id USING ERRCODE = '22023'; END IF;\n    PERFORM tariff_assert_complete(target_id);\n\n    IF p.kind = 'minute' THEN\n        RETURN QUERY\n        WITH classified AS (\n            SELECT s.*, p.free_sunday AND s.dow = 7 AND NOT s.night AS is_free,\n                   p.central AND s.dow <= 6 AND s.clock >= 420 AND s.clock < 1020 AS is_peak\n            FROM tariff_stay_minutes(arrival, minutes) s\n        ), grouped AS (\n            SELECT s.night, min(s.t) AS first_at, max(s.t) + interval '1 minute' AS last_at,\n                   count(*)::int AS n,\n                   count(*) FILTER (WHERE NOT s.is_free AND NOT s.is_peak)::int AS standard_n,\n                   count(*) FILTER (WHERE NOT s.is_free AND s.is_peak)::int AS peak_n,\n                   count(*) FILTER (WHERE s.is_free)::int AS free_n,\n                   sum(CASE WHEN s.is_free THEN 0 WHEN s.is_peak THEN COALESCE(p.peak_cents_per_minute, p.cents_per_minute)\n                            ELSE p.cents_per_minute END)::numeric AS subtotal,\n                   CASE WHEN s.night THEN p.night_cap_cents END AS cap\n            FROM classified s GROUP BY s.night, s.period_date\n        )\n        SELECT CASE WHEN g.night THEN 'overnight' ELSE 'daytime' END,\n               g.first_at AT TIME ZONE 'Asia/Singapore', g.last_at AT TIME ZONE 'Asia/Singapore',\n               g.n, g.standard_n, g.peak_n, g.free_n, 0, g.subtotal,\n               CASE WHEN g.cap IS NOT NULL THEN least(g.subtotal, g.cap) ELSE g.subtotal END, g.cap\n        FROM grouped g ORDER BY g.first_at;\n    ELSIF p.kind = 'session' THEN\n        RETURN QUERY\n        SELECT CASE WHEN s.night THEN 'overnight' ELSE 'daytime' END,\n               min(s.t) AT TIME ZONE 'Asia/Singapore', (max(s.t) + interval '1 minute') AT TIME ZONE 'Asia/Singapore',\n               count(*)::int, count(*)::int, 0, 0, 0, p.session_cents::numeric, p.session_cents::numeric, NULL::bigint\n        FROM tariff_stay_minutes(arrival, minutes) s GROUP BY s.night, s.period_date ORDER BY min(s.t);\n    ELSE\n        RETURN QUERY\n        WITH priced AS (\n            SELECT s.*, b.ordinal,\n                   CASE WHEN bp.cents > 0 THEN bp.cents END AS cents,\n                   CASE WHEN bp.cents > 0 THEN bp.block_minutes END AS block,\n                   CASE WHEN bp.cents > 0 THEN concat_ws(':', s.day_type, bp.cents, bp.block_minutes) END AS k\n            FROM tariff_stay_minutes(arrival, minutes) s\n            LEFT JOIN LATERAL (\n                SELECT tb.ordinal FROM tariff_band tb WHERE tb.rate_id = target_id\n                  AND CASE WHEN tb.start_minute = tb.end_minute THEN TRUE\n                           WHEN tb.start_minute < tb.end_minute THEN s.clock >= tb.start_minute AND s.clock < tb.end_minute\n                           ELSE s.clock >= tb.start_minute OR s.clock < tb.end_minute END\n                ORDER BY tb.ordinal LIMIT 1\n            ) b ON TRUE\n            LEFT JOIN tariff_band_price bp ON bp.rate_id = target_id AND bp.ordinal = b.ordinal AND bp.day_type = s.day_type\n        ), runs AS (\n            SELECT z.*, sum(CASE WHEN z.k IS NOT DISTINCT FROM z.previous_k THEN 0 ELSE 1 END) OVER (ORDER BY z.i) AS run\n            FROM (SELECT m.*, lag(m.k) OVER (ORDER BY m.i) AS previous_k FROM priced m) z\n        ), coupons AS (\n            -- A continuous equal-price run may cross 22:30 or 07:00. Python\n            -- books its entire started-block charge into the first minute's\n            -- period, so retain that placement as well as the total.\n            SELECT min(r.i) AS first_i, div(count(*)::numeric + min(r.block) - 1, min(r.block)) * min(r.cents) AS charge\n            FROM runs r WHERE r.k IS NOT NULL AND p.system = 'coupon' GROUP BY r.run\n        ), denominators AS (\n            SELECT m.night, m.period_date,\n                   CASE WHEN p.system = 'coupon' THEN 1::numeric ELSE tariff_lcm_agg(COALESCE(m.block, 1)::numeric) END AS den\n            FROM priced m GROUP BY m.night, m.period_date\n        ), grouped AS (\n            SELECT m.night, min(m.t) AS first_at, max(m.t) + interval '1 minute' AS last_at,\n                   count(*)::int AS n,\n                   count(*) FILTER (WHERE m.cents IS NOT NULL)::int AS standard_n,\n                   count(*) FILTER (WHERE m.ordinal IS NOT NULL AND m.cents IS NULL)::int AS free_n,\n                   count(*) FILTER (WHERE m.ordinal IS NULL)::int AS unknown_n,\n                   sum(CASE WHEN p.system = 'coupon' THEN COALESCE(c.charge, 0)\n                            WHEN m.cents IS NOT NULL THEN m.cents * div(d.den, m.block) ELSE 0 END) AS num, d.den\n            FROM priced m JOIN denominators d ON d.night = m.night AND d.period_date = m.period_date\n            LEFT JOIN coupons c ON c.first_i = m.i\n            GROUP BY m.night, m.period_date, d.den\n        )\n        SELECT CASE WHEN g.night THEN 'overnight' ELSE 'daytime' END,\n               g.first_at AT TIME ZONE 'Asia/Singapore', g.last_at AT TIME ZONE 'Asia/Singapore',\n               g.n, g.standard_n, 0, g.free_n, g.unknown_n,\n               div(2 * g.num + g.den, 2 * g.den), div(2 * g.num + g.den, 2 * g.den), NULL::bigint\n        FROM grouped g ORDER BY g.first_at;\n    END IF;\nEND ",
+        "language": "plpgsql",
+        "result": "TABLE(period text, period_start timestamp with time zone, period_end timestamp with time zone, minute_count integer, standard_minutes integer, peak_minutes integer, free_minutes integer, unpublished_minutes integer, subtotal_cents numeric, charged_cents numeric, cap_cents bigint)",
+        "security_definer": false,
+        "config": null,
+        "volatility": "s",
+        "strict": false,
+        "parallel": "u",
+        "returns_set": true,
         "argument_defaults": null
       },
       {
@@ -1967,11 +2019,11 @@
         "argument_defaults": null
       },
       {
-        "name": "tariff_project_rules",
-        "arguments": "target_id text",
-        "body": "\nDECLARE rules JSONB; kind TEXT; old_guard TEXT;\nBEGIN\n    SELECT r.rules INTO rules FROM rate_schedule r WHERE r.id = target_id FOR UPDATE;\n    IF NOT FOUND THEN RAISE EXCEPTION 'Unknown tariff %', target_id USING ERRCODE = '23503'; END IF;\n    PERFORM tariff_validate_rules(rules);\n    kind := COALESCE(rules->>'kind', 'minute');\n    old_guard := current_setting('parksmart.tariff_projection', TRUE);\n    PERFORM set_config('parksmart.tariff_projection', 'on', TRUE);\n    DELETE FROM tariff_pricing WHERE rate_id = target_id;\n    INSERT INTO tariff_pricing (rate_id, kind, cents_per_minute, peak_cents_per_minute,\n                               central, night_cap_cents, free_sunday, session_cents, system)\n    VALUES (target_id, kind,\n        CASE WHEN kind = 'minute' THEN tariff_rule_integer(rules->'cents_per_minute', TRUE) END,\n        CASE WHEN kind = 'minute' THEN tariff_rule_integer(rules->'peak_cents_per_minute') END,\n        CASE WHEN kind = 'minute' THEN COALESCE((rules->>'central')::boolean, FALSE) ELSE FALSE END,\n        CASE WHEN kind = 'minute' THEN tariff_rule_integer(rules->'night_cap_cents') END,\n        CASE WHEN kind = 'minute' THEN COALESCE((rules->>'free_sunday')::boolean, FALSE) ELSE FALSE END,\n        CASE WHEN kind = 'session' THEN tariff_rule_integer(rules->'session_cents', TRUE) END,\n        CASE WHEN kind = 'bands' THEN COALESCE(rules->>'system', 'electronic') END);\n    IF kind = 'bands' THEN\n        INSERT INTO tariff_band (rate_id, ordinal, start_minute, end_minute)\n        SELECT target_id, (x.ordinality - 1)::integer,\n               tariff_rule_clock(x.band->>'start'), tariff_rule_clock(x.band->>'end')\n        FROM jsonb_array_elements(COALESCE(rules->'bands', '[]'::jsonb)) WITH ORDINALITY AS x(band, ordinality);\n        INSERT INTO tariff_band_price (rate_id, ordinal, day_type, cents, block_minutes)\n        SELECT target_id, (x.ordinality - 1)::integer, d.day,\n               tariff_rule_integer(x.band->d.day->0), tariff_rule_integer(x.band->d.day->1)::integer\n        FROM jsonb_array_elements(COALESCE(rules->'bands', '[]'::jsonb)) WITH ORDINALITY AS x(band, ordinality)\n        CROSS JOIN unnest(ARRAY['weekday', 'saturday', 'sunday_ph']) AS d(day);\n    END IF;\n    PERFORM set_config('parksmart.tariff_projection', COALESCE(old_guard, ''), TRUE);\nEXCEPTION WHEN OTHERS THEN\n    PERFORM set_config('parksmart.tariff_projection', COALESCE(old_guard, ''), TRUE);\n    RAISE;\nEND ",
+        "name": "tariff_lock_parent",
+        "arguments": "",
+        "body": "\nDECLARE old_id TEXT; new_id TEXT; target_id TEXT;\nBEGIN\n    IF TG_OP <> 'INSERT' THEN old_id := OLD.rate_id; END IF;\n    IF TG_OP <> 'DELETE' THEN new_id := NEW.rate_id; END IF;\n    FOR target_id IN SELECT DISTINCT x FROM unnest(ARRAY[old_id,new_id]) x WHERE x IS NOT NULL ORDER BY x LOOP\n        -- A row-version touch also makes stale REPEATABLE READ writers fail\n        -- serialization. A lock alone cannot refresh their old child snapshot.\n        UPDATE rate_schedule SET metadata = metadata WHERE id = target_id;\n    END LOOP;\n    IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;\nEND ",
         "language": "plpgsql",
-        "result": "void",
+        "result": "trigger",
         "security_definer": false,
         "config": null,
         "volatility": "v",
@@ -1983,7 +2035,7 @@
       {
         "name": "tariff_quote",
         "arguments": "target_id text, arrival timestamp with time zone, minutes integer",
-        "body": "\nDECLARE p tariff_pricing%ROWTYPE; rules JSONB; output JSONB; detail JSONB; tariff JSONB;\n        unknown_n INTEGER; total NUMERIC; summaries JSONB; caveat TEXT; normal_arrival TIMESTAMPTZ;\nBEGIN\n    -- Validate through the pricing function even when the input tariff is absent.\n    SELECT sum(x.charged_cents), sum(x.unpublished_minutes)::int,\n           jsonb_agg(jsonb_build_object(\n             'period', x.period, 'start', x.period_start, 'end', x.period_end, 'minutes', x.minute_count,\n             'standard_minutes', x.standard_minutes, 'peak_minutes', x.peak_minutes, 'free_minutes', x.free_minutes,\n             'unpublished_minutes', x.unpublished_minutes,\n             'amount_before_cap', CASE WHEN x.unpublished_minutes = 0 THEN x.subtotal_cents / 100 END,\n             'amount', CASE WHEN x.unpublished_minutes = 0 THEN x.charged_cents / 100 END,\n             'cap_amount', x.cap_cents::numeric / 100, 'cap_applied', x.charged_cents < x.subtotal_cents,\n             'cap_savings', (x.subtotal_cents - x.charged_cents) / 100) ORDER BY x.period_start)\n    INTO total, unknown_n, detail FROM tariff_cost_periods(target_id, arrival, minutes) x;\n    SELECT * INTO p FROM tariff_pricing WHERE rate_id = target_id;\n    SELECT r.rules INTO rules FROM rate_schedule r WHERE r.id = target_id;\n    normal_arrival := date_trunc('minute', arrival AT TIME ZONE 'Asia/Singapore') AT TIME ZONE 'Asia/Singapore';\n    IF p.kind = 'minute' THEN\n        SELECT jsonb_agg(value - 'unpublished_minutes' ORDER BY ordinality) INTO detail\n        FROM jsonb_array_elements(detail) WITH ORDINALITY;\n        tariff := jsonb_build_object('standard_cents_per_minute', p.cents_per_minute,\n            'peak_cents_per_minute', CASE WHEN p.central THEN COALESCE(p.peak_cents_per_minute, p.cents_per_minute) END,\n            'night_cap_amount', p.night_cap_cents::numeric / 100, 'free_sunday_daytime', p.free_sunday);\n        caveat := 'Estimate only; excludes grace periods and unconfigured holiday or special tariffs.';\n    ELSE\n        IF p.kind = 'session' THEN\n            summaries := jsonb_build_array(\n                '$' || to_char(p.session_cents::numeric / 100, 'FM999999999999999990.00') || ' per lot for each day session, 07:00\u201322:30',\n                '$' || to_char(p.session_cents::numeric / 100, 'FM999999999999999990.00') || ' per lot for each night session, 22:30\u201307:00');\n        ELSE\n            SELECT COALESCE(jsonb_agg(lines.line ORDER BY lines.ordinal), '[]'::jsonb) INTO summaries FROM (\n                SELECT b.ordinal,\n                    -- Preserve the source's clock spelling in presentation; all\n                    -- charging and coverage uses the typed minute columns.\n                    (rules->'bands'->b.ordinal->>'start') || '\u2013' || (rules->'bands'->b.ordinal->>'end') || ': ' ||\n                    string_agg(CASE bp.day_type WHEN 'weekday' THEN 'Mon\u2013Fri' WHEN 'saturday' THEN 'Sat' ELSE 'Sun/PH' END ||\n                        CASE WHEN bp.cents > 0 THEN ' $' || to_char(bp.cents::numeric / 100, 'FM999999999999999990.00') ||\n                            ' per ' || bp.block_minutes::text || ' min' ELSE ' free' END, ', '\n                        ORDER BY CASE bp.day_type WHEN 'weekday' THEN 1 WHEN 'saturday' THEN 2 ELSE 3 END) AS line\n                FROM tariff_band b JOIN tariff_band_price bp USING (rate_id, ordinal)\n                WHERE b.rate_id = target_id GROUP BY b.ordinal\n            ) lines;\n            IF EXISTS (SELECT 1 FROM generate_series(0, 1439) m WHERE NOT EXISTS (\n                SELECT 1 FROM tariff_band b WHERE b.rate_id = target_id\n                AND CASE WHEN b.start_minute = b.end_minute THEN TRUE\n                         WHEN b.start_minute < b.end_minute THEN m >= b.start_minute AND m < b.end_minute\n                         ELSE m >= b.start_minute OR m < b.end_minute END)) THEN\n                summaries := summaries || jsonb_build_array('Outside these hours: no charge published, so the cost is shown as unknown');\n            END IF;\n            summaries := summaries || jsonb_build_array(CASE WHEN p.system = 'coupon' THEN 'Coupon parking: charged per started block'\n                                                          ELSE 'Electronic parking: charged per minute' END);\n        END IF;\n        tariff := jsonb_build_object('kind', p.kind, 'standard_cents_per_minute', NULL, 'peak_cents_per_minute', NULL,\n            'night_cap_amount', NULL, 'free_sunday_daytime', FALSE, 'summary', summaries);\n        caveat := 'Estimate only; excludes grace periods, public holidays and special tariffs.';\n        IF unknown_n > 0 THEN\n            caveat := 'The operator publishes no charge for ' || unknown_n::text || ' minute' ||\n                CASE WHEN unknown_n = 1 THEN '' ELSE 's' END || ' of this stay, so the total is unknown rather than free. ' || caveat;\n        END IF;\n    END IF;\n    output := jsonb_build_object('amount', CASE WHEN unknown_n = 0 THEN total / 100 END, 'currency', 'SGD',\n        'verified', COALESCE(rules->'verified', 'null'::jsonb) NOT IN ('null'::jsonb, 'false'::jsonb, '0'::jsonb, '\"\"'::jsonb, '[]'::jsonb, '{}'::jsonb),\n        'basis', CASE WHEN rules ? 'label' THEN rules->'label' ELSE to_jsonb(CASE WHEN p.kind = 'minute' THEN 'Configured minute-based tariff'::text ELSE 'Configured tariff'::text END) END,\n        'arrival', normal_arrival, 'departure', normal_arrival + make_interval(mins => minutes), 'duration_minutes', minutes,\n        'breakdown', detail, 'tariff', tariff, 'caveat', caveat);\n    IF p.kind <> 'minute' THEN output := output || jsonb_build_object('unpublished_minutes', unknown_n); END IF;\n    RETURN output;\nEND ",
+        "body": "\nDECLARE p tariff_pricing%ROWTYPE; rules JSONB; output JSONB; detail JSONB; tariff JSONB;\n        unknown_n INTEGER; total NUMERIC; summaries JSONB; caveat TEXT; normal_arrival TIMESTAMPTZ;\nBEGIN\n    -- Validate through the pricing function even when the input tariff is absent.\n    SELECT sum(x.charged_cents), sum(x.unpublished_minutes)::int,\n           jsonb_agg(jsonb_build_object(\n             'period', x.period, 'start', x.period_start, 'end', x.period_end, 'minutes', x.minute_count,\n             'standard_minutes', x.standard_minutes, 'peak_minutes', x.peak_minutes, 'free_minutes', x.free_minutes,\n             'unpublished_minutes', x.unpublished_minutes,\n             'amount_before_cap', CASE WHEN x.unpublished_minutes = 0 THEN x.subtotal_cents / 100 END,\n             'amount', CASE WHEN x.unpublished_minutes = 0 THEN x.charged_cents / 100 END,\n             'cap_amount', x.cap_cents::numeric / 100, 'cap_applied', x.charged_cents < x.subtotal_cents,\n             'cap_savings', (x.subtotal_cents - x.charged_cents) / 100) ORDER BY x.period_start)\n    INTO total, unknown_n, detail FROM tariff_cost_periods(target_id, arrival, minutes) x;\n    SELECT * INTO p FROM tariff_pricing WHERE rate_id = target_id;\n    SELECT tariff_rules(target_id) INTO rules;\n    normal_arrival := date_trunc('minute', arrival AT TIME ZONE 'Asia/Singapore') AT TIME ZONE 'Asia/Singapore';\n    IF p.kind = 'minute' THEN\n        SELECT jsonb_agg(value - 'unpublished_minutes' ORDER BY ordinality) INTO detail\n        FROM jsonb_array_elements(detail) WITH ORDINALITY;\n        tariff := jsonb_build_object('standard_cents_per_minute', p.cents_per_minute,\n            'peak_cents_per_minute', CASE WHEN p.central THEN COALESCE(p.peak_cents_per_minute, p.cents_per_minute) END,\n            'night_cap_amount', p.night_cap_cents::numeric / 100, 'free_sunday_daytime', p.free_sunday);\n        caveat := 'Estimate only; excludes grace periods and unconfigured holiday or special tariffs.';\n    ELSE\n        IF p.kind = 'session' THEN\n            summaries := jsonb_build_array(\n                '$' || to_char(p.session_cents::numeric / 100, 'FM999999999999999990.00') || ' per lot for each day session, 07:00\u201322:30',\n                '$' || to_char(p.session_cents::numeric / 100, 'FM999999999999999990.00') || ' per lot for each night session, 22:30\u201307:00');\n        ELSE\n            SELECT COALESCE(jsonb_agg(lines.line ORDER BY lines.ordinal), '[]'::jsonb) INTO summaries FROM (\n                SELECT b.ordinal,\n                    -- Preserve the source's clock spelling in presentation; all\n                    -- charging and coverage uses the typed minute columns.\n                    (rules->'bands'->b.ordinal->>'start') || '\u2013' || (rules->'bands'->b.ordinal->>'end') || ': ' ||\n                    string_agg(CASE bp.day_type WHEN 'weekday' THEN 'Mon\u2013Fri' WHEN 'saturday' THEN 'Sat' ELSE 'Sun/PH' END ||\n                        CASE WHEN bp.cents > 0 THEN ' $' || to_char(bp.cents::numeric / 100, 'FM999999999999999990.00') ||\n                            ' per ' || bp.block_minutes::text || ' min' ELSE ' free' END, ', '\n                        ORDER BY CASE bp.day_type WHEN 'weekday' THEN 1 WHEN 'saturday' THEN 2 ELSE 3 END) AS line\n                FROM tariff_band b JOIN tariff_band_price bp USING (rate_id, ordinal)\n                WHERE b.rate_id = target_id GROUP BY b.ordinal\n            ) lines;\n            IF EXISTS (SELECT 1 FROM generate_series(0, 1439) m WHERE NOT EXISTS (\n                SELECT 1 FROM tariff_band b WHERE b.rate_id = target_id\n                AND CASE WHEN b.start_minute = b.end_minute THEN TRUE\n                         WHEN b.start_minute < b.end_minute THEN m >= b.start_minute AND m < b.end_minute\n                         ELSE m >= b.start_minute OR m < b.end_minute END)) THEN\n                summaries := summaries || jsonb_build_array('Outside these hours: no charge published, so the cost is shown as unknown');\n            END IF;\n            summaries := summaries || jsonb_build_array(CASE WHEN p.system = 'coupon' THEN 'Coupon parking: charged per started block'\n                                                          ELSE 'Electronic parking: charged per minute' END);\n        END IF;\n        tariff := jsonb_build_object('kind', p.kind, 'standard_cents_per_minute', NULL, 'peak_cents_per_minute', NULL,\n            'night_cap_amount', NULL, 'free_sunday_daytime', FALSE, 'summary', summaries);\n        caveat := 'Estimate only; excludes grace periods, public holidays and special tariffs.';\n        IF unknown_n > 0 THEN\n            caveat := 'The operator publishes no charge for ' || unknown_n::text || ' minute' ||\n                CASE WHEN unknown_n = 1 THEN '' ELSE 's' END || ' of this stay, so the total is unknown rather than free. ' || caveat;\n        END IF;\n    END IF;\n    output := jsonb_build_object('amount', CASE WHEN unknown_n = 0 THEN total / 100 END, 'currency', 'SGD',\n        'verified', COALESCE(rules->'verified', 'null'::jsonb) NOT IN ('null'::jsonb, 'false'::jsonb, '0'::jsonb, '\"\"'::jsonb, '[]'::jsonb, '{}'::jsonb),\n        'basis', CASE WHEN rules ? 'label' THEN rules->'label' ELSE to_jsonb(CASE WHEN p.kind = 'minute' THEN 'Configured minute-based tariff'::text ELSE 'Configured tariff'::text END) END,\n        'arrival', normal_arrival, 'departure', normal_arrival + make_interval(mins => minutes), 'duration_minutes', minutes,\n        'breakdown', detail, 'tariff', tariff, 'caveat', caveat);\n    IF p.kind <> 'minute' THEN output := output || jsonb_build_object('unpublished_minutes', unknown_n); END IF;\n    RETURN output;\nEND ",
         "language": "plpgsql",
         "result": "jsonb",
         "security_definer": false,
@@ -1995,32 +2047,32 @@
         "argument_defaults": null
       },
       {
-        "name": "tariff_rule_clock",
-        "arguments": "value text",
-        "body": "\nDECLARE h INTEGER; m INTEGER;\nBEGIN\n    IF value IS NULL OR value !~ '^[0-9]{1,2}:[0-9]{1,2}$' THEN\n        RAISE EXCEPTION 'Invalid tariff clock' USING ERRCODE = '23514';\n    END IF;\n    h := split_part(value, ':', 1)::int; m := split_part(value, ':', 2)::int;\n    IF h > 23 OR m > 59 THEN RAISE EXCEPTION 'Invalid tariff clock' USING ERRCODE = '23514'; END IF;\n    RETURN (h * 60 + m)::smallint;\nEND ",
+        "name": "tariff_reject_truncate",
+        "arguments": "",
+        "body": "\nBEGIN\n    RAISE EXCEPTION 'TRUNCATE would bypass tariff completeness; use transactional DELETE' USING ERRCODE = '23514';\nEND ",
         "language": "plpgsql",
-        "result": "smallint",
+        "result": "trigger",
         "security_definer": false,
         "config": null,
-        "volatility": "i",
+        "volatility": "v",
         "strict": false,
         "parallel": "u",
         "returns_set": false,
         "argument_defaults": null
       },
       {
-        "name": "tariff_rule_integer",
-        "arguments": "value jsonb, required boolean",
-        "body": "\nBEGIN\n    IF value IS NULL OR value = 'null'::jsonb THEN\n        IF required THEN RAISE EXCEPTION 'Required tariff integer is missing' USING ERRCODE = '23514'; END IF;\n        RETURN NULL;\n    END IF;\n    IF jsonb_typeof(value) <> 'number' OR value::text !~ '^[0-9]+$'\n       OR value::numeric > 9223372036854775807 THEN\n        RAISE EXCEPTION 'Tariff prices must be non-negative integers within BIGINT range' USING ERRCODE = '23514';\n    END IF;\n    RETURN value::text::bigint;\nEND ",
+        "name": "tariff_rules",
+        "arguments": "target_id text",
+        "body": "\nDECLARE metadata JSONB; hints JSONB; fields JSONB; nulls JSONB; output JSONB;\n        p tariff_pricing%ROWTYPE; b tariff_band%ROWTYPE; price tariff_band_price%ROWTYPE;\n        band_hint JSONB; band_output JSONB; band_outputs JSONB := '[]'::jsonb;\n        clock_name TEXT; clock_value INTEGER; width_offset INTEGER; hour_text TEXT; minute_text TEXT;\nBEGIN\n    SELECT r.metadata INTO metadata FROM rate_schedule r WHERE r.id = target_id;\n    IF NOT FOUND THEN RETURN NULL; END IF;\n    PERFORM tariff_assert_complete(target_id);\n    SELECT * INTO STRICT p FROM tariff_pricing WHERE rate_id = target_id;\n    hints := metadata->'_wire_format'; fields := hints->'fields'; nulls := hints->'nulls';\n    output := metadata - '_wire_format';\n    IF p.kind <> 'minute' OR hints IS NULL OR fields ? 'kind' THEN\n        output := output || jsonb_build_object('kind', CASE WHEN p.kind = 'minute' AND nulls ? 'kind'\n                                                          THEN NULL ELSE p.kind END);\n    END IF;\n    IF p.kind = 'minute' THEN\n        output := output || jsonb_build_object('cents_per_minute', p.cents_per_minute);\n        IF hints IS NULL OR fields ? 'peak_cents_per_minute' OR p.peak_cents_per_minute IS NOT NULL THEN\n            output := output || jsonb_build_object('peak_cents_per_minute', p.peak_cents_per_minute);\n        END IF;\n        IF hints IS NULL OR fields ? 'night_cap_cents' OR p.night_cap_cents IS NOT NULL THEN\n            output := output || jsonb_build_object('night_cap_cents', p.night_cap_cents);\n        END IF;\n        IF hints IS NULL OR fields ? 'central' OR p.central THEN\n            output := output || jsonb_build_object('central', CASE WHEN NOT p.central AND nulls ? 'central' THEN NULL ELSE p.central END);\n        END IF;\n        IF hints IS NULL OR fields ? 'free_sunday' OR p.free_sunday THEN\n            output := output || jsonb_build_object('free_sunday', CASE WHEN NOT p.free_sunday AND nulls ? 'free_sunday' THEN NULL ELSE p.free_sunday END);\n        END IF;\n    ELSIF p.kind = 'session' THEN\n        output := output || jsonb_build_object('session_cents', p.session_cents);\n    ELSE\n        IF hints IS NULL OR fields ? 'system' OR p.system <> 'electronic' THEN\n            output := output || jsonb_build_object('system', p.system);\n        END IF;\n        FOR b IN SELECT * FROM tariff_band WHERE rate_id = target_id ORDER BY ordinal LOOP\n            band_hint := hints->'bands'->b.ordinal;\n            band_output := COALESCE(band_hint->'extras', '{}'::jsonb);\n            FOREACH clock_name IN ARRAY ARRAY['start','end'] LOOP\n                clock_value := CASE clock_name WHEN 'start' THEN b.start_minute ELSE b.end_minute END;\n                width_offset := CASE clock_name WHEN 'start' THEN 0 ELSE 2 END;\n                hour_text := (clock_value / 60)::text; minute_text := (clock_value % 60)::text;\n                band_output := band_output || jsonb_build_object(clock_name,\n                    lpad(hour_text, greatest(length(hour_text), COALESCE((band_hint->'widths'->>width_offset)::int, 2)), '0') || ':' ||\n                    lpad(minute_text, greatest(length(minute_text), COALESCE((band_hint->'widths'->>(width_offset + 1))::int, 2)), '0'));\n            END LOOP;\n            FOR price IN SELECT * FROM tariff_band_price WHERE rate_id = target_id AND ordinal = b.ordinal ORDER BY day_type LOOP\n                IF band_hint IS NULL OR band_hint->'fields' ? price.day_type OR price.cents IS NOT NULL THEN\n                    band_output := band_output || jsonb_build_object(price.day_type,\n                        CASE WHEN price.cents IS NOT NULL THEN jsonb_build_array(price.cents, price.block_minutes) END);\n                END IF;\n            END LOOP;\n            band_outputs := band_outputs || jsonb_build_array(band_output);\n        END LOOP;\n        IF hints IS NULL OR fields ? 'bands' OR jsonb_array_length(band_outputs) > 0 THEN\n            output := output || jsonb_build_object('bands', band_outputs);\n        END IF;\n    END IF;\n    RETURN output;\nEND ",
         "language": "plpgsql",
-        "result": "bigint",
+        "result": "jsonb",
         "security_definer": false,
         "config": null,
-        "volatility": "i",
+        "volatility": "s",
         "strict": false,
         "parallel": "u",
         "returns_set": false,
-        "argument_defaults": "false"
+        "argument_defaults": null
       },
       {
         "name": "tariff_stay_minutes",
@@ -2037,23 +2089,9 @@
         "argument_defaults": null
       },
       {
-        "name": "tariff_sync_rules",
-        "arguments": "",
-        "body": "\nBEGIN\n    PERFORM tariff_project_rules(NEW.id);\n    RETURN NEW;\nEND ",
-        "language": "plpgsql",
-        "result": "trigger",
-        "security_definer": false,
-        "config": null,
-        "volatility": "v",
-        "strict": false,
-        "parallel": "u",
-        "returns_set": false,
-        "argument_defaults": null
-      },
-      {
-        "name": "tariff_validate_rules",
-        "arguments": "rules jsonb",
-        "body": "\nDECLARE kind TEXT; band JSONB; price JSONB; day TEXT; field TEXT; block BIGINT;\nBEGIN\n    IF rules IS NULL OR jsonb_typeof(rules) <> 'object' THEN\n        RAISE EXCEPTION 'Tariff rules must be an object' USING ERRCODE = '23514';\n    END IF;\n    kind := COALESCE(rules->>'kind', 'minute');\n    IF kind = 'minute' THEN\n        PERFORM tariff_rule_integer(rules->'cents_per_minute', TRUE);\n        PERFORM tariff_rule_integer(rules->'peak_cents_per_minute');\n        PERFORM tariff_rule_integer(rules->'night_cap_cents');\n        FOREACH field IN ARRAY ARRAY['central', 'free_sunday'] LOOP\n            IF rules ? field AND jsonb_typeof(rules->field) NOT IN ('boolean', 'null') THEN\n                RAISE EXCEPTION 'Tariff flags must be booleans' USING ERRCODE = '23514';\n            END IF;\n        END LOOP;\n        IF COALESCE((rules->>'central')::boolean, FALSE)\n           AND rules ? 'peak_cents_per_minute' AND rules->'peak_cents_per_minute' = 'null'::jsonb THEN\n            RAISE EXCEPTION 'Central peak rate cannot be explicitly null' USING ERRCODE = '23514';\n        END IF;\n    ELSIF kind = 'session' THEN\n        PERFORM tariff_rule_integer(rules->'session_cents', TRUE);\n    ELSIF kind = 'bands' THEN\n        IF rules ? 'system' AND COALESCE(rules->>'system', '') NOT IN ('coupon', 'electronic') THEN\n            RAISE EXCEPTION 'Unsupported tariff payment system' USING ERRCODE = '23514';\n        END IF;\n        IF rules ? 'bands' AND jsonb_typeof(rules->'bands') <> 'array' THEN\n            RAISE EXCEPTION 'Tariff bands must be an array' USING ERRCODE = '23514';\n        END IF;\n        FOR band IN SELECT value FROM jsonb_array_elements(COALESCE(rules->'bands', '[]'::jsonb)) LOOP\n            IF jsonb_typeof(band) <> 'object' THEN\n                RAISE EXCEPTION 'Tariff band must be an object' USING ERRCODE = '23514';\n            END IF;\n            PERFORM tariff_rule_clock(band->>'start'); PERFORM tariff_rule_clock(band->>'end');\n            FOREACH day IN ARRAY ARRAY['weekday', 'saturday', 'sunday_ph'] LOOP\n                price := band->day;\n                IF price IS NULL OR price = 'null'::jsonb THEN CONTINUE; END IF;\n                IF jsonb_typeof(price) <> 'array' OR jsonb_array_length(price) <> 2 THEN\n                    RAISE EXCEPTION 'Tariff band price must be null or [cents, minutes]' USING ERRCODE = '23514';\n                END IF;\n                PERFORM tariff_rule_integer(price->0, TRUE);\n                block := tariff_rule_integer(price->1, TRUE);\n                IF block < 1 OR block > 2147483647 THEN\n                    RAISE EXCEPTION 'Tariff block minutes must be positive integers within INTEGER range' USING ERRCODE = '23514';\n                END IF;\n            END LOOP;\n        END LOOP;\n    ELSE\n        RAISE EXCEPTION 'Unsupported tariff kind' USING ERRCODE = '23514';\n    END IF;\nEND ",
+        "name": "tariff_validate_metadata",
+        "arguments": "value jsonb",
+        "body": "\nDECLARE hints JSONB; band JSONB; element JSONB; field TEXT;\n        fields TEXT[] := ARRAY['kind','cents_per_minute','peak_cents_per_minute','central',\n            'night_cap_cents','free_sunday','session_cents','system','bands'];\nBEGIN\n    IF value IS NULL OR jsonb_typeof(value) <> 'object' OR value ?| fields THEN\n        RAISE EXCEPTION 'Tariff metadata must be an object without pricing fields' USING ERRCODE = '23514';\n    END IF;\n    IF NOT value ? '_wire_format' THEN RETURN; END IF;\n    hints := value->'_wire_format';\n    IF jsonb_typeof(hints) <> 'object' OR hints->'version' IS DISTINCT FROM '1'::jsonb\n       OR NOT hints ?& ARRAY['version','fields','nulls','bands']\n       OR (hints - ARRAY['version','fields','nulls','bands']) <> '{}'::jsonb\n       OR jsonb_typeof(hints->'fields') <> 'array' OR jsonb_typeof(hints->'nulls') <> 'array'\n       OR jsonb_typeof(hints->'bands') <> 'array' THEN\n        RAISE EXCEPTION 'Invalid tariff representation hints' USING ERRCODE = '23514';\n    END IF;\n    FOR element IN SELECT x FROM jsonb_array_elements(hints->'fields') x LOOP\n        IF jsonb_typeof(element) <> 'string' OR NOT (element #>> '{}') = ANY(fields) THEN\n            RAISE EXCEPTION 'Invalid tariff field hint' USING ERRCODE = '23514';\n        END IF;\n    END LOOP;\n    FOR element IN SELECT x FROM jsonb_array_elements(hints->'nulls') x LOOP\n        field := element #>> '{}';\n        IF jsonb_typeof(element) <> 'string' OR NOT field = ANY(ARRAY['kind',\n            'peak_cents_per_minute','central','night_cap_cents','free_sunday'])\n            OR NOT hints->'fields' ? field THEN\n            RAISE EXCEPTION 'Invalid tariff null hint' USING ERRCODE = '23514';\n        END IF;\n    END LOOP;\n    FOR band IN SELECT x FROM jsonb_array_elements(hints->'bands') x LOOP\n        IF jsonb_typeof(band) <> 'object' OR NOT band ?& ARRAY['fields','widths','extras']\n           OR (band - ARRAY['fields','widths','extras']) <> '{}'::jsonb\n           OR jsonb_typeof(band->'fields') <> 'array' OR jsonb_typeof(band->'widths') <> 'array'\n           OR jsonb_array_length(band->'widths') <> 4 OR jsonb_typeof(band->'extras') <> 'object'\n           OR band->'extras' ?| ARRAY['start','end','weekday','saturday','sunday_ph','_wire_format'] THEN\n            RAISE EXCEPTION 'Invalid tariff band representation hints' USING ERRCODE = '23514';\n        END IF;\n        FOR element IN SELECT x FROM jsonb_array_elements(band->'fields') x LOOP\n            IF jsonb_typeof(element) <> 'string' OR NOT (element #>> '{}') = ANY(ARRAY['weekday','saturday','sunday_ph']) THEN\n                RAISE EXCEPTION 'Invalid tariff band day hint' USING ERRCODE = '23514';\n            END IF;\n        END LOOP;\n        FOR element IN SELECT x FROM jsonb_array_elements(band->'widths') x LOOP\n            IF element NOT IN ('1'::jsonb, '2'::jsonb) THEN\n                RAISE EXCEPTION 'Invalid tariff clock width hint' USING ERRCODE = '23514';\n            END IF;\n        END LOOP;\n    END LOOP;\nEND ",
         "language": "plpgsql",
         "result": "void",
         "security_definer": false,
@@ -2069,7 +2107,7 @@
       "carpark_search": {
         "kind": "v",
         "options": null,
-        "definition": " SELECT c.id,\n    c.address,\n    c.lat,\n    c.lon,\n    o.name AS operator,\n    c.type,\n    c.night_parking,\n    c.short_term,\n    c.rate_id,\n    r.rules AS rate\n   FROM carpark c\n     JOIN operator o ON o.id = c.operator_id\n     JOIN rate_schedule r ON r.id = c.rate_id;",
+        "definition": " SELECT c.id,\n    c.address,\n    c.lat,\n    c.lon,\n    o.name AS operator,\n    c.type,\n    c.night_parking,\n    c.short_term,\n    t.rate_id,\n    tariff_rules(t.rate_id) AS rate\n   FROM carpark c\n     JOIN operator o ON o.id = c.operator_id\n     JOIN carpark_tariff t ON t.carpark_id = c.id AND t.vehicle_category_id = 'C'::text;",
         "columns": [
           {
             "name": "id",

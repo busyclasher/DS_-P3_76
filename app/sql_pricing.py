@@ -45,7 +45,8 @@ BEGIN
         RAISE EXCEPTION 'Arrival must be a finite timestamp' USING ERRCODE = '22023';
     END IF;
     SELECT * INTO p FROM tariff_pricing WHERE rate_id = target_id;
-    IF NOT FOUND THEN RAISE EXCEPTION 'Unknown or unprojected tariff %', target_id USING ERRCODE = '22023'; END IF;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Unknown or incomplete tariff %', target_id USING ERRCODE = '22023'; END IF;
+    PERFORM tariff_assert_complete(target_id);
 
     IF p.kind = 'minute' THEN
         RETURN QUERY
@@ -141,7 +142,7 @@ BEGIN
              'cap_savings', (x.subtotal_cents - x.charged_cents) / 100) ORDER BY x.period_start)
     INTO total, unknown_n, detail FROM tariff_cost_periods(target_id, arrival, minutes) x;
     SELECT * INTO p FROM tariff_pricing WHERE rate_id = target_id;
-    SELECT r.rules INTO rules FROM rate_schedule r WHERE r.id = target_id;
+    SELECT tariff_rules(target_id) INTO rules;
     normal_arrival := date_trunc('minute', arrival AT TIME ZONE 'Asia/Singapore') AT TIME ZONE 'Asia/Singapore';
     IF p.kind = 'minute' THEN
         SELECT jsonb_agg(value - 'unpublished_minutes' ORDER BY ordinality) INTO detail
@@ -235,8 +236,8 @@ def quote_carparks(conn, carpark_ids, vehicle, arrival, minutes):
     Returns one record per input ID, including duplicates, in input order:
     ``{carpark_id, vehicle_category, rate_id, status, cost}``. Status is ``ok``,
     ``missing_carpark`` or ``missing_assignment``; missing results have no cost.
-    Cars use ``carpark.rate_id`` and motorcycles use ``carpark_tariff``. There is
-    no default-tariff fallback. A broken/missing projection raises a database
+    Both categories use ``carpark_tariff``. There is
+    no default-tariff fallback. An incomplete tariff raises a database
     error, rather than presenting it as an unassigned or free car park.
     """
     if vehicle not in ('C', 'M'):
@@ -247,7 +248,7 @@ def quote_carparks(conn, carpark_ids, vehicle, arrival, minutes):
     rows = conn.execute('''
         WITH resolved AS (
             SELECT x.id AS carpark_id, x.position, p.id IS NOT NULL AS found,
-                   CASE WHEN %s = 'C' THEN p.rate_id ELSE ct.rate_id END AS rate_id
+                   ct.rate_id
             FROM unnest(%s::text[]) WITH ORDINALITY AS x(id, position)
             LEFT JOIN carpark p ON p.id = x.id
             LEFT JOIN carpark_tariff ct ON ct.carpark_id = p.id AND ct.vehicle_category_id = %s
@@ -257,7 +258,7 @@ def quote_carparks(conn, carpark_ids, vehicle, arrival, minutes):
                     WHEN r.rate_id IS NULL THEN 'missing_assignment' ELSE 'ok' END AS status,
                CASE WHEN r.rate_id IS NOT NULL THEN tariff_quote(r.rate_id, %s, %s) END AS cost
         FROM resolved r ORDER BY r.position
-        ''', (vehicle, ids, vehicle, parse_time(arrival), minutes)).fetchall()
+        ''', (ids, vehicle, parse_time(arrival), minutes)).fetchall()
     result = []
     for row in rows:
         record = dict(row) if isinstance(row, dict) else dict(zip(('carpark_id', 'rate_id', 'status', 'cost'), row))

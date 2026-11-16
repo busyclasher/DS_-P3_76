@@ -20,7 +20,7 @@ module.exports = defineConfig({
     { name: 'chromium-mobile', use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: '.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8877',
+    command: `"${require('node:path').resolve(process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python')}" -m uvicorn app.main:app --host 127.0.0.1 --port 8877`,
     url: 'http://127.0.0.1:8877/api/health',
     reuseExistingServer: false,
     env: { PARKSMART_MODE: 'demo' },

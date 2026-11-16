@@ -1,0 +1,973 @@
+{
+  "started_at": "2026-11-16T07:28:41.355782+00:00",
+  "finished_at": "2026-11-16T07:29:20.170702+00:00",
+  "image": "parksmart-tariff-cutover:20261116",
+  "image_id": "sha256:bae2138a0963c4639e6521ce5ff93339a32cc4524ff0cd53d49c63eca24cf435",
+  "status": "passed",
+  "steps": [
+    {
+      "label": "pg_address",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "mongo_address",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "image_id",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_check",
+      "exit_code": 1,
+      "expected_exit": 1
+    },
+    {
+      "label": "fresh_apply",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_check",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_apply",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "seed_fresh",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "packaged_integration_check",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "start_live_api",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "api_port",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "live_api_logs",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "stop_live_api",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_pg_dump",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_pg_restore",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_mongodump",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_mongorestore",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_copy_pg_dump",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_copy_mongo_dump",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_remove_pg_tmp",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_remove_mongo_tmp",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "fresh_restore_check",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_check",
+      "exit_code": 1,
+      "expected_exit": 1
+    },
+    {
+      "label": "old_apply",
+      "exit_code": 1,
+      "expected_exit": 1
+    },
+    {
+      "label": "old_migrate_preview",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_startup_rejected",
+      "exit_code": 3,
+      "expected_exit": 3
+    },
+    {
+      "label": "old_pg_dump",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_pg_restore",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_mongodump",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_mongorestore",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_copy_pg_dump",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_copy_mongo_dump",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_remove_pg_tmp",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_remove_mongo_tmp",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_restore_migrate_preview",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_restore_migrate",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_restore_check",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_migrate",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_check",
+      "exit_code": 0,
+      "expected_exit": 0
+    },
+    {
+      "label": "old_migrate",
+      "exit_code": 0,
+      "expected_exit": 0
+    }
+  ],
+  "api": {
+    "health": {
+      "status": "ok",
+      "mode": "live",
+      "databases": {
+        "reference": "PostgreSQL",
+        "history": "MongoDB",
+        "accounts": "ready",
+        "locations": "ready",
+        "plans": "ready",
+        "admin_history": "ready",
+        "carpark_management": "ready",
+        "summaries": "ready",
+        "vehicle_tariffs": "ready",
+        "planning_areas": "ready"
+      }
+    },
+    "costs": {
+      "C": {
+        "carpark_id": "PKG-FIXTURE",
+        "mode": "live",
+        "cost": {
+          "basis": "Packaged synthetic tariff",
+          "amount": 1.8,
+          "caveat": "Estimate only; excludes grace periods and unconfigured holiday or special tariffs.",
+          "tariff": {
+            "night_cap_amount": null,
+            "free_sunday_daytime": false,
+            "peak_cents_per_minute": null,
+            "standard_cents_per_minute": 3
+          },
+          "arrival": "2026-11-17T10:00:00+08:00",
+          "currency": "SGD",
+          "verified": true,
+          "breakdown": [
+            {
+              "end": "2026-11-17T11:00:00+08:00",
+              "start": "2026-11-17T10:00:00+08:00",
+              "amount": 1.8,
+              "period": "daytime",
+              "minutes": 60,
+              "cap_amount": null,
+              "cap_applied": false,
+              "cap_savings": 0.0,
+              "free_minutes": 0,
+              "peak_minutes": 0,
+              "standard_minutes": 60,
+              "amount_before_cap": 1.8
+            }
+          ],
+          "departure": "2026-11-17T11:00:00+08:00",
+          "duration_minutes": 60
+        }
+      },
+      "M": {
+        "carpark_id": "PKG-FIXTURE",
+        "mode": "live",
+        "cost": {
+          "basis": "Configured tariff",
+          "amount": 0.65,
+          "caveat": "Estimate only; excludes grace periods, public holidays and special tariffs.",
+          "tariff": {
+            "kind": "session",
+            "summary": [
+              "$0.65 per lot for each day session, 07:00\u201322:30",
+              "$0.65 per lot for each night session, 22:30\u201307:00"
+            ],
+            "night_cap_amount": null,
+            "free_sunday_daytime": false,
+            "peak_cents_per_minute": null,
+            "standard_cents_per_minute": null
+          },
+          "arrival": "2026-11-17T10:00:00+08:00",
+          "currency": "SGD",
+          "verified": true,
+          "breakdown": [
+            {
+              "end": "2026-11-17T11:00:00+08:00",
+              "start": "2026-11-17T10:00:00+08:00",
+              "amount": 0.65,
+              "period": "daytime",
+              "minutes": 60,
+              "cap_amount": null,
+              "cap_applied": false,
+              "cap_savings": 0.0,
+              "free_minutes": 0,
+              "peak_minutes": 0,
+              "standard_minutes": 60,
+              "amount_before_cap": 0.65,
+              "unpublished_minutes": 0
+            }
+          ],
+          "departure": "2026-11-17T11:00:00+08:00",
+          "duration_minutes": 60,
+          "unpublished_minutes": 0
+        }
+      }
+    },
+    "search_result_counts": {
+      "C": 1,
+      "M": 1
+    },
+    "account_created": "b8db4129-d99f-4a29-a380-32bfd301c9e1",
+    "favourite_count": 1,
+    "unauthenticated_favourites_status": 401
+  },
+  "old_startup_no_writes": true,
+  "legacy_preservation": {
+    "rules": {
+      "label": "Synthetic archived custom tariff",
+      "archived": true,
+      "revision": 7,
+      "cents_per_minute": 3
+    },
+    "assignments": [
+      [
+        "C",
+        "package_custom"
+      ],
+      [
+        "M",
+        "package_motorcycle"
+      ]
+    ],
+    "audit_actor_retained": true,
+    "mongo_content_and_custom_index_retained": true,
+    "repeat_migration_no_changes": true
+  },
+  "limitations": [
+    "Synthetic records only; no production or teammate database was touched.",
+    "Existing PostgreSQL 16/MongoDB 7 disposable services were reused; project Compose volumes were not used.",
+    "No public HDB/URA ingestion, remote deployment, browser live-data workflow, or full historical rebuild was exercised."
+  ],
+  "cleanup_errors": [],
+  "cli_final_statuses": {
+    "fresh_check": "ready",
+    "fresh_apply": "ready",
+    "fresh_restore_check": "ready",
+    "old_check": "ready",
+    "old_apply": "blocked",
+    "old_migrate_preview": "planned",
+    "old_restore_migrate_preview": "planned",
+    "old_restore_migrate": "ready",
+    "old_restore_check": "ready",
+    "old_migrate": "ready"
+  },
+  "restore_comparisons": {
+    "fresh": {
+      "identical": true,
+      "snapshot": {
+        "postgres": {
+          "admin_event": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "app_user": {
+            "count": 1,
+            "sha256": "10196cad3f107ba40a8a4e522138c9cb0eb43a3bb3df403f3fa31ec1bb3dd5de"
+          },
+          "auth_session": {
+            "count": 1,
+            "sha256": "63544f3a100d721156ad12489c867fa808ade6de56e2362954ee61ff7fef1033"
+          },
+          "carpark": {
+            "count": 1,
+            "sha256": "74f2ea6ace0bb247d81fb3d0cba7527b975db522f0991419067f9d265365cf85"
+          },
+          "carpark_area": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "carpark_capacity": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "carpark_management": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "carpark_tariff": {
+            "count": 2,
+            "sha256": "620e8c108ca984253503a6f785a281384cfa613b951e815d9db048e4795bf8bc"
+          },
+          "favourite": {
+            "count": 1,
+            "sha256": "2f01328ef20e4af5034d688d516dd097d63e2edd64632f3d2b50cda5ef3ddcd4"
+          },
+          "operator": {
+            "count": 2,
+            "sha256": "bf4e33c59ee1ce1baa0e4ed91517020bfc7d794f904238051801ef36ae2d5b4d"
+          },
+          "parking_plan": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "planning_area": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "rate_schedule": {
+            "count": 3,
+            "sha256": "ce34589ea0fabbdd91d6d467f32db01242f4bad463ad9879ca239c69aea3bb4a"
+          },
+          "saved_location": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "schema_migration": {
+            "count": 2,
+            "sha256": "9c2c9496df937a0946eca820f73f658e146430b8477e8c76bafdecd5b2768ab9"
+          },
+          "tariff_band": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "tariff_band_price": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "tariff_pricing": {
+            "count": 3,
+            "sha256": "839fce5c0cf3a40c959de030f97930feba27b299836aa7d521f512c9930b6839"
+          },
+          "vehicle_category": {
+            "count": 2,
+            "sha256": "c48adf8f1522f3e2b96d5cbb2ee49873871164626057d6cbd66ddd13af97f7ae"
+          }
+        },
+        "sequences": {
+          "admin_event_id_seq": null
+        },
+        "mongo": {
+          "availability_readings": {
+            "count": 6,
+            "sha256": "9cdb384bad42bb2c7abb3a52dc3cef8619e1d40105d1d82e75b37d2b4981276b",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              },
+              "carpark_id_1_lot_type_1_timestamp_-1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "lot_type",
+                    1
+                  ],
+                  [
+                    "timestamp",
+                    -1
+                  ]
+                ],
+                "unique": true
+              }
+            }
+          },
+          "hourly_summaries": {
+            "count": 3,
+            "sha256": "bbb271de52a09980d29145436c9d9f840eeb06002636cecfc22d16d2b872fdb1",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              },
+              "carpark_id_1_hour_start_1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "hour_start",
+                    1
+                  ]
+                ],
+                "unique": true
+              },
+              "carpark_id_1_weekday_1_hour_1_hour_start_1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "weekday",
+                    1
+                  ],
+                  [
+                    "hour",
+                    1
+                  ],
+                  [
+                    "hour_start",
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "hourly_summaries_motorcycle": {
+            "count": 3,
+            "sha256": "16ea21b825f1fc45310c4d8d4d8a8b2e092b43ace07c62f6b8d6530195c572b0",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              },
+              "carpark_id_1_hour_start_1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "hour_start",
+                    1
+                  ]
+                ],
+                "unique": true
+              },
+              "carpark_id_1_weekday_1_hour_1_hour_start_1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "weekday",
+                    1
+                  ],
+                  [
+                    "hour",
+                    1
+                  ],
+                  [
+                    "hour_start",
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "ingestion_attempts": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "ingestion_jobs": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "ingestion_status": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "old": {
+      "identical": true,
+      "snapshot": {
+        "postgres": {
+          "admin_event": {
+            "count": 1,
+            "sha256": "e580abdde44de56ad525065ae5e734d8e1e1eadb8275420c50adeed59eaa919d"
+          },
+          "app_user": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "auth_session": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "carpark": {
+            "count": 1,
+            "sha256": "5d56c8551f78771304fa38848fc11afe923071f02fad4f5c75f8e732c57ac632"
+          },
+          "carpark_area": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "carpark_capacity": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "carpark_management": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "carpark_tariff": {
+            "count": 1,
+            "sha256": "f409e4027052e1d8967ec26e59abd57dff3ad6bbd8f8c46190be9a50b066348a"
+          },
+          "favourite": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "operator": {
+            "count": 2,
+            "sha256": "bf4e33c59ee1ce1baa0e4ed91517020bfc7d794f904238051801ef36ae2d5b4d"
+          },
+          "parking_plan": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "planning_area": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "rate_schedule": {
+            "count": 3,
+            "sha256": "8479db48ecff23a472b6b5c20ac3191bd5bab90ea13c3be4fd16e4633238a698"
+          },
+          "saved_location": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "schema_migration": {
+            "count": 1,
+            "sha256": "d1b4a307a1df6a06a1f642f96b2bbb0c48ea41934e9fb362a9090d6e9716b4a9"
+          },
+          "tariff_band": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "tariff_band_price": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "tariff_pricing": {
+            "count": 3,
+            "sha256": "839fce5c0cf3a40c959de030f97930feba27b299836aa7d521f512c9930b6839"
+          },
+          "vehicle_category": {
+            "count": 2,
+            "sha256": "c48adf8f1522f3e2b96d5cbb2ee49873871164626057d6cbd66ddd13af97f7ae"
+          }
+        },
+        "sequences": {
+          "admin_event_id_seq": 1
+        },
+        "mongo": {
+          "availability_readings": {
+            "count": 2,
+            "sha256": "9c0a43187f806a91224da43a41419f5254e06846c3237ae6659e55e9353304e7",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              },
+              "carpark_id_1_lot_type_1_timestamp_-1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "lot_type",
+                    1
+                  ],
+                  [
+                    "timestamp",
+                    -1
+                  ]
+                ],
+                "unique": true
+              },
+              "package_custom_partial": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "timestamp",
+                    -1
+                  ]
+                ],
+                "partialFilterExpression": {
+                  "source": "synthetic fixture"
+                }
+              }
+            }
+          },
+          "hourly_summaries": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              },
+              "carpark_id_1_hour_start_1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "hour_start",
+                    1
+                  ]
+                ],
+                "unique": true
+              },
+              "carpark_id_1_weekday_1_hour_1_hour_start_1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "weekday",
+                    1
+                  ],
+                  [
+                    "hour",
+                    1
+                  ],
+                  [
+                    "hour_start",
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "hourly_summaries_motorcycle": {
+            "count": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              },
+              "carpark_id_1_hour_start_1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "hour_start",
+                    1
+                  ]
+                ],
+                "unique": true
+              },
+              "carpark_id_1_weekday_1_hour_1_hour_start_1": {
+                "v": 2,
+                "key": [
+                  [
+                    "carpark_id",
+                    1
+                  ],
+                  [
+                    "weekday",
+                    1
+                  ],
+                  [
+                    "hour",
+                    1
+                  ],
+                  [
+                    "hour_start",
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "ingestion_attempts": {
+            "count": 1,
+            "sha256": "7c4327ced6eabd078f520d25088f6c2bfc9f19b6278187cd9a919ab90c7b2dbb",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "ingestion_jobs": {
+            "count": 1,
+            "sha256": "92c0711eb74017bde6aefb9bdb942b8b1a52ec596786992f7f0510da24ee7b1f",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              }
+            }
+          },
+          "ingestion_status": {
+            "count": 1,
+            "sha256": "ed63886e6b7d0b06baf3b653cbd709745492e6e2cf35d9408cacd084fac1f0b8",
+            "indexes": {
+              "_id_": {
+                "v": 2,
+                "key": [
+                  [
+                    "_id",
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "final_image_cli": {
+    "names": {
+      "fresh": "ps_pkg_final_6001feae20_fresh",
+      "old": "ps_pkg_final_6001feae20_old"
+    },
+    "steps": [
+      {
+        "label": "pg_address",
+        "exit_code": 0
+      },
+      {
+        "label": "mongo_address",
+        "exit_code": 0
+      },
+      {
+        "label": "image_id",
+        "exit_code": 0
+      },
+      {
+        "label": "frozen_payload_contract",
+        "exit_code": 0
+      },
+      {
+        "label": "fresh_check",
+        "exit_code": 1
+      },
+      {
+        "label": "fresh_apply",
+        "exit_code": 0
+      },
+      {
+        "label": "fresh_check",
+        "exit_code": 0
+      },
+      {
+        "label": "old_check",
+        "exit_code": 1
+      },
+      {
+        "label": "old_apply",
+        "exit_code": 1
+      },
+      {
+        "label": "old_migrate_preview",
+        "exit_code": 0
+      },
+      {
+        "label": "old_migrate",
+        "exit_code": 0
+      },
+      {
+        "label": "old_check",
+        "exit_code": 0
+      }
+    ],
+    "reason": "Only app/schema_migrations.py changed after the full rehearsal.",
+    "image_id": "sha256:a8aea62d2693684a09679086b6eb5c2369ce35fc3e6631fe9483150f3a0a17d8",
+    "payload_contract": {
+      "source_sha256": "44b6fefe53eb0e768535f7fed73f03e8c2c046d0861b6fbae8d34f8104e1eb08",
+      "tables": 19,
+      "migrations": {
+        "20261106_schema_bridge": "702406de5459ca258ef089959b7ae7aadefcfd4c5482eb39be1908827b6074fc",
+        "20261116_relational_tariffs": "34de34f0b32c8c634db6cbdc58a18fa4a75db3173245ad4919acec8af4fb2f09"
+      }
+    },
+    "status": "passed",
+    "cleanup_errors": []
+  }
+}

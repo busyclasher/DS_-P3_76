@@ -23,7 +23,7 @@ import certifi
 
 from .domain import SG
 from .capacities import CapacitySyncError, from_ura_details, upsert_capacities
-from .vehicle_tariffs import lock_for_import, seed_categories
+from .vehicle_tariffs import active_import_tariffs, lock_for_import, seed_categories
 
 BASE = "https://eservice.ura.gov.sg/uraDataService"
 SOURCE = "URA Data Service: Car_Park_Details"
@@ -210,48 +210,54 @@ def parse_availability(rows, capacity, now=None):
 
 
 def import_details(conn, parks, tariffs, links, *, capacity=None, fetched_at=None):
-    """Write URA car parks, tariffs and motorcycle links. Returns counts.
+    """Write URA car parks, relational tariffs and per-vehicle links. Returns counts.
 
     Imported tariffs are content-addressed and inserted only when new. A car
     park's tariff is replaced only while it is still an imported URA tariff, so
     an administrator's reassignment is kept; protected car parks are skipped.
     Car parks that disappear from URA's list are left for administrators.
     """
-    from psycopg.types.json import Jsonb
-    from .vehicle_tariffs import links_ready
+    from .tariff_pricing import write_tariff
+
+    managed = lock_for_import(conn, set(tariffs) | set(links.values()))
     seed_categories(conn)
-    with conn.cursor() as cur:
-        cur.executemany("INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES (%s,%s,%s) "
-                        "ON CONFLICT DO NOTHING",
-                        [(ident, vehicle, Jsonb(rules | {"created_at": datetime.now(timezone.utc).isoformat()}))
-                         for ident, (vehicle, rules) in sorted(tariffs.items())])
-    managed = lock_for_import(conn, set(tariffs))
+    for ident, (vehicle, rules) in sorted(tariffs.items()):
+        write_tariff(conn, ident, vehicle,
+                     rules | {"created_at": datetime.now(timezone.utc).isoformat()}, insert_only=True)
+    active = active_import_tariffs(conn, set(links.values()))
+    conn.execute("SELECT id FROM carpark WHERE id=ANY(%s) ORDER BY id FOR UPDATE",
+                 (sorted(set(parks) | {ident for ident, _ in links}),))
     unlocked = (" WHERE NOT EXISTS (SELECT 1 FROM carpark_management m WHERE m.carpark_id=carpark.id "
                 "AND m.reference_locked)") if managed else ""
-    records = [park | {"rate_id": links.get((ident, "C")), "source_code": park.get("source_code")}
+    records = [park | {"source_code": park.get("source_code")}
                for ident, park in sorted(parks.items())]
     with conn.cursor() as cur:
         cur.executemany(
-            "INSERT INTO carpark (id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term,source_code) "
-            "VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'URA',%(rate_id)s,%(type)s,%(night_parking)s,%(short_term)s,%(source_code)s) "
+            "INSERT INTO carpark (id,address,lat,lon,operator_id,type,night_parking,short_term,source_code) "
+            "VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'URA',%(type)s,%(night_parking)s,%(short_term)s,%(source_code)s) "
             "ON CONFLICT (id) DO UPDATE SET address=EXCLUDED.address,lat=EXCLUDED.lat,lon=EXCLUDED.lon,"
             "type=EXCLUDED.type,night_parking=EXCLUDED.night_parking,short_term=EXCLUDED.short_term,"
-            "source_code=COALESCE(EXCLUDED.source_code,carpark.source_code),"
-            "rate_id=CASE WHEN carpark.rate_id IS NULL OR carpark.rate_id LIKE 'ura-%%' "
-            "THEN EXCLUDED.rate_id ELSE carpark.rate_id END" + unlocked, records)
+            "source_code=COALESCE(EXCLUDED.source_code,carpark.source_code)" + unlocked, records)
     added = 0
-    if links_ready(conn):
-        unlocked_links = (" AND NOT EXISTS (SELECT 1 FROM carpark_management m WHERE m.carpark_id=%s "
-                          "AND m.reference_locked)") if managed else ""
-        with conn.cursor() as cur:
-            for (ident, vehicle), rate in sorted(links.items()):
-                if vehicle == "C":
-                    continue
-                cur.execute("INSERT INTO carpark_tariff (carpark_id,vehicle_category_id,rate_id) "
-                            "SELECT %s,%s,%s WHERE EXISTS (SELECT 1 FROM carpark WHERE id=%s)" + unlocked_links +
-                            " ON CONFLICT (carpark_id,vehicle_category_id) DO UPDATE SET rate_id=EXCLUDED.rate_id "
-                            "WHERE carpark_tariff.rate_id LIKE 'ura-%%'",
-                            (ident, vehicle, rate, ident) + ((ident,) if managed else ()))
+    unlocked_links = (" AND NOT EXISTS (SELECT 1 FROM carpark_management m WHERE m.carpark_id=%s "
+                      "AND m.reference_locked)") if managed else ""
+    with conn.cursor() as cur:
+        # Preserve the former car-column behaviour: a missing incoming car
+        # tariff removes an imported assignment, but never a custom assignment.
+        for ident in sorted(parks):
+            if (ident, "C") not in links:
+                cur.execute("DELETE FROM carpark_tariff WHERE carpark_id=%s AND vehicle_category_id='C' "
+                            "AND rate_id LIKE 'ura-%%'" + unlocked_links,
+                            (ident,) + ((ident,) if managed else ()))
+        for (ident, vehicle), rate in sorted(links.items()):
+            if rate not in active or (vehicle == "C" and ident not in parks):
+                continue
+            cur.execute("INSERT INTO carpark_tariff (carpark_id,vehicle_category_id,rate_id) "
+                        "SELECT %s,%s,%s WHERE EXISTS (SELECT 1 FROM carpark WHERE id=%s)" + unlocked_links +
+                        " ON CONFLICT (carpark_id,vehicle_category_id) DO UPDATE SET rate_id=EXCLUDED.rate_id "
+                        "WHERE carpark_tariff.rate_id LIKE 'ura-%%'",
+                        (ident, vehicle, rate, ident) + ((ident,) if managed else ()))
+            if vehicle != "C":
                 added += cur.rowcount
     if capacity is not None:
         result = upsert_capacities(conn, from_ura_details(capacity, fetched_at))

@@ -2,8 +2,9 @@
 
 This release delivers database structures, storage helpers, import integration
 and SQL pricing. Live cost/search routes now use the managed SQL adapter through
-`LiveStore.costs`; favourites routes/UI are implemented. The tariff JSON remains
-authoritative during the bridge.
+`LiveStore.costs`; favourites routes/UI are implemented. Typed SQL now owns tariff
+prices, and `carpark_tariff` holds both car and motorcycle assignments. API JSON
+and endpoint paths are unchanged. Each member must upgrade their own database.
 
 ## Favourites: implemented API and frontend integration
 
@@ -28,8 +29,9 @@ Result cards provide save/remove buttons and the header opens a filterable,
 paginated list. Deactivation retains membership and is labelled unavailable with
 search reuse disabled; actual car-park/user deletion cascades. Reuse passes the
 selected ID and current coordinates into a fresh nearby search. Saved locations
-and saved plans remain independent of favourites. Automated API/UI checks cover
-the integration; fresh database execution and visual browser checks remain pending.
+and saved plans remain independent of favourites. Automated API/UI and isolated
+database checks cover the integration; see [current verification](SCHEMA_VERIFICATION.md)
+for the exercised browser and database workflows and their limits.
 
 ## SQL pricing: API owner
 
@@ -60,7 +62,7 @@ input ID, including duplicates, in input order:
 ```
 
 Status is `ok`, `missing_carpark` or `missing_assignment`. Missing records have
-no cost. A broken projection raises an error; it is not interpreted as a free or
+no cost. Incomplete relational pricing raises an error; it is not interpreted as a free or
 unassigned car park. An existing tariff with uncovered minutes has an unknown
 amount within its cost response. Keep those cases distinct.
 
@@ -72,20 +74,49 @@ pricing statement per nonempty search. Demo mode keeps synthetic Python pricing.
 Unavailable or incomplete pricing fails the request without fallback. Automated
 route/store tests cover dispatch, batching and failure handling; opt-in PostgreSQL
 route tests are included. Live-data parity and latency were checked on 9 November;
-browser verification is pending.
+current isolated tariff and browser results are recorded separately.
 
-## Later tariff storage migration
+## Tariff writer and serializer
 
-Do not independently edit `tariff_pricing`, `tariff_band` or
-`tariff_band_price`. Write `rate_schedule.rules` through the existing protected
-admin/import paths; the database trigger synchronises the projection in the same
-transaction. This release keeps car assignments in `carpark.rate_id` and
-motorcycle assignments in `carpark_tariff`.
+Use `app.tariff_pricing.write_tariff(conn, id, category, rules)` inside the caller's
+transaction. It locks the parent, validates the unchanged API object and writes
+metadata and pricing together. `insert_only=True` preserves customised existing
+tariffs during seeds/imports. `load_tariff(conn, id, lock=True)` takes the parent
+lock, then reads the assembled object in a fresh statement. Revision comparison
+and audit insertion remain in that same transaction.
 
-A later coordinated migration must make relational pricing authoritative, update
-every reader/writer, retire the JSON-to-relational synchronisation path and unify
-vehicle assignment storage. Until then, describe the database as a relational
-pricing bridge rather than completed normalisation.
+SQL readers use `tariff_rules(id)` to reconstruct API JSON. Do not query the removed
+`rate_schedule.rules` or `carpark.rate_id` columns. For assignments, join
+`carpark_tariff` on both park ID and vehicle category. The composite foreign key
+blocks category mismatches. Missing assignments remain absent; migration does not
+substitute `standard` for null car links.
+
+`rate_schedule.metadata` stores annotations and internal formatting/presence hints,
+not prices. Do not use `_wire_format` as an application metadata key. New pricing
+schemes require a separate explicit schema change; silently extending API JSON
+cannot create a second source of pricing truth.
+
+## Local upgrade smoke checks
+
+Follow [the rollout procedure](SCHEMA.md#existing-database-rollout) with API and
+ingestion stopped and a verified restored backup. Inspect and preview first;
+`apply` does not convert previous storage. Startup only checks readiness.
+
+After `migrate` and a ready `check`, run a temporary API with the rebuilt image
+while scheduled ingestion remains stopped. Verify:
+
+1. Existing account sign-in, saved locations/plans and favourites still work.
+2. Car and motorcycle searches and detail quotes agree with saved pre-upgrade
+   examples, including one imported tariff and one custom tariff.
+3. A car-park metadata edit preserves its imported or absent car assignment.
+4. An administrator tariff edit increments revision and records its audit event;
+   a stale revision is rejected. Existing audit snapshots remain unchanged.
+5. The inspection remains ready and preserved table/observation counts agree.
+
+Then restart the regular API and ingestor. If PostgreSQL committed but MongoDB
+setup failed, fix that reported failure and rerun; the migration ledger is retained.
+Rollback requires the verified backup plus its matching old application version.
+There is no reverse migration, archive rebuild or retention change in this release.
 
 ## Capacity and setup
 

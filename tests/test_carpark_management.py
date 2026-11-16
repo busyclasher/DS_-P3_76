@@ -133,8 +133,13 @@ def test_live_store_filters_inactive_and_protects_imports_only_when_metadata_exi
     assert 'v.lat BETWEEN %(min_lat)s AND %(max_lat)s' in reads[1][0]
     assert 'v.lon BETWEEN %(min_lon)s AND %(max_lon)s' in reads[1][0]
     assert reads[1][1] == {'min_lat': 1.2, 'max_lat': 1.4, 'min_lon': 103.7, 'max_lon': 103.9}
-    assert ('m.reference_locked' in writes[0]) is managed
-    assert 'rate_id=EXCLUDED' not in writes[0]
+    assert len(writes) == 2
+    inserted, metadata_update = writes
+    assert 'ON CONFLICT (id) DO NOTHING RETURNING id' in inserted
+    assert 'INSERT INTO carpark_tariff' in inserted and "SELECT id,'C','standard' FROM inserted" in inserted
+    assert metadata_update.lstrip().startswith('UPDATE carpark SET')
+    assert ('m.reference_locked' in metadata_update) is managed
+    assert 'rate_id' not in metadata_update and 'carpark_tariff' not in metadata_update
 
 
 def test_missing_management_setup_is_actionable():

@@ -177,21 +177,32 @@ def test_hourly_candidate_parity_and_sparse_fallback():
     assert prediction_from_summary(None, latest, arrival)['method'] == 'latest-reading fallback'
     assert prediction_from_summary(None, latest, arrival + timedelta(hours=1))['available'] is None
 
-def test_live_store_refuses_legacy_ttl_without_recreating_it():
+def test_live_store_refuses_legacy_ttl_without_recreating_it(monkeypatch):
+    from app import schema
+    queries = []
     class Connection:
         def __enter__(self): return self
         def __exit__(self, *_): pass
-        def execute(self, *_): return self
-        def fetchone(self): return (None,)  # Empty SQL catalogue; setup still refuses the MongoDB TTL.
+        def execute(self, query): queries.append(query); return self
+        def fetchone(self): return ('public',)
     class Collection:
         created = []
         def list_indexes(self): return [{'name': 'timestamp_1', 'expireAfterSeconds': 7776000}]
         def create_index(self, *args, **kwargs): self.created.append((args, kwargs))
     store = object.__new__(LiveStore)
     store.connect = Connection
+    store.db = object()
     store.collection = Collection()
-    with pytest.raises(RuntimeError, match='TTL index'):
+    checks = []
+    def inspect(connect, database, expected, namespace):
+        checks.append((connect, database, namespace))
+        return {'postgres': schema.report(), 'mongo': schema.report() | {
+            'incompatible': ['TTL:availability_readings:timestamp_1']}}
+    monkeypatch.setattr(schema, 'check', inspect)
+    with pytest.raises(RuntimeError, match='Schema setup or migration required'):
         store.initialize()
+    assert checks == [(Connection, store.db, 'public')]
+    assert queries == ['SELECT current_schema()']
     assert store.collection.created == []
 
 def test_account_password_and_schema_invariants():

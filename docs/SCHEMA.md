@@ -1,14 +1,15 @@
 # Database schema and setup
 
 ParkSmart uses **18 business tables and one migration-history table in PostgreSQL
-(19 tables in total), plus six MongoDB collections**. This release adds current
-capacities, favourites and a three-table relational tariff projection. It also
-adds nullable operator source codes to `carpark`.
+(19 tables in total), plus six MongoDB collections**. Tariff pricing is authoritative
+in `tariff_pricing`, `tariff_band` and `tariff_band_price`. `rate_schedule.metadata`
+contains annotations and representation hints, without competing pricing values.
+`carpark_tariff` is the sole assignment table for cars and motorcycles.
 
-This is a compatibility release. `rate_schedule.rules` remains the tariff write
-authority, and the live API still uses the existing Python estimator. Favourites
-have database storage helpers; their routes and UI are not included. See
-[the integration hand-off](SCHEMA_HANDOFF.md) for the remaining application work.
+The API still exchanges the same JSON objects. Live search/cost uses SQL pricing;
+demo mode remains independent of databases. Favourites routes and UI are implemented.
+Existing databases require the explicit coordinated migration below; starting a new
+application build against the previous schema fails before application writes.
 
 ## Schema artefacts
 
@@ -27,19 +28,25 @@ car park. A car park has zero or one planning-area assignment. Saved plans retai
 independent destination coordinates. Audit actor/entity identifiers are text
 snapshots without foreign keys, so user deletion does not erase attribution.
 
+PostgreSQL holds relational records because ownership, assignment categories,
+uniqueness and complete tariffs need database constraints and atomic transactions.
+MongoDB holds timestamped observations and operational history. Hourly summaries
+are derived data that can be rebuilt explicitly. JSON remains useful for optional
+annotations and API transport; pricing values now have typed relational columns.
+
 ## Ownership and database behaviour
 
 | Area | Database behaviour | Application behaviour and limits |
 |---|---|---|
-| Reference records | Nullable operator/tariff/category foreign keys retain their existing deletion behaviour. `carpark.source_code` is unique within an operator, non-empty and trimmed when present. | Existing text IDs and MongoDB references remain unchanged. Official imports supply source codes; unmatched or protected legacy records can remain null. Do not infer a verified source code from an arbitrary administrator-created ID. |
+| Reference records | Nullable operator and tariff-category foreign keys retain their existing deletion behaviour. Assignment foreign keys are non-null; no assignment row means unassigned. `carpark.source_code` is unique within an operator, non-empty and trimmed when present. | Existing text IDs and MongoDB references remain unchanged. Official imports supply source codes; unmatched or protected legacy records can remain null. Do not infer a verified source code from an arbitrary administrator-created ID. |
 | Accounts and sessions | UUID account key; unique username; role/display-name checks; session ownership cascades on deletion. | Python normalises usernames, validates passwords and stores hashes. Sessions expire after 12 hours; expiry does not automatically delete rows. |
 | Saved locations and plans | Owner foreign keys cascade; case-insensitive per-owner name uniqueness; coordinate/name/revision checks. | Owner/revision predicates provide optimistic concurrency. Plans do not reference saved locations or store quotes, reservations or forecasts. |
-| Favourites | `(user_id, carpark_id)` primary key; both foreign keys cascade; reverse car-park index. | Owner-scoped storage helpers provide idempotent membership changes. Deactivation retains favourites. Authentication, routes and UI remain a separate integration task. |
+| Favourites | `(user_id, carpark_id)` primary key; both foreign keys cascade; reverse car-park index. | Authenticated routes and UI use owner-scoped helpers for idempotent membership changes. Deactivation retains favourites. |
 | Current capacities | `(carpark_id, vehicle_category_id)` primary key; non-negative `total_lots`; observation time, source and update time. Car-park deletion cascades. | A missing row means unknown capacity; zero is a known value. Historical observations still retain their own total. Capacity is not a new forecasting fallback. |
 | Management | Optional one-to-one car-park extension; cascading car-park foreign key. | Revisions/version checks protect edits. Imports preserve `reference_locked` catalogue fields and customised tariff assignments. Measured capacity is updated independently. |
-| Vehicle tariffs | Motorcycle/non-car links use `carpark_tariff`, with a composite tariff/category foreign key and a check excluding cars. | Cars retain `carpark.rate_id`. A unified car/motorcycle assignment relationship is deferred. |
+| Vehicle tariffs | `carpark_tariff` holds both C and M assignments, with a composite tariff/category foreign key, one assignment per park/category, reverse lookup index and park-deletion cascade. | An absent C link means unassigned. Imported, customised and protected assignments retain their existing import rules. `carpark.rate_id` no longer exists. |
 | Planning areas | `planning_area` stores codes, unique names and boundary polygons; `carpark_area` permits one assignment per car park. | Python performs point-in-polygon placement; no GIS extension is required. |
-| Tariff projection | `tariff_pricing`, `tariff_band` and `tariff_band_price` contain checked typed prices and cascading relationships. | A one-way trigger synchronises these rows from `rate_schedule.rules` in the same transaction. Do not edit the projection independently. |
+| Tariff pricing | Typed tables enforce numeric checks and cascading relationships. Deferred checks require one pricing row per tariff, bands only on band tariffs, contiguous ordinal order and exactly three day-type rows per band. Empty band schedules remain unknown prices. | Admin, seed and import paths share a transactional writer. No JSON synchronisation or projection-edit guards remain. Metadata, revision changes and audit insertion share the transaction. |
 | Audit | Two audit indexes and an append-only trigger reject UPDATE, DELETE and TRUNCATE. | Each administrator mutation and its audit event share one transaction. Migration does not rewrite old events or invent administrator changes. A database owner can bypass triggers. |
 | Migration history | `schema_migration` records migration identifiers, checksums and application times. | This is technical metadata, excluded from the 18 business-table count. Repeated migration does not create duplicate history entries. |
 
@@ -76,12 +83,19 @@ legacy-derived capacity. Reconciliation does not rebuild summaries or alter raw
 totals. Re-run official reference imports to populate source codes from verified
 feed mappings; absent mappings remain null.
 
-### Tariff JSONB and relational bridge
+### Relational tariffs and API JSON
 
-`rate_schedule.rules` remains the authoritative JSONB object for this release.
-The projection trigger validates supported pricing fields and maintains typed
-relational rows. Metadata remains in JSONB. The original object, tariff ID,
-revision and historical audit snapshots are preserved during migration.
+`rate_schedule.metadata` preserves labels, verification, archive/revision fields,
+attribution and custom non-pricing metadata. `tariff_rules(rate_id)` is a read-only
+serializer that reconstructs the existing API `rules` object from those annotations
+and authoritative typed rows. No persisted JSON object controls a price.
+
+Internal `_wire_format` hints preserve missing/null fields and clock digit widths.
+They contain field names, null markers, widths and per-band non-pricing extras;
+they contain no price values or alternative clock times. Migration preflight reports
+reserved-key collisions and unrepresentable values with affected tariff IDs. It
+verifies exact reconstructed objects, typed prices and assignment mappings before
+commit. The following table describes the unchanged API representation:
 
 | Fields | Meaning and validation |
 |---|---|
@@ -100,11 +114,19 @@ electronic charging retains exact arithmetic and half-up period rounding.
 Night caps apply per overnight period, not per calendar day. No public-holiday
 calendar, grace-period model or new tariff policy is introduced.
 
-New managed SQL pricing functions and a storage adapter are available for API
-integration. They read the relational projection. Existing REST routes continue
-to use Python pricing until that separate integration passes response-parity
-checks. Full relational authority and unified vehicle tariff assignments are
-later migrations, not claims made by this release.
+Managed SQL pricing and live search read typed rows and the unified assignment
+junction. The Python estimator remains the independent demo and parity reference.
+Writers take the import advisory lock where applicable, lock tariffs, then lock
+car parks; child-row changes also lock/version the parent. Reads are assembled in
+a fresh statement after the parent lock. Concurrent revision conflicts and audit
+failures roll back the whole edit. A stale repeatable-read writer fails rather
+than committing an incomplete tariff.
+
+Car-park administration remains car-only. An omitted `tariff_id` preserves the
+current assignment; an unchanged ID preserves imported or archived assignments.
+A different ID requires an active car tariff. Explicit null can preserve an already
+absent assignment but cannot remove an existing one. The editor shows the actual
+imported/unassigned state and omits unchanged assignments.
 
 ## Explicit schema CLI
 
@@ -115,10 +137,10 @@ does not read `.env` itself; Compose supplies the configured environment.
 
 | Operation | Behaviour |
 |---|---|
-| `check` | Read-only inspection of tables, columns, constraints, indexes, views, managed functions/aggregates, triggers, seeds, collections and TTL configuration. Reports missing objects, incompatible definitions, unavailable stores and warnings separately. Never calls the initialiser. |
+| `check` | Read-only inspection of tables, columns, constraints, indexes, views, managed functions/aggregates, triggers, seeds, collections and TTL configuration. Reports recognised `migration_required` states separately from missing objects, incompatible definitions and unavailable stores. Never calls the initialiser. |
 | `apply` | Fresh setup or installation of missing compatible objects. Preflights both stores, performs SQL setup in one transaction, then creates missing MongoDB collections/indexes. It does not rewrite old column definitions. |
 | `migrate --dry-run` | Read-only preview of a recognised historical upgrade. Validates the starting structure and legacy tariff data without applying changes. |
-| `migrate` | Explicit upgrade of recognised historical definitions, including the source-code column and tariff projection backfill. Records migration history and validates the target before SQL commit. |
+| `migrate` | Explicit upgrade through the frozen bridge, then `20261116_relational_tariffs`. Converts metadata and unifies assignments; validates exact tariff/assignment preservation before SQL commit. All pending SQL steps and ledger additions use one transaction. |
 | `export-sql` | Prints ordered SQL for a fresh database/review without connecting. It does not provide historical migration, drift inspection or MongoDB preflight. |
 
 Historical SQL/catalogue snapshots are pinned under `app/schema_baselines` to
@@ -193,11 +215,14 @@ docker compose run --rm --no-deps api python -m app.schema migrate
 docker compose run --rm --no-deps api python -m app.schema check
 ```
 
-5. Compare preserved records/counts and inspect the migration result. Then start
-   `api` and `ingestor`, check health and verify the relevant features. Reconcile
+5. Compare preserved records/counts and inspect the migration result. Run the
+   smoke checks in [SCHEMA_HANDOFF.md](SCHEMA_HANDOFF.md#local-upgrade-smoke-checks)
+   with ingestion stopped, then restart `api` and `ingestor` and check health. Reconcile
    capacity explicitly if needed. If history lacks summaries, run
    `python -m app.ingest summaries` explicitly; migration does not start it.
-6. If recovery is necessary, restore into a separate database/volume. Do not
+6. Rollback means restoring the verified backup into a separate database/volume
+   and running the matching previous application version. There is no automatic
+   reverse migration. Old and new builds must not write simultaneously. Do not
    reintroduce an expiry rule or use `docker compose down -v` as a migration step.
 
 ## Reproducing verification and generated artefacts

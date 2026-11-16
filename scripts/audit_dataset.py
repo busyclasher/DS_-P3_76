@@ -63,9 +63,10 @@ def postgres_inventory(store):
             (SELECT count(*) FROM carpark), (SELECT count(*) FROM operator),
             (SELECT count(*) FROM vehicle_category), (SELECT count(*) FROM rate_schedule)""").fetchone()
         linked = conn.execute("""SELECT count(o.id), count(r.id),
-            count(*) FILTER (WHERE r.rules->>'verified' = 'true')
+            count(*) FILTER (WHERE r.metadata->>'verified' = 'true')
             FROM carpark c LEFT JOIN operator o ON o.id=c.operator_id
-            LEFT JOIN rate_schedule r ON r.id=c.rate_id""").fetchone()
+            LEFT JOIN carpark_tariff t ON t.carpark_id=c.id AND t.vehicle_category_id='C'
+            LEFT JOIN rate_schedule r ON r.id=t.rate_id""").fetchone()
         ids = {row[0] for row in conn.execute("SELECT id FROM carpark")}
     return {"carparks": counts[0], "operators": counts[1],
             "vehicle_categories": counts[2], "rate_schedules": counts[3],

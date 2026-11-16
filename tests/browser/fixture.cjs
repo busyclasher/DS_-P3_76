@@ -8,6 +8,7 @@ async function accountFixture(page) {
   const park = { id: 'DEMO-11', address: 'Synthetic fixture car park', lat: 1.2847, lon: 103.8324,
     type: 'SURFACE CAR PARK', short_term: 'WHOLE DAY', night_parking: 'YES', tariff_id: 'standard',
     active: true, reference_locked: false, version: '0'.repeat(64) };
+  state.park = park;
   const tariff = { id: 'standard', archived: false, revision: 0, assigned_carparks: 1,
     rules: { label: 'Synthetic fixture tariff', cents_per_minute: 2 } };
   await page.context().addCookies([{ name: 'parksmart_csrf', value: 'browser-fixture-csrf', url: 'http://127.0.0.1:8877' }]);
@@ -50,7 +51,12 @@ async function accountFixture(page) {
     if (path === '/api/admin/tariffs') return reply([tariff]);
     if (path === '/api/admin/tariffs/standard') return reply(tariff);
     if (path === '/api/admin/carparks') return reply([park]);
-    if (path === '/api/admin/carparks/DEMO-11') return reply(park);
+    if (path === '/api/admin/carparks/DEMO-11') {
+      if (method === 'PUT') {
+        Object.assign(park, request.postDataJSON(), { version: '1'.repeat(64), reference_locked: true });
+      }
+      return reply(park);
+    }
     if (path === '/api/admin/monitoring') return reply({ status: 'healthy', checked_at: new Date().toISOString(),
       reference: { status: 'ready', carparks: 1 }, history: { status: 'ready', readings_estimate: 10, summaries_estimate: 2 },
       collector: { status: 'unknown', last_result: 'unknown' }, attempts: { status: 'ready', limit: 25, items: [] },
