@@ -238,7 +238,7 @@ class LiveStore:
             source = (
                 "carpark_search v"
                 if vehicle == "C"
-                else "(SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,tariff_rules(t.rate_id) AS rate"
+                else "(SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,t.rate_id"
                 " FROM carpark c JOIN operator o ON o.id=c.operator_id"
                 " JOIN carpark_tariff t ON t.carpark_id=c.id AND t.vehicle_category_id=%(vehicle)s"
                 ") v"
@@ -257,11 +257,15 @@ class LiveStore:
             where_clause = " WHERE COALESCE(m.active,TRUE)" if managed else " WHERE TRUE"
             where_clause += bbox_clause
 
+            # tariff_rules() rebuilds a tariff's JSON from the typed tables. Reading the view's
+            # rate column runs it once per car park (about 67 ms over all 2,272), so the rows are
+            # read with rate_id and each distinct tariff is serialised once, in the same statement
+            # and snapshot. row_number() keeps the rows in the order the plain read returns them.
             with conn.cursor(row_factory=dict_row) as cur:
                 cur.execute(
-                    "SELECT v.id,v.address,v.lat,v.lon,v.operator,v.type,v.night_parking,v.short_term,v.rate"
+                    "WITH base AS (SELECT v.id,v.address,v.lat,v.lon,v.operator,v.type,v.night_parking,v.short_term,v.rate_id"
                     + (",p.name AS planning_area" if area else "")
-                    + " FROM "
+                    + ",row_number() OVER () AS n FROM "
                     + source
                     + (
                         " LEFT JOIN carpark_area a ON a.carpark_id=v.id LEFT JOIN planning_area p ON p.id=a.planning_area_id"
@@ -269,7 +273,12 @@ class LiveStore:
                         else ""
                     )
                     + (" LEFT JOIN carpark_management m ON m.carpark_id=v.id" if managed else "")
-                    + where_clause,
+                    + where_clause
+                    + "), rates AS MATERIALIZED (SELECT r.id,tariff_rules(r.id) AS rate FROM rate_schedule r"
+                    " WHERE r.id IN (SELECT rate_id FROM base))"
+                    " SELECT b.id,b.address,b.lat,b.lon,b.operator,b.type,b.night_parking,b.short_term,x.rate"
+                    + (",b.planning_area" if area else "")
+                    + " FROM base b JOIN rates x ON x.id=b.rate_id ORDER BY b.n",
                     params,
                 )
                 return cur.fetchall()
