@@ -933,6 +933,48 @@ real-session acceptance remain pending. The JSON-authoritative tariff bridge is
 unchanged: relational authority and unified vehicle assignments require a separate
 coordinated cutover after the favourites/SQL-pricing integration reaches `main`.
 
+## Relational tariff cutover on a copy of the live data — 17 November 2026
+
+The local live stack was backed up (PostgreSQL dump and MongoDB archive, kept outside
+the repository) and restored twice into throwaway PostgreSQL 16 and MongoDB 7
+containers; the live volumes were not migrated. `main` (`79dbbb7`) reported the copy
+`ready`. The cutover branch reported `migration_required` from profile
+`schema_nineteen_78af17a`; `migrate --dry-run` planned `20261116_relational_tariffs`,
+and `migrate` committed it in 0.7 s, after which `check` reported `ready`. Every
+table kept its row count except `carpark_tariff` (208 to 2,480: the 2,272 car
+assignments moved from `carpark.rate_id`) and `schema_migration` (one new row). All
+4 tariffs rebuilt by `tariff_rules(id)` equal the former `rate_schedule.rules`
+exactly, the car assignments and 208 motorcycle links are unchanged, and all 2,272
+`carpark_search` rows are identical.
+
+`main`'s API on the unmigrated copy and the branch's API on the migrated copy were
+compared on 1,147 requests: searches for the five preset destinations, cars and
+motorcycles, four arrivals (weekday 11:00 and 21:00, Saturday, Sunday), 2-hour and
+10-hour stays and every preference; the cost route for 161 car-park IDs (one unknown); history,
+availability and destination lookup. Status codes matched and, apart from the
+request-time fields (`generated_at`, history window bounds and reading age), every
+response was identical, including all 3,893 search results. The HDB reference,
+HDB tariff and planning-area imports then ran on both copies against the same
+download: both added the same 2 new car parks (assigned `hdb-standard`) and ended
+with identical car parks, assignments, tariffs and areas. One collector poll on the
+migrated copy stored 2,205 readings and synchronised 2,198 capacities.
+
+Search was about twice as slow on the branch (median 155 ms against 79 ms; the cost
+route 70 ms against 30 ms) because reading the view's `rate` column ran
+`tariff_rules()` once per car park, and the cost route and named-destination searches
+read all 2,272 car parks (25 ms before, 92 ms after). `LiveStore.carparks` now reads
+`rate_id` and serialises each distinct tariff once in the same statement, keeping the
+row order. With that change the comparison above was repeated with no differences;
+search median is 89 ms and the cost route 33 ms. A new isolated-database test checks
+the rows equal a per-row `tariff_rules()` read for both vehicle categories, with and
+without a bounding box. These are spot timings; B-13 and B-14 need a rerun after
+the merge.
+
+With the isolated PostgreSQL 16 and MongoDB 7 test databases,
+`scripts.verify_isolated_databases` passed: **708 Python tests** and all seven
+feature smoke scripts. `node --test tests/*.test.cjs` passed **145** and headless
+Chromium passed all **28** desktop/mobile scenarios.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.
