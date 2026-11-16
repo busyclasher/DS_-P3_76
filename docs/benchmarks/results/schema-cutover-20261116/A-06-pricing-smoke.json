@@ -1,0 +1,493 @@
+{
+  "run": "2026-11-16T07:25:04.319416+00:00",
+  "radius_m": 1500,
+  "runs": 3,
+  "warmups": 1,
+  "cases": [
+    {
+      "destination": "Tiong Bahru Market",
+      "vehicle": "C",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 4,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.636,
+        "p95_ms": 0.767
+      },
+      "sql": {
+        "p50_ms": 4.174,
+        "p95_ms": 4.388
+      }
+    },
+    {
+      "destination": "Tiong Bahru Market",
+      "vehicle": "C",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 4,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 4.014,
+        "p95_ms": 4.21
+      },
+      "sql": {
+        "p50_ms": 5.55,
+        "p95_ms": 5.554
+      }
+    },
+    {
+      "destination": "Tiong Bahru Market",
+      "vehicle": "C",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 4,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.955,
+        "p95_ms": 0.978
+      },
+      "sql": {
+        "p50_ms": 4.339,
+        "p95_ms": 4.641
+      }
+    },
+    {
+      "destination": "Chinatown",
+      "vehicle": "C",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 4,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.652,
+        "p95_ms": 0.672
+      },
+      "sql": {
+        "p50_ms": 4.504,
+        "p95_ms": 4.873
+      }
+    },
+    {
+      "destination": "Chinatown",
+      "vehicle": "C",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 4,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 3.667,
+        "p95_ms": 3.671
+      },
+      "sql": {
+        "p50_ms": 5.083,
+        "p95_ms": 5.148
+      }
+    },
+    {
+      "destination": "Chinatown",
+      "vehicle": "C",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 4,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.948,
+        "p95_ms": 0.98
+      },
+      "sql": {
+        "p50_ms": 4.352,
+        "p95_ms": 4.54
+      }
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "vehicle": "C",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.312,
+        "p95_ms": 0.327
+      },
+      "sql": {
+        "p50_ms": 2.843,
+        "p95_ms": 2.878
+      }
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "vehicle": "C",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 1.783,
+        "p95_ms": 1.833
+      },
+      "sql": {
+        "p50_ms": 3.014,
+        "p95_ms": 3.123
+      }
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "vehicle": "C",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.469,
+        "p95_ms": 0.483
+      },
+      "sql": {
+        "p50_ms": 2.836,
+        "p95_ms": 3.259
+      }
+    },
+    {
+      "destination": "Tampines Central",
+      "vehicle": "C",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.317,
+        "p95_ms": 0.318
+      },
+      "sql": {
+        "p50_ms": 2.814,
+        "p95_ms": 3.111
+      }
+    },
+    {
+      "destination": "Tampines Central",
+      "vehicle": "C",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 1.821,
+        "p95_ms": 1.882
+      },
+      "sql": {
+        "p50_ms": 3.088,
+        "p95_ms": 3.089
+      }
+    },
+    {
+      "destination": "Tampines Central",
+      "vehicle": "C",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.468,
+        "p95_ms": 0.503
+      },
+      "sql": {
+        "p50_ms": 2.986,
+        "p95_ms": 3.05
+      }
+    },
+    {
+      "destination": "Jurong East",
+      "vehicle": "C",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.31,
+        "p95_ms": 0.32
+      },
+      "sql": {
+        "p50_ms": 2.902,
+        "p95_ms": 2.997
+      }
+    },
+    {
+      "destination": "Jurong East",
+      "vehicle": "C",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 2.033,
+        "p95_ms": 2.37
+      },
+      "sql": {
+        "p50_ms": 3.108,
+        "p95_ms": 3.127
+      }
+    },
+    {
+      "destination": "Jurong East",
+      "vehicle": "C",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.471,
+        "p95_ms": 0.502
+      },
+      "sql": {
+        "p50_ms": 2.892,
+        "p95_ms": 3.037
+      }
+    },
+    {
+      "destination": "Tiong Bahru Market",
+      "vehicle": "M",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.445,
+        "p95_ms": 0.457
+      },
+      "sql": {
+        "p50_ms": 2.594,
+        "p95_ms": 2.777
+      }
+    },
+    {
+      "destination": "Tiong Bahru Market",
+      "vehicle": "M",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 2.822,
+        "p95_ms": 2.891
+      },
+      "sql": {
+        "p50_ms": 2.902,
+        "p95_ms": 2.923
+      }
+    },
+    {
+      "destination": "Tiong Bahru Market",
+      "vehicle": "M",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.651,
+        "p95_ms": 0.653
+      },
+      "sql": {
+        "p50_ms": 2.411,
+        "p95_ms": 2.761
+      }
+    },
+    {
+      "destination": "Chinatown",
+      "vehicle": "M",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.446,
+        "p95_ms": 0.488
+      },
+      "sql": {
+        "p50_ms": 2.365,
+        "p95_ms": 2.366
+      }
+    },
+    {
+      "destination": "Chinatown",
+      "vehicle": "M",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 2.745,
+        "p95_ms": 2.768
+      },
+      "sql": {
+        "p50_ms": 2.786,
+        "p95_ms": 2.846
+      }
+    },
+    {
+      "destination": "Chinatown",
+      "vehicle": "M",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 2,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.654,
+        "p95_ms": 0.666
+      },
+      "sql": {
+        "p50_ms": 2.302,
+        "p95_ms": 2.87
+      }
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "vehicle": "M",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 1,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.224,
+        "p95_ms": 0.341
+      },
+      "sql": {
+        "p50_ms": 1.846,
+        "p95_ms": 1.851
+      }
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "vehicle": "M",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 1,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 1.376,
+        "p95_ms": 1.395
+      },
+      "sql": {
+        "p50_ms": 1.735,
+        "p95_ms": 1.877
+      }
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "vehicle": "M",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 1,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.328,
+        "p95_ms": 0.329
+      },
+      "sql": {
+        "p50_ms": 1.602,
+        "p95_ms": 1.738
+      }
+    },
+    {
+      "destination": "Tampines Central",
+      "vehicle": "M",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 1,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.219,
+        "p95_ms": 0.223
+      },
+      "sql": {
+        "p50_ms": 1.587,
+        "p95_ms": 1.614
+      }
+    },
+    {
+      "destination": "Tampines Central",
+      "vehicle": "M",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 1,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 1.361,
+        "p95_ms": 1.406
+      },
+      "sql": {
+        "p50_ms": 1.836,
+        "p95_ms": 1.965
+      }
+    },
+    {
+      "destination": "Tampines Central",
+      "vehicle": "M",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 1,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.337,
+        "p95_ms": 0.377
+      },
+      "sql": {
+        "p50_ms": 1.563,
+        "p95_ms": 1.696
+      }
+    },
+    {
+      "destination": "Jurong East",
+      "vehicle": "M",
+      "stay": "weekday 08:30, 2 h",
+      "car_parks": 1,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.223,
+        "p95_ms": 0.226
+      },
+      "sql": {
+        "p50_ms": 1.543,
+        "p95_ms": 1.65
+      }
+    },
+    {
+      "destination": "Jurong East",
+      "vehicle": "M",
+      "stay": "weekday 21:00, 10 h (overnight)",
+      "car_parks": 1,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 1.417,
+        "p95_ms": 1.494
+      },
+      "sql": {
+        "p50_ms": 1.698,
+        "p95_ms": 1.8
+      }
+    },
+    {
+      "destination": "Jurong East",
+      "vehicle": "M",
+      "stay": "Sunday 10:00, 3 h",
+      "car_parks": 1,
+      "identical": true,
+      "mismatches": [],
+      "python": {
+        "p50_ms": 0.332,
+        "p95_ms": 0.336
+      },
+      "sql": {
+        "p50_ms": 1.596,
+        "p95_ms": 1.61
+      }
+    }
+  ],
+  "no_candidates": [],
+  "authoritative_tariffs": 4,
+  "all_identical": true,
+  "quotes_compared": 63,
+  "fixture": "synthetic smoke; not a full-size benchmark"
+}

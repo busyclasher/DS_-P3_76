@@ -1,16 +1,13 @@
 """Vehicle categories, per-vehicle tariff links and HDB's published tariffs.
 
-Cars keep the existing one-to-many link carpark.rate_id, which the tariff
-administration screens edit. Every other vehicle category is linked through
-carpark_tariff, a junction table between carpark and rate_schedule: one car
+All vehicle categories are linked through carpark_tariff, a junction table
+between carpark and rate_schedule: one car
 park can have tariffs for several vehicle categories, and one tariff (such as
 HDB's motorcycle rate) is shared by many car parks. A composite foreign key
-guarantees that a linked tariff belongs to the same vehicle category, and a
-CHECK keeps car tariffs out so a car park never has two conflicting car rates.
+guarantees that a linked tariff belongs to the same vehicle category. The
+primary key permits at most one tariff per car park and vehicle category.
 """
 from datetime import datetime, timezone
-
-from psycopg.types.json import Jsonb
 
 VEHICLES = {"C": "Car", "M": "Motorcycle"}
 
@@ -21,8 +18,7 @@ CREATE TABLE IF NOT EXISTS carpark_tariff (
  rate_id TEXT NOT NULL,
  PRIMARY KEY (carpark_id, vehicle_category_id),
  CONSTRAINT carpark_tariff_rate_fkey FOREIGN KEY (rate_id, vehicle_category_id)
-  REFERENCES rate_schedule(id, vehicle_category_id),
- CONSTRAINT carpark_tariff_not_car CHECK (vehicle_category_id <> 'C')
+  REFERENCES rate_schedule(id, vehicle_category_id)
 );
 CREATE INDEX IF NOT EXISTS carpark_tariff_rate ON carpark_tariff(rate_id);
 """
@@ -82,6 +78,17 @@ def lock_for_import(conn, tariff_ids):
     return managed
 
 
+def active_import_tariffs(conn, tariff_ids):
+    """Read archive state after the caller has locked the target tariffs.
+
+    A fresh statement matters when an archive transaction committed while the
+    import was waiting for its locks. Existing assignments are never removed.
+    """
+    return {ident for ident, metadata in conn.execute(
+        'SELECT id,metadata FROM rate_schedule WHERE id=ANY(%s)', (sorted(tariff_ids),)).fetchall()
+        if not metadata.get('archived')}
+
+
 def apply_hdb_tariffs(conn, motorcycle_ids=()):
     """Install HDB's tariffs and assign them. Returns counts of changes.
 
@@ -90,22 +97,30 @@ def apply_hdb_tariffs(conn, motorcycle_ids=()):
     the two HDB tariffs; any other assignment is an administrator's choice and is
     kept. Car parks protected from reference imports are skipped. Motorcycle links
     are added for HDB car parks that report motorcycle lots (motorcycle_ids) and
-    never replace an existing motorcycle tariff.
+    never replace an existing motorcycle tariff. Archived targets are skipped,
+    preserving the previous assignment or leaving a missing link absent.
     """
-    seed_categories(conn)
-    for ident, category, rules in hdb_tariffs():
-        conn.execute("INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES (%s,%s,%s) "
-                     "ON CONFLICT DO NOTHING", (ident, category, Jsonb(rules)))
+    from .tariff_pricing import write_tariff
+
     managed = lock_for_import(conn, {"standard", "hdb-standard", "hdb-central", "hdb-motorcycle"})
+    seed_categories(conn)
+    for ident, category, rules in sorted(hdb_tariffs()):
+        write_tariff(conn, ident, category, rules, insert_only=True)
+    active = active_import_tariffs(conn, {'hdb-standard', 'hdb-central', 'hdb-motorcycle'})
+    # Assignment changes share the administrator's parent-row lock. Holding the
+    # advisory lock first also serialises import-protection changes.
+    conn.execute("SELECT id FROM carpark WHERE operator_id='HDB' ORDER BY id FOR UPDATE")
     unlocked = (" AND NOT EXISTS (SELECT 1 FROM carpark_management m WHERE m.carpark_id=c.id "
                 "AND m.reference_locked)") if managed else ""
     cars = conn.execute(
-        "UPDATE carpark c SET rate_id = CASE WHEN c.id = ANY(%s) THEN 'hdb-central' ELSE 'hdb-standard' END "
-        "WHERE c.operator_id='HDB' AND c.rate_id IN ('standard','hdb-standard','hdb-central') "
-        "AND c.rate_id IS DISTINCT FROM CASE WHEN c.id = ANY(%s) THEN 'hdb-central' ELSE 'hdb-standard' END"
-        + unlocked, (list(HDB_CENTRAL_AREA), list(HDB_CENTRAL_AREA))).rowcount
+        "UPDATE carpark_tariff t SET rate_id = CASE WHEN c.id = ANY(%s) THEN 'hdb-central' ELSE 'hdb-standard' END "
+        "FROM carpark c WHERE t.carpark_id=c.id AND t.vehicle_category_id='C' "
+        "AND c.operator_id='HDB' AND t.rate_id IN ('standard','hdb-standard','hdb-central') "
+        "AND t.rate_id IS DISTINCT FROM CASE WHEN c.id = ANY(%s) THEN 'hdb-central' ELSE 'hdb-standard' END "
+        "AND (CASE WHEN c.id = ANY(%s) THEN 'hdb-central' ELSE 'hdb-standard' END) = ANY(%s)"
+        + unlocked, (list(HDB_CENTRAL_AREA), list(HDB_CENTRAL_AREA), list(HDB_CENTRAL_AREA), sorted(active))).rowcount
     motorcycles = 0
-    if motorcycle_ids and links_ready(conn):
+    if motorcycle_ids and 'hdb-motorcycle' in active:
         motorcycles = conn.execute(
             "INSERT INTO carpark_tariff (carpark_id,vehicle_category_id,rate_id) "
             "SELECT c.id,'M','hdb-motorcycle' FROM carpark c WHERE c.operator_id='HDB' AND c.id = ANY(%s)"

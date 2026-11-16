@@ -55,7 +55,9 @@ def setup():
             sys.exit(f"{' '.join(args)} failed:\n{result.stdout}\n{result.stderr}")
     with psycopg.connect(c.PG_URL) as conn:
         print("reference car parks:", conn.execute("SELECT count(*) FROM carpark").fetchone()[0])
-        print("car tariffs:", dict(conn.execute("SELECT rate_id, count(*) FROM carpark GROUP BY rate_id").fetchall()))
+        print("car tariffs:", dict(conn.execute("SELECT t.rate_id,count(*) FROM carpark c "
+              "LEFT JOIN carpark_tariff t ON t.carpark_id=c.id AND t.vehicle_category_id='C' "
+              "GROUP BY t.rate_id").fetchall()))
         print("car parks in a planning area:", conn.execute("SELECT count(*) FROM carpark_area").fetchone()[0])
 
 
@@ -196,6 +198,10 @@ ARCHIVE_DB = os.environ.get("BENCH_ARCHIVE_DB", "parksmart_archive")
 def import_archive(raw_dir):
     """Load the real one-year snapshot archive once, with the app's own backfill, into its own database."""
     env = bench_env() | {"MONGO_DATABASE": ARCHIVE_DB}
+    setup = subprocess.run([sys.executable, "-m", "app.schema", "migrate"],
+                           cwd=ROOT, env=env, capture_output=True, text=True)
+    if setup.returncode != 0:
+        sys.exit(f"archive schema setup failed:\n{setup.stdout}\n{setup.stderr}")
     result = subprocess.run([sys.executable, "-m", "app.ingest", "backfill", raw_dir, "--no-summaries"],
                             cwd=ROOT, env=env, capture_output=True, text=True)
     if result.returncode != 0:

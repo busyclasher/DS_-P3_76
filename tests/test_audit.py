@@ -26,14 +26,16 @@ class Transaction:
         if sql.startswith('INSERT INTO admin_event'):
             if self.fail: raise RuntimeError('audit storage failed')
             self.events.append(params)
-        elif sql.startswith('INSERT INTO rate_schedule'): self.rules=params[2].obj
-        elif sql.startswith('UPDATE rate_schedule'): self.rules=params[0].obj
         elif sql.startswith('INSERT INTO carpark '):
-            self.park.update(dict(zip(('id','address','lat','lon','type','night_parking','short_term','tariff_id'),params)))
+            self.park.update(dict(zip(('id','address','lat','lon','type','night_parking','short_term'),params)))
         elif sql.startswith('UPDATE carpark SET address='):
-            self.park.update(dict(zip(('address','lat','lon','type','night_parking','short_term','tariff_id'),params)))
-        elif sql.startswith('UPDATE carpark SET rate_id='):
-            self.park['tariff_id']=params[0];value=('A',self.park['address'],params[0])
+            self.park.update(dict(zip(('address','lat','lon','type','night_parking','short_term'),params)))
+        elif sql.startswith('INSERT INTO carpark_tariff '):
+            self.park['tariff_id']=params[1]
+        elif sql.startswith('SELECT id FROM carpark'):
+            value=(self.park['id'],)
+        elif sql.startswith('SELECT c.id,c.address,t.rate_id'):
+            value=(self.park['id'],self.park['address'],self.park['tariff_id'])
         else: raise AssertionError(sql)
         return SimpleNamespace(fetchone=lambda:value)
 
@@ -49,6 +51,11 @@ def operations(monkeypatch):
     monkeypatch.setattr(carparks,'_metadata',metadata)
     monkeypatch.setattr(tariffs,'_load',lambda conn,*_,**__:('standard','C',deepcopy(conn.rules)))
     monkeypatch.setattr(tariffs,'_count',lambda *_:0)
+    def write_tariff(conn,ident,category,rules,*,insert_only=False):
+        assert category=='C'
+        conn.rules=deepcopy(rules)
+        return True
+    monkeypatch.setattr(tariffs.tariff_pricing,'write_tariff',write_tariff)
     return {
         'park_create':lambda c:carparks.create_carpark(lambda:c,carparks.CarparkCreate(**BASE,id='A'),ACTOR),
         'park_edit':lambda c:carparks.update_carpark(lambda:c,'A',carparks.CarparkUpdate(**(BASE|{'address':'Changed'}),version='0'*64),ACTOR),

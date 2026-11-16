@@ -148,6 +148,37 @@ test('fixture tariff save outage preserves a draft and discard cancellation keep
   await expect(page.locator('#tariff-discard')).toBeVisible();
 });
 
+for (const tariffId of ['ura_car_FIXTURE', null]) {
+  test(`fixture car-park metadata edit preserves ${tariffId ? 'an imported tariff' : 'no car tariff'}`, async ({ page }) => {
+    const state = await accountFixture(page);
+    state.park.tariff_id = tariffId;
+    await signIn(page);
+    await page.goto('/admin/carparks');
+    await expect(page.locator('#park-workspace')).toBeVisible();
+    await page.locator('[data-park-id="DEMO-11"]').click();
+    await expect(page.locator('#park-editor-title')).toContainText('DEMO-11');
+    await expect(page.locator('#park-tariff')).toHaveValue(tariffId ?? '');
+    await expect(page.locator('#park-tariff option:checked')).toHaveText(
+      tariffId ? `${tariffId} · Current assignment (unchanged)` : 'No car tariff (unchanged)');
+    await expect(page.locator('#park-tariff')).toHaveJSProperty('required', !!tariffId);
+    await page.locator('#park-address').fill('Updated fixture address');
+    const saved = page.waitForRequest(request => request.method() === 'PUT' &&
+      new URL(request.url()).pathname === '/api/admin/carparks/DEMO-11');
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#park-save').click();
+    const body = (await saved).postDataJSON();
+    expect(body).toMatchObject({ address: 'Updated fixture address', version: '0'.repeat(64) });
+    expect(body).not.toHaveProperty('tariff_id');
+    await expect(page.locator('#park-status')).toHaveText('Car park saved.');
+    expect(state.park.tariff_id).toBe(tariffId);
+    await page.locator('#park-reload').click();
+    await expect(page.locator('#park-status')).toHaveText('Car park records reloaded.');
+    await expect(page.locator('#park-address')).toHaveValue('Updated fixture address');
+    await expect(page.locator('#park-tariff')).toHaveValue(tariffId ?? '');
+    await assertNoOverflow(page);
+  });
+}
+
 test('fixture sign-out clears private saved-location drafts and favourite memberships', async ({ page }) => {
   await accountFixture(page);await signIn(page);
   await page.locator('.favourite-button').first().click();

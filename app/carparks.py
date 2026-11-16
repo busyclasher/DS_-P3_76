@@ -20,9 +20,10 @@ CREATE TABLE IF NOT EXISTS carpark_management (
 """
 FIELDS = ('id', 'address', 'lat', 'lon', 'type', 'night_parking', 'short_term', 'tariff_id',
           'operator_id', 'active', 'revision', 'reference_locked', 'updated_by', 'updated_at')
-SELECT = """SELECT c.id,c.address,c.lat,c.lon,c.type,c.night_parking,c.short_term,c.rate_id,c.operator_id,
+SELECT = """SELECT c.id,c.address,c.lat,c.lon,c.type,c.night_parking,c.short_term,t.rate_id,c.operator_id,
  COALESCE(m.active,TRUE),COALESCE(m.revision,0),COALESCE(m.reference_locked,FALSE),m.updated_by,m.updated_at
- FROM carpark c LEFT JOIN carpark_management m ON m.carpark_id=c.id"""
+ FROM carpark c LEFT JOIN carpark_management m ON m.carpark_id=c.id
+ LEFT JOIN carpark_tariff t ON t.carpark_id=c.id AND t.vehicle_category_id='C'"""
 
 
 class CarparkError(Exception):
@@ -62,6 +63,7 @@ class CarparkCreate(CarparkInput):
 
 
 class CarparkUpdate(CarparkInput):
+    tariff_id: str | None = Field(None, min_length=1, max_length=64)
     version: str = Field(pattern=r'^[a-f0-9]{64}$')
 
 
@@ -148,10 +150,12 @@ def create_carpark(connect, payload, actor):
             lock_changes(conn)
             # All writers changing an assignment lock the tariff before the car park.
             _active_tariff(conn, payload.tariff_id)
-            conn.execute('INSERT INTO carpark (id,address,lat,lon,type,night_parking,short_term,rate_id,operator_id) '
-                         "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'HDB')",
+            conn.execute('INSERT INTO carpark (id,address,lat,lon,type,night_parking,short_term,operator_id) '
+                         "VALUES (%s,%s,%s,%s,%s,%s,%s,'HDB')",
                          (payload.id, payload.address, payload.lat, payload.lon, payload.type,
-                          payload.night_parking, payload.short_term, payload.tariff_id))
+                          payload.night_parking, payload.short_term))
+            conn.execute("INSERT INTO carpark_tariff (carpark_id,vehicle_category_id,rate_id) VALUES (%s,'C',%s)",
+                         (payload.id, payload.tariff_id))
             _metadata(conn, payload.id, True, True, actor)
             after = _load(conn, payload.id)
             audit.record(conn, actor, 'carpark', payload.id, 'create', None, after)
@@ -164,12 +168,26 @@ def update_carpark(connect, ident, payload, actor):
     with connect() as conn:
         _ready(conn)
         lock_changes(conn)
-        _active_tariff(conn, payload.tariff_id)
+        supplied = 'tariff_id' in payload.model_fields_set
+        # Take a requested target's lock before the park, but only enforce its
+        # active status if the assignment actually changes. Echoing an existing
+        # imported/archived tariff must not prevent a metadata-only edit.
+        target = tariffs._load(conn, payload.tariff_id, lock=True) if supplied and payload.tariff_id is not None else None
         record = _load(conn, ident, lock=True)
         _version(record, payload.version)
-        conn.execute('UPDATE carpark SET address=%s,lat=%s,lon=%s,type=%s,night_parking=%s,short_term=%s,rate_id=%s WHERE id=%s',
+        changed_assignment = supplied and payload.tariff_id != record['tariff_id']
+        if changed_assignment:
+            if payload.tariff_id is None:
+                raise CarparkError(409, 'Removing a car tariff is not supported')
+            if target[2].get('archived'):
+                raise CarparkError(409, 'Choose an active tariff schedule')
+        conn.execute('UPDATE carpark SET address=%s,lat=%s,lon=%s,type=%s,night_parking=%s,short_term=%s WHERE id=%s',
                      (payload.address, payload.lat, payload.lon, payload.type, payload.night_parking,
-                      payload.short_term, payload.tariff_id, ident))
+                      payload.short_term, ident))
+        if changed_assignment:
+            conn.execute("INSERT INTO carpark_tariff (carpark_id,vehicle_category_id,rate_id) VALUES (%s,'C',%s) "
+                         'ON CONFLICT (carpark_id,vehicle_category_id) DO UPDATE SET rate_id=EXCLUDED.rate_id',
+                         (ident, payload.tariff_id))
         _metadata(conn, ident, record['active'], True, actor)
         after = _load(conn, ident)
         audit.record(conn, actor, 'carpark', ident, 'edit', record, after)

@@ -11,11 +11,11 @@ import os
 
 import psycopg
 from psycopg import sql
-from psycopg.types.json import Jsonb
 
 from app import audit, tariffs
 from app.domain import estimate_cost
-from app.store import DEFAULT_RATE, SCHEMA, LiveStore
+from app.store import LiveStore
+from scripts.schema_fixture import install_current_schema
 
 
 def verify(connect):
@@ -56,8 +56,11 @@ def verify(connect):
     # Re-imports must preserve custom assignments; cost estimation uses the edited rate.
     LiveStore.upsert_parks(store, [park])
     with connect() as conn:
-        rate = conn.execute('SELECT r.rules FROM carpark c JOIN rate_schedule r ON r.id=c.rate_id WHERE c.id=%s', ('TEST-A',)).fetchone()[0]
+        rate = conn.execute("SELECT tariff_rules(rate_id) FROM carpark_tariff "
+                            "WHERE carpark_id=%s AND vehicle_category_id='C'", ('TEST-A',)).fetchone()[0]
     assert estimate_cost(rate, '2026-10-26T12:00', 60)['amount'] == 2.4
+    assert LiveStore.costs(store, [{'id': 'TEST-A'}], '2026-10-26T12:00', 60)['TEST-A'] == \
+        estimate_cost(rate, '2026-10-26T12:00', 60)
     tariffs.assign_tariff(connect, 'TEST-A', tariffs.Assignment(tariff_id='standard', expected_tariff_id='test-rate'), actor)
     archived = tariffs.archive_tariff(connect, 'test-rate', tariffs.ArchiveUpdate(archived=True, revision=2), actor)
     assert archived['archived'] is True
@@ -94,9 +97,7 @@ def main():
     def connect():
         return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)
     try:
-        with connect() as conn:
-            conn.execute(SCHEMA)
-            conn.execute('INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES (%s,%s,%s)', ('standard', 'C', Jsonb(DEFAULT_RATE)))
+        install_current_schema(connect)
         verify(connect)
         print('PASS: tariff CRUD, verification, assignment, import preservation, pricing, revision conflicts and concurrent archive/assignment')
     finally:

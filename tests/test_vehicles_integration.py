@@ -12,6 +12,7 @@ import pytest
 from app import areas, ura
 from app.history import MOTORCYCLE_SUMMARY_COLLECTION, SUMMARY_COLLECTION
 from app.store import LiveStore
+from app.tariff_pricing import write_tariff
 from app.vehicle_tariffs import apply_hdb_tariffs
 from tests.test_schema_integration import MONGO, PG, apply, databases  # noqa: F401  (fixture)
 
@@ -38,10 +39,12 @@ def installed(databases):
     assert apply(databases)['status'] == 'ready'
     with connect() as conn:
         for ident, lat, lon in HDB_PARKS:
-            conn.execute("INSERT INTO carpark VALUES (%s,%s,%s,%s,'HDB','standard','SURFACE','YES','WHOLE DAY')",
+            conn.execute("INSERT INTO carpark (id,address,lat,lon,operator_id,type,night_parking,short_term) "
+                         "VALUES (%s,%s,%s,%s,'HDB','SURFACE','YES','WHOLE DAY')",
                          (ident, f'Block {ident}', lat, lon))
-        conn.execute("INSERT INTO rate_schedule VALUES ('admin_rate','C','{\"cents_per_minute\":3}')")
-        conn.execute("UPDATE carpark SET rate_id='admin_rate' WHERE id='A2'")
+            conn.execute("INSERT INTO carpark_tariff VALUES (%s,'C','standard')", (ident,))
+        write_tariff(conn, 'admin_rate', 'C', {'cents_per_minute':3})
+        conn.execute("UPDATE carpark_tariff SET rate_id='admin_rate' WHERE carpark_id='A2' AND vehicle_category_id='C'")
         conn.execute("INSERT INTO carpark_management (carpark_id,reference_locked,created_by,updated_by) "
                      "VALUES ('A3',TRUE,'fixture','fixture')")
     return databases
@@ -51,15 +54,15 @@ def test_hdb_tariffs_respect_admin_choices_locks_and_reruns(installed):
     connect = installed[0]
     with connect() as conn:
         first = apply_hdb_tariffs(conn, {'ACB', 'A1', 'A2', 'A3', 'NOPE'})
-        rates = dict(conn.execute('SELECT id, rate_id FROM carpark').fetchall())
+        rates = dict(conn.execute("SELECT carpark_id,rate_id FROM carpark_tariff WHERE vehicle_category_id='C'").fetchall())
         links = dict(conn.execute("SELECT carpark_id, rate_id FROM carpark_tariff WHERE vehicle_category_id='M'").fetchall())
     assert first == {'car_tariffs_changed': 2, 'motorcycle_links_added': 3}
     assert rates == {'ACB': 'hdb-central', 'A1': 'hdb-standard', 'A2': 'admin_rate', 'A3': 'standard'}
     assert links == {'ACB': 'hdb-motorcycle', 'A1': 'hdb-motorcycle', 'A2': 'hdb-motorcycle'}
     with connect() as conn:
-        conn.execute("UPDATE rate_schedule SET rules = rules || '{\"session_cents\":70}' WHERE id='hdb-motorcycle'")
+        conn.execute("UPDATE tariff_pricing SET session_cents=70 WHERE rate_id='hdb-motorcycle'")
         assert apply_hdb_tariffs(conn, {'ACB', 'A1'}) == {'car_tariffs_changed': 0, 'motorcycle_links_added': 0}
-        assert conn.execute("SELECT rules->>'session_cents' FROM rate_schedule WHERE id='hdb-motorcycle'").fetchone()[0] == '70'
+        assert conn.execute("SELECT tariff_rules('hdb-motorcycle')->>'session_cents'").fetchone()[0] == '70'
 
 
 def test_tariff_links_enforce_vehicle_category(installed):
@@ -73,7 +76,7 @@ def test_tariff_links_enforce_vehicle_category(installed):
         conn.execute("DELETE FROM rate_schedule WHERE id='hdb-motorcycle'")   # still linked to A1
     with connect() as conn:
         conn.execute("DELETE FROM carpark WHERE id='A1'")                     # links go with the car park
-        assert conn.execute('SELECT COUNT(*) FROM carpark_tariff').fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM carpark_tariff WHERE carpark_id='A1'").fetchone()[0] == 0
 
 
 def test_ura_import_keeps_admin_reassignment(installed):
@@ -81,15 +84,16 @@ def test_ura_import_keeps_admin_reassignment(installed):
     parks, tariffs, links, capacity, skipped = ura.parse_details(ura_rows())
     with connect() as conn:
         result = ura.import_details(conn, parks, tariffs, links)
-        rows = dict(conn.execute("SELECT id, rate_id FROM carpark WHERE operator_id='URA'").fetchall())
-        bikes = dict(conn.execute("SELECT carpark_id, rate_id FROM carpark_tariff").fetchall())
+        rows = dict(conn.execute("SELECT c.id,t.rate_id FROM carpark c LEFT JOIN carpark_tariff t "
+                                 "ON t.carpark_id=c.id AND t.vehicle_category_id='C' WHERE c.operator_id='URA'").fetchall())
+        bikes = dict(conn.execute("SELECT carpark_id, rate_id FROM carpark_tariff WHERE vehicle_category_id='M'").fetchall())
     assert result == {'carparks': 2, 'tariffs': 2, 'motorcycle_links': 2} and skipped == 0
     assert rows['URA-A0004'].startswith('ura-c-') and rows['URA-M0001'] is None      # motorcycle-only car park
     assert bikes['URA-A0004'] == bikes['URA-M0001']                                  # same rates share one tariff
     with connect() as conn:
-        conn.execute("UPDATE carpark SET rate_id='admin_rate' WHERE id='URA-A0004'")
+        conn.execute("UPDATE carpark_tariff SET rate_id='admin_rate' WHERE carpark_id='URA-A0004' AND vehicle_category_id='C'")
         ura.import_details(conn, parks, tariffs, links)
-        assert conn.execute("SELECT rate_id FROM carpark WHERE id='URA-A0004'").fetchone()[0] == 'admin_rate'
+        assert conn.execute("SELECT rate_id FROM carpark_tariff WHERE carpark_id='URA-A0004' AND vehicle_category_id='C'").fetchone()[0] == 'admin_rate'
         assert conn.execute('SELECT COUNT(*) FROM rate_schedule WHERE id LIKE %s', ('ura-%',)).fetchone()[0] == 2
 
 
@@ -99,10 +103,12 @@ def test_planning_areas_place_car_parks_and_follow_new_imports(installed):
         'type': 'Feature', 'properties': {'PLN_AREA_N': 'TEST AREA', 'PLN_AREA_C': 'TA', 'REGION_N': 'CENTRAL REGION', 'CA_IND': 'N'},
         'geometry': {'type': 'Polygon', 'coordinates': [SQUARE]}}]})
     with connect() as conn:
-        conn.execute("INSERT INTO carpark VALUES ('FAR','Offshore',1.20,104.10,'HDB','standard','SURFACE','NO','NO')")
+        conn.execute("INSERT INTO carpark (id,address,lat,lon,operator_id,type,night_parking,short_term) "
+                     "VALUES ('FAR','Offshore',1.20,104.10,'HDB','SURFACE','NO','NO')")
         assert areas.assign_areas(conn, areas.parse_planning_areas(text)) == {
             'planning_areas': 1, 'carparks_placed': 4, 'carparks_unplaced': 1}
-        conn.execute("INSERT INTO carpark VALUES ('NEW','New block',1.33,103.84,'HDB','standard','SURFACE','NO','NO')")
+        conn.execute("INSERT INTO carpark (id,address,lat,lon,operator_id,type,night_parking,short_term) "
+                     "VALUES ('NEW','New block',1.33,103.84,'HDB','SURFACE','NO','NO')")
         assert areas.place_new_carparks(conn)['carparks_placed'] == 1
         assert conn.execute("SELECT planning_area_id FROM carpark_area WHERE carpark_id='NEW'").fetchone()[0] == 'TA'
         conn.execute("DELETE FROM carpark WHERE id='NEW'")

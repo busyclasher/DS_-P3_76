@@ -5,8 +5,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from .domain import SG, estimate_cost
-from .carparks import lock_changes, management_ready
-from .schema_indexes import ensure_indexes
+from .carparks import management_ready
 from .history import (
     SUMMARY_COLLECTION,
     SUMMARY_COLLECTIONS,
@@ -146,12 +145,18 @@ class DemoStore:
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS operator (id TEXT PRIMARY KEY, name TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS vehicle_category (id TEXT PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS rate_schedule (id TEXT PRIMARY KEY, vehicle_category_id TEXT REFERENCES vehicle_category(id), rules JSONB NOT NULL,
+CREATE TABLE IF NOT EXISTS rate_schedule (
+ id TEXT PRIMARY KEY, vehicle_category_id TEXT REFERENCES vehicle_category(id),
+ metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+ CONSTRAINT rate_schedule_metadata_check CHECK (
+  jsonb_typeof(metadata) = 'object' AND NOT metadata ?| ARRAY[
+   'kind','cents_per_minute','peak_cents_per_minute','central','night_cap_cents',
+   'free_sunday','session_cents','system','bands']),
  CONSTRAINT rate_schedule_id_vehicle_category_key UNIQUE (id, vehicle_category_id));
 CREATE TABLE IF NOT EXISTS carpark (
  id TEXT PRIMARY KEY, address TEXT NOT NULL, lat DOUBLE PRECISION NOT NULL CHECK (lat BETWEEN -90 AND 90),
  lon DOUBLE PRECISION NOT NULL CHECK (lon BETWEEN -180 AND 180), operator_id TEXT REFERENCES operator(id),
- rate_id TEXT REFERENCES rate_schedule(id), type TEXT NOT NULL, night_parking TEXT NOT NULL, short_term TEXT NOT NULL,
+ type TEXT NOT NULL, night_parking TEXT NOT NULL, short_term TEXT NOT NULL,
  source_code VARCHAR(20),
  CONSTRAINT carpark_source_code_check CHECK (source_code IS NULL OR (source_code <> '' AND source_code = btrim(source_code))),
  CONSTRAINT carpark_source_operator_check CHECK (source_code IS NULL OR operator_id IS NOT NULL),
@@ -160,19 +165,22 @@ CREATE TABLE IF NOT EXISTS carpark (
 CREATE INDEX IF NOT EXISTS carpark_coordinates ON carpark(lat, lon);
 -- Indexes on foreign keys, so joins and administrator updates avoid sequential scans.
 CREATE INDEX IF NOT EXISTS carpark_operator_id_idx ON carpark(operator_id);
-CREATE INDEX IF NOT EXISTS carpark_rate_id_idx ON carpark(rate_id);
 INSERT INTO operator VALUES ('HDB','Housing & Development Board') ON CONFLICT DO NOTHING;
 INSERT INTO operator VALUES ('URA','Urban Redevelopment Authority') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('C','Car') ON CONFLICT DO NOTHING;
 INSERT INTO vehicle_category VALUES ('M','Motorcycle') ON CONFLICT DO NOTHING;
+"""
+
+SEARCH_SCHEMA = """
 DO $$ BEGIN
  -- Search and cost read model: each car park with its operator name and tariff rules.
  -- Created only when missing, like the tables above; change it with an explicit migration.
  IF to_regclass('carpark_search') IS NULL THEN
   CREATE VIEW carpark_search AS
    SELECT c.id, c.address, c.lat, c.lon, o.name AS operator, c.type, c.night_parking, c.short_term,
-          c.rate_id, r.rules AS rate
-   FROM carpark c JOIN operator o ON o.id = c.operator_id JOIN rate_schedule r ON r.id = c.rate_id;
+          t.rate_id, tariff_rules(t.rate_id) AS rate
+   FROM carpark c JOIN operator o ON o.id = c.operator_id
+   JOIN carpark_tariff t ON t.carpark_id = c.id AND t.vehicle_category_id = 'C';
  END IF;
 END $$;
 """
@@ -204,26 +212,10 @@ class LiveStore:
         return {vehicle: database[name] for vehicle, name in SUMMARY_COLLECTIONS.items()}
 
     def initialize(self):
-        from psycopg.types.json import Jsonb
+        """Check the explicit setup/migration has completed before starting writers."""
+        from .schema import require_ready
 
-        with self.connect() as conn:
-            if conn.execute("SELECT to_regclass('carpark')").fetchone()[0] is not None:
-                if not conn.execute("SELECT 1 FROM pg_attribute WHERE attrelid='carpark'::regclass "
-                                    "AND attname='source_code' AND NOT attisdropped").fetchone():
-                    raise RuntimeError('Schema migration required: run python -m app.schema migrate --dry-run, '
-                                       'then python -m app.schema migrate before starting writers')
-            conn.execute(SCHEMA)
-            conn.execute(
-                "INSERT INTO rate_schedule VALUES ('standard','C',%s) ON CONFLICT DO NOTHING",
-                (Jsonb(DEFAULT_RATE),),
-            )
-
-        if any("expireAfterSeconds" in index for index in self.collection.list_indexes()):
-            raise RuntimeError(
-                "Availability TTL index is active; preserve and migrate the live volume before starting"
-            )
-        for collection in (self.collection, *self.summary_collections.values()):
-            ensure_indexes(collection)
+        require_ready(self.connect, self.db)
         if self.summaries.estimated_document_count() == 0 and self.collection.estimated_document_count() > 0:
             log.warning(
                 "Hourly summaries are empty; forecasts and charts show no history until "
@@ -233,26 +225,23 @@ class LiveStore:
     def carparks(self, vehicle="C", bbox=None):
         """Active car parks with the tariff for this vehicle category, with optional bounding-box pruning.
 
-        Cars use carpark.rate_id through the carpark_search view; other vehicles use the
-        carpark_tariff junction, so only car parks with a tariff for that vehicle are returned."""
+        Both vehicle categories use carpark_tariff and the relational tariff serializer.
+        Cars use the equivalent carpark_search view."""
         from psycopg.rows import dict_row
         from .areas import areas_ready
-        from .vehicle_tariffs import links_ready
 
         with self.connect() as conn:
             managed = management_ready(conn)
-            if vehicle != "C" and not links_ready(conn):
-                return []
             area = areas_ready(conn)
             # Cars read the carpark_search view; other vehicles take their tariff from carpark_tariff,
             # in a derived table of the same shape, so both share the area, management and box filters.
             source = (
                 "carpark_search v"
                 if vehicle == "C"
-                else "(SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,r.rules AS rate"
+                else "(SELECT c.id,c.address,c.lat,c.lon,o.name AS operator,c.type,c.night_parking,c.short_term,tariff_rules(t.rate_id) AS rate"
                 " FROM carpark c JOIN operator o ON o.id=c.operator_id"
                 " JOIN carpark_tariff t ON t.carpark_id=c.id AND t.vehicle_category_id=%(vehicle)s"
-                " JOIN rate_schedule r ON r.id=t.rate_id) v"
+                ") v"
             )
 
             params = {}
@@ -366,24 +355,32 @@ class LiveStore:
         return {r["_id"]: {k: v for k, v in r["row"].items() if k != "_id"} for r in rows}
 
     def upsert_parks(self, parks):
+        from .vehicle_tariffs import lock_for_import
+
+        records = sorted((park | {"source_code": park.get("source_code")} for park in parks),
+                         key=lambda park: park["id"])
         with self.connect() as conn:
-            managed = management_ready(conn)
-            if managed:
-                lock_changes(conn)
-                conn.execute("SELECT id FROM rate_schedule WHERE id='standard' FOR KEY SHARE")
+            managed = lock_for_import(conn, {"standard"})
             with conn.cursor() as cur:
+                # Only newly inserted car parks receive the default assignment. A
+                # previously removed assignment must stay absent on later imports.
                 cur.executemany(
-                    """INSERT INTO carpark (id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term,source_code)
-                    VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'HDB','standard',%(type)s,%(night_parking)s,%(short_term)s,%(source_code)s)
-                    ON CONFLICT (id) DO UPDATE SET address=EXCLUDED.address,lat=EXCLUDED.lat,lon=EXCLUDED.lon,
-                    type=EXCLUDED.type,night_parking=EXCLUDED.night_parking,short_term=EXCLUDED.short_term,
-                    source_code=COALESCE(EXCLUDED.source_code,carpark.source_code)"""
+                    """WITH inserted AS (
+                     INSERT INTO carpark (id,address,lat,lon,operator_id,type,night_parking,short_term,source_code)
+                     VALUES (%(id)s,%(address)s,%(lat)s,%(lon)s,'HDB',%(type)s,%(night_parking)s,%(short_term)s,%(source_code)s)
+                     ON CONFLICT (id) DO NOTHING RETURNING id
+                    ) INSERT INTO carpark_tariff (carpark_id,vehicle_category_id,rate_id)
+                      SELECT id,'C','standard' FROM inserted""", records)
+                cur.executemany(
+                    """UPDATE carpark SET address=%(address)s,lat=%(lat)s,lon=%(lon)s,
+                    type=%(type)s,night_parking=%(night_parking)s,short_term=%(short_term)s,
+                    source_code=COALESCE(%(source_code)s,carpark.source_code) WHERE id=%(id)s"""
                     + (
-                        " WHERE NOT EXISTS (SELECT 1 FROM carpark_management m WHERE m.carpark_id=carpark.id AND m.reference_locked)"
+                        " AND NOT EXISTS (SELECT 1 FROM carpark_management m WHERE m.carpark_id=carpark.id AND m.reference_locked)"
                         if managed
                         else ""
                     ),
-                    [park | {"source_code": park.get("source_code")} for park in parks],
+                    records,
                 )
 
     def insert_readings(self, rows):

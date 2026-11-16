@@ -16,19 +16,19 @@ must migrate their own local databases after pulling; Git does not synchronise
 stored data. The [verification record](docs/SCHEMA_VERIFICATION.md) separates
 executed checks from pending checks.
 
-## Schema compatibility release
+## Relational tariff storage
 
 - Current capacity and favourite membership tables are installed, with database
   checks, foreign keys and owner-scoped favourite storage helpers.
 - Official reference imports populate nullable source codes, unique per operator.
   Existing car-park IDs, historical observations and custom assignments remain.
-- Typed tariff tables are synchronised by a one-way trigger from
-  `rate_schedule.rules`. JSONB stays authoritative during this bridge; existing
+- Typed tariff tables are the sole pricing source. Metadata-only JSONB preserves
+  annotations; the read-only serializer reconstructs unchanged API JSON. Existing
   live cost/search routes calculate quotes through managed PostgreSQL pricing.
   Demo mode retains the Python estimator for synthetic tariffs.
 - Favourite car parks can now be saved, listed, removed and reused in search by
-  signed-in users. Full relational tariff authority and a unified
-  car/motorcycle tariff assignment model remain unfinished. See the
+  signed-in users. Both vehicle categories use the `carpark_tariff` junction,
+  with one assignment per park/category. See the
   [integration hand-off](docs/SCHEMA_HANDOFF.md).
 - MongoDB keeps timestamp-based observations and derived summaries. New
   timestamps can contain unchanged values; summaries do not replace raw history.
@@ -308,7 +308,7 @@ docker compose exec api python -m app.ingest once
 Open http://localhost:8765. Live mode uses a separate port from the demo. The app binds only to localhost. Databases are isolated on the Compose network and use named persistent volumes; they are not published to the host. The included credentials are local-development defaults. `docker compose down` stops the services without deleting stored data.
 
 The combined setup includes accounts, saved locations/plans, management, audit,
-capacity, favourite and tariff-projection tables. A fresh database's first `check` reports missing objects (exit 1);
+capacity, favourite and authoritative tariff tables. A fresh database's first `check` reports missing objects (exit 1);
 blocked/unavailable results require investigation. For upgrades, verify a backup
 restore and follow the [rollout procedure](docs/SCHEMA.md#existing-database-rollout)
 before running `migrate --dry-run` and `migrate`. Stop API/ingestion writers and
@@ -331,7 +331,7 @@ docker compose cp HDBCarparkInformation.csv api:/tmp/reference.csv
 docker compose exec api python -m app.ingest reference /tmp/reference.csv
 ```
 
-The ingestor polls availability every 60 seconds with exponential backoff, retaining old readings during upstream outages. `DATA_GOV_API_KEY` is optional; place it in `.env` to request higher API rate limits. Never commit `.env`.
+The ingestor polls availability every 300 seconds by default with exponential backoff, retaining old readings during upstream outages. `DATA_GOV_API_KEY` is optional; place it in `.env` to request higher API rate limits. Never commit `.env`.
 
 ```sh
 docker compose ps
@@ -351,7 +351,7 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 - Latest availability and selectable 7, 30, 90 or 365-day historical weekday/hour averages (30 days by default). Forecasts need at least two matching dates; otherwise a reading no older than 10 minutes is a low-confidence fallback. Otherwise availability remains unknown. A selected window may contain fewer observed days than its length.
 - Each historical day contributes equally. Rankings use available-capacity fraction (45%), relative cost (30%) and relative distance (25%), with alternative weights for each preference. Missing availability scores zero. Scores are comparative, not probabilities.
 - Car and motorcycle availability (HDB lot type `Y` and URA motorcycle lots are both stored as `M`; heavy-vehicle lots are skipped). Idempotent MongoDB upserts, invalid-row rejection, and a unique compound index. Raw readings are retained without automatic expiry. Searches and charts read the `hourly_summaries` collection (one average per car park and hour), which live polling keeps current, and motorcycles use `hourly_summaries_motorcycle`; see **Hourly summaries** below.
-- PostgreSQL reference tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`, plus `carpark_tariff` (tariffs for vehicles other than cars), `planning_area`, `carpark_area`, `carpark_capacity` and the three typed tariff-projection tables. Car search reads car parks, operators and car tariffs through the `carpark_search` view. Reference imports preserve any custom rate assignments.
+- PostgreSQL reference tables: `operator`, `vehicle_category`, `rate_schedule`, `carpark`, plus the unified `carpark_tariff` assignment junction, `planning_area`, `carpark_area`, `carpark_capacity` and three authoritative typed pricing tables. Car search reads car parks, operators and car tariffs through the `carpark_search` view. Reference imports preserve custom rate assignments.
 - URA car parks, rates and live availability, HDB's published charges (including the Central Area tariff) and URA Master Plan 2019 planning areas; see **Motorcycles, URA car parks and planning areas** below.
 - Optional live-mode PostgreSQL accounts: registration, sign-in, profile name update and sign-out. Hashed passwords and session tokens, account lockout, same-site cookies and CSRF checks protect the local flow. Registration grants only the `user` role. Account tables require the explicit setup above.
 - FastAPI validation and interactive API documentation at `/docs`.
@@ -791,9 +791,9 @@ previously loaded data. A rejected write triggers an access check so a CSRF erro
 alone does not discard an authorised administrator's draft. Clearing the browser
 workspace does not undo an already accepted server write.
 
-The existing `rate_schedule.rules` JSONB stores the rules, archive status,
-verification source/notes, verifier/time, revision and creation/update metadata.
-The tariff bridge maintains checked relational pricing rows from this object;
+`rate_schedule.metadata` stores archive status, verification source/notes,
+verifier/time, revision and creation/update metadata. The shared transactional
+writer stores prices in the three typed tables; `tariff_rules(id)` reconstructs API JSON.
 FR-16 also requires the audit table for administrator writes (see setup above). Public registration always grants `user`.
 The database owner can provision an existing administrator explicitly, after the
 account setup/backup procedure above, using PostgreSQL:
@@ -843,7 +843,7 @@ hours return 422. Estimates charge from the selected minute, ignoring seconds.
 
 The fallback `standard` record is an **unverified assumption** of S$0.02/minute and a S$5 overnight cap (22:30–07:00). HDB tariff imports provide published standard/Central Area car rates and motorcycle sessions; URA imports provide scheduled bands. Existing custom assignments are preserved. Review each tariff's verification metadata and coverage rather than treating every imported car park as having the fallback rate.
 
-Rate rules remain authoritative JSONB in `rate_schedule.rules`, with a synchronised relational projection. Supported schemes are minute rates, motorcycle sessions and ordered URA bands. Central peak hours are Monday–Saturday 07:00–17:00. Sunday exemptions must be enabled only for eligible sites. A missing band produces an unknown price; a covered free band produces zero. Grace periods, a public-holiday calendar and general daily caps remain unimplemented. Arrival minutes are charged starting at the selected minute. See the [pricing contract](docs/SCHEMA.md#tariff-jsonb-and-relational-bridge); no prediction guarantees a space.
+Typed PostgreSQL rows are authoritative for minute rates, motorcycle sessions and ordered URA bands. Metadata-only JSONB preserves annotations; `tariff_rules(id)` reconstructs the unchanged API JSON. Central peak hours are Monday–Saturday 07:00–17:00. Sunday exemptions must be enabled only for eligible sites. A missing band produces an unknown price; a covered free band produces zero. Grace periods, a public-holiday calendar and general daily caps remain unimplemented. Arrival minutes are charged starting at the selected minute. See the [pricing contract](docs/SCHEMA.md#relational-tariffs-and-api-json); no prediction guarantees a space.
 
 Live history starts empty. The selected window does not imply that all its days are populated. To add an individual historical snapshot (official API coverage permitting):
 
@@ -857,7 +857,7 @@ Do not bulk-fetch history from the official API without rate limiting; to load t
 
 The search form has a **Vehicle** choice (Car or Motorcycle). The API takes the same choice as `vehicle=C` or `vehicle=M` on `/api/search`, `/api/availability`, `/api/carparks/{id}/cost` and `/api/carparks/{id}/history` (default `C`). A motorcycle search lists only car parks with a motorcycle tariff, and uses motorcycle availability and history.
 
-Cars keep their tariff in `carpark.rate_id`, which the tariff administration screens edit. Other vehicles are linked through the `carpark_tariff` junction table, keyed by car park and vehicle category, whose composite foreign key makes sure a linked tariff belongs to that vehicle category. Imported URA and HDB motorcycle tariffs use rule formats the administration screens cannot edit, so those screens list them as read-only and refuse changes (HTTP 409).
+Cars and motorcycles use `carpark_tariff`, keyed by car park and vehicle category, whose composite foreign key requires a category-matching tariff. Administration remains car-only. Imported tariffs retain their editing restrictions (HTTP 409); an unchanged imported assignment or an absent assignment can survive a car-park metadata edit. The editor omits unchanged assignments. Explicit null cannot remove an existing link.
 
 After fresh `apply` or an existing-database `migrate`, and a subsequent `check`,
 have reported `ready`, load the data in this order:
@@ -993,9 +993,9 @@ to be supplied before rubric coverage can be confirmed.
 The table below records the benchmark work and its linked evidence at the recorded
 benchmark revisions. It is not a claim that this schema release has completed all
 progress-report features. The current schema adds checked view/index setup,
-capacities, favourite storage, source codes and the tariff bridge. Live SQL-pricing
-integration and favourites routes/UI are now implemented; final tariff cutover
-remains outstanding. B-13 and B-14 were rerun with SQL route pricing on
+capacities, favourite storage, source codes and authoritative typed tariffs. Live SQL-pricing
+integration and favourites routes/UI are implemented, and the explicit relational
+cutover unifies vehicle assignments. B-13 and B-14 were rerun with SQL route pricing on
 9 November; the other benchmarks do not involve pricing. Those timings do not
 measure the new favourites workflow.
 

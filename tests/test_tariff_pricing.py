@@ -1,4 +1,4 @@
-"""Typed tariff bridge and SQL quote parity; DB cases use an isolated schema."""
+"""Authoritative typed tariffs and SQL quote parity; DB cases use an isolated schema."""
 import os
 from copy import deepcopy
 from datetime import datetime
@@ -24,7 +24,7 @@ def pg():
         admin.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(name)))
     try:
         with psycopg.connect(url, options=f'-csearch_path={name}') as conn:
-            conn.execute('CREATE TABLE rate_schedule (id TEXT PRIMARY KEY, rules JSONB NOT NULL)')
+            conn.execute('CREATE TABLE rate_schedule (id TEXT PRIMARY KEY, vehicle_category_id TEXT, metadata JSONB NOT NULL)')
             conn.execute(tariff_pricing.SCHEMA)
             conn.execute(sql_pricing.SCHEMA)
             conn.commit()
@@ -35,7 +35,7 @@ def pg():
 
 
 def put(conn, ident, rules):
-    conn.execute('INSERT INTO rate_schedule VALUES (%s, %s)', (ident, Jsonb(rules)))
+    tariff_pricing.write_tariff(conn, ident, 'C', rules)
 
 
 @pytest.mark.parametrize('rules', [
@@ -65,9 +65,8 @@ def test_preflight_accepts_all_benchmark_rules_without_mutating_them():
 
 def test_full_quote_parity_for_all_3548_benchmark_stays(pg):
     sample = cases()
-    with pg.cursor() as cur:
-        cur.executemany('INSERT INTO rate_schedule VALUES (%s, %s)',
-                        [(f'case-{i}', Jsonb(rate)) for i, (rate, _, _) in enumerate(sample)])
+    for i, (rate, _, _) in enumerate(sample):
+        put(pg, f'case-{i}', rate)
     arrays = ([f'case-{i}' for i in range(len(sample))], [c[1] for c in sample], [c[2] for c in sample])
     rows = pg.execute('SELECT tariff_quote(r, a, m) FROM unnest(%s::text[], %s::timestamptz[], %s::integer[]) '
                       'WITH ORDINALITY AS x(r, a, m, i) ORDER BY i', arrays).fetchall()
@@ -82,7 +81,7 @@ def test_full_quote_parity_for_all_3548_benchmark_stays(pg):
     assert tariff_pricing.projection_errors(pg) == []
 
 
-def test_projection_atomicity_metadata_and_readonly_preflight(pg):
+def test_authority_atomicity_metadata_and_readonly_preflight(pg):
     rules = {'cents_per_minute': 2, 'revision': 7, 'label': 'Custom', 'archived': False,
              'verified': True, 'verified_at': '2026-11-01T01:23:00+08:00', 'notes': 'Keep me'}
     put(pg, 'custom', rules)
@@ -90,53 +89,47 @@ def test_projection_atomicity_metadata_and_readonly_preflight(pg):
     with pg.transaction():
         pg.execute('SET TRANSACTION READ ONLY')
         assert tariff_pricing.validate_existing(pg) == []
-        assert tariff_pricing.projection_errors(pg) == []
+        assert tariff_pricing.integrity_errors(pg) == []
     with pg.transaction():
         assert tariff_pricing.backfill(pg) == 0
-        assert pg.execute('SELECT rules FROM rate_schedule').fetchone()[0] == rules
+        assert tariff_pricing.load_tariff(pg, 'custom')[2] == rules
     with pytest.raises(psycopg.errors.CheckViolation):
         with pg.transaction():
-            pg.execute("UPDATE rate_schedule SET rules = rules || '{\"cents_per_minute\": -1}'")
-    assert pg.execute('SELECT rules FROM rate_schedule').fetchone()[0] == rules
+            pg.execute('UPDATE tariff_pricing SET cents_per_minute=-1')
+    assert tariff_pricing.load_tariff(pg, 'custom')[2] == rules
     assert pg.execute('SELECT cents_per_minute FROM tariff_pricing').fetchone()[0] == 2
-    # Rollback covers source, projection and any other work in the caller's unit.
     with pytest.raises(RuntimeError):
         with pg.transaction():
-            pg.execute("UPDATE rate_schedule SET rules = rules || '{\"cents_per_minute\": 5, \"revision\": 8}'")
+            tariff_pricing.write_tariff(pg, 'custom', 'C', rules | {'cents_per_minute': 5, 'revision': 8})
             assert pg.execute('SELECT cents_per_minute FROM tariff_pricing').fetchone()[0] == 5
             raise RuntimeError('caller audit/write failed')
-    assert pg.execute('SELECT rules FROM rate_schedule').fetchone()[0] == rules
-    assert tariff_pricing.projection_errors(pg) == []
+    assert tariff_pricing.load_tariff(pg, 'custom')[2] == rules
+    assert tariff_pricing.integrity_errors(pg) == []
 
 
-def test_legacy_backfill_and_projection_guard(pg):
-    pg.execute('ALTER TABLE rate_schedule DISABLE TRIGGER rate_schedule_pricing_sync')
+def test_backfill_never_rebuilds_authoritative_typed_rows(pg):
     rules = {'kind': 'bands', 'system': 'coupon', 'revision': 19, 'imported': True,
              'bands': [{'start': '00:00', 'end': '00:00', 'weekday': [50, 30]}]}
-    put(pg, 'legacy', rules)
-    pg.execute('ALTER TABLE rate_schedule ENABLE TRIGGER rate_schedule_pricing_sync')
-    assert tariff_pricing.projection_errors(pg) == ['tariff_projection:legacy']
-    assert tariff_pricing.backfill(pg) == 1
+    put(pg, 'typed', rules)
+    pg.execute("UPDATE tariff_pricing SET system='electronic'")
     assert tariff_pricing.backfill(pg) == 0
-    assert pg.execute('SELECT rules FROM rate_schedule').fetchone()[0] == rules
-    assert tariff_pricing.projection_errors(pg) == []
-    for statement in ("UPDATE tariff_pricing SET system = 'electronic'", 'DELETE FROM tariff_band_price',
-                      'DELETE FROM tariff_pricing', 'UPDATE tariff_band SET ordinal = 2'):
-        with pytest.raises(psycopg.errors.CheckViolation):
-            with pg.transaction():
-                pg.execute(statement)
-    pg.execute("DELETE FROM rate_schedule WHERE id = 'legacy'")
+    assert tariff_pricing.load_tariff(pg, 'typed')[2] == rules | {'system': 'electronic'}
+    assert tariff_pricing.integrity_errors(pg) == []
+    pg.execute("DELETE FROM rate_schedule WHERE id = 'typed'")
     for table in tariff_pricing.TABLES:
         assert pg.execute(f'SELECT count(*) FROM {table}').fetchone()[0] == 0
 
 
-def test_detects_typed_drift_and_does_not_modify_it(pg):
-    put(pg, 'drift', {'cents_per_minute': 2})
-    pg.execute("SET LOCAL parksmart.tariff_projection = 'on'")
-    pg.execute('UPDATE tariff_pricing SET cents_per_minute = 99')
-    pg.execute("SET LOCAL parksmart.tariff_projection = ''")
-    assert tariff_pricing.projection_errors(pg) == ['tariff_projection:drift']
-    assert pg.execute('SELECT cents_per_minute FROM tariff_pricing').fetchone()[0] == 99
+def test_inspection_detects_incomplete_rows_without_modifying_them(pg):
+    put(pg, 'incomplete', {'kind': 'bands', 'bands': [{'start': '0:0', 'end': '0:0'}]})
+    pg.commit()
+    pg.execute("DELETE FROM tariff_band_price WHERE day_type='weekday'")
+    assert tariff_pricing.integrity_errors(pg) == ['tariff_band_prices:incomplete:incomplete']
+    with pytest.raises(ValueError, match='explicit repair'):
+        tariff_pricing.backfill(pg)
+    assert pg.execute('SELECT count(*) FROM tariff_band_price').fetchone()[0] == 2
+    pg.rollback()
+    assert tariff_pricing.integrity_errors(pg) == []
 
 
 def test_batch_adapter_duplicates_empty_and_unknown_id(pg):
@@ -156,8 +149,8 @@ def test_batch_adapter_duplicates_empty_and_unknown_id(pg):
                 sql_pricing.quote_tariff(pg, 'one', arrival, duration)
 
 
-def test_carpark_adapter_resolves_both_assignment_paths_and_missing_results(pg):
-    pg.execute('CREATE TABLE carpark (id TEXT PRIMARY KEY, rate_id TEXT REFERENCES rate_schedule(id))')
+def test_carpark_adapter_resolves_both_categories_from_junction_and_missing_results(pg):
+    pg.execute('CREATE TABLE carpark (id TEXT PRIMARY KEY)')
     pg.execute('CREATE TABLE carpark_tariff (carpark_id TEXT REFERENCES carpark(id), '
                'vehicle_category_id TEXT, rate_id TEXT REFERENCES rate_schedule(id), '
                'PRIMARY KEY (carpark_id, vehicle_category_id))')
@@ -165,8 +158,8 @@ def test_carpark_adapter_resolves_both_assignment_paths_and_missing_results(pg):
     motorcycle = {'kind': 'session', 'session_cents': 65}
     put(pg, 'car', car)
     put(pg, 'motorcycle', motorcycle)
-    pg.execute("INSERT INTO carpark VALUES ('both', 'car'), ('car-only', 'car'), ('neither', NULL)")
-    pg.execute("INSERT INTO carpark_tariff VALUES ('both', 'M', 'motorcycle')")
+    pg.execute("INSERT INTO carpark VALUES ('both'), ('car-only'), ('neither')")
+    pg.execute("INSERT INTO carpark_tariff VALUES ('both', 'C', 'car'), ('car-only', 'C', 'car'), ('both', 'M', 'motorcycle')")
     ids = ['both', 'absent', 'car-only', 'both', 'neither']
     arrival = datetime(2026, 11, 6, 22, 29, tzinfo=SG)
     for vehicle, rules, statuses in (
@@ -194,7 +187,7 @@ def test_routes_use_live_sql_quotes_on_isolated_postgres(pg, monkeypatch, vehicl
     from app.main import app
     from app.store import LiveStore
 
-    pg.execute('CREATE TABLE carpark (id TEXT PRIMARY KEY, rate_id TEXT REFERENCES rate_schedule(id))')
+    pg.execute('CREATE TABLE carpark (id TEXT PRIMARY KEY)')
     pg.execute('CREATE TABLE carpark_tariff (carpark_id TEXT REFERENCES carpark(id), '
                'vehicle_category_id TEXT, rate_id TEXT REFERENCES rate_schedule(id))')
     car = {'cents_per_minute': 7, 'night_cap_cents': 100, 'label': 'SQL car tariff'}
@@ -205,7 +198,8 @@ def test_routes_use_live_sql_quotes_on_isolated_postgres(pg, monkeypatch, vehicl
     with TestClient(app) as client:
         store = client.app.state.store
         for park in store.parks:
-            pg.execute("INSERT INTO carpark VALUES (%s, 'car')", (park['id'],))
+            pg.execute("INSERT INTO carpark VALUES (%s)", (park['id'],))
+            pg.execute("INSERT INTO carpark_tariff VALUES (%s, 'C', 'car')", (park['id'],))
             pg.execute("INSERT INTO carpark_tariff VALUES (%s, 'M', 'bike')", (park['id'],))
         live = SimpleNamespace(connect=lambda: nullcontext(pg))
         monkeypatch.setattr(store, 'costs', lambda parks, arrival, minutes, vehicle='C':
@@ -257,4 +251,4 @@ def test_managed_ddl_is_repeatable(pg):
     pg.execute(sql_pricing.SCHEMA)
     assert tariff_pricing.backfill(pg) == 0
     assert tariff_pricing.projection_errors(pg) == []
-    assert pg.execute("SELECT count(*) FROM pg_trigger WHERE tgrelid = 'rate_schedule'::regclass AND NOT tgisinternal").fetchone()[0] == 1
+    assert pg.execute("SELECT count(*) FROM pg_trigger WHERE tgrelid = 'rate_schedule'::regclass AND NOT tgisinternal").fetchone()[0] == 2

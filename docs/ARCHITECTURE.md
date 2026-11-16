@@ -28,8 +28,8 @@ flowchart TD
     Capacity --> SQL
     Reference[Official reference feeds] --> Importer[Reference conversion and protected import]
     Importer --> SQL
-    SQL --> Projection[Trigger-maintained relational tariff projection]
-    Projection --> SQLPricing[Managed SQL pricing for live search and cost]
+    SQL --> Pricing[Authoritative typed tariff rows and unified assignments]
+    Pricing --> SQLPricing[Managed SQL pricing for live search and cost]
     API --> SQLPricing
     Calculations --> Driver
 ```
@@ -45,7 +45,7 @@ The original reference tables remain `operator`, `vehicle_category`,
 `auth_session`, `saved_location`, `parking_plan` and `favourite`. Administration
 uses `carpark_management` and append-only `admin_event`. Vehicle/area reference
 relationships use `carpark_tariff`, `planning_area`, `carpark_area` and
-`carpark_capacity`. The tariff bridge adds `tariff_pricing`, `tariff_band` and
+`carpark_capacity`. Authoritative pricing uses `tariff_pricing`, `tariff_band` and
 `tariff_band_price`. `schema_migration` records technical migration history.
 
 - Existing text car-park IDs are preserved, including the `URA-` prefix. MongoDB
@@ -75,19 +75,22 @@ observations remain saved. An explicit `python -m app.capacities reconcile`
 preview, followed by `--apply`, can repair current capacity. Schema migration does
 not scan history or rebuild summaries.
 
-### Tariff compatibility bridge
+### Relational tariff authority
 
-`rate_schedule.rules` stays authoritative. A database trigger maintains the three
-typed pricing tables in the same transaction and rejects unsupported/negative
-pricing values. Metadata and revisions remain in JSONB. Migration preserves
-custom rules, assignments and historical audit records. Projection tables are not
-an independent editing interface.
+`tariff_pricing`, `tariff_band` and `tariff_band_price` hold all pricing values.
+`rate_schedule.metadata` contains annotations and non-pricing representation hints.
+The read-only `tariff_rules(id)` serializer reconstructs the existing API JSON.
+Shared transactional writes preserve revisions, protected imports and audit
+atomicity. Deferred checks enforce complete pricing and three day rows per band;
+parent locks/version changes serialise child writes. Migration verifies original
+API objects, typed prices and assignments before committing.
 
 Live REST search/cost routes read managed SQL pricing through `LiveStore.costs`;
-DemoStore retains the Python estimator. The bridge preserves minute/session/band semantics, unknown
+DemoStore retains the Python estimator. Storage preserves minute/session/band semantics, unknown
 prices, ordered overlapping bands, coupon/electronic rounding and overnight caps.
-Cars still use `carpark.rate_id`; motorcycles use `carpark_tariff`. Full relational
-authority and unified vehicle assignments require later coordinated migrations.
+Both cars and motorcycles use `carpark_tariff`, with one category-matched assignment
+per park/category. The old carpark rate column and JSON synchronisation triggers
+are removed. Startup rejects previous storage; explicit migration is required.
 
 After distance and eligibility filtering, search sends one batch of candidate IDs
 to `quote_carparks`, which resolves vehicle assignments and invokes `tariff_quote`
@@ -95,9 +98,10 @@ in one SQL statement. Empty searches do not query pricing. The detail endpoint
 uses the same store method after its existing not-found/eligibility checks. Missing
 assignments, incomplete results and SQL failures fail the request rather than
 substituting Python prices. An unknown amount within a valid quote remains unknown.
-No response schema or pricing DDL changes are required. On 9 November the routes
-returned the same quotes as the Python estimator on live data, and their latency was
-measured (benchmarks B-13 and B-14); a browser check remains pending.
+This storage migration keeps response schemas unchanged. The earlier 9 November
+route check returned the same quotes as the Python estimator on live data and
+measured latency (benchmarks B-13 and B-14). Those timings are historical evidence;
+see [current verification](SCHEMA_VERIFICATION.md) for this migration's checks.
 
 ### Favourite car parks
 
@@ -355,11 +359,12 @@ is introduced.
 ## Tariff administration (FR-14)
 
 Administrator-only APIs and `/admin/tariffs` manage car schedules in the existing
-`rate_schedule` table. `rules` retains the estimator's fields and adds `archived`,
+`rate_schedule` table and its typed pricing children. The API `rules` object retains
+the estimator's fields and adds `archived`,
 `revision`, `verification_source`, `verification_notes`, `verified_by`, `verified_at`,
 `created_by`, `created_at`, `updated_by` and `updated_at`. Legacy rules without these
-fields remain active at revision zero. The tariff bridge now maintains checked
-relational pricing rows from these rules; FR-16 still requires its separate event
+fields remain active at revision zero. The shared writer stores annotations in
+`metadata` and prices in relational rows; FR-16 still requires its separate event
 table for administrator writes. Verification requires a source; verifier and time come from the server.
 Public registration cannot grant administrator access; the database owner provisions
 an existing account. Management reads require an admin session; writes also use
@@ -367,7 +372,7 @@ the existing CSRF and origin checks.
 
 Updates and archive operations lock the target tariff row and compare its revision.
 Archive checks assignment counts after acquiring that lock. Assignment locks the
-same tariff row before updating `carpark.rate_id`, so a concurrent archive cannot
+same tariff row before updating the C row in `carpark_tariff`, so a concurrent archive cannot
 leave a newly assigned tariff archived. Assignment also compares the expected
 current tariff ID. Assigned schedules and the import default `standard` cannot be
 archived; restored schedules can be edited and assigned again. Rows are retained,
@@ -424,7 +429,7 @@ field/type/lifecycle specification is in [SCHEMA_MONGO.md](SCHEMA_MONGO.md).
 
 `availability_readings`: `carpark_id`, `lot_type`, `timestamp` (BSON date), `available`, `total`, `source`.
 
-The unique `(carpark_id, lot_type, timestamp descending)` index makes repeated snapshots idempotent and supports carpark/time-range access. A new timestamp still creates a record when availability has not changed, so this is not change-only storage. Existing non-unique car-park/time and `location: 2dsphere` indexes are also managed; no application writer currently populates the spatial field. New installations do not create a TTL index. Search uses a single batched MongoDB aggregation for the chosen 7, 30, 90 or 365-day weekday/hour average; the history chart uses a single-carpark aggregation returning 24 points. Both average within a Singapore calendar day before averaging across days. Raw records remain the source of truth. The old 90-day TTL index may still exist on an existing volume and must be migrated separately.
+The unique `(carpark_id, lot_type, timestamp descending)` index makes repeated snapshots idempotent and supports carpark/time-range access. A new timestamp still creates a record when availability has not changed, so this is not change-only storage. Setup retires only the two exact historical default car-park/time and `location: 2dsphere` index definitions. Custom names or options are preserved and reported; these indexes are not created on new installations. New installations do not create a TTL index. Search uses a single batched MongoDB aggregation for the chosen 7, 30, 90 or 365-day weekday/hour average; the history chart uses a single-carpark aggregation returning 24 points. Both average within a Singapore calendar day before averaging across days. Raw records remain the source of truth. The old 90-day TTL index may still exist on an existing volume and must be migrated separately.
 
 `hourly_summaries`: `carpark_id`, `hour_start` (BSON date), `day` (Singapore midnight), `weekday` (ISO 1–7), `hour` (0–23), `fraction`, `readings`. Unique on `(carpark_id, hour_start)`; searches and charts use `(carpark_id, weekday, hour, hour_start)`. `hourly_summaries_motorcycle` has the same structure for motorcycle readings.
 

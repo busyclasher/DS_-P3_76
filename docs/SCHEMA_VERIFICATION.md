@@ -1,4 +1,55 @@
-# Schema safety verification — 14 November 2026
+# Relational tariff cutover verification — 16 November 2026
+
+Implemented on `codex/relational-tariff-cutover`, based on `79dbbb7` after safety
+PR #7 and `cody` PR #8 merged. The target remains **19 PostgreSQL tables and six
+MongoDB collections**. Prices now come solely from typed tables; both vehicle
+categories use `carpark_tariff`. API JSON is reconstructed without changing its shape.
+
+| Check | Actual result |
+|---|---|
+| Full Python suite with isolated database URLs | **707 passed**, no failures or skips; 185.57 seconds. Two existing dependency deprecation warnings. |
+| JavaScript unit suite | **145 passed**, no failures or skips. |
+| Chromium desktop/mobile browser suite | **28 passed** in 22.9 seconds. Demo search is real; account/admin workflows use route fixtures. Imported and absent car-assignment metadata edits preserve their links and omit unchanged `tariff_id`. |
+| SQL pricing parity | **3,548 full quotes matched** the independent Python estimator across minute, session and band pricing, boundaries, rounding, overnight caps and unknown totals. |
+| Historical migrations | All five pinned releases (4, 10, 13 and both previous 19-table versions) upgraded. Exact reconstructed metadata/API objects, prices and C/M assignments were preserved; null C links remained absent. Existing ledger checksums and timestamps were retained. |
+| Migration safety | Read-only checks/previews, recognised pending versus unknown drift, checksum/version rejection, reserved-key collisions, category mismatches, projection disagreement and complete transaction rollback exercised. Partial MongoDB completion remains explicit and retryable. |
+| Relational integrity/concurrency | Deferred completeness, non-negative values, parent deletion/cascades, revisions, transactional audit rollback, archive/import races, absent-assignment races and stale repeatable-read writers exercised. Explicit minute tariffs remain editable; imported session/band restrictions remain. |
+| MongoDB | Unique observations, summaries, incomplete monitoring records, exact historical index retirement, custom index preservation and TTL blocking passed. |
+| Existing verifiers | Tariff, car-park and audit scripts passed on isolated SQL schemas. Packaged `tests.integration_check` passed upsert/idempotency, history/forecast and summary checks. |
+| Packaged CLI and live API | Separate image fresh setup/check/repeat apply passed. Old-schema startup failed before writes. Preview/migration/repeat migration passed. Synthetic live health, C/M search and SQL costs, account creation and favourites passed. |
+| Backup/restore rehearsal | Synthetic current and previous-schema PostgreSQL/MongoDB stores restored into separate disposable databases. All table/document hashes, counts, sequence state and MongoDB indexes matched. Migration first passed on the restored old copy, then on the original synthetic test database. |
+| Fresh benchmark smoke | [Separate evidence](benchmarks/results/schema-cutover-20261116/README.md): 15 query rows and 63 quotes across 30 cases matched; both capacity paths stored 15 expected records. Small synthetic timings do not replace historical full-size benchmarks. |
+| Generated artefacts | Contract and SQL export match canonical definitions. SQL dictionary/Mermaid regenerated; SVG rendered and preview inspected, including mandatory pricing and three day-row cardinality. |
+
+Tests used disposable PostgreSQL 16/MongoDB 7 containers with random per-test
+schemas/databases, loopback ports and no project-volume mounts. The two existing
+Starlette/httpx and AnyIO deprecation warnings are unrelated to this change.
+The deterministic motorcycle daytime correction from `cody` is retained.
+The disposable containers, anonymous test volumes and final test-image tag were
+removed after verification; synthetic backup/evidence files remain locally.
+
+Review found and fixed an archived-import assignment gap, explicit-minute editor
+classification, stale-snapshot child-write protection, and migration preflight
+classification/partial-object handling. The old bridge payload and all five
+historical fixtures remain byte-for-byte unchanged.
+
+The [packaged rehearsal record](benchmarks/results/schema-cutover-20261116/packaged-rehearsal.json)
+distinguishes the full API/restore rehearsal image from the final rebuilt image.
+Only partial-object migration handling changed between them. Fresh and old-schema
+CLI checks were repeated on the final image, whose 61 packaged application and
+dependency files matched the checkout; frozen payloads and the target contract
+also verified inside it.
+
+**No project or teammate database was migrated.** The backup rehearsal proves the
+mechanics on synthetic records; each member must verify restoration of their own
+backup and follow [the rollout procedure](SCHEMA.md#existing-database-rollout).
+This PR still requires review/merge. Live feed downloads, the team's real archive,
+production-scale benchmarks and live-data browser interaction were not repeated.
+No retention settings or historical summaries are changed automatically.
+
+---
+
+# Archived schema safety verification — 14 November 2026
 
 Implemented on `codex/schema-safety-fixes`, based on `0851239`. This release fixes
 migration identity and MongoDB index retirement. It does not perform the later

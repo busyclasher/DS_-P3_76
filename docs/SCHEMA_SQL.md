@@ -42,17 +42,19 @@ Indexes (including indexes backing keys):
 
 ## rate_schedule
 
-Tariff rules stored in JSONB and shared by car parks.
+Tariff identity and metadata-only JSONB; pricing is authoritative in the three typed tables.
 
 | Column | SQL type | Nullable | Default | Key |
 |---|---|---|---|---|
 | `id` | `text` | no | `—` | PK, UK |
 | `vehicle_category_id` | `text` | yes | `—` | FK, UK |
-| `rules` | `jsonb` | no | `—` | — |
+| `metadata` | `jsonb` | no | `'{}'::jsonb` | — |
 
 Constraints:
 
+- `rate_schedule_complete`: `TRIGGER DEFERRABLE INITIALLY DEFERRED`.
 - `rate_schedule_id_vehicle_category_key`: `UNIQUE (id, vehicle_category_id)`.
+- `rate_schedule_metadata_check`: `CHECK (((jsonb_typeof(metadata) = 'object'::text) AND (NOT (metadata ?| ARRAY['kind'::text, 'cents_per_minute'::text, 'peak_cents_per_minute'::text, 'central'::text, 'night_cap_cents'::text, 'free_sunday'::text, 'session_cents'::text, 'system'::text, 'bands'::text]))))`.
 - `rate_schedule_pkey`: `PRIMARY KEY (id)`.
 - `rate_schedule_vehicle_category_id_fkey`: `FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)`.
 
@@ -63,7 +65,8 @@ Indexes (including indexes backing keys):
 
 Triggers:
 
-- `CREATE TRIGGER rate_schedule_pricing_sync AFTER INSERT OR UPDATE OF rules ON rate_schedule FOR EACH ROW EXECUTE FUNCTION tariff_sync_rules()`. Enabled: `O`.
+- `CREATE CONSTRAINT TRIGGER rate_schedule_complete AFTER INSERT OR DELETE OR UPDATE ON rate_schedule DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tariff_check_deferred()`. Enabled: `O`.
+- `CREATE TRIGGER rate_schedule_no_truncate BEFORE TRUNCATE ON rate_schedule FOR EACH STATEMENT EXECUTE FUNCTION tariff_reject_truncate()`. Enabled: `O`.
 
 ## carpark
 
@@ -76,7 +79,6 @@ Reference car-park catalogue.
 | `lat` | `double precision` | no | `—` | — |
 | `lon` | `double precision` | no | `—` | — |
 | `operator_id` | `text` | yes | `—` | FK, UK |
-| `rate_id` | `text` | yes | `—` | FK |
 | `type` | `text` | no | `—` | — |
 | `night_parking` | `text` | no | `—` | — |
 | `short_term` | `text` | no | `—` | — |
@@ -89,7 +91,6 @@ Constraints:
 - `carpark_operator_id_fkey`: `FOREIGN KEY (operator_id) REFERENCES operator(id)`.
 - `carpark_operator_source_key`: `UNIQUE (operator_id, source_code)`.
 - `carpark_pkey`: `PRIMARY KEY (id)`.
-- `carpark_rate_id_fkey`: `FOREIGN KEY (rate_id) REFERENCES rate_schedule(id)`.
 - `carpark_source_code_check`: `CHECK (((source_code IS NULL) OR (((source_code)::text <> ''::text) AND ((source_code)::text = btrim((source_code)::text)))))`.
 - `carpark_source_operator_check`: `CHECK (((source_code IS NULL) OR (operator_id IS NOT NULL)))`.
 
@@ -99,7 +100,6 @@ Indexes (including indexes backing keys):
 - `CREATE INDEX carpark_operator_id_idx ON carpark USING btree (operator_id)`.
 - `CREATE UNIQUE INDEX carpark_operator_source_key ON carpark USING btree (operator_id, source_code)`.
 - `CREATE UNIQUE INDEX carpark_pkey ON carpark USING btree (id)`.
-- `CREATE INDEX carpark_rate_id_idx ON carpark USING btree (rate_id)`.
 
 ## app_user
 
@@ -279,7 +279,7 @@ Triggers:
 
 ## carpark_tariff
 
-Junction between car parks and tariffs for non-car vehicle categories (many-to-many); cars use carpark.rate_id.
+Sole car/motorcycle assignment junction; at most one tariff per car park and vehicle category.
 
 | Column | SQL type | Nullable | Default | Key |
 |---|---|---|---|---|
@@ -290,7 +290,6 @@ Junction between car parks and tariffs for non-car vehicle categories (many-to-m
 Constraints:
 
 - `carpark_tariff_carpark_id_fkey`: `FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE`.
-- `carpark_tariff_not_car`: `CHECK ((vehicle_category_id <> 'C'::text))`.
 - `carpark_tariff_pkey`: `PRIMARY KEY (carpark_id, vehicle_category_id)`.
 - `carpark_tariff_rate_fkey`: `FOREIGN KEY (rate_id, vehicle_category_id) REFERENCES rate_schedule(id, vehicle_category_id)`.
 - `carpark_tariff_vehicle_category_id_fkey`: `FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)`.
@@ -373,7 +372,7 @@ Indexes (including indexes backing keys):
 
 ## favourite
 
-Private user-to-car-park memberships. API and UI integration are separate work.
+Private user-to-car-park memberships used by authenticated API routes and the frontend.
 
 | Column | SQL type | Nullable | Default | Key |
 |---|---|---|---|---|
@@ -394,7 +393,7 @@ Indexes (including indexes backing keys):
 
 ## tariff_pricing
 
-Checked relational projection of authoritative rate_schedule.rules; no independent edit path.
+Authoritative typed pricing. Deferred checks require exactly one pricing row per tariff.
 
 | Column | SQL type | Nullable | Default | Key |
 |---|---|---|---|---|
@@ -412,6 +411,7 @@ Constraints:
 
 - `tariff_pricing_cents_per_minute_check`: `CHECK ((cents_per_minute >= 0))`.
 - `tariff_pricing_check`: `CHECK ((((kind = 'minute'::text) AND (cents_per_minute IS NOT NULL) AND (session_cents IS NULL) AND (system IS NULL)) OR ((kind = 'session'::text) AND (session_cents IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (system IS NULL)) OR ((kind = 'bands'::text) AND (system IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (session_cents IS NULL))))`.
+- `tariff_pricing_complete`: `TRIGGER DEFERRABLE INITIALLY DEFERRED`.
 - `tariff_pricing_kind_check`: `CHECK ((kind = ANY (ARRAY['minute'::text, 'session'::text, 'bands'::text])))`.
 - `tariff_pricing_night_cap_cents_check`: `CHECK ((night_cap_cents >= 0))`.
 - `tariff_pricing_peak_cents_per_minute_check`: `CHECK ((peak_cents_per_minute >= 0))`.
@@ -426,7 +426,9 @@ Indexes (including indexes backing keys):
 
 Triggers:
 
-- `CREATE TRIGGER tariff_pricing_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_pricing FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()`. Enabled: `O`.
+- `CREATE CONSTRAINT TRIGGER tariff_pricing_complete AFTER INSERT OR DELETE OR UPDATE ON tariff_pricing DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tariff_check_deferred()`. Enabled: `O`.
+- `CREATE TRIGGER tariff_pricing_no_truncate BEFORE TRUNCATE ON tariff_pricing FOR EACH STATEMENT EXECUTE FUNCTION tariff_reject_truncate()`. Enabled: `O`.
+- `CREATE TRIGGER tariff_pricing_parent_lock BEFORE INSERT OR DELETE OR UPDATE ON tariff_pricing FOR EACH ROW EXECUTE FUNCTION tariff_lock_parent()`. Enabled: `O`.
 
 ## tariff_band
 
@@ -441,6 +443,7 @@ Ordered time bands. Overlap and overnight coverage retain existing pricing seman
 
 Constraints:
 
+- `tariff_band_complete`: `TRIGGER DEFERRABLE INITIALLY DEFERRED`.
 - `tariff_band_end_minute_check`: `CHECK (((end_minute >= 0) AND (end_minute <= 1439)))`.
 - `tariff_band_ordinal_check`: `CHECK ((ordinal >= 0))`.
 - `tariff_band_pkey`: `PRIMARY KEY (rate_id, ordinal)`.
@@ -453,7 +456,9 @@ Indexes (including indexes backing keys):
 
 Triggers:
 
-- `CREATE TRIGGER tariff_band_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_band FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()`. Enabled: `O`.
+- `CREATE CONSTRAINT TRIGGER tariff_band_complete AFTER INSERT OR DELETE OR UPDATE ON tariff_band DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tariff_check_deferred()`. Enabled: `O`.
+- `CREATE TRIGGER tariff_band_no_truncate BEFORE TRUNCATE ON tariff_band FOR EACH STATEMENT EXECUTE FUNCTION tariff_reject_truncate()`. Enabled: `O`.
+- `CREATE TRIGGER tariff_band_parent_lock BEFORE INSERT OR DELETE OR UPDATE ON tariff_band FOR EACH ROW EXECUTE FUNCTION tariff_lock_parent()`. Enabled: `O`.
 
 ## tariff_band_price
 
@@ -472,6 +477,7 @@ Constraints:
 - `tariff_band_price_block_minutes_check`: `CHECK ((block_minutes > 0))`.
 - `tariff_band_price_cents_check`: `CHECK ((cents >= 0))`.
 - `tariff_band_price_check`: `CHECK (((cents IS NULL) = (block_minutes IS NULL)))`.
+- `tariff_band_price_complete`: `TRIGGER DEFERRABLE INITIALLY DEFERRED`.
 - `tariff_band_price_day_type_check`: `CHECK ((day_type = ANY (ARRAY['weekday'::text, 'saturday'::text, 'sunday_ph'::text])))`.
 - `tariff_band_price_pkey`: `PRIMARY KEY (rate_id, ordinal, day_type)`.
 - `tariff_band_price_rate_id_ordinal_fkey`: `FOREIGN KEY (rate_id, ordinal) REFERENCES tariff_band(rate_id, ordinal) ON DELETE CASCADE`.
@@ -482,7 +488,9 @@ Indexes (including indexes backing keys):
 
 Triggers:
 
-- `CREATE TRIGGER tariff_band_price_managed BEFORE INSERT OR DELETE OR UPDATE ON tariff_band_price FOR EACH ROW EXECUTE FUNCTION tariff_guard_projection()`. Enabled: `O`.
+- `CREATE CONSTRAINT TRIGGER tariff_band_price_complete AFTER INSERT OR DELETE OR UPDATE ON tariff_band_price DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION tariff_check_deferred()`. Enabled: `O`.
+- `CREATE TRIGGER tariff_band_price_no_truncate BEFORE TRUNCATE ON tariff_band_price FOR EACH STATEMENT EXECUTE FUNCTION tariff_reject_truncate()`. Enabled: `O`.
+- `CREATE TRIGGER tariff_band_price_parent_lock BEFORE INSERT OR DELETE OR UPDATE ON tariff_band_price FOR EACH ROW EXECUTE FUNCTION tariff_lock_parent()`. Enabled: `O`.
 
 ## schema_migration
 
@@ -515,11 +523,11 @@ SELECT c.id,
     c.type,
     c.night_parking,
     c.short_term,
-    c.rate_id,
-    r.rules AS rate
+    t.rate_id,
+    tariff_rules(t.rate_id) AS rate
    FROM carpark c
      JOIN operator o ON o.id = c.operator_id
-     JOIN rate_schedule r ON r.id = c.rate_id;
+     JOIN carpark_tariff t ON t.carpark_id = c.id AND t.vehicle_category_id = 'C'::text;
 ```
 
 ## Managed SQL routines
@@ -529,16 +537,16 @@ Definitions and trigger guards are exported in [schema.sql](schema.sql).
 | Function | Result | Language |
 |---|---|---|
 | `reject_admin_event_change()` | `trigger` | `plpgsql` |
+| `tariff_assert_complete(target_id text)` | `void` | `plpgsql` |
+| `tariff_check_deferred()` | `trigger` | `plpgsql` |
 | `tariff_cost_periods(target_id text, arrival timestamp with time zone, minutes integer)` | `TABLE(period text, period_start timestamp with time zone, period_end timestamp with time zone, minute_count integer, standard_minutes integer, peak_minutes integer, free_minutes integer, unpublished_minutes integer, subtotal_cents numeric, charged_cents numeric, cap_cents bigint)` | `plpgsql` |
-| `tariff_guard_projection()` | `trigger` | `plpgsql` |
 | `tariff_lcm(a numeric, b numeric)` | `numeric` | `sql` |
-| `tariff_project_rules(target_id text)` | `void` | `plpgsql` |
+| `tariff_lock_parent()` | `trigger` | `plpgsql` |
 | `tariff_quote(target_id text, arrival timestamp with time zone, minutes integer)` | `jsonb` | `plpgsql` |
-| `tariff_rule_clock(value text)` | `smallint` | `plpgsql` |
-| `tariff_rule_integer(value jsonb, required boolean)` | `bigint` | `plpgsql` |
+| `tariff_reject_truncate()` | `trigger` | `plpgsql` |
+| `tariff_rules(target_id text)` | `jsonb` | `plpgsql` |
 | `tariff_stay_minutes(arrival timestamp with time zone, minutes integer)` | `TABLE(i integer, t timestamp without time zone, clock integer, night boolean, period_date date, dow integer, day_type text)` | `sql` |
-| `tariff_sync_rules()` | `trigger` | `plpgsql` |
-| `tariff_validate_rules(rules jsonb)` | `void` | `plpgsql` |
+| `tariff_validate_metadata(value jsonb)` | `void` | `plpgsql` |
 
 Managed aggregates:
 

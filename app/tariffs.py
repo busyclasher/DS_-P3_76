@@ -3,8 +3,7 @@ from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from psycopg.errors import UniqueViolation
-from psycopg.types.json import Jsonb
-from . import audit
+from . import audit, tariff_pricing
 
 
 class TariffError(Exception):
@@ -62,8 +61,7 @@ def public_tariff(row, count=0):
 
 
 def _load(conn, ident, lock=False):
-    row = conn.execute('SELECT id,vehicle_category_id,rules FROM rate_schedule WHERE id=%s'
-                       + (' FOR UPDATE' if lock else ''), (ident,)).fetchone()
+    row = tariff_pricing.load_tariff(conn, ident, lock=lock)
     if row is None or row[1] != 'C':
         raise TariffError(404, 'Tariff not found')
     return row
@@ -71,12 +69,13 @@ def _load(conn, ident, lock=False):
 
 def _editable(row):
     # Imported time-band tariffs (URA) cannot be expressed in this per-minute form.
-    if row[2].get('kind'):
+    if row[2].get('kind') not in (None, 'minute'):
         raise TariffError(409, 'Imported tariffs are updated by re-running their import, not edited here')
 
 
 def _count(conn, ident):
-    return conn.execute('SELECT count(*) FROM carpark WHERE rate_id=%s', (ident,)).fetchone()[0]
+    return conn.execute("SELECT count(*) FROM carpark_tariff WHERE rate_id=%s AND vehicle_category_id='C'",
+                        (ident,)).fetchone()[0]
 
 
 def _revision(rules, expected):
@@ -101,9 +100,10 @@ def saved_rules(payload, actor, previous=None):
 
 def list_tariffs(connect):
     with connect() as conn:
-        rows = conn.execute('SELECT r.id,r.vehicle_category_id,r.rules,count(c.id) '
-                            'FROM rate_schedule r LEFT JOIN carpark c ON c.rate_id=r.id '
-                            "WHERE r.vehicle_category_id='C' AND NOT r.rules ? 'kind' GROUP BY r.id ORDER BY r.id").fetchall()
+        rows = conn.execute('SELECT r.id,r.vehicle_category_id,tariff_rules(r.id),count(t.carpark_id) '
+                            "FROM rate_schedule r JOIN tariff_pricing p ON p.rate_id=r.id "
+                            "LEFT JOIN carpark_tariff t ON t.rate_id=r.id AND t.vehicle_category_id='C' "
+                            "WHERE r.vehicle_category_id='C' AND p.kind='minute' GROUP BY r.id ORDER BY r.id").fetchall()
     return [public_tariff(row[:3], row[3]) for row in rows]
 
 
@@ -116,8 +116,8 @@ def create_tariff(connect, payload, actor):
     rules = saved_rules(payload, actor)
     try:
         with connect() as conn:
-            conn.execute('INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES (%s,%s,%s)',
-                         (payload.id, 'C', Jsonb(rules)))
+            if not tariff_pricing.write_tariff(conn, payload.id, 'C', rules, insert_only=True):
+                raise TariffError(409, 'Tariff ID is already in use')
             audit.record(conn, actor, 'tariff', payload.id, 'create', None, public_tariff((payload.id, 'C', rules)))
     except UniqueViolation as exc:
         raise TariffError(409, 'Tariff ID is already in use') from exc
@@ -132,7 +132,7 @@ def update_tariff(connect, ident, payload, actor):
         if row[2].get('archived'):
             raise TariffError(409, 'Restore this tariff before editing it')
         rules = saved_rules(payload, actor, row[2])
-        conn.execute('UPDATE rate_schedule SET rules=%s WHERE id=%s', (Jsonb(rules), ident))
+        tariff_pricing.write_tariff(conn, ident, 'C', rules)
         after = public_tariff((ident, 'C', rules), _count(conn, ident))
         audit.record(conn, actor, 'tariff', ident, 'edit', public_tariff(row), after)
         return after
@@ -148,7 +148,7 @@ def archive_tariff(connect, ident, payload, actor):
             raise TariffError(409, 'The default tariff and tariffs assigned to car parks cannot be archived')
         rules = row[2] | {'archived': payload.archived, 'revision': payload.revision + 1,
                          'updated_at': datetime.now(timezone.utc).isoformat(), 'updated_by': actor['username']}
-        conn.execute('UPDATE rate_schedule SET rules=%s WHERE id=%s', (Jsonb(rules), ident))
+        tariff_pricing.write_tariff(conn, ident, 'C', rules)
         after = public_tariff((ident, 'C', rules), count)
         audit.record(conn, actor, 'tariff', ident, 'archive' if payload.archived else 'restore', public_tariff(row), after)
         return after
@@ -156,24 +156,32 @@ def archive_tariff(connect, ident, payload, actor):
 
 def list_carparks(connect):
     with connect() as conn:
-        rows = conn.execute('SELECT id,address,rate_id FROM carpark ORDER BY id').fetchall()
+        rows = conn.execute('SELECT c.id,c.address,t.rate_id FROM carpark c LEFT JOIN carpark_tariff t '
+                            "ON t.carpark_id=c.id AND t.vehicle_category_id='C' ORDER BY c.id").fetchall()
     return [{'id': row[0], 'address': row[1], 'tariff_id': row[2]} for row in rows]
 
 
 def assign_tariff(connect, ident, payload, actor):
+    from .carparks import lock_changes
     with connect() as conn:
+        lock_changes(conn)
         # Archive and assignment serialize on the same tariff row. Count after locking.
         tariff = _load(conn, payload.tariff_id, lock=True)
         if tariff[2].get('archived'):
             raise TariffError(409, 'Archived tariffs cannot be assigned')
-        row = conn.execute('UPDATE carpark SET rate_id=%s WHERE id=%s AND rate_id IS NOT DISTINCT FROM %s '
-                           'RETURNING id,address,rate_id',
-                           (payload.tariff_id, ident, payload.expected_tariff_id)).fetchone()
-        if row is None:
-            exists = conn.execute('SELECT EXISTS (SELECT 1 FROM carpark WHERE id=%s)', (ident,)).fetchone()[0]
-            raise TariffError(409 if exists else 404,
-                              'Car park assignment changed. Reload before assigning.' if exists else 'Car park not found')
-        after = {'id': row[0], 'address': row[1], 'tariff_id': row[2]}
-        before = after | {'tariff_id': payload.expected_tariff_id}
+        # Lock the parent even when no C link exists. Read the assignment in a
+        # fresh statement after waiting, so concurrent initial assignments also
+        # honour expected_tariff_id rather than silently overwriting each other.
+        if conn.execute('SELECT id FROM carpark WHERE id=%s FOR UPDATE', (ident,)).fetchone() is None:
+            raise TariffError(404, 'Car park not found')
+        row = conn.execute('SELECT c.id,c.address,t.rate_id FROM carpark c LEFT JOIN carpark_tariff t '
+                           "ON t.carpark_id=c.id AND t.vehicle_category_id='C' WHERE c.id=%s", (ident,)).fetchone()
+        if row[2] != payload.expected_tariff_id:
+            raise TariffError(409, 'Car park assignment changed. Reload before assigning.')
+        conn.execute("INSERT INTO carpark_tariff (carpark_id,vehicle_category_id,rate_id) VALUES (%s,'C',%s) "
+                     'ON CONFLICT (carpark_id,vehicle_category_id) DO UPDATE SET rate_id=EXCLUDED.rate_id',
+                     (ident, payload.tariff_id))
+        before = {'id': row[0], 'address': row[1], 'tariff_id': row[2]}
+        after = before | {'tariff_id': payload.tariff_id}
         audit.record(conn, actor, 'carpark', ident, 'assign_tariff', before, after)
     return after

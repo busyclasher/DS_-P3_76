@@ -10,10 +10,10 @@ import os
 
 import psycopg
 from psycopg import sql
-from psycopg.types.json import Jsonb
 
 from app import audit, carparks, tariffs
-from app.store import DEFAULT_RATE, SCHEMA, LiveStore
+from app.store import LiveStore
+from scripts.schema_fixture import install_current_schema
 
 
 def verify(connect):
@@ -23,7 +23,7 @@ def verify(connect):
     imported = dict(id='A', address='Imported address', lat=1.3, lon=103.8,
                     type='SURFACE CAR PARK', short_term='WHOLE DAY', night_parking='YES')
     LiveStore.upsert_parks(store, [imported])
-    assert LiveStore.carparks(store)[0]['id'] == 'A'  # Legacy schema remains usable.
+    assert LiveStore.carparks(store)[0]['id'] == 'A'
     carparks.install_schema(connect)
     original = carparks.get_carpark(connect, 'A')
     assert original['revision'] == 0 and original['active'] and not original['reference_locked']
@@ -111,9 +111,7 @@ def main():
     def connect():
         return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)
     try:
-        with connect() as conn:
-            conn.execute(SCHEMA)
-            conn.execute('INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES (%s,%s,%s)', ('standard', 'C', Jsonb(DEFAULT_RATE)))
+        install_current_schema(connect)
         verify(connect)
         print('PASS: car park CRUD, inactive filtering, reference-import protection, assignment conflicts, idempotent setup and concurrent status writes')
     finally:

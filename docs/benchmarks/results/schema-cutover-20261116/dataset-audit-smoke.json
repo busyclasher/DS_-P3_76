@@ -1,0 +1,241 @@
+{
+  "requirement": "NFR-04",
+  "measured_at_utc": "2026-11-16 07:26:00+00:00",
+  "mode": "live databases; read-only audit",
+  "postgresql": {
+    "carparks": 10,
+    "operators": 2,
+    "vehicle_categories": 2,
+    "rate_schedules": 4,
+    "carparks_with_operator": 10,
+    "carparks_with_rate": 10,
+    "carparks_with_verified_rate": 10
+  },
+  "mongodb": {
+    "collection_exists": true,
+    "document_count": 40,
+    "documents_with_date_timestamp": 40,
+    "documents_without_date_timestamp": 0,
+    "average_document_bytes": 140,
+    "logical_data_bytes": 5600,
+    "storage_bytes": 4096,
+    "total_index_bytes": 8192,
+    "oldest": "2026-10-26 07:25:00+00:00",
+    "newest": "2026-11-16 07:25:00+00:00",
+    "indexes": [
+      {
+        "name": "_id_",
+        "keys": {
+          "_id": 1
+        },
+        "expire_after_seconds": null
+      },
+      {
+        "name": "carpark_id_1_lot_type_1_timestamp_-1",
+        "keys": {
+          "carpark_id": 1,
+          "lot_type": 1,
+          "timestamp": -1
+        },
+        "expire_after_seconds": null
+      }
+    ],
+    "ttl_index_active": false,
+    "windows": {
+      "7": {
+        "start_utc": "2026-11-09T07:26:00+00:00",
+        "end_utc_exclusive": "2026-11-16T07:26:00+00:00",
+        "car_lot_readings": 10,
+        "oldest": "2026-11-16 07:25:00+00:00",
+        "newest": "2026-11-16 07:25:00+00:00",
+        "distinct_carpark_ids": 10,
+        "readings_without_string_carpark_id": 0,
+        "ids_matching_postgresql": 10,
+        "ids_missing_from_postgresql": 0,
+        "postgresql_carparks_without_readings": 0,
+        "local_dates_touched": 8,
+        "local_dates_with_any_reading": 1,
+        "local_dates_without_reading": 7,
+        "missing_local_dates_sample": [
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14",
+          "2026-11-15"
+        ]
+      },
+      "30": {
+        "start_utc": "2026-10-17T07:26:00+00:00",
+        "end_utc_exclusive": "2026-11-16T07:26:00+00:00",
+        "car_lot_readings": 40,
+        "oldest": "2026-10-26 07:25:00+00:00",
+        "newest": "2026-11-16 07:25:00+00:00",
+        "distinct_carpark_ids": 10,
+        "readings_without_string_carpark_id": 0,
+        "ids_matching_postgresql": 10,
+        "ids_missing_from_postgresql": 0,
+        "postgresql_carparks_without_readings": 0,
+        "local_dates_touched": 31,
+        "local_dates_with_any_reading": 4,
+        "local_dates_without_reading": 27,
+        "missing_local_dates_sample": [
+          "2026-10-17",
+          "2026-10-18",
+          "2026-10-19",
+          "2026-10-20",
+          "2026-10-21",
+          "2026-10-22",
+          "2026-10-23",
+          "2026-10-24",
+          "2026-10-25",
+          "2026-10-27"
+        ]
+      },
+      "90": {
+        "start_utc": "2026-08-18T07:26:00+00:00",
+        "end_utc_exclusive": "2026-11-16T07:26:00+00:00",
+        "car_lot_readings": 40,
+        "oldest": "2026-10-26 07:25:00+00:00",
+        "newest": "2026-11-16 07:25:00+00:00",
+        "distinct_carpark_ids": 10,
+        "readings_without_string_carpark_id": 0,
+        "ids_matching_postgresql": 10,
+        "ids_missing_from_postgresql": 0,
+        "postgresql_carparks_without_readings": 0,
+        "local_dates_touched": 91,
+        "local_dates_with_any_reading": 4,
+        "local_dates_without_reading": 87,
+        "missing_local_dates_sample": [
+          "2026-08-18",
+          "2026-08-19",
+          "2026-08-20",
+          "2026-08-21",
+          "2026-08-22",
+          "2026-08-23",
+          "2026-08-24",
+          "2026-08-25",
+          "2026-08-26",
+          "2026-08-27"
+        ]
+      },
+      "365": {
+        "start_utc": "2025-11-16T07:26:00+00:00",
+        "end_utc_exclusive": "2026-11-16T07:26:00+00:00",
+        "car_lot_readings": 40,
+        "oldest": "2026-10-26 07:25:00+00:00",
+        "newest": "2026-11-16 07:25:00+00:00",
+        "distinct_carpark_ids": 10,
+        "readings_without_string_carpark_id": 0,
+        "ids_matching_postgresql": 10,
+        "ids_missing_from_postgresql": 0,
+        "postgresql_carparks_without_readings": 0,
+        "local_dates_touched": 366,
+        "local_dates_with_any_reading": 4,
+        "local_dates_without_reading": 362,
+        "missing_local_dates_sample": [
+          "2025-11-16",
+          "2025-11-17",
+          "2025-11-18",
+          "2025-11-19",
+          "2025-11-20",
+          "2025-11-21",
+          "2025-11-22",
+          "2025-11-23",
+          "2025-11-24",
+          "2025-11-25"
+        ]
+      }
+    }
+  },
+  "destination_coverage": [
+    {
+      "destination": "Tiong Bahru Market",
+      "radius_m": 1500,
+      "carparks_with_joined_rate": 4,
+      "carparks_with_30_day_readings": 4
+    },
+    {
+      "destination": "Chinatown",
+      "radius_m": 1500,
+      "carparks_with_joined_rate": 4,
+      "carparks_with_30_day_readings": 4
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "radius_m": 1500,
+      "carparks_with_joined_rate": 2,
+      "carparks_with_30_day_readings": 2
+    },
+    {
+      "destination": "Tampines Central",
+      "radius_m": 1500,
+      "carparks_with_joined_rate": 2,
+      "carparks_with_30_day_readings": 2
+    },
+    {
+      "destination": "Jurong East",
+      "radius_m": 1500,
+      "carparks_with_joined_rate": 2,
+      "carparks_with_30_day_readings": 2
+    }
+  ],
+  "sample_carpark_day_coverage": {
+    "destination": "Tiong Bahru Market",
+    "radius_m": 1500,
+    "selected_reference_ids": [
+      "CHECK-0-0",
+      "CHECK-0-1",
+      "CHECK-1-0",
+      "CHECK-1-1"
+    ],
+    "windows": {
+      "7": {
+        "ids_with_readings": 4,
+        "minimum_observed_days_per_id": 1,
+        "median_observed_days_per_id": 1.0,
+        "maximum_observed_days_per_id": 1
+      },
+      "30": {
+        "ids_with_readings": 4,
+        "minimum_observed_days_per_id": 4,
+        "median_observed_days_per_id": 4.0,
+        "maximum_observed_days_per_id": 4
+      },
+      "90": {
+        "ids_with_readings": 4,
+        "minimum_observed_days_per_id": 4,
+        "median_observed_days_per_id": 4.0,
+        "maximum_observed_days_per_id": 4
+      },
+      "365": {
+        "ids_with_readings": 4,
+        "minimum_observed_days_per_id": 4,
+        "median_observed_days_per_id": 4.0,
+        "maximum_observed_days_per_id": 4
+      }
+    }
+  },
+  "query_demonstration": {
+    "status": "executed",
+    "requested_ids": 4,
+    "latest_readings_returned": 4,
+    "forecast_summaries_returned": 0,
+    "forecast_ids_with_at_least_two_sample_days": 0,
+    "chart_carpark_id": "CHECK-0-0",
+    "chart_hours_with_observations": 1,
+    "cost_estimate_available": true,
+    "cost_tariff_verified": true
+  },
+  "assessment": {
+    "status": "REVIEW REQUIRED",
+    "reason": "INF2003 specifies no minimum record count; assess distribution, coverage and useful query outputs, not count alone.",
+    "flags": [
+      "At least one 365-day window date has no car-lot readings"
+    ]
+  },
+  "measurement_completed_at_utc": "2026-11-16 07:25:05.119580+00:00",
+  "measurement_note": "Ingestion may continue during this audit; counts are not an atomic snapshot.",
+  "fixture": "synthetic; sparse coverage expected"
+}

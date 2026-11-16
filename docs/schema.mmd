@@ -13,7 +13,7 @@ erDiagram
     rate_schedule {
         text id PK, UK "NOT NULL"
         text vehicle_category_id FK, UK "nullable"
-        jsonb rules  "NOT NULL"
+        jsonb metadata  "NOT NULL"
     }
     carpark {
         text id PK "NOT NULL"
@@ -21,7 +21,6 @@ erDiagram
         double lat  "NOT NULL"
         double lon  "NOT NULL"
         text operator_id FK, UK "nullable"
-        text rate_id FK "nullable"
         text type  "NOT NULL"
         text night_parking  "NOT NULL"
         text short_term  "NOT NULL"
@@ -152,7 +151,6 @@ erDiagram
     }
     vehicle_category |o..o{ rate_schedule : vehicle_category_id
     operator |o..o{ carpark : operator_id
-    rate_schedule |o..o{ carpark : rate_id
     app_user ||..o{ auth_session : user_id
     app_user ||..o{ saved_location : user_id
     app_user ||..o{ parking_plan : user_id
@@ -166,6 +164,6 @@ erDiagram
     vehicle_category ||--o{ carpark_capacity : vehicle_category_id
     carpark ||--o{ favourite : carpark_id
     app_user ||--o{ favourite : user_id
-    rate_schedule ||--o| tariff_pricing : rate_id
+    rate_schedule ||--|| tariff_pricing : rate_id
     tariff_pricing ||--o{ tariff_band : rate_id
-    tariff_band ||--o{ tariff_band_price : "rate_id, ordinal"
+    tariff_band ||--|{ tariff_band_price : "3 day rows: rate_id, ordinal"

@@ -27,12 +27,12 @@ def test_changed_frozen_payload_fails_closed(tmp_path, monkeypatch):
 @pytest.mark.parametrize('checksum', [registry.BRIDGE_CHECKSUM, registry.BRIDGE_COMMENT_CHECKSUM])
 def test_both_deployed_bridge_checksums_are_accepted(checksum):
     state = registry.inspect_rows([(registry.BRIDGE_ID, checksum)])
-    assert state == {'pending_migrations': [], 'applied_migrations': [registry.BRIDGE_ID], 'incompatible': []}
+    assert state == {'pending_migrations': [registry.CUTOVER_ID], 'applied_migrations': [registry.BRIDGE_ID], 'incompatible': []}
 
 
 def test_no_ledger_rows_reports_bridge_pending():
     assert registry.inspect_rows([]) == {
-        'pending_migrations': [registry.BRIDGE_ID], 'applied_migrations': [], 'incompatible': []}
+        'pending_migrations': [registry.BRIDGE_ID, registry.CUTOVER_ID], 'applied_migrations': [], 'incompatible': []}
 
 
 def test_unknown_checksum_and_unknown_or_newer_id_are_not_adopted():
@@ -46,11 +46,18 @@ def test_registered_successor_requires_recorded_predecessor():
                                        requires=(registry.BRIDGE_ID,))
     entries = (*registry.MIGRATIONS, next_migration)
     missing = registry.inspect_rows([('future_fixture', 'fixture-checksum')], entries)
-    assert missing['pending_migrations'] == [registry.BRIDGE_ID]
+    assert missing['pending_migrations'] == [registry.BRIDGE_ID, registry.CUTOVER_ID]
     assert missing['incompatible'] == [f'migration:future_fixture:missing_predecessor:{registry.BRIDGE_ID}']
     valid = registry.inspect_rows([(registry.BRIDGE_ID, registry.BRIDGE_COMMENT_CHECKSUM),
                                    ('future_fixture', 'fixture-checksum')], entries)
-    assert not valid['incompatible'] and not valid['pending_migrations']
+    assert not valid['incompatible'] and valid['pending_migrations'] == [registry.CUTOVER_ID]
+
+
+def test_cutover_requires_bridge_and_has_immutable_payload():
+    assert registry.MIGRATIONS[1].requires == (registry.BRIDGE_ID,)
+    assert 'DROP COLUMN rate_id' in registry.cutover_payload()
+    state = registry.inspect_rows([(registry.CUTOVER_ID, registry.CUTOVER_CHECKSUM)])
+    assert state['incompatible'] == [f'migration:{registry.CUTOVER_ID}:missing_predecessor:{registry.BRIDGE_ID}']
 
 
 def test_invalid_registry_order_and_duplicate_ids_fail_closed():

@@ -12,6 +12,8 @@ from pathlib import Path
 
 PAYLOADS = Path(__file__).with_name('schema_migration_payloads')
 BRIDGE_ID = '20261106_schema_bridge'
+CUTOVER_ID = '20261116_relational_tariffs'
+CUTOVER_CHECKSUM = '34de34f0b32c8c634db6cbdc58a18fa4a75db3173245ad4919acec8af4fb2f09'
 BRIDGE_CHECKSUM = '702406de5459ca258ef089959b7ae7aadefcfd4c5482eb39be1908827b6074fc'
 BRIDGE_COMMENT_CHECKSUM = 'b761c9f952975944ab26a765370ab26050790b0f2d798d63560ca0a77452f46d'
 
@@ -38,6 +40,12 @@ MIGRATIONS = (
         aliases=(BRIDGE_COMMENT_CHECKSUM,),
         from_profiles=('original_four', 'schema_ten', 'schema_thirteen'),
         to_profiles=('schema_nineteen_78af17a', 'schema_nineteen_0851239'),
+    ),
+    Migration(
+        id=CUTOVER_ID, payload='20261116_relational_tariffs.sql', checksum=CUTOVER_CHECKSUM,
+        requires=(BRIDGE_ID,),
+        from_profiles=('schema_nineteen_78af17a', 'schema_nineteen_0851239'),
+        to_profiles=('relational_tariffs',),
     ),
 )
 
@@ -131,3 +139,9 @@ def record(conn, migration_id=BRIDGE_ID):
         return
     conn.execute('INSERT INTO schema_migration (id,checksum) VALUES (%s,%s)',
                  (migration.id, migration.checksum))
+
+
+def cutover_payload():
+    verify_payloads()
+    migration = next(item for item in MIGRATIONS if item.id == CUTOVER_ID)
+    return (PAYLOADS / migration.payload).read_text(encoding="utf-8")

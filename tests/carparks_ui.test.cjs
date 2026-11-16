@@ -141,9 +141,35 @@ test('protection filters combine with active status and search and reset paginat
 
 test('metadata-only protection change preserves a legacy unavailable tariff assignment',async()=>{
   const env=environment(),e=env.elements;await env.settled();env.records[0].tariff_id='old';
-  await env.fire('park-list','click',{parkId:'P0'});assert.equal(e['park-tariff'].value,'');
+  await env.fire('park-list','click',{parkId:'P0'});assert.equal(e['park-tariff'].value,'old');
   await env.fire('park-protection','click');assert.equal(env.records[0].reference_locked,true);
   assert.equal(env.records[0].tariff_id,'old');assert.equal(env.records[0].active,true);
+});
+
+for(const tariff of ['standard','ura-imported-band','old',null])test(`metadata save preserves the actual ${tariff??'absent'} car assignment`,async()=>{
+  const env=environment(),e=env.elements;await env.settled();env.records[0].tariff_id=tariff;
+  await env.fire('park-list','click',{parkId:'P0'});
+  assert.equal(e['park-tariff'].value,tariff??'');
+  assert.equal(e['park-tariff'].required,tariff!==null);
+  if(tariff===null)assert.match(e['park-tariff'].innerHTML,/No car tariff \(unchanged\)/);
+  if(tariff==='old'||tariff==='ura-imported-band')assert.match(e['park-tariff'].innerHTML,/Current assignment \(unchanged\)/);
+  e['park-address'].value='Metadata edit only';await env.fire('park-form','submit');
+  const payload=JSON.parse(env.requests.find(call=>call.method==='PUT').body);
+  assert.equal(Object.hasOwn(payload,'tariff_id'),false);
+  assert.equal(env.records[0].tariff_id,tariff);
+  assert.equal(env.records[0].address,'Metadata edit only');
+});
+
+test('an explicit tariff change is sent while clearing an existing assignment is blocked',async()=>{
+  const env=environment(),e=env.elements;await env.settled();env.records[0].tariff_id='ura-imported-band';
+  await env.fire('park-list','click',{parkId:'P0'});
+  e['park-tariff'].value='';await env.fire('park-form','submit');
+  assert.ok(!env.requests.some(call=>call.method==='PUT'));
+  assert.match(e['park-status'].textContent,/Removing a car tariff is not supported/);
+  e['park-tariff'].value='standard';await env.fire('park-form','submit');
+  assert.equal(JSON.parse(env.requests.find(call=>call.method==='PUT').body).tariff_id,'standard');
+  assert.equal(env.records[0].tariff_id,'standard');
+  await env.fire('park-new','click');assert.equal(e['park-tariff'].required,true);
 });
 
 const response=(status,data)=>({ok:status<400,status,json:async()=>structuredClone(data)});

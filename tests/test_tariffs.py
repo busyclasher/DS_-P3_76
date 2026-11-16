@@ -58,25 +58,47 @@ class LockedTariffConnection:
         self.calls = []
     def __enter__(self):
         self.before = deepcopy(self.rules)
+        self.locked = False
         return self
     def __exit__(self, kind, *_):
         if kind: self.rules = self.before
-    def execute(self, sql, params):
+    def execute(self, sql, params=()):
         self.calls.append(sql)
-        if sql.startswith('SELECT id,vehicle_category_id,rules'):
-            value = (self.ident, 'C', deepcopy(self.rules)) if params[0] == self.ident else None
-        elif sql.startswith('SELECT count(*)'):
-            assert self.calls[0].endswith('FOR UPDATE')
-            value = (self.count,)
-        elif sql.startswith('UPDATE rate_schedule SET rules='):
-            self.rules = params[0].obj
+        if sql.startswith('SELECT pg_advisory_xact_lock'):
             value = None
+        elif sql.startswith('SELECT count(*)'):
+            assert self.locked, 'Archive counts must be read after locking the tariff'
+            assert 'FROM carpark_tariff' in sql
+            value = (self.count,)
         elif sql.startswith('INSERT INTO admin_event'):
             assert params[1] == ADMIN['username']
             value = None
         else:
             raise AssertionError(sql)
         return SimpleNamespace(fetchone=lambda: value)
+
+
+@pytest.fixture(autouse=True)
+def tariff_storage_boundary(monkeypatch):
+    """Exercise admin policy independently of the relational storage layout."""
+    original_load = tariffs.tariff_pricing.load_tariff
+    original_write = tariffs.tariff_pricing.write_tariff
+    def load(conn, ident, lock=False):
+        if not isinstance(conn, LockedTariffConnection):
+            return original_load(conn, ident, lock=lock)
+        if lock:
+            conn.locked = True
+            conn.calls.append('lock tariff')
+        return (conn.ident, 'C', deepcopy(conn.rules)) if ident == conn.ident else None
+    def write(conn, ident, category, rules, *, insert_only=False):
+        if not isinstance(conn, LockedTariffConnection):
+            return original_write(conn, ident, category, rules, insert_only=insert_only)
+        assert conn.locked and category == 'C'
+        conn.rules = deepcopy(rules)
+        conn.calls.append('write tariff')
+        return True
+    monkeypatch.setattr(tariffs.tariff_pricing, 'load_tariff', load)
+    monkeypatch.setattr(tariffs.tariff_pricing, 'write_tariff', write)
 
 
 @pytest.mark.parametrize('ident,count', [('standard', 0), ('test', 1)])

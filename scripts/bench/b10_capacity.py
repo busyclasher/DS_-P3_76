@@ -15,33 +15,32 @@ Isolation: PostgreSQL uses a temporary schema holding the application's DDL and 
 bench car parks (public.carpark); MongoDB uses its own database. Both are removed afterwards.
 Run: python -m scripts.bench.b10_capacity
 """
+import argparse
 import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from uuid import uuid4
 
 import psycopg
 from psycopg import sql
-from psycopg.types.json import Jsonb
 
 from app import schema
 from app.domain import SG
 from app.ingest import BATCH_ROWS
-from app.schema_indexes import MONGO_INDEXES
 from app.store import LiveStore
-from . import config as c
+from . import common, config as c
 from .common import mongo, pg, stats, write_csv
-from .data import ordered_carparks
 
 POLLS, BATCHES, MOTORCYCLE_PARKS = 30, 10, 208
 START = datetime(2026, 10, 1, tzinfo=timezone.utc)
 
 
-def poll(parks, n):
+def poll(parks, n, motorcycle_parks=MOTORCYCLE_PARKS):
     ts = START + timedelta(minutes=5 * n)
     rows = [{"carpark_id": cid, "lot_type": "C", "timestamp": ts, "available": (n * 7 + k) % (total + 1),
              "total": total, "source": "data.gov.sg"} for k, (cid, total) in enumerate(parks)]
     rows += [{"carpark_id": cid, "lot_type": "M", "timestamp": ts, "available": (n + k) % 21, "total": 20,
-              "source": "data.gov.sg"} for k, (cid, _) in enumerate(parks[:MOTORCYCLE_PARKS])]
+              "source": "data.gov.sg"} for k, (cid, _) in enumerate(parks[:motorcycle_parks])]
     return rows
 
 
@@ -59,25 +58,22 @@ class Timed:
             self.calls.append((time.perf_counter() - t0) * 1000)
 
 
-def install(namespace):
+def install(namespace, source_schema='public'):
     with pg() as conn:
         conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(namespace)))
         schema.configure(conn, namespace)
-        for ddl in schema.DDL:
-            conn.execute(ddl)
-        conn.execute("INSERT INTO rate_schedule (id, vehicle_category_id, rules) VALUES ('standard', 'C', %s)",
-                     (Jsonb(schema.DEFAULT_RATE),))
-        conn.execute("INSERT INTO carpark (id, address, lat, lon, operator_id, rate_id, type, night_parking, short_term) "
-                     "SELECT id, address, lat, lon, 'HDB', 'standard', type, night_parking, short_term FROM public.carpark "
-                     "WHERE operator_id = 'HDB'")
+        schema.install_postgres(conn, schema.load_contract(), namespace)
+        conn.execute(sql.SQL("INSERT INTO carpark (id,address,lat,lon,operator_id,type,night_parking,short_term) "
+                     "SELECT id,address,lat,lon,'HDB',type,night_parking,short_term FROM {}.carpark "
+                     "WHERE operator_id='HDB'").format(sql.Identifier(source_schema)))
+        conn.execute("INSERT INTO carpark_tariff (carpark_id,vehicle_category_id,rate_id) "
+                     "SELECT id,'C','standard' FROM carpark")
 
 
 def fresh(store, db):
     for name in db.list_collection_names():
         db.drop_collection(name)
-    for collection, specs in MONGO_INDEXES.items():
-        for keys, unique in specs:
-            db[collection].create_index(keys, unique=unique)
+    schema.install_mongo(db, {})
     with store.connect() as conn:
         conn.execute("TRUNCATE carpark_capacity")
 
@@ -93,10 +89,15 @@ def summarise(path, rows_per_call, parts, extra):
     return out
 
 
-def run():
-    parks = ordered_carparks()
-    namespace, database = "capacity_bench_" + uuid4().hex[:8], "capacity_bench"
-    install(namespace)
+def run(*, parks=None, source_schema='public', polls=POLLS, batches=BATCHES,
+        motorcycle_parks=MOTORCYCLE_PARKS, batch_rows=BATCH_ROWS):
+    if parks is None:
+        from .data import ordered_carparks
+        parks = ordered_carparks()
+    if not parks or polls < 2 or batches < 2 or motorcycle_parks < 0 or batch_rows < 1:
+        raise ValueError('Require car parks, at least two polls/batches and positive batch size')
+    namespace, database = "capacity_bench_" + uuid4().hex, "capacity_bench_" + uuid4().hex
+    install(namespace, source_schema)
     store = LiveStore.__new__(LiveStore)   # the app's class, pointed at the isolated schema and database
     client, _ = mongo()
     db = client[database]
@@ -109,8 +110,8 @@ def run():
         fresh(store, db)
         summaries, sync = Timed(store, "refresh_summaries"), Timed(store, "_sync_capacities")
         totals = []
-        for n in range(POLLS):
-            rows = poll(parks, n)
+        for n in range(polls):
+            rows = poll(parks, n, motorcycle_parks)
             t0 = time.perf_counter()
             store.write_readings(rows)
             totals.append((time.perf_counter() - t0) * 1000)
@@ -125,10 +126,11 @@ def run():
         # Backfill batch: insert_readings = insert_many + read-back + capacity sync.
         fresh(store, db)
         sync = Timed(store, "_sync_capacities")
-        polls_per_batch = BATCH_ROWS // len(rows)
+        polls_per_batch = max(1, batch_rows // len(rows))
         totals = []
-        for b in range(BATCHES):
-            batch = [r for n in range(b * polls_per_batch, (b + 1) * polls_per_batch) for r in poll(parks, n)]
+        for b in range(batches):
+            batch = [r for n in range(b * polls_per_batch, (b + 1) * polls_per_batch)
+                     for r in poll(parks, n, motorcycle_parks)]
             t0 = time.perf_counter()
             store.insert_readings(batch)
             totals.append((time.perf_counter() - t0) * 1000)
@@ -146,7 +148,13 @@ def run():
     write_csv("B-10-capacity-sync", results)
     for r in results:
         print({k: v for k, v in r.items() if k != "samples_ms"})
+    return results
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--results-dir', type=Path, help='Separate directory for fresh benchmark evidence')
+    args = parser.parse_args()
+    if args.results_dir:
+        common.RESULTS = args.results_dir.resolve()
     run()

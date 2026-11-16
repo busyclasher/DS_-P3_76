@@ -11,13 +11,9 @@ import pytest
 
 from app import capacities, favourites, monitoring, ura
 from app.ingest import LiveFeed
-from app.accounts import ACCOUNT_SCHEMA
-from app.carparks import MANAGEMENT_SCHEMA
-from app.schema_indexes import ensure_indexes
-from app.store import SCHEMA, LiveStore
-from app.vehicle_tariffs import TARIFF_LINK_SCHEMA
+from app.store import LiveStore
 from tests.test_capacity import NOW, snapshot
-from tests.test_schema_integration import MONGO, PG, databases  # noqa: F401
+from tests.test_schema_integration import MONGO, PG, apply, databases  # noqa: F401
 from tests.test_vehicles import detail
 from tests.test_vehicles import hdb_payload
 
@@ -27,15 +23,12 @@ pytestmark = pytest.mark.skipif(not PG or not MONGO, reason='Isolated schema dat
 @pytest.fixture
 def installed(databases):
     connect, db, _, _ = databases
+    assert apply(databases)['status'] == 'ready'
     with connect() as conn:
-        conn.execute(SCHEMA + ACCOUNT_SCHEMA + MANAGEMENT_SCHEMA + TARIFF_LINK_SCHEMA
-                     + capacities.CAPACITY_SCHEMA + favourites.FAVOURITE_SCHEMA)
-        conn.execute("INSERT INTO rate_schedule (id,vehicle_category_id,rules) VALUES ('standard','C','{}')")
         for ident, operator in [('A1','HDB'), ('A2','HDB'), ('URA-A1','URA')]:
-            conn.execute("INSERT INTO carpark (id,address,lat,lon,operator_id,rate_id,type,night_parking,short_term) "
-                         "VALUES (%s,%s,1.3,103.8,%s,'standard','SURFACE','YES','WHOLE DAY')", (ident, ident, operator))
-    ensure_indexes(db.availability_readings)
-    ensure_indexes(db.hourly_summaries)
+            conn.execute("INSERT INTO carpark (id,address,lat,lon,operator_id,type,night_parking,short_term) "
+                         "VALUES (%s,%s,1.3,103.8,%s,'SURFACE','YES','WHOLE DAY')", (ident, ident, operator))
+            conn.execute("INSERT INTO carpark_tariff VALUES (%s,'C','standard')", (ident,))
     return databases
 
 

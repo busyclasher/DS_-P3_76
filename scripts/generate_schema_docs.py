@@ -6,16 +6,16 @@ from app import schema
 
 PURPOSES = {
     'operator':'Reference operator names (HDB, URA).', 'vehicle_category':'Vehicle categories: C (car) and M (motorcycle; HDB lot type Y and URA lot type M).',
-    'rate_schedule':'Tariff rules stored in JSONB and shared by car parks.', 'carpark':'Reference car-park catalogue.',
+    'rate_schedule':'Tariff identity and metadata-only JSONB; pricing is authoritative in the three typed tables.', 'carpark':'Reference car-park catalogue.',
     'app_user':'Local accounts and authentication lockout state.', 'auth_session':'Hashed session and CSRF tokens.',
     'saved_location':'Private named destination coordinates.', 'parking_plan':'Reusable private search inputs, not reservations.',
     'carpark_management':'Optional management metadata for a car park.', 'admin_event':'Append-only administrator change snapshots.',
-    'carpark_tariff':'Junction between car parks and tariffs for non-car vehicle categories (many-to-many); cars use carpark.rate_id.',
+    'carpark_tariff':'Sole car/motorcycle assignment junction; at most one tariff per car park and vehicle category.',
     'planning_area':'URA Master Plan 2019 planning areas.',
     'carpark_area':'The planning area containing each car park (zero or one row per car park).',
     'carpark_capacity':'Current per-vehicle capacity snapshot; historical totals remain in MongoDB.',
-    'favourite':'Private user-to-car-park memberships. API and UI integration are separate work.',
-    'tariff_pricing':'Checked relational projection of authoritative rate_schedule.rules; no independent edit path.',
+    'favourite':'Private user-to-car-park memberships used by authenticated API routes and the frontend.',
+    'tariff_pricing':'Authoritative typed pricing. Deferred checks require exactly one pricing row per tariff.',
     'tariff_band':'Ordered time bands. Overlap and overnight coverage retain existing pricing semantics.',
     'tariff_band_price':'Per-band day prices. A null pair is a free covered period; uncovered time is unknown.',
     'schema_migration':'Technical migration ledger, separate from the eighteen business tables.',
@@ -58,7 +58,13 @@ def main():
                 parent_end = '|o' if nullable else '||'
                 # A foreign key that is the whole primary key allows at most one child row.
                 child_end = 'o|' if set(cols) == set(primary) else 'o{'
+                if name == 'tariff_pricing' and parent == 'rate_schedule':
+                    child_end = '||'  # Deferred completeness requires the child at commit.
+                if name == 'tariff_band_price' and parent == 'tariff_band':
+                    child_end = '|{'  # Exactly three day rows; Mermaid expresses mandatory-many.
                 label = cols[0] if len(cols) == 1 else '"' + ', '.join(cols) + '"'
+                if name == 'tariff_band_price' and parent == 'tariff_band':
+                    label = '"3 day rows: rate_id, ordinal"'
                 relations.append(f'    {parent} {parent_end}{"--" if identifying else ".."}{child_end} {name} : {label}')
         dictionary += [f'## {name}', '', PURPOSES[name], '', '| Column | SQL type | Nullable | Default | Key |',
                        '|---|---|---|---|---|']
