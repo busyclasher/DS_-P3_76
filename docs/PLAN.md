@@ -112,10 +112,13 @@ requirement number is assigned.
 - Start/cancel/restart ingestion controls need an execution model, concurrency
   and cancellation semantics, permissions, audit behavior and partial-write
   recovery requirements before implementation. Monitoring remains read-only.
-- OneMap arbitrary-place geocoding has agreed failure behaviour below, but
-  credentials, an authenticated provider check and request-limit handling remain
-  prerequisites to implementation. Pedestrian routing remains separate deferred
-  scope. Current lookup/distance labels remain.
+- OneMap place lookup is implemented for the main search box (17 November 2026)
+  following the agreed failure behaviour below; see README "Place lookup
+  (OneMap)". Still open: OneMap terms-of-use/attribution review, a visual browser
+  check with real credentials, extending the saved-location editor lookup, and
+  long-lived credentials (the configured token expires 20 November 2026 unless
+  `ONEMAP_EMAIL`/`ONEMAP_PASSWORD` are added). Pedestrian routing remains separate
+  deferred scope; distances stay straight-line.
 - Carpark-specific verified tariffs and holiday rules need authoritative sources
   and supported-rule definitions. Existing tariffs remain explicitly qualified.
 - TinyTimeMixer remains optional until baseline backtesting demonstrates a
@@ -123,7 +126,7 @@ requirement number is assigned.
 
 ### Agreed OneMap lookup failure behaviour — 10 November 2026
 
-This is an implementation contract, not implemented or verified functionality.
+Implemented on 17 November 2026 for `/api/places` and the main search box; see `VERIFICATION.md`.
 
 | Situation | Application behaviour |
 | --- | --- |
@@ -185,8 +188,8 @@ Destination search now distinguishes shared-address car parks using ID-valued,
 address-plus-ID suggestions. Exact IDs take precedence over address matches;
 ambiguous typed addresses require a specific ID. Partial-ID lookup, deterministic
 suggestion ordering, stale-response protection and actionable lookup states are
-implemented. Saved-coordinate reuse remains intact. External geocoding remains
-deferred, and real database/visual browser checks remain pending.
+implemented. Saved-coordinate reuse remains intact. OneMap place lookup was
+added on 17 November 2026; real database/visual browser checks remain pending.
 
 Forecast backtesting has a read-only rolling-origin evaluator for preserved
 MongoDB history and bounded JSONL exports. It clips raw training before issue
@@ -232,4 +235,4 @@ car-park/tariff snapshots, admin-only filters/pagination and append-only databas
 guards; additive audit-table setup and live verification remain pending.
 Start/cancel/restart job controls remain proposed scope.
 
-Authenticated OneMap geocoding; pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; real-dataset forecast backtesting and optional TinyTimeMixer. FR-09 account CRUD includes registration, sign-in, profile viewing/editing, sign-out and password-confirmed self-service deletion, with session revocation and cascading saved-data removal. Database rollout and live verification remain pending. No neural model dependency in this baseline.
+Pedestrian route distances; curated official carpark-specific rates and public-holiday calendars; real-dataset forecast backtesting and optional TinyTimeMixer. FR-09 account CRUD includes registration, sign-in, profile viewing/editing, sign-out and password-confirmed self-service deletion, with session revocation and cascading saved-data removal. Database rollout and live verification remain pending. No neural model dependency in this baseline.

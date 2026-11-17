@@ -344,7 +344,7 @@ A healthy API confirms both databases are reachable; it does **not** mean refere
 ## What is implemented
 
 - Responsive browser UI with destination suggestions, arrival time, duration, radius, preference controls, ranking, history chart, freshness labels and Google Maps directions.
-- Search five destination presets, imported carpark addresses/IDs, or `latitude, longitude`. This baseline does not geocode arbitrary landmarks or postal codes. The reference addresses provide broader coverage without a geocoding API key.
+- Search five destination presets, imported carpark addresses/IDs, or `latitude, longitude`. With OneMap credentials configured, place names, postal codes and streets are also looked up through OneMap; without them the local lookup still works and the page says external lookup is unavailable. See **Place lookup (OneMap)** below.
 - Haversine distance filtering up to 5 km; these are straight-line distances, not pedestrian routes.
 - Short-term and night-parking eligibility across the requested interval; unknown schedule strings are conservatively excluded.
 - Configurable minute-based pricing, central peak intervals, overnight caps and Sunday daytime exemptions.
@@ -363,7 +363,8 @@ a car park inserts its exact ID, so car parks sharing an address remain distinct
 Search also accepts known preset names, unique exact addresses and Singapore
 `latitude, longitude` coordinates. Partial addresses and partial car park IDs
 find suggestions; choose a suggestion before searching. This lookup covers the
-application's active reference data and presets, without external geocoding.
+application's active reference data and presets; OneMap place matches are added
+after them when configured (see below).
 
 An exact car park ID takes precedence over another car park's matching address.
 If a typed exact address belongs to several car parks, search asks you to select
@@ -374,6 +375,45 @@ and retains the address as its default alias.
 
 Suggestions clear when a new lookup begins and show empty/error guidance when
 lookup fails. Late responses cannot replace suggestions for a newer input.
+
+### Place lookup (OneMap)
+
+`GET /api/places?q=...` turns free text (a building or place name, a postal code
+or a street) into Singapore coordinates using the OneMap Search API. The server
+holds the credentials; the browser only receives place names, labels and
+coordinates. Responses are `{"status": ..., "results": [...]}` with
+`Cache-Control: no-store`, and nothing is stored.
+
+| `status` | Meaning | Browser message |
+| --- | --- | --- |
+| `ok` | Matches inside Singapore's bounds (at most 10) | Matches appear after local suggestions, labelled `· OneMap` |
+| `no_matches` | OneMap answered without usable matches | "No places found on OneMap." |
+| `unavailable` | No credentials, or authentication still failed after one token refresh | "External place lookup is unavailable." |
+| `busy` | OneMap returned 429, or this server's budget (120 lookups a minute) is spent | "Place lookup is temporarily busy…", no automatic retry |
+| `error` | Timeout, provider failure or an unusable response | "Place lookup failed…" |
+| `too_short` | Fewer than 3 characters | nothing shown |
+
+The page asks OneMap only after local suggestions load, 350 ms after typing
+stops, for text of 3 or more characters that is not coordinates and not an exact
+local match. Rows without valid coordinates inside Singapore are dropped; no
+coordinates are guessed. Choosing a place sends its exact coordinates with the
+search, like a saved destination. Editing the text afterwards drops that
+selection, and the search resolves the new text normally. Local presets and exact
+car-park IDs keep their precedence because they come from the separate
+`/api/destinations` endpoint. The saved-location editor's lookup still uses
+local data only. Distances stay straight-line.
+
+Configure credentials in the gitignored `.env` (see `.env.example`):
+
+- `ONEMAP_TOKEN`: an access token, valid for about 3 days.
+- `ONEMAP_EMAIL` and `ONEMAP_PASSWORD`: optional; the server uses them to get a new
+  token when the current one expires or is rejected, refreshing once per lookup.
+
+`.env` is not loaded automatically by `uvicorn`. Run locally with
+`uv run --env-file .env uvicorn app.main:app --host 127.0.0.1 --port 8000`;
+Docker Compose passes the three variables to the API. Demo mode can also use
+OneMap, but its synthetic car parks are clustered around the five presets, so
+many real places have no demo car parks within the chosen radius.
 Manual ID/coordinate search remains available during suggestion failures.
 
 `GET /api/destinations?q=...` retains `name`, `lat` and `lon`, adding `value`,

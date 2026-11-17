@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, admin, audit, carparks, favourites, locations, monitoring, plans, tariffs
+from . import accounts, admin, audit, carparks, favourites, geocode, locations, monitoring, plans, tariffs
 from .domain import SG, current_availability, distance_m, forecast_evidence, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -21,6 +21,7 @@ STATIC = Path(__file__).parent / "static"
 @asynccontextmanager
 async def lifespan(app):
     app.state.store = get_store()
+    app.state.geocoder = geocode.OneMap.from_env()
     if app.state.store.mode == "live": app.state.store.initialize()
     yield
     app.state.store.close()
@@ -403,6 +404,16 @@ def destinations(request: Request, q: str = Query("", max_length=150)):
                      2 if identifier.startswith(query) or name.startswith(query) else 3)
         return relevance, name, identifier
     return sorted(values, key=priority)[:15]
+
+@app.get("/api/places")
+def place_lookup(request: Request, response: Response, q: str = Query("", max_length=150)):
+    """External place lookup (OneMap). Separate from /api/destinations so local
+    presets and exact car-park IDs keep precedence and still work without it."""
+    response.headers["Cache-Control"] = "no-store"
+    geocoder = getattr(request.app.state, "geocoder", None)
+    if geocoder is None:
+        return {"status": "unavailable", "results": []}
+    return geocoder.search(q)
 
 def park_destination(park):
     return {"name": park["address"], "lat": park["lat"], "lon": park["lon"],

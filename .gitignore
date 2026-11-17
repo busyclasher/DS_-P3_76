@@ -2,6 +2,8 @@
 __pycache__/
 .pytest_cache/
 .env
+.env.*
+!.env.example
 *.db
 *.db-*
 .DS_Store
@@ -14,3 +16,4 @@ AGENTS.md
 SKILLS.md
 /.agents/
 /skills-lock.json
+/.claude/

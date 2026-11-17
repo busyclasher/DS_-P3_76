@@ -184,7 +184,8 @@ The browser keeps personal lists in memory, clearing them on account changes
 and ignoring late list/write responses from an earlier account. Choosing a
 saved destination supplies explicit coordinates to the existing search API;
 typing another destination clears that selection. Private in-flight search
-responses are invalidated on sign-out. No external geocoding is introduced.
+responses are invalidated on sign-out. Saved-location lookup uses local data only; the main search box can add OneMap
+place matches (see **OneMap place lookup** below).
 `scripts/verify_locations.py` verifies real PostgreSQL behavior only inside its
 own temporary schema; it does not alter application users or saved locations.
 
@@ -728,3 +729,25 @@ JSON parsing, including non-JSON error responses. Generation checks cover both
 fetch and JSON parsing so old successes/errors cannot repopulate a cleared view
 or overwrite newer state. Transient failures preserve labelled results for the
 same account. No backend endpoint, event query or persistence contract changes.
+
+## OneMap place lookup
+
+`app/geocode.py` wraps the OneMap Search API (`/api/common/elastic/search`) and
+token generation (`/api/auth/post/getToken`); `GET /api/places` in `app/main.py`
+exposes it. The client is created from environment variables at startup and
+kept on `app.state.geocoder`. Data flow: browser text → our server → OneMap →
+filtered `{name, value, label, lat, lon, postal, kind: "place"}` rows → browser
+datalist. The selected place's coordinates are sent to `/api/search` as explicit
+`lat`/`lon`, so `resolve_destination` never calls OneMap and its precedence rules
+are unchanged. Place values are `NAME, Singapore POSTAL`, and the browser maps each
+exact value to its coordinates (at most 100 entries in memory).
+
+Contracts: tokens and passwords stay server-side and are never logged (failures
+log only an error class or HTTP code). Authentication errors are read from the
+JSON body as well as the status, because OneMap can report an invalid token with
+HTTP 200. A rejected or expired token is refreshed at most once per lookup, and
+only when an email and password are configured. Results outside 1.15–1.5° N,
+103.55–104.15° E or without numeric coordinates are dropped. Each request has a
+5-second timeout, and a 120-a-minute in-process budget protects the shared quota
+(our setting, not a measured provider limit). There is no database, schema or
+stored-data change.

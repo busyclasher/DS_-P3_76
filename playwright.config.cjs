@@ -23,6 +23,6 @@ module.exports = defineConfig({
     command: `"${require('node:path').resolve(process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python')}" -m uvicorn app.main:app --host 127.0.0.1 --port 8877`,
     url: 'http://127.0.0.1:8877/api/health',
     reuseExistingServer: false,
-    env: { PARKSMART_MODE: 'demo' },
+    env: { PARKSMART_MODE: 'demo', ONEMAP_TOKEN: '', ONEMAP_ACCESS_TOKEN: '', ONEMAP_EMAIL: '', ONEMAP_PASSWORD: '' },
   },
 });

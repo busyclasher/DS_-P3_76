@@ -209,9 +209,44 @@ $('account-logout').addEventListener('click', async () => {
   try { await accountRequest('/api/account/logout', 'POST'); accountUser=null; registering=false; renderAccount(); $('account-status').textContent='Signed out.'; }
   catch(error) { $('account-status').textContent=error.message; }
 });
+const placeSelections = new Map();
+let placeTimer = null;
+function placeCoordinates(value) { const place = placeSelections.get(value); return place ? {lat:place.lat,lon:place.lon} : null; }
+window.placeLookup = {coordinates: placeCoordinates};
+function wantsPlaceLookup(query, items) {
+  const text = query.trim();
+  if (text.length < 3 || /^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(text) || placeSelections.has(query)) return false;
+  return !items.some(d => String(d.value??d.name).toLowerCase() === text.toLowerCase());
+}
+const placeMessages = {
+  no_matches: 'No places found on OneMap.',
+  unavailable: 'External place lookup is unavailable.',
+  busy: 'Place lookup is temporarily busy. Wait a moment, then edit the destination to retry.',
+  error: 'Place lookup failed. Edit the destination to retry, or use a car park ID or coordinates.'
+};
+async function placeSuggestions(id, query, localCount) {
+  let data;
+  try { data = await request('/api/places?q='+encodeURIComponent(query)); }
+  catch (_) { data = {status:'error', results:[]}; }
+  if (id !== suggestId || query !== $('destination').value) return;
+  const results = Array.isArray(data?.results) ? data.results.filter(d => d && typeof d.value === 'string' && Number.isFinite(d.lat) && Number.isFinite(d.lon)) : [];
+  if (data?.status === 'ok' && results.length) {
+    results.forEach(d => { placeSelections.delete(d.value); placeSelections.set(d.value, {lat:d.lat, lon:d.lon}); });
+    while (placeSelections.size > 100) placeSelections.delete(placeSelections.keys().next().value);
+    $('places').insertAdjacentHTML('beforeend', results.map(d=>`<option value="${esc(d.value)}" label="${esc(d.label??d.value)}"></option>`).join(''));
+    $('destination-status').textContent = 'Choose a place, address or car park ID from suggestions. Place matches come from OneMap.';
+    return;
+  }
+  const note = placeMessages[data?.status === 'ok' ? 'no_matches' : data?.status];
+  if (!note) return;
+  $('destination-status').textContent = localCount
+    ? `Choose a place or car park ID from suggestions. ${note}`
+    : `${note} Try a car park ID, an imported address or Singapore coordinates.`;
+}
 async function suggestions() {
   const id = ++suggestId;
   const query = $('destination').value;
+  clearTimeout(placeTimer);
   $('places').replaceChildren();
   $('destination-status').textContent='Looking up known destinations…';
   try {
@@ -220,6 +255,10 @@ async function suggestions() {
     if (query !== $('destination').value) { $('destination-status').textContent=''; return; }
     $('places').innerHTML = items.map(d=>`<option value="${esc(d.value??d.name)}" label="${esc(d.label??d.name)}"></option>`).join('');
     $('destination-status').textContent=items.length?'Choose a place or car park ID from suggestions.':'No known match. Try another address, a car park ID or Singapore coordinates.';
+    if (wantsPlaceLookup(query, items)) {
+      $('destination-status').textContent += ' Searching OneMap places…';
+      placeTimer = setTimeout(() => placeSuggestions(id, query, items.length), 350);
+    }
   } catch (_) {
     if (id === suggestId && query !== $('destination').value) $('destination-status').textContent='';
     if (id === suggestId && query === $('destination').value) {
@@ -249,7 +288,8 @@ async function search(event) {
   $('availability-controls').hidden = true;
   const params = new URLSearchParams({destination:$('destination').value,arrival:$('arrival').value+'+08:00',duration:$('duration').value,radius:$('radius').value,preference:$('preference').value,history_days:$('history-days').value,vehicle:$('vehicle').value,ordering:$('ordering').value||'priority'});
   const savedCoordinates = window.savedLocations?.coordinates($('destination').value);
-  if (savedCoordinates) { params.set('lat',savedCoordinates.lat); params.set('lon',savedCoordinates.lon); }
+  const chosenCoordinates = savedCoordinates || window.placeLookup?.coordinates($('destination').value);
+  if (chosenCoordinates) { params.set('lat',chosenCoordinates.lat); params.set('lon',chosenCoordinates.lon); }
   try {
     const data = await request('/api/search?'+params);
     if (id !== searchId) return;

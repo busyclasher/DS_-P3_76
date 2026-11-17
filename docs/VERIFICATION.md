@@ -933,6 +933,34 @@ real-session acceptance remain pending. The JSON-authoritative tariff bridge is
 unchanged: relational authority and unified vehicle assignments require a separate
 coordinated cutover after the favourites/SQL-pricing integration reaches `main`.
 
+## Branch audit of cody — 16 November 2026
+
+Read-only audit after `cody` was merged into `main` (PR #8, `79dbbb7`). The working
+tree was clean and `cody` matched `origin/cody`. Fresh runs on this machine:
+`.venv/bin/python -m pytest -q` **523 passed, 83 skipped** (the two existing
+Starlette deprecation warnings); `node --test tests/*.test.cjs` **140 passed**;
+`git diff --check main...cody` clean. Playwright was not rerun; its last recorded
+run (15 November) passed 24/24 headless Chromium scenarios.
+
+Not completed, still open:
+
+- **Real-database verification of the integrated branch** (plan item 2) has not
+  run. Both isolated-test URLs are unset, the Docker socket is absent (daemon not
+  running) and the host data volume reports 99% used, about 3.3 GiB free. The 83
+  skipped tests require databases and have not executed against the merged code.
+  Test containers from the 11 November attempt may still exist in an unknown state.
+- **Real-session FR-12–FR-16 acceptance** in `BROWSER_TESTING.md` is unexecuted;
+  browser evidence uses response fixtures only.
+- **Forecast backtest on stored history** (item 3), **live dataset audit and
+  365-day timing recheck** (item 4) and **authoritative FR reconciliation** (item 5)
+  remain outstanding. Benchmark B-02, the relational-tariff/vehicle-assignment
+  cutover and OneMap/public-holiday prerequisites remain open.
+- Safari/Firefox, screen readers, native datalist, BFCache and OS leave warnings
+  remain unverified.
+
+UI observations (not yet changed): `style.css` uses many 9–10px labels and has no
+`prefers-reduced-motion` rules. These are recorded as accessibility debt, not
+verified defects. No application code, database, container or schema was touched.
 ## Relational tariff cutover on a copy of the live data — 17 November 2026
 
 The local live stack was backed up (PostgreSQL dump and MongoDB archive, kept outside
@@ -974,6 +1002,47 @@ With the isolated PostgreSQL 16 and MongoDB 7 test databases,
 `scripts.verify_isolated_databases` passed: **708 Python tests** and all seven
 feature smoke scripts. `node --test tests/*.test.cjs` passed **145** and headless
 Chromium passed all **28** desktop/mobile scenarios.
+
+## OneMap place lookup — 17 November 2026
+
+`cody` was fast-forwarded to `main` (`c0bed57`) first; the local 16 November audit
+entry was kept above the 17 November cutover entry. `app/geocode.py` and
+`GET /api/places` add OneMap Search lookup, and the main search box appends
+place matches after local suggestions and sends the chosen place's coordinates
+with the search. No schema, database or stored-data change.
+
+Evidence by layer:
+
+- **Unit/API (mocked provider)**: `tests/test_place_lookup.py`, 22 passed. Covers
+  the result format, dropped invalid or out-of-bounds rows, every failure-contract
+  status, an auth error in the JSON body with HTTP 200, a single token refresh, an
+  expired token, bad refresh credentials, no retry loop, the server budget, no
+  token or password in logs or responses, `no-store`, and that selected
+  coordinates drive `/api/search` while `/api/destinations` is unchanged.
+- **Isolated frontend (Node)**: `tests/destinations_ui.test.cjs`, 8 passed (4 new):
+  escaped OneMap options after local ones, exact-value coordinate reuse (edited
+  text gets none), skipping for short text, coordinates and exact local matches,
+  the four failure messages with no guessed options, and late responses ignored.
+- **Real provider call**: with the token in the gitignored `.env`, `OneMap.from_env()`
+  returned `ok` for "vivocity" (VivoCity, 098585, 1.264293, 103.822305) and for
+  "119077" (NUS buildings), and `no_matches` for a nonsense query. Through the app
+  in demo mode, `/api/places` returned 200 with `no-store` and no token in the
+  body, and `/api/search` with the selected coordinates resolved to that
+  destination (0 demo car parks within 1.5 km, as expected for synthetic data).
+  A request with an invalid token returned HTTP 200 with an `error` field *and*
+  results, which is why the client checks the body.
+- **Regression**: `.venv/bin/python -m pytest -q` 561 passed, 169 skipped (the
+  database tests, with no isolated database URLs set); `node --test
+  tests/*.test.cjs` 149 passed; `node --check`, `py_compile` and `git diff --check`
+  clean.
+
+Not verified: headless Chromium (the Playwright browser is not installed on this
+machine; not downloaded because of low disk space), visual and real-browser
+datalist behaviour, live-mode search near a OneMap place, the token-refresh path
+against the real provider (no email/password configured), OneMap's actual rate
+limit, and the terms-of-use/attribution review. The configured token expires on
+20 November 2026 at 09:21 SGT; after that, lookup reports `unavailable` unless
+credentials or a new token are added.
 
 ## Deliberate limitations
 
