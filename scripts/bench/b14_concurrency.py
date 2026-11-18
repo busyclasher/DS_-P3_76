@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
+from app.domain import SG
 from app.store import DESTINATIONS
 from .common import search_arrival, dataset, stats, write_csv
 from .server import api
@@ -68,6 +69,7 @@ def load(base, users, arrival):
 def run(size, at=None):
     info = dataset(size)
     arrival = search_arrival(at)
+    day = f"{datetime.now(SG):%Y-%m-%d}"
     rows = []
     with api() as base:
         load(base, 2, arrival)  # warm-up
@@ -79,7 +81,7 @@ def run(size, at=None):
                 times, errors, elapsed = load(base, users, arrival)
                 if thread: stop.set(); thread.join()
                 st = stats(times)
-                rows.append({"size": size, "readings": info["readings"], "mode": mode, "users": users,
+                rows.append({"run_date": day, "size": size, "readings": info["readings"], "mode": mode, "users": users,
                              "requests": len(times), "errors": errors, "requests_per_second": round(len(times) / elapsed, 1),
                              "p50_ms": st["p50_ms"], "p95_ms": st["p95_ms"], "max_ms": st["max_ms"],
                              "readings_written": sum(written), "samples_ms": st["samples_ms"]})

@@ -134,7 +134,8 @@ def table(date):
         r = max((r for r in t if r["size"] == size), key=lambda r: float(r["p95_ms"]))
         met = all(r2["meets_1s_p95"] == "True" for r2 in rows("B-13-api") if r2["size"] == size)
         line("B-13", "Both", millions(r["readings"]), "yes", ms(r["p50_ms"]), ms(r["p95_ms"]),
-             f"Slowest search ({r['case']}, {r['history_days']} days); one-second target {'met' if met else 'not met'}")
+             f"Slowest search ({r['case']}, {r['history_days']} days); one-second target {'met' if met else 'not met'}",
+             on=dated(r["run_date"]) if r.get("run_date") else date)
 
     t = rows("B-14-concurrency")
     if t:
@@ -142,7 +143,8 @@ def table(date):
         for mode in ("idle", "while writing"):
             r = pick(t, size=size, mode=mode, users="20")
             line("B-14", "Both", millions(r["readings"]), "yes", ms(r["p50_ms"]), ms(r["p95_ms"]),
-                 f"20 users, {mode}: {r['requests_per_second']} requests/s, {int(r['errors']):,} errors")
+                 f"20 users, {mode}: {r['requests_per_second']} requests/s, {int(r['errors']):,} errors",
+                 on=dated(r["run_date"]) if r.get("run_date") else date)
     return HEADER + out
 
 
