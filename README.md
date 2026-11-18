@@ -2,6 +2,8 @@
 
 A working parking decision-support baseline for Singapore: destination search, current availability, estimated cost, historical patterns, arrival-time estimates and adjustable ranking.
 
+**To install and use the application, start with the [user manual](USER_MANUAL.md).** This README is the full technical reference.
+
 The schema contains **18 business tables plus one migration-history table in
 PostgreSQL (19 total), and six MongoDB collections**. See the
 [schema/setup guide](docs/SCHEMA.md), [editable ERD](docs/schema.mmd),
