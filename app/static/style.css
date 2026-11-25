@@ -73,3 +73,8 @@ header{height:auto;min-height:91px;flex-wrap:wrap;padding-top:12px;padding-botto
 .priority-controls select{min-height:44px;max-width:100%}
 #priority-status{margin:8px 0 14px;font-size:12px}
 @media(max-width:600px){.priority-controls{align-self:stretch;justify-content:flex-start}.priority-controls>div{flex:1 1 180px;justify-content:space-between}}
+
+/* Long car-park names and IDs (e.g. from imported URA data) wrap inside their card instead of widening the page. */
+.results>*{min-width:0}.card h3,.card .id,.park-type,.availability>span,.freshness{overflow-wrap:anywhere}.card-top{gap:8px}
+/* Two equal search-form columns on narrow screens, so a long option label cannot squeeze its neighbour. */
+@media(max-width:950px){#search-form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){#search-form #submit{grid-column:1/-1}}

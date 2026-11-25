@@ -22,8 +22,8 @@
   --led-on:#39d353;
   --led-stale:#f0a43a;
   --led-full:#e5484d;
-  --pixel-font:'Pixelify Sans','Courier New',monospace;
-  --tiny-font:'Silkscreen','Courier New',monospace;
+  --pixel-font:'Pixelify Sans',system-ui,sans-serif;
+  --tiny-font:'Silkscreen',system-ui,sans-serif;
   --kerb:repeating-linear-gradient(90deg,var(--ink) 0 24px,#fff 24px 48px);
 }
 
@@ -142,6 +142,8 @@ dialog::backdrop{background:#1c2633aa;backdrop-filter:none}
 
 /* ---------- Responsive ---------- */
 @media(max-width:950px){h1{font-size:50px}}
+/* Tablet widths: the scene is narrower and the label would cover the LED lots board. */
+@media(min-width:601px) and (max-width:950px){.art-label{display:none}}
 @media(max-width:600px){
   h1{font-size:44px}
   .intro-art{display:block;height:170px;box-shadow:5px 5px 0 var(--ink)}
