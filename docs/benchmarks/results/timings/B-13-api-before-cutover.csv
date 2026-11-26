@@ -1,0 +1,541 @@
+run_date,size,readings,endpoint,case,history_days,results,results_with_history,meets_1s_p95,run,ms
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,1,92.739
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,2,90.321
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,3,89.777
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,4,92.681
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,5,96.87
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,6,97.32
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,7,101.626
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,8,92.455
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,9,88.34
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,10,99.04
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,11,91.453
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,12,86.374
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,13,87.377
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,14,87.317
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,15,89.482
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,16,90.578
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,17,87.036
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,18,90.808
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,19,86.95
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,20,87.834
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,21,88.174
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,22,86.457
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,23,88.298
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,24,87.166
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,25,89.916
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,26,89.955
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,27,89.923
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,28,88.35
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,29,89.153
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,30,71,55,True,30,89.414
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,1,64.085
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,2,70.92
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,3,74.52
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,4,67.618
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,5,72.032
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,6,64.035
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,7,64.452
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,8,64.946
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,9,67.015
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,10,62.706
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,11,65.939
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,12,64.001
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,13,65.194
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,14,64.485
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,15,68.24
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,16,64.364
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,17,64.785
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,18,65.96
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,19,66.541
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,20,65.496
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,21,64.888
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,22,65.169
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,23,64.051
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,24,64.138
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,25,62.945
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,26,62.827
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,27,66.818
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,28,69.419
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,29,65.491
+2026-11-19,full,66891360,/api/search,Chinatown,30,29,21,True,30,65.388
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,1,104.417
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,2,98.071
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,3,99.456
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,4,102.89
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,5,96.816
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,6,104.199
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,7,99.924
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,8,98.342
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,9,97.815
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,10,96.055
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,11,97.036
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,12,105.077
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,13,100.314
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,14,104.695
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,15,98.334
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,16,102.523
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,17,105.401
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,18,100.16
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,19,98.505
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,20,100.683
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,21,99.325
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,22,98.477
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,23,101.133
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,24,100.621
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,25,102.533
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,26,100.09
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,27,100.625
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,28,101.784
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,29,111.432
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,30,94,71,True,30,111.747
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,1,104.016
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,2,110.009
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,3,103.633
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,4,104.414
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,5,106.532
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,6,107.589
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,7,106.31
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,8,105.853
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,9,106.184
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,10,104.823
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,11,106.151
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,12,102.559
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,13,114.517
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,14,102.929
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,15,108.968
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,16,108.436
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,17,105.952
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,18,105.293
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,19,112.018
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,20,102.91
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,21,107.83
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,22,108.044
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,23,104.435
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,24,103.402
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,25,107.996
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,26,104.585
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,27,107.421
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,28,104.245
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,29,108.449
+2026-11-19,full,66891360,/api/search,Tampines Central,30,104,92,True,30,107.983
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,1,69.794
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,2,68.142
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,3,67.91
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,4,70.112
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,5,70.093
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,6,68.635
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,7,68.988
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,8,68.257
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,9,70.885
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,10,70.749
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,11,72.854
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,12,79.723
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,13,74.816
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,14,72.407
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,15,72.54
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,16,67.607
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,17,70.402
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,18,73.499
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,19,67.721
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,20,69.063
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,21,68.67
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,22,68.905
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,23,66.978
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,24,68.043
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,25,67.973
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,26,68.818
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,27,66.242
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,28,68.711
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,29,69.53
+2026-11-19,full,66891360,/api/search,Jurong East,30,41,33,True,30,67.907
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,1,7.24
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,2,7.723
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,3,7.164
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,4,7.153
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,5,7.125
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,6,7.561
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,7,8.405
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,8,8.045
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,9,7.563
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,10,8.637
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,11,8.617
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,12,7.842
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,13,7.496
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,14,7.22
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,15,7.936
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,16,7.352
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,17,7.982
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,18,7.381
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,19,7.472
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,20,7.294
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,21,8.604
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,22,7.702
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,23,8.273
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,24,8.257
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,25,7.55
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,26,8.307
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,27,8.218
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,28,8.631
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,29,8.606
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,30,24,,True,30,7.703
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,1,86.868
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,2,90.245
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,3,93.155
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,4,101.306
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,5,95.777
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,6,100.272
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,7,110.766
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,8,87.498
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,9,89.798
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,10,89.67
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,11,90.643
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,12,88.333
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,13,94.607
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,14,90.102
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,15,88.822
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,16,91.615
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,17,89.188
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,18,89.491
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,19,87.73
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,20,91.799
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,21,88.732
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,22,88.205
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,23,91.207
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,24,91.902
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,25,89.516
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,26,89.574
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,27,89.507
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,28,93.058
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,29,92.988
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,90,71,55,True,30,89.747
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,1,70.845
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,2,76.433
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,3,67.532
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,4,66.803
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,5,64.124
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,6,65.094
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,7,63.797
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,8,64.967
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,9,63.064
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,10,64.079
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,11,63.982
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,12,61.82
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,13,62.084
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,14,63.097
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,15,63.278
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,16,66.638
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,17,63.567
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,18,63.306
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,19,63.807
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,20,64.069
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,21,62.207
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,22,61.927
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,23,62.874
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,24,62.182
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,25,74.809
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,26,63.15
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,27,64.938
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,28,63.975
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,29,64.72
+2026-11-19,full,66891360,/api/search,Chinatown,90,29,21,True,30,67.12
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,1,105.66
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,2,115.407
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,3,100.756
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,4,99.702
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,5,104.376
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,6,101.455
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,7,107.393
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,8,101.337
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,9,102.321
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,10,109.159
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,11,104.39
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,12,102.642
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,13,99.718
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,14,101.2
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,15,101.62
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,16,105.385
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,17,108.112
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,18,101.506
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,19,100.524
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,20,101.187
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,21,99.552
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,22,100.699
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,23,97.969
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,24,99.548
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,25,100.105
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,26,111.616
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,27,113.849
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,28,109.71
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,29,99.483
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,90,94,71,True,30,99.427
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,1,107.39
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,2,113.264
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,3,114.931
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,4,105.884
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,5,111.25
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,6,114.678
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,7,129.351
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,8,106.196
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,9,108.185
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,10,108.029
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,11,105.603
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,12,107.984
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,13,105.9
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,14,105.225
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,15,105.65
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,16,108.602
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,17,107.143
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,18,107.961
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,19,108.865
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,20,109.627
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,21,107.569
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,22,114.509
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,23,107.665
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,24,105.021
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,25,107.509
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,26,107.717
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,27,107.214
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,28,107.602
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,29,107.094
+2026-11-19,full,66891360,/api/search,Tampines Central,90,104,92,True,30,106.332
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,1,71.028
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,2,69.069
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,3,68.468
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,4,67.959
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,5,71.383
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,6,67.799
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,7,71.376
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,8,74.279
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,9,80.025
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,10,74.582
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,11,71.457
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,12,71.288
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,13,69.101
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,14,68.71
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,15,69.045
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,16,69.608
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,17,70.307
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,18,69.358
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,19,69.852
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,20,73.745
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,21,71.085
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,22,77.218
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,23,68.541
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,24,72.019
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,25,69.402
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,26,73.051
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,27,73.639
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,28,73.175
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,29,94.93
+2026-11-19,full,66891360,/api/search,Jurong East,90,41,33,True,30,70.258
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,1,8.379
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,2,9.436
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,3,9.352
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,4,10.951
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,5,8.948
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,6,8.371
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,7,8.04
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,8,8.653
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,9,8.24
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,10,9.714
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,11,9.234
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,12,10.345
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,13,9.123
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,14,8.702
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,15,8.727
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,16,9.334
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,17,9.154
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,18,10.061
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,19,8.375
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,20,8.981
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,21,8.874
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,22,9.551
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,23,8.418
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,24,8.6
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,25,8.721
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,26,8.72
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,27,10.178
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,28,8.366
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,29,8.234
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,90,24,,True,30,8.78
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,1,94.811
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,2,96.172
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,3,104.761
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,4,95.438
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,5,91.38
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,6,94.929
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,7,99.148
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,8,96.066
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,9,92.033
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,10,95.751
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,11,90.678
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,12,93.425
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,13,106.456
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,14,94.557
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,15,94.144
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,16,97.147
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,17,93.746
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,18,91.895
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,19,93.718
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,20,90.965
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,21,91.65
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,22,92.063
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,23,90.853
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,24,92.97
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,25,90.37
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,26,92.882
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,27,91.02
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,28,93.15
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,29,100.28
+2026-11-19,full,66891360,/api/search,Tiong Bahru Market,365,71,55,True,30,96.477
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,1,66.656
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,2,70.049
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,3,75.082
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,4,68.951
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,5,68.643
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,6,66.575
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,7,64.864
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,8,68.052
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,9,65.867
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,10,68.128
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,11,84.892
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,12,70.346
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,13,67.281
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,14,71.006
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,15,73.026
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,16,66.516
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,17,71.726
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,18,68.124
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,19,67.029
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,20,67.799
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,21,66.162
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,22,65.902
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,23,68.169
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,24,66.226
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,25,69.056
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,26,70.062
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,27,67.128
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,28,67.633
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,29,71.941
+2026-11-19,full,66891360,/api/search,Chinatown,365,29,21,True,30,71.603
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,1,103.808
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,2,101.736
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,3,105.362
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,4,108.588
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,5,106.031
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,6,107.479
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,7,105.119
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,8,102.671
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,9,105.73
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,10,103.694
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,11,105.033
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,12,103.492
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,13,103.19
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,14,102.748
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,15,103.79
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,16,103.831
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,17,108.58
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,18,102.105
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,19,107.82
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,20,110.433
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,21,112.402
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,22,102.89
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,23,103.606
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,24,102.384
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,25,111.98
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,26,101.974
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,27,104.098
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,28,104.25
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,29,136.146
+2026-11-19,full,66891360,/api/search,Toa Payoh Central,365,94,71,True,30,109.531
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,1,115.081
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,2,122.418
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,3,112.906
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,4,110.186
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,5,116.31
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,6,113.384
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,7,113.081
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,8,111.317
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,9,115.836
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,10,110.506
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,11,117.748
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,12,114.105
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,13,112.523
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,14,109.402
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,15,112.084
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,16,109.038
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,17,111.096
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,18,112.812
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,19,113.996
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,20,136.383
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,21,112.525
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,22,123.252
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,23,113.011
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,24,111.743
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,25,110.015
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,26,112.731
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,27,111.137
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,28,114.037
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,29,129.723
+2026-11-19,full,66891360,/api/search,Tampines Central,365,104,92,True,30,126.807
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,1,72.658
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,2,100.54
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,3,77.808
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,4,72.181
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,5,72.384
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,6,69.85
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,7,68.941
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,8,69.183
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,9,73.622
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,10,74.222
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,11,69.0
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,12,76.099
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,13,69.466
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,14,70.599
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,15,69.894
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,16,70.044
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,17,70.017
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,18,69.842
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,19,70.573
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,20,73.987
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,21,70.434
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,22,70.968
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,23,68.928
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,24,70.464
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,25,67.79
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,26,69.929
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,27,69.357
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,28,70.741
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,29,69.902
+2026-11-19,full,66891360,/api/search,Jurong East,365,41,33,True,30,74.142
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,1,12.6
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,2,14.042
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,3,12.768
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,4,12.765
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,5,13.981
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,6,12.926
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,7,12.293
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,8,12.427
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,9,14.333
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,10,14.33
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,11,13.103
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,12,13.218
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,13,12.932
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,14,12.849
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,15,12.582
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,16,13.198
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,17,13.506
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,18,15.481
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,19,13.711
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,20,13.926
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,21,13.592
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,22,15.438
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,23,19.863
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,24,14.778
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,25,13.321
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,26,15.094
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,27,13.536
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,28,20.979
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,29,13.238
+2026-11-19,full,66891360,/api/carparks/{ident}/history,TE9,365,24,,True,30,15.601

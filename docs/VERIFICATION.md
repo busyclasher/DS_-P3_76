@@ -967,13 +967,46 @@ read all 2,272 car parks (25 ms before, 92 ms after). `LiveStore.carparks` now r
 row order. With that change the comparison above was repeated with no differences;
 search median is 89 ms and the cost route 33 ms. A new isolated-database test checks
 the rows equal a per-row `tariff_rules()` read for both vehicle categories, with and
-without a bounding box. These are spot timings; B-13 and B-14 need a rerun after
-the merge.
+without a bounding box. These are spot timings; B-13 and B-14 were rerun after
+the merge (19 November, below).
 
 With the isolated PostgreSQL 16 and MongoDB 7 test databases,
 `scripts.verify_isolated_databases` passed: **708 Python tests** and all seven
 feature smoke scripts. `node --test tests/*.test.cjs` passed **145** and headless
 Chromium passed all **28** desktop/mobile scenarios.
+
+## Relational tariff cutover on the local live stack and benchmark rerun — 19 November 2026
+
+After pull request 9 merged (`c0bed57`), the local live stack was backed up again
+(PostgreSQL dump with 19 tables of data and a MongoDB archive with 3,525,223 readings,
+kept outside the repository) and migrated with writers stopped: `check` reported
+`migration_required` for `20261116_relational_tariffs` only, `migrate --dry-run`
+planned it, `migrate` committed it, and `check` then reported `ready` with both
+migrations applied and no tariff errors. Car parks (2,272) and tariffs (4) were
+unchanged; `carpark_tariff` went from 208 to 2,480 rows (2,272 car and 208 motorcycle
+links) and `carpark_search` still returns 2,272 rows. The collector was left stopped,
+as it was found.
+
+On the migrated stack, A-01 found the store's query identical to the direct junction
+join for 2,272 car rows and 208 motorcycle rows, and A-06 found all 1,203 managed SQL
+quotes identical to the Python estimator (21 cases, three stays); SQL pricing per
+search took 8 to 29 per cent longer than on 8 November because each quote now checks
+that its tariff is complete. Both results replace the earlier files, which are kept
+under dated names in `docs/benchmarks/results`.
+
+B-13 and B-14 were rerun at full size (66.9 million synthetic readings) with
+`--arrival 11:00`. Main's previous code (`79dbbb7`) ran first on the unmigrated
+benchmark database as a control; the benchmark database was then migrated (2,273 car
+parks, 2,273 car links) and the merged code ran on the same data. Search medians rose
+from 64 to 113 ms to 74 to 130 ms (8 to 19 ms per search), the 95th percentile stayed
+at most 146 ms, and 20 concurrent users ran at 27.2 against 27.7 requests per second
+with a 95th percentile of 0.91 s against 0.88 s, with no errors. Details are in
+`docs/benchmarks/FINDINGS.md`; the control results are the `-before-cutover` files.
+
+On this branch, with the isolated PostgreSQL 16 and MongoDB 7 test databases,
+`scripts.verify_isolated_databases` passed **708 Python tests** and all seven feature
+smoke scripts; `node --test tests/*.test.cjs` passed **145** and headless Chromium
+passed all **28** desktop and mobile scenarios.
 
 ## Deliberate limitations
 

@@ -36,6 +36,7 @@ def run(size, at=None):
     info = dataset(size)
     arrival = search_arrival(at)
     chart_id = nearest_ids(1)[0]
+    day = f"{datetime.now(SG):%Y-%m-%d}"
     rows = []
     with api() as base:
         for days in (30, 90, 365):
@@ -45,13 +46,13 @@ def run(size, at=None):
                                                           "radius": 1500, "history_days": days})
                 st, body = sample(url)
                 with_history = sum(1 for r in body["results"] if r["prediction"].get("sample_days", 0) >= 2)
-                rows.append({"size": size, "readings": info["readings"], "endpoint": "/api/search", "case": dest["name"],
+                rows.append({"run_date": day, "size": size, "readings": info["readings"], "endpoint": "/api/search", "case": dest["name"],
                              "history_days": days, "results": len(body["results"]), "results_with_history": with_history, **st,
                              "meets_1s_p95": st["p95_ms"] < 1000})
                 search_all.append(st["p95_ms"])
             url = base + f"/api/carparks/{chart_id}/history?" + urlencode({"weekday": datetime.now(SG).weekday(), "history_days": days})
             st, body = sample(url)
-            rows.append({"size": size, "readings": info["readings"], "endpoint": "/api/carparks/{ident}/history",
+            rows.append({"run_date": day, "size": size, "readings": info["readings"], "endpoint": "/api/carparks/{ident}/history",
                          "case": chart_id, "history_days": days, "results": len(body.get("points", [])), **st,
                          "meets_1s_p95": st["p95_ms"] < 1000})
     write_csv("B-13-api", rows)
