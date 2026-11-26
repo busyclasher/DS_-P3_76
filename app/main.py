@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, admin, audit, carparks, favourites, locations, monitoring, plans, tariffs
+from . import accounts, admin, audit, carparks, favourites, insights, locations, monitoring, plans, tariffs
 from .domain import SG, current_availability, distance_m, forecast_evidence, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -167,6 +167,21 @@ def ingestion_monitoring(request: Request, response: Response):
     require_admin(request)
     response.headers['Cache-Control'] = 'private, no-store'
     return monitoring.snapshot(account_store(request))
+
+@app.get('/api/admin/insights')
+def admin_insights(request: Request, response: Response, arrival: str | None = Query(None, max_length=40),
+                   history_days: int = Query(30), vehicle: str = Query("C", pattern="^(C|M)$"),
+                   min_carparks: int = Query(3, ge=1, le=50)):
+    """Typical free lots per planning area and region for one weekday and hour, and tariff use."""
+    require_admin(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    if history_days not in WINDOWS:
+        raise HTTPException(422, "Choose a 7, 30, 90 or 365-day history window")
+    store = account_store(request)
+    now = datetime.now(SG)
+    when = arrival_time(arrival) if arrival else now.replace(minute=0, second=0, microsecond=0)
+    start, end = bounds(now.astimezone(timezone.utc), history_days)
+    return insights.report(store, when, start, end, vehicle=vehicle, min_carparks=min_carparks)
 
 @app.get('/api/admin/tariffs')
 def tariff_list(request: Request):
