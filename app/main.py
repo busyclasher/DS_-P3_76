@@ -433,7 +433,7 @@ def destinations(request: Request, q: str = Query("", max_length=150)):
         # Places from OneMap, after the local matches; a lookup problem never blocks suggestions.
         try:
             known = {item["name"].casefold() for item in local}
-            places = [p for p in lookup.search(q) if p["name"].casefold() not in known][:15 - len(local)]
+            places = [p for p in onemap.ranked(lookup.search(q), q) if p["name"].casefold() not in known][:15 - len(local)]
             local += [{"name": p["name"], "lat": p["lat"], "lon": p["lon"], "value": p["name"],
                        "label": f'{p["name"]} · {p["address"]}' if p["address"] else p["name"], "kind": "place"}
                       for p in places]
@@ -495,7 +495,7 @@ def resolve_destination(parks, destination, lat, lon):
             raise HTTPException(exc.status, exc.detail) from None
         if not places:
             raise HTTPException(404, onemap.not_found(" ".join(destination.split())).detail)
-        place = places[0]
+        place = onemap.ranked(places, destination)[0]
         return {"name": place["name"], "lat": place["lat"], "lon": place["lon"], "source": "OneMap"}
     return matches[0]
 

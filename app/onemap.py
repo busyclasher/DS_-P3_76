@@ -170,6 +170,19 @@ class OneMap:
             return places
 
 
+def ranked(places, query):
+    """An exact name match first, then names starting with the query, then OneMap's order.
+
+    OneMap's first result is not always the place typed: "National Library" returns a
+    university library before "NATIONAL LIBRARY".
+    """
+    wanted = " ".join(query.split()).casefold()
+    def rank(place):
+        name = place["name"].casefold()
+        return 0 if name == wanted else 1 if name.startswith(wanted) else 2
+    return sorted(places, key=rank)   # stable: ties keep OneMap's order
+
+
 _client = None
 
 
