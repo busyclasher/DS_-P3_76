@@ -420,6 +420,20 @@ An empty query returns presets without reading car parks.
 text; exact IDs, presets and explicit coordinates retain their existing flow.
 No schema setup or migration is required.
 
+**Any Singapore place (OneMap).** With `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` set
+(a free OneMap account, server-side only), a destination that matches no preset,
+car park ID, address or coordinates is looked up with OneMap's search API, and
+suggestions add OneMap places (`kind: "place"`) after the local matches when there
+are fewer than five and the text has at least four characters. Search near a place
+reports `"source": "OneMap"` in its destination. The behaviour follows the contract
+in `docs/PLAN.md`: without credentials the rules above apply unchanged; no matches
+gives 404 "No places found" with the typed text; a rejected or expired token is
+refreshed once on the server and then the lookup stops; rate limiting gives 503
+"temporarily busy" with no retry loop; timeouts, provider errors and unusable
+responses give 503 and coordinates are never guessed; results outside Singapore are
+dropped. Results are cached for ten minutes per query. Tokens and credentials are
+never logged or sent to the browser.
+
 ## Current availability (FR-03)
 
 Search results show available car lots and total capacity, with Available, Full,

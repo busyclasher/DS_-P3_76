@@ -8,7 +8,8 @@ scripts against real PostgreSQL 16 and MongoDB 7 (`scripts.verify_isolated_datab
 covering accounts, favourites, saved locations and plans, SQL-priced search and all
 five administrator pages under session expiry, revocation and demotion
 (`npm run test:browser:real`, 26 November); results are in `VERIFICATION.md`.
-Still open: OneMap geocoding (needs OneMap credentials), loading URA car parks and
+OneMap place search is implemented to the contract below and tested against a simulated
+provider; its live check needs OneMap credentials. Still open: loading URA car parks and
 rates (needs a URA access key), the forecast backtest on the one-year archive and
 the archive-scale benchmarks (need the archive), and the optional TinyTimeMixer.
 

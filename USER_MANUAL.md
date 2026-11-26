@@ -52,6 +52,19 @@ curl http://localhost:8765/api/health
 
 A fresh install has only the readings collected since it started, so forecasts show "unknown" or a recent-reading fallback until at least two days of the same weekday and hour exist. Section 6 loads a year of history instead.
 
+### Optional: search near any address (OneMap) and URA car parks
+
+Put these in a file named `.env` in the project folder (never commit it), then run
+`docker compose up -d api ingestor` so the containers pick them up:
+
+```sh
+ONEMAP_EMAIL=you@example.com       # free OneMap account: search near any Singapore place
+ONEMAP_PASSWORD=your-onemap-password
+URA_ACCESS_KEY=your-ura-key        # URA Data Service: URA car parks, rates and availability
+```
+
+With a URA key, load URA's car parks once: `docker compose exec api python -m app.ingest ura`.
+
 ## 4. Accounts and the administrator
 
 - **Create an account:** open the site, choose **Sign in**, then **Create an account**. New accounts are ordinary users.

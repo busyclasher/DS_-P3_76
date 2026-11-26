@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, admin, audit, carparks, favourites, forecast_log, insights, locations, monitoring, plans, tariffs
+from . import accounts, admin, audit, carparks, favourites, forecast_log, insights, locations, monitoring, onemap, plans, tariffs
 from .domain import SG, current_availability, distance_m, forecast_evidence, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -427,7 +427,19 @@ def destinations(request: Request, q: str = Query("", max_length=150)):
         relevance = (0 if identifier == query else 1 if name == query else
                      2 if identifier.startswith(query) or name.startswith(query) else 3)
         return relevance, name, identifier
-    return sorted(values, key=priority)[:15]
+    local = sorted(values, key=priority)[:15]
+    lookup = onemap.client()
+    if lookup.configured and len(query) >= 4 and len(local) < 5:
+        # Places from OneMap, after the local matches; a lookup problem never blocks suggestions.
+        try:
+            known = {item["name"].casefold() for item in local}
+            places = [p for p in lookup.search(q) if p["name"].casefold() not in known][:15 - len(local)]
+            local += [{"name": p["name"], "lat": p["lat"], "lon": p["lon"], "value": p["name"],
+                       "label": f'{p["name"]} · {p["address"]}' if p["address"] else p["name"], "kind": "place"}
+                      for p in places]
+        except onemap.PlaceLookupError:
+            pass
+    return local
 
 def park_destination(park):
     return {"name": park["address"], "lat": park["lat"], "lon": park["lon"],
@@ -473,7 +485,18 @@ def resolve_destination(parks, destination, lat, lon):
         matches = [park_destination(p) for p in parks if query == p["address"].casefold()]
     if len(matches) > 1:
         raise HTTPException(409, "Multiple car parks share this address. Choose a specific car park ID from suggestions.")
-    if not matches: raise HTTPException(404, "Destination not found. Choose a suggestion or enter latitude, longitude.")
+    if not matches:
+        lookup = onemap.client()
+        if not lookup.configured:
+            raise HTTPException(404, "Destination not found. Choose a suggestion or enter latitude, longitude.")
+        try:
+            places = lookup.search(destination)
+        except onemap.PlaceLookupError as exc:
+            raise HTTPException(exc.status, exc.detail) from None
+        if not places:
+            raise HTTPException(404, onemap.not_found(" ".join(destination.split())).detail)
+        place = places[0]
+        return {"name": place["name"], "lat": place["lat"], "lon": place["lon"], "source": "OneMap"}
     return matches[0]
 
 def permits(park, arrival, minutes):
