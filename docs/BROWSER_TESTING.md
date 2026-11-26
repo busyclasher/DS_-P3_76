@@ -62,13 +62,48 @@ car-park, tariff and audit smoke scripts. Each uses its existing unique temporar
 schema/database cleanup. No application schema is installed or migrated. Use
 test-only credentials; never point these checks at a production database.
 
-## Pending real-session admin acceptance (FR-12–FR-16)
+## Real-session suite (FR-09–FR-16)
 
-The existing headless suite's account fixtures do not close these checks. Use a
-separately configured test application connected to isolated databases, real test
-accounts, actual sign-in cookies and server-side session/role changes. The demo
-server on port 8877 cannot verify real sessions. Do not use production accounts
-or grant roles in the application database for this acceptance pass.
+`tests/browser/real_session.e2e.cjs` runs the application in live mode against
+disposable PostgreSQL and MongoDB databases, with real accounts, session cookies,
+CSRF tokens, role checks and writes. Session expiry, revocation and demotion are
+made in the database by `scripts/real_session_db.py`, which refuses to run without
+`PARKSMART_E2E=1` and only touches accounts whose username starts with `e2e_`.
+Never point it at the team's data. With the disposable services from
+`compose.test.yaml` running:
+
+```sh
+export PARKSMART_E2E=1 PARKSMART_MODE=live
+export DATABASE_URL='postgresql://parksmart_test:disposable-test-only@127.0.0.1:15432/parksmart_test'
+export MONGO_URL='mongodb://127.0.0.1:17017/' MONGO_DATABASE=parksmart_e2e
+uv run python -m app.schema apply
+uv run python -m app.ingest reference-auto && uv run python -m app.ingest planning-areas
+uv run python -m app.ingest once && uv run python -m app.ingest tariffs
+npm run test:browser:real
+```
+
+It starts its own server on port 8878 and runs 21 scenarios in one Chromium
+worker:
+
+- Anonymous requests get 401 and ordinary accounts 403 from every administrator
+  endpoint, all with `Cache-Control: private, no-store`.
+- Favourites, saved locations and saved plans made in the browser are read back
+  in a new session, and another account sees none of them (404 by ID).
+- Every search result's price equals the cost route's quote for the same stay.
+- An administrator creates and edits a tariff and edits a car park; each change
+  commits with its audit event. A save with a valid session but the wrong CSRF
+  token is refused (403), keeps the draft, changes nothing and adds no event.
+- On each of `/admin`, `/admin/tariffs`, `/admin/carparks`, `/admin/monitoring`
+  and `/admin/history`, session expiry, revocation and demotion are each made
+  separately; the server answers 401 (expiry, revocation) or 403 (demotion), and
+  the page's periodic check clears its records, drafts and filters.
+- The `/admin` sign-in form opens the workspace and sign-out ends the session.
+- Account deletion is refused with a wrong password and then removes the account.
+
+Not covered by the suite: transient connection failures, late responses arriving
+after a view was cleared, the return-to-tab trigger (only the periodic check is
+exercised) and a second administrator starting from an unfiltered first page.
+The acceptance matrix the suite was written from:
 
 | FR / page | Real-session acceptance checks |
 | --- | --- |
@@ -88,8 +123,7 @@ Observe return-time and periodic checks separately and record the actual trigger
 
 Record the application revision, database versions, test-only account roles,
 route/status, UI outcome and cleanup. Do not record passwords, session tokens or
-CSRF values. Until executed with this environment, these are pending acceptance
-checks rather than live-session verification evidence.
+CSRF values. The executed results are in `VERIFICATION.md` (26 November 2026).
 
 ## Headless Chromium checks
 

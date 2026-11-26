@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "test:browser": "playwright test",
-    "test:frontend": "node --test tests/*.test.cjs"
+    "test:frontend": "node --test tests/*.test.cjs",
+    "test:browser:real": "playwright test -c playwright.real.config.cjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0"
