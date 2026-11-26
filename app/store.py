@@ -216,6 +216,10 @@ class LiveStore:
         from .schema import require_ready
 
         require_ready(self.connect, self.db)
+        from . import forecast_log
+        self.forecast_log_ready = forecast_log.ready(self.db)
+        if not self.forecast_log_ready:
+            log.info("Forecast log not set up; searches are not logged until 'python -m app.schema apply' creates it")
         if self.summaries.estimated_document_count() == 0 and self.collection.estimated_document_count() > 0:
             log.warning(
                 "Hourly summaries are empty; forecasts and charts show no history until "
@@ -481,6 +485,7 @@ class LiveStore:
             "summaries": "ready" if summaries_ready else "build required",
             "vehicle_tariffs": "ready" if vehicle_tariffs_ready else "setup required",
             "planning_areas": "ready" if areas_ready_now else "setup required",
+            "forecast_log": "ready" if getattr(self, "forecast_log_ready", False) else "setup required",
         }
 
     def close(self):

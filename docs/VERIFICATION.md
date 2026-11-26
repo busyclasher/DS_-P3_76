@@ -1008,6 +1008,45 @@ On this branch, with the isolated PostgreSQL 16 and MongoDB 7 test databases,
 smoke scripts; `node --test tests/*.test.cjs` passed **145** and headless Chromium
 passed all **28** desktop and mobile scenarios.
 
+## Real-session browser suite, insights, dataset audit and live backtest — 26 November 2026
+
+On `main` after pull request 10 (`0f90d40`), plus this change:
+
+- **Real-session browser suite.** `npm run test:browser:real` ran the application in
+  live mode against a disposable PostgreSQL 16 database and MongoDB 7 database loaded
+  with the official HDB reference data, planning areas, tariffs and one live poll.
+  All 21 scenarios passed, three runs in a row: administrator endpoints refuse
+  anonymous (401) and ordinary (403) sessions with `private, no-store`; favourites,
+  saved locations and plans persist across sessions and are invisible to another
+  account (404 by ID); every search price equals the cost route's quote; tariff create
+  and edit and car-park edits commit with their audit events, and a save with the
+  wrong CSRF token is refused (403) with the draft kept and no event written; on all
+  five administrator pages, session expiry, revocation and demotion (each separately)
+  are answered with 401 or 403 and clear the page's records, drafts and filters; the
+  `/admin` sign-in form and sign-out work; account deletion refuses a wrong password
+  and then removes the account. Expiry, revocation and demotion were made in the
+  database by `scripts/real_session_db.py`, which only touches `e2e_` accounts.
+- **Administrator insights.** `GET /api/admin/insights` was run read-only against the
+  local live data: 2,272 car parks considered, 138 ms. For Sunday 20:00 over 30 days,
+  1,701 car parks in 29 planning areas had averages from two or more dates; Rochor was
+  busiest (42.6 per cent free) and Choa Chu Kang quietest (67.5 per cent). Most other
+  weekday-hour slots have fewer than two dates in the live history and return only the
+  region and all-Singapore rows. A full-schema test checks every figure of the report
+  on fixed data.
+- **Dataset audit (NFR-04)** and **forecast backtest** on the live data, recorded in
+  [`docs/evidence`](evidence/README.md): 3,527,422 readings over about 15 collection
+  days; the weekday-and-hour baseline could not be scored on the live history (no case
+  had two earlier dates for its weekday and hour); the latest-reading fallback was off
+  by 5.3 lots (3.9 percentage points) at 30 to 120 minutes.
+- **User manual.** A fresh install could leave motorcycles without tariffs when
+  `reference-auto` finished before the collector's first poll (0 motorcycle links
+  against 208 after `python -m app.ingest tariffs`). The manual now runs `tariffs`
+  after the first reading.
+- **Regression.** `scripts.verify_isolated_databases`: 711 Python tests and all seven
+  feature smoke scripts passed; after the real-session helper's own guard tests were
+  added, the full Python suite passed 717. `node --test tests/*.test.cjs`: 145 passed;
+  headless fixture suite: 28 passed.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

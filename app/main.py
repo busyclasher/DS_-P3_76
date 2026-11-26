@@ -5,12 +5,12 @@ import logging
 import re
 from uuid import UUID
 from typing import Literal
-from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, admin, audit, carparks, favourites, locations, monitoring, plans, tariffs
+from . import accounts, admin, audit, carparks, favourites, forecast_log, insights, locations, monitoring, onemap, plans, tariffs
 from .domain import SG, current_availability, distance_m, forecast_evidence, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -167,6 +167,31 @@ def ingestion_monitoring(request: Request, response: Response):
     require_admin(request)
     response.headers['Cache-Control'] = 'private, no-store'
     return monitoring.snapshot(account_store(request))
+
+@app.get('/api/admin/forecast-accuracy')
+def admin_forecast_accuracy(request: Request, response: Response, days: int = Query(7, ge=1, le=90)):
+    """How far logged search forecasts were from the readings that followed them."""
+    require_admin(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    store = account_store(request)
+    if not getattr(store, 'forecast_log_ready', False):
+        raise HTTPException(503, "The forecast log is not set up; run python -m app.schema apply")
+    return forecast_log.accuracy(store.db, days)
+
+@app.get('/api/admin/insights')
+def admin_insights(request: Request, response: Response, arrival: str | None = Query(None, max_length=40),
+                   history_days: int = Query(30), vehicle: str = Query("C", pattern="^(C|M)$"),
+                   min_carparks: int = Query(3, ge=1, le=50)):
+    """Typical free lots per planning area and region for one weekday and hour, and tariff use."""
+    require_admin(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    if history_days not in WINDOWS:
+        raise HTTPException(422, "Choose a 7, 30, 90 or 365-day history window")
+    store = account_store(request)
+    now = datetime.now(SG)
+    when = arrival_time(arrival) if arrival else now.replace(minute=0, second=0, microsecond=0)
+    start, end = bounds(now.astimezone(timezone.utc), history_days)
+    return insights.report(store, when, start, end, vehicle=vehicle, min_carparks=min_carparks)
 
 @app.get('/api/admin/tariffs')
 def tariff_list(request: Request):
@@ -402,7 +427,19 @@ def destinations(request: Request, q: str = Query("", max_length=150)):
         relevance = (0 if identifier == query else 1 if name == query else
                      2 if identifier.startswith(query) or name.startswith(query) else 3)
         return relevance, name, identifier
-    return sorted(values, key=priority)[:15]
+    local = sorted(values, key=priority)[:15]
+    lookup = onemap.client()
+    if lookup.configured and len(query) >= 4 and len(local) < 5:
+        # Places from OneMap, after the local matches; a lookup problem never blocks suggestions.
+        try:
+            known = {item["name"].casefold() for item in local}
+            places = [p for p in lookup.search(q) if p["name"].casefold() not in known][:15 - len(local)]
+            local += [{"name": p["name"], "lat": p["lat"], "lon": p["lon"], "value": p["name"],
+                       "label": f'{p["name"]} · {p["address"]}' if p["address"] else p["name"], "kind": "place"}
+                      for p in places]
+        except onemap.PlaceLookupError:
+            pass
+    return local
 
 def park_destination(park):
     return {"name": park["address"], "lat": park["lat"], "lon": park["lon"],
@@ -448,7 +485,18 @@ def resolve_destination(parks, destination, lat, lon):
         matches = [park_destination(p) for p in parks if query == p["address"].casefold()]
     if len(matches) > 1:
         raise HTTPException(409, "Multiple car parks share this address. Choose a specific car park ID from suggestions.")
-    if not matches: raise HTTPException(404, "Destination not found. Choose a suggestion or enter latitude, longitude.")
+    if not matches:
+        lookup = onemap.client()
+        if not lookup.configured:
+            raise HTTPException(404, "Destination not found. Choose a suggestion or enter latitude, longitude.")
+        try:
+            places = lookup.search(destination)
+        except onemap.PlaceLookupError as exc:
+            raise HTTPException(exc.status, exc.detail) from None
+        if not places:
+            raise HTTPException(404, onemap.not_found(" ".join(destination.split())).detail)
+        place = places[0]
+        return {"name": place["name"], "lat": place["lat"], "lon": place["lon"], "source": "OneMap"}
     return matches[0]
 
 def permits(park, arrival, minutes):
@@ -493,7 +541,8 @@ def cost(request: Request, ident: str, arrival: str = Query(..., max_length=40),
     return {"carpark_id": ident, "mode": store.mode, "cost": costs[ident]}
 
 @app.get("/api/search")
-def search(request: Request, destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
+def search(request: Request, background_tasks: BackgroundTasks,
+           destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
            duration: int = Query(120, ge=1, le=1440), radius: int = Query(1500, ge=100, le=5000),
            preference: str = Query("balanced", pattern="^(balanced|availability|cost|distance)$"),
            ordering: str = Query("recommended", pattern="^(recommended|priority)$"),
@@ -543,6 +592,10 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
         results.append({k:v for k,v in park.items() if k != "rate"} | {
             "cost": costs[park["id"]], "prediction": prediction,
             "availability": current_availability(reading, now)})
+    if getattr(store, "forecast_log_ready", False):
+        # Recorded after the response is sent, so logging adds nothing to search time.
+        background_tasks.add_task(forecast_log.record, store.db,
+                                  forecast_log.entries(results, when, now, history_days, vehicle))
     return {"mode": store.mode, "destination": target, "arrival": when, "duration": duration,
             "history_days": history_days, "vehicle": vehicle, "ordering": ordering,
             "distance_basis": "Straight-line distance; not a walking route", "results": rank(results, preference, ordering),

@@ -34,13 +34,16 @@ These SQL examples do not establish equivalent MongoDB rubric coverage.
   database checks. It does not verify migration of every teammate's database.
 - Full-year real-archive loading remains blocked (B-02). Synthetic timing and
   parity evidence do not establish real-world forecast accuracy.
-- Live search/cost routes now use managed relational SQL pricing through one
-  batch per search. Its live-data parity and latency were checked on 9 November
-  (B-13, B-14); browser verification of the route integration remains pending.
-  Favourites routes/UI now demonstrate owner-scoped
-  membership insertion, joined retrieval and deletion in the application, with
-  fresh live persistence verification pending. Final relational tariff authority
-  remains unfinished in the [schema hand-off](SCHEMA_HANDOFF.md).
+- Live search/cost routes use managed relational SQL pricing through one batch per
+  search. Its live-data parity and latency were checked on 9 and 19 November
+  (B-13, B-14, A-06), and on 26 November the real-session browser suite confirmed
+  every search price equals the cost route's quote. Favourites, saved locations and
+  saved plans were confirmed to persist across sessions and stay private to their
+  owner in the same suite. The typed tariff tables became the only price store on
+  16 November (pull request 9).
+- `GET /api/admin/insights` (26 November) brings `GROUP BY ROLLUP`, `FILTER`,
+  `HAVING` and a `rank()` window into the live application, over MongoDB's
+  per-car-park weekday-and-hour averages.
 
 ## Next increment
 

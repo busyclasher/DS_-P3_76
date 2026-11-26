@@ -35,6 +35,8 @@ services:
       MONGO_URL: mongodb://mongo:27017/
       DATA_GOV_API_KEY: ${DATA_GOV_API_KEY:-}
       URA_ACCESS_KEY: ${URA_ACCESS_KEY:-}
+      ONEMAP_EMAIL: ${ONEMAP_EMAIL:-}
+      ONEMAP_PASSWORD: ${ONEMAP_PASSWORD:-}
       POLL_SECONDS: "300"
     depends_on:
       postgres: {condition: service_healthy}

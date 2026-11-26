@@ -1,6 +1,7 @@
 """Shared MongoDB index declarations for normal startup and explicit setup."""
 from collections.abc import Mapping
 
+from . import forecast_log
 from .history import MOTORCYCLE_SUMMARY_COLLECTION, SUMMARY_COLLECTION
 from .monitoring import COLLECTION, ATTEMPTS, JOBS
 
@@ -14,6 +15,10 @@ MONGO_INDEXES = {
                                     ([('carpark_id', 1), ('weekday', 1), ('hour', 1), ('hour_start', 1)], False)],
     COLLECTION: [], ATTEMPTS: [], JOBS: [],
 }
+
+# Optional collections: explicit setup creates them, but a database without them is still
+# ready (the check only warns), so adding one never stops an existing installation starting.
+OPTIONAL_MONGO_INDEXES = {forecast_log.COLLECTION: forecast_log.INDEXES}
 
 # Declared from 4 to 8 November 2026 and no longer used: every reading query filters on
 # carpark_id and lot_type, which the unique index serves, and no reading has a location
@@ -60,7 +65,7 @@ def retired(collection_name, item):
 def ensure_indexes(collection):
     """Preserve equivalent custom index names; conflicting indexes still fail."""
     existing = list(collection.list_indexes())
-    for keys, unique in MONGO_INDEXES.get(collection.name, []):
+    for keys, unique in (MONGO_INDEXES | OPTIONAL_MONGO_INDEXES).get(collection.name, []):
         if any(list(item['key'].items()) == keys and bool(item.get('unique', False)) == unique
                and not any(item.get(option) for option in ('sparse','partialFilterExpression','hidden','collation'))
                and 'expireAfterSeconds' not in item for item in existing):

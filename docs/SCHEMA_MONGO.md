@@ -162,3 +162,30 @@ Index: `_id_` only. Counters may lag progress or be absent; missing is not zero.
 assert full historical coverage. These metadata upserts are independent of live
 collector checkpoints. No automatic expiry, raw payload storage or job-control
 API is introduced.
+
+## forecast_log — forecasts searches made (optional)
+
+Created by `python -m app.schema apply`. A database without it is still `ready`: the
+schema check only warns, the API starts, and searches are not logged until setup
+creates it (`/api/health` reports `forecast_log: setup required`).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `carpark_id` | string | HDB car park number |
+| `lot_type` | string | `C` or `M` |
+| `target_time` | date (UTC) | The arrival the forecast was for |
+| `history_days` | int | History window used: 7, 30, 90 or 365 |
+| `issued_at` | date (UTC) | When the search was made |
+| `horizon_minutes` | int | `target_time − issued_at`, at least 0 |
+| `method` | string | `weekday-hour average` or `latest-reading fallback` |
+| `available` | int | Forecast free lots |
+| `fraction` | double | Forecast free share of capacity, 0 to 1 |
+| `sample_days` | int | Dates behind the weekday-and-hour average |
+
+Indexes: unique `(carpark_id, lot_type, target_time, history_days)` — a search after the
+first leaves the first forecast in place (`$setOnInsert`) — and `(target_time)` for
+scoring. Writes happen after the search response is sent and never fail a search.
+`GET /api/admin/forecast-accuracy?days=7` joins each forecast whose target has passed to
+the first reading within ten minutes after it (`$lookup` with `$expr` comparisons, served
+by the readings' unique index) and groups the errors by method and horizon with `$group`.
+Nothing is deleted automatically.

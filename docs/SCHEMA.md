@@ -1,7 +1,7 @@
 # Database schema and setup
 
 ParkSmart uses **18 business tables and one migration-history table in PostgreSQL
-(19 tables in total), plus six MongoDB collections**. Tariff pricing is authoritative
+(19 tables in total), plus six MongoDB collections** and the optional `forecast_log`. Tariff pricing is authoritative
 in `tariff_pricing`, `tariff_band` and `tariff_band_price`. `rate_schedule.metadata`
 contains annotations and representation hints, without competing pricing values.
 `carpark_tariff` is the sole assignment table for cars and motorcycles.

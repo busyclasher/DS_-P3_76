@@ -38,7 +38,10 @@ The final `check` must print `"status": "ready"`. Then load the reference data a
 docker compose exec api python -m app.ingest reference-auto    # 2,000+ HDB car parks and HDB tariffs
 docker compose exec api python -m app.ingest planning-areas    # planning area of every car park
 docker compose exec api python -m app.ingest once              # one availability reading now
+docker compose exec api python -m app.ingest tariffs           # links motorcycle tariffs, once lot counts are known
 ```
+
+Run `tariffs` after the first reading: motorcycle tariffs are linked only to car parks whose motorcycle lots have been seen, so without it motorcycle searches can come back empty.
 
 Open http://localhost:8765. The `ingestor` service then collects a new reading every 300 seconds for as long as it runs. Check the stack at any time with:
 
@@ -48,6 +51,19 @@ curl http://localhost:8765/api/health
 ```
 
 A fresh install has only the readings collected since it started, so forecasts show "unknown" or a recent-reading fallback until at least two days of the same weekday and hour exist. Section 6 loads a year of history instead.
+
+### Optional: search near any address (OneMap) and URA car parks
+
+Put these in a file named `.env` in the project folder (never commit it), then run
+`docker compose up -d api ingestor` so the containers pick them up:
+
+```sh
+ONEMAP_EMAIL=you@example.com       # free OneMap account: search near any Singapore place
+ONEMAP_PASSWORD=your-onemap-password
+URA_ACCESS_KEY=your-ura-key        # URA Data Service: URA car parks, rates and availability
+```
+
+With a URA key, load URA's car parks once: `docker compose exec api python -m app.ingest ura`.
 
 ## 4. Accounts and the administrator
 
@@ -105,6 +121,7 @@ docker compose exec -T mongo mongodump --archive > parksmart-mongo-backup.archiv
 docker compose build api ingestor
 docker compose run --rm --no-deps api python -m app.schema migrate --dry-run
 docker compose run --rm --no-deps api python -m app.schema migrate
+docker compose run --rm --no-deps api python -m app.schema apply    # adds optional parts such as the forecast log; safe to repeat
 docker compose run --rm --no-deps api python -m app.schema check
 docker compose up -d api ingestor
 ```
