@@ -1,0 +1,251 @@
+{
+ "evaluation": "tinytimemixer_against_baseline_replay",
+ "model": "ibm-granite/granite-timeseries-ttm-r2",
+ "config": {
+  "carpark_ids": [
+   "A10",
+   "A100",
+   "A101",
+   "A102",
+   "A11",
+   "A12",
+   "A13",
+   "A15",
+   "A2",
+   "A20"
+  ],
+  "start": "2026-11-05 00:00:00+08:00",
+  "end_exclusive": "2026-11-07 00:00:00+08:00",
+  "history_days": 30,
+  "horizons_minutes": [
+   30,
+   60,
+   120
+  ],
+  "step_minutes": 60,
+  "truth_tolerance_minutes": 10,
+  "context_points": 512,
+  "grid_minutes": 15,
+  "max_missing_context_percent": 10.0
+ },
+ "cases": 1440,
+ "truth_available": 1440,
+ "forecast_available": {
+  "tinytimemixer": 1440,
+  "baseline": 1440,
+  "persistence": 0
+ },
+ "cases_without_enough_context": 0,
+ "paired": {
+  "overall": {
+   "tinytimemixer": {
+    "n": 1440,
+    "mae_lots": 3.984027777777778,
+    "rmse_lots": 6.3395254817165405,
+    "bias_lots": 0.9159722222222222,
+    "mae_percentage_points": 2.3594649555804477,
+    "rmse_percentage_points": 3.104929748689059,
+    "bias_percentage_points": 0.5880680134643739
+   },
+   "baseline": {
+    "n": 1440,
+    "mae_lots": 3.8993055555555554,
+    "rmse_lots": 6.045946759790581,
+    "bias_lots": -0.21180555555555555,
+    "mae_percentage_points": 2.2767522714970148,
+    "rmse_percentage_points": 2.8734279905185427,
+    "bias_percentage_points": -0.16830718772976413
+   }
+  },
+  "30 minutes": {
+   "tinytimemixer": {
+    "n": 480,
+    "mae_lots": 3.2270833333333333,
+    "rmse_lots": 4.839722788204575,
+    "bias_lots": 1.0270833333333333,
+    "mae_percentage_points": 1.9393682837438397,
+    "rmse_percentage_points": 2.4017704363237837,
+    "bias_percentage_points": 0.7051285627252823
+   },
+   "baseline": {
+    "n": 480,
+    "mae_lots": 3.51875,
+    "rmse_lots": 5.225538249788245,
+    "bias_lots": -0.17708333333333334,
+    "mae_percentage_points": 2.0757874210126213,
+    "rmse_percentage_points": 2.571356019020589,
+    "bias_percentage_points": -0.10984075931067215
+   }
+  },
+  "60 minutes": {
+   "tinytimemixer": {
+    "n": 480,
+    "mae_lots": 4.054166666666666,
+    "rmse_lots": 6.332785063987776,
+    "bias_lots": 1.0416666666666667,
+    "mae_percentage_points": 2.389641762254772,
+    "rmse_percentage_points": 3.1222446738929257,
+    "bias_percentage_points": 0.6469805910120195
+   },
+   "baseline": {
+    "n": 480,
+    "mae_lots": 4.091666666666667,
+    "rmse_lots": 6.418073438865176,
+    "bias_lots": -0.22083333333333333,
+    "mae_percentage_points": 2.38442301820179,
+    "rmse_percentage_points": 3.0216025823969335,
+    "bias_percentage_points": -0.1897379936775554
+   }
+  },
+  "120 minutes": {
+   "tinytimemixer": {
+    "n": 480,
+    "mae_lots": 4.670833333333333,
+    "rmse_lots": 7.552593373581465,
+    "bias_lots": 0.6791666666666667,
+    "mae_percentage_points": 2.7493848207427236,
+    "rmse_percentage_points": 3.6612638801964588,
+    "bias_percentage_points": 0.4120948866558185
+   },
+   "baseline": {
+    "n": 480,
+    "mae_lots": 4.0875,
+    "rmse_lots": 6.415800807381726,
+    "bias_lots": -0.2375,
+    "mae_percentage_points": 2.370046375276637,
+    "rmse_percentage_points": 3.0046316425786856,
+    "bias_percentage_points": -0.20534281020106393
+   }
+  }
+ },
+ "paired_with_persistence": {
+  "overall": {
+   "tinytimemixer": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   },
+   "baseline": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   },
+   "persistence": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   }
+  },
+  "30 minutes": {
+   "tinytimemixer": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   },
+   "baseline": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   },
+   "persistence": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   }
+  },
+  "60 minutes": {
+   "tinytimemixer": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   },
+   "baseline": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   },
+   "persistence": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   }
+  },
+  "120 minutes": {
+   "tinytimemixer": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   },
+   "baseline": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   },
+   "persistence": {
+    "n": 0,
+    "mae_lots": null,
+    "rmse_lots": null,
+    "bias_lots": null,
+    "mae_percentage_points": null,
+    "rmse_percentage_points": null,
+    "bias_percentage_points": null
+   }
+  }
+ },
+ "limitations": [
+  "Zero-shot: the model was not fine-tuned on car park data.",
+  "TinyTimeMixer and the baseline are compared only where both forecast and truth exists, so the sample is the subset with a weekday-and-hour baseline (two or more earlier dates); persistence joins only where a reading at most ten minutes old existed at issue time.",
+  "Context points are the last reading before each 15-minute grid point; gaps up to 10 per cent are filled forward.",
+  "Pooled cases overlap across horizons; these are descriptive errors, not calibrated confidence intervals."
+ ],
+ "source": {
+  "kind": "stored_mongodb",
+  "readings_loaded": 30830,
+  "rejected_rows": 0
+ },
+ "note": "SYNTHETIC benchmark readings: a pipeline check only, not forecast accuracy. The synthetic data follows a weekday-and-hour pattern, which favours the baseline."
+}

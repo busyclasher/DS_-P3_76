@@ -11,7 +11,9 @@ five administrator pages under session expiry, revocation and demotion
 OneMap place search is implemented to the contract below and tested against a simulated
 provider; its live check needs OneMap credentials. Still open: loading URA car parks and
 rates (needs a URA access key), the forecast backtest on the one-year archive and
-the archive-scale benchmarks (need the archive), and the optional TinyTimeMixer.
+the archive-scale benchmarks (need the archive). TinyTimeMixer is implemented as an offline
+comparison against the baseline (`scripts/ttm_backtest.py`); its real-data result also needs
+the archive.
 
 1. [x] Define the carpark, operator, vehicle category and rate schedule relational model, plus timestamped MongoDB readings keyed by carpark number and lot type.
 2. [x] Implement destination lookup, radius filtering, latest availability, configurable cost estimation, historical weekday/hour averages and weighted ranking.

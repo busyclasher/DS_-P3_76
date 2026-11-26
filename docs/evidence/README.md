@@ -36,3 +36,12 @@ and 30-day windows, 30, 60 and 120 minutes ahead.
 
 The baseline's accuracy can only be measured on the one-year archive; the same
 command runs on it unchanged.
+
+## TinyTimeMixer pipeline check (synthetic)
+
+[`ttm-synthetic-smoke-20261126.json`](ttm-synthetic-smoke-20261126.json): the real TTM-R2
+model through `scripts/ttm_backtest.py` on **synthetic** benchmark readings, ten car parks,
+hourly issue times on 5 and 6 November, 30, 60 and 120 minutes ahead: 1,440 paired cases
+in 7.5 seconds. The errors (model 3.98 lots, baseline 3.90) say nothing about real
+accuracy: the synthetic readings follow a weekday-and-hour pattern, which favours the
+baseline by construction.

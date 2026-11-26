@@ -139,3 +139,34 @@ Exit 0 means at least one case was scored, **not an accuracy pass**. Exit 2 with
 a JSON report means no scored cases; command-line validation also uses exit 2
 but emits no JSON. Exit 1 means input/database failure without a partial report.
 An empty redirected output file after failure is not an evaluation result.
+
+## TinyTimeMixer against the baseline
+
+`scripts/ttm_backtest.py` scores IBM's Granite TinyTimeMixer (TTM-R2, zero-shot) against
+the weekday-and-hour baseline and fresh-reading persistence on the same replayed cases.
+At each issue time the model gets the car park's free-lot share on a 15-minute grid for
+the 512 points (about 5.3 days) up to that time, each point being the last reading before
+it, and forecasts the next 96 points (24 hours); a context more than 10 per cent empty is
+skipped. Forecast shares become lots with the latest known capacity, as in the
+application. The model and the baseline are compared wherever both forecast and truth
+exists; persistence joins where a reading at most ten minutes old existed (with 15-minute
+snapshots that subset is often empty, which is why it is reported separately).
+
+The model needs PyTorch, so it runs in its own environment, never in the application:
+
+```sh
+uv venv --python 3.12 ~/.cache/parksmart-ttm
+uv pip install --python ~/.cache/parksmart-ttm/bin/python -r scripts/ttm_requirements.txt
+MONGO_URL=mongodb://localhost:27017/ MONGO_DATABASE=parksmart PYTHONPATH=. \
+  ~/.cache/parksmart-ttm/bin/python -m scripts.ttm_backtest \
+  --ids TE9 TE23 BTM --start 2026-09-07T00:00:00+08:00 --end 2026-09-14T00:00:00+08:00 \
+  > ttm-report.json
+```
+
+The report has `paired` (model against baseline, overall and per horizon) and
+`paired_with_persistence`, each with MAE, RMSE and bias in lots and percentage points.
+The replay logic is tested without PyTorch (`tests/test_ttm_backtest.py`). A run of the
+real model on synthetic benchmark readings, ten car parks hourly over two days, scored
+1,440 cases in 7.5 seconds ([evidence](evidence/ttm-synthetic-smoke-20261126.json)); being
+synthetic data built from a weekday-and-hour pattern, it checks the pipeline, not
+accuracy. The comparison that counts needs the one-year archive.
