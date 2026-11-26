@@ -1,5 +1,17 @@
 # Baseline implementation plan — completed
 
+**Status on 26 November 2026.** The entries below are kept as written at the time,
+so many say that real-database or browser verification "remains pending". That
+verification has since been run: the full Python suite and the seven feature smoke
+scripts against real PostgreSQL 16 and MongoDB 7 (`scripts.verify_isolated_databases`,
+17 and 26 November), the headless browser suite, and the real-session browser suite
+covering accounts, favourites, saved locations and plans, SQL-priced search and all
+five administrator pages under session expiry, revocation and demotion
+(`npm run test:browser:real`, 26 November); results are in `VERIFICATION.md`.
+Still open: OneMap geocoding (needs OneMap credentials), loading URA car parks and
+rates (needs a URA access key), the forecast backtest on the one-year archive and
+the archive-scale benchmarks (need the archive), and the optional TinyTimeMixer.
+
 1. [x] Define the carpark, operator, vehicle category and rate schedule relational model, plus timestamped MongoDB readings keyed by carpark number and lot type.
 2. [x] Implement destination lookup, radius filtering, latest availability, configurable cost estimation, historical weekday/hour averages and weighted ranking.
 3. [x] Build a responsive browser interface with meaningful empty/error states, data freshness and estimate provenance.

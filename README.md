@@ -292,6 +292,26 @@ show ingestion progress; per-carpark sensor freshness remains in parking results
 Current scope assumes one live collector; start/cancel/restart controls remain
 deferred. Existing live-volume preservation rules still apply.
 
+## Administrator insights
+
+`GET /api/admin/insights` (administrators only) reports, for one weekday and hour,
+the typical share of free lots in every planning area and region and across
+Singapore, ranked from busiest to quietest, plus how many car parks use each tariff.
+MongoDB averages each car park's hourly summaries for that weekday and hour (the
+pipeline search uses for forecasts); PostgreSQL joins those averages to planning
+areas and lot counts and aggregates them with `GROUP BY ROLLUP`, `FILTER`,
+`HAVING` and a `rank()` window. A car park counts only when its average comes from
+at least two dates and its lot count is known; areas need at least `min_carparks`
+such car parks (default 3).
+
+```sh
+curl -b cookies.txt 'http://localhost:8765/api/admin/insights?arrival=2026-11-29T20:00:00%2B08:00&history_days=30&vehicle=C'
+```
+
+Parameters: `arrival` (default: the current hour), `history_days` (7, 30, 90 or
+365), `vehicle` (`C` or `M`) and `min_carparks` (1 to 50). The response is
+private and never cached.
+
 ## Run PostgreSQL + MongoDB + live ingestion
 
 Requires Docker Desktop/Engine with Compose. **For an existing MongoDB volume, preserve and migrate the legacy 90-day TTL index first** as described in `docs/ARCHITECTURE.md`. Starting the updated Compose stack disables TTL monitoring locally, and the API refuses to run until the old index is removed. For a fresh volume, start Docker and run:
@@ -938,6 +958,9 @@ scope, reports, screenshots and the separate disposable PostgreSQL/MongoDB setup
 With explicit isolated-test URLs configured, `uv run python -m
 scripts.verify_isolated_databases` runs the database-enabled suite and existing
 feature smoke scripts; it refuses to proceed when services are unavailable.
+`npm run test:browser:real` runs the real-session suite: the application against
+disposable databases with real accounts, cookies, CSRF tokens and role changes
+(21 scenarios; setup in [BROWSER_TESTING.md](docs/BROWSER_TESTING.md#real-session-suite-fr-09fr-16)).
 
 The suite covers tariff boundaries, timezones, data normalization, coordinate conversion, ranking, parking eligibility, forecasts, API validation and empty results. To test actual database persistence inside the running Compose application:
 
@@ -955,7 +978,7 @@ docker compose cp scripts/audit_dataset.py api:/tmp/audit_dataset.py
 docker compose exec -T -e PYTHONPATH=/app api python /tmp/audit_dataset.py > dataset-audit.json
 ```
 
-The JSON records PostgreSQL car-park/rate counts, MongoDB document sizes and date span, car-lot readings and matched IDs for each 7/30/90/365-day window, observed/missing Singapore dates, five destination coverage checks, per-car-park day coverage for a nearby sample and a small read-only query demonstration. It also flags an active TTL index. Counts are not an atomic snapshot if ingestion continues. The official brief sets no minimum record count, so the report is evidence for review, **not an automatic pass**. Do not start an old MongoDB volume solely to run this audit before taking the offline backup.
+The JSON records PostgreSQL car-park/rate counts, MongoDB document sizes and date span, car-lot readings and matched IDs for each 7/30/90/365-day window, observed/missing Singapore dates, five destination coverage checks, per-car-park day coverage for a nearby sample and a small read-only query demonstration. It also flags an active TTL index. Counts are not an atomic snapshot if ingestion continues. The official brief sets no minimum record count, so the report is evidence for review, **not an automatic pass**. Do not start an old MongoDB volume solely to run this audit before taking the offline backup. The audit of the team's local live data on 26 November is in [docs/evidence](docs/evidence/README.md): 3.5 million readings, but only about 15 days with collection, so forecasts there rarely have the two matching dates they need, and a convincing forecast demonstration needs the one-year archive loaded.
 
 Once the preserved live stack is running, check the six core parking functions through read-only API calls:
 

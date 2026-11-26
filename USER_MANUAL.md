@@ -38,7 +38,10 @@ The final `check` must print `"status": "ready"`. Then load the reference data a
 docker compose exec api python -m app.ingest reference-auto    # 2,000+ HDB car parks and HDB tariffs
 docker compose exec api python -m app.ingest planning-areas    # planning area of every car park
 docker compose exec api python -m app.ingest once              # one availability reading now
+docker compose exec api python -m app.ingest tariffs           # links motorcycle tariffs, once lot counts are known
 ```
+
+Run `tariffs` after the first reading: motorcycle tariffs are linked only to car parks whose motorcycle lots have been seen, so without it motorcycle searches can come back empty.
 
 Open http://localhost:8765. The `ingestor` service then collects a new reading every 300 seconds for as long as it runs. Check the stack at any time with:
 
