@@ -5,12 +5,12 @@ import logging
 import re
 from uuid import UUID
 from typing import Literal
-from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.errors import UndefinedTable
-from . import accounts, admin, audit, carparks, favourites, insights, locations, monitoring, plans, tariffs
+from . import accounts, admin, audit, carparks, favourites, forecast_log, insights, locations, monitoring, plans, tariffs
 from .domain import SG, current_availability, distance_m, forecast_evidence, prediction_from_summary, parse_time, rank
 from .history import WINDOWS, analyze_profile, bounds
 from .store import DESTINATIONS, get_store
@@ -167,6 +167,16 @@ def ingestion_monitoring(request: Request, response: Response):
     require_admin(request)
     response.headers['Cache-Control'] = 'private, no-store'
     return monitoring.snapshot(account_store(request))
+
+@app.get('/api/admin/forecast-accuracy')
+def admin_forecast_accuracy(request: Request, response: Response, days: int = Query(7, ge=1, le=90)):
+    """How far logged search forecasts were from the readings that followed them."""
+    require_admin(request)
+    response.headers['Cache-Control'] = 'private, no-store'
+    store = account_store(request)
+    if not getattr(store, 'forecast_log_ready', False):
+        raise HTTPException(503, "The forecast log is not set up; run python -m app.schema apply")
+    return forecast_log.accuracy(store.db, days)
 
 @app.get('/api/admin/insights')
 def admin_insights(request: Request, response: Response, arrival: str | None = Query(None, max_length=40),
@@ -508,7 +518,8 @@ def cost(request: Request, ident: str, arrival: str = Query(..., max_length=40),
     return {"carpark_id": ident, "mode": store.mode, "cost": costs[ident]}
 
 @app.get("/api/search")
-def search(request: Request, destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
+def search(request: Request, background_tasks: BackgroundTasks,
+           destination: str = Query("", max_length=150), arrival: str = Query(..., max_length=40),
            duration: int = Query(120, ge=1, le=1440), radius: int = Query(1500, ge=100, le=5000),
            preference: str = Query("balanced", pattern="^(balanced|availability|cost|distance)$"),
            ordering: str = Query("recommended", pattern="^(recommended|priority)$"),
@@ -558,6 +569,10 @@ def search(request: Request, destination: str = Query("", max_length=150), arriv
         results.append({k:v for k,v in park.items() if k != "rate"} | {
             "cost": costs[park["id"]], "prediction": prediction,
             "availability": current_availability(reading, now)})
+    if getattr(store, "forecast_log_ready", False):
+        # Recorded after the response is sent, so logging adds nothing to search time.
+        background_tasks.add_task(forecast_log.record, store.db,
+                                  forecast_log.entries(results, when, now, history_days, vehicle))
     return {"mode": store.mode, "destination": target, "arrival": when, "duration": duration,
             "history_days": history_days, "vehicle": vehicle, "ordering": ordering,
             "distance_basis": "Straight-line distance; not a walking route", "results": rank(results, preference, ordering),

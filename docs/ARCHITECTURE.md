@@ -3,7 +3,7 @@
 The authoritative schema reference is [SCHEMA.md](SCHEMA.md), with the
 [ERD](schema.svg), [SQL dictionary](SCHEMA_SQL.md), [MongoDB dictionary](SCHEMA_MONGO.md)
 and [exported SQL](schema.sql). There are **18 business tables plus one migration
-ledger in PostgreSQL**, and **six MongoDB collections**.
+ledger in PostgreSQL**, and **six MongoDB collections**, plus the optional `forecast_log`.
 
 Use `python -m app.schema check` for read-only inspection, `apply` for fresh setup
 or missing compatible objects, and `migrate --dry-run` followed by `migrate` for a
@@ -419,12 +419,14 @@ access module or backend contract is introduced by this increment.
 
 ## MongoDB model
 
-Six collections are provisioned by explicit schema setup. In addition to raw
+Six required collections, and the optional `forecast_log`, are provisioned by explicit
+schema setup. In addition to raw
 readings and derived car and motorcycle summaries below, `ingestion_status` stores the latest
 `live_collector` checkpoint, `ingestion_attempts` stores live-poll history and
 `ingestion_jobs` stores administrative job history. The three monitoring collections
 retain only their built-in `_id_` indexes and allow incomplete running/failed
-documents. No strict validators or TTL indexes are installed. Their complete
+documents. `forecast_log` keeps the forecasts searches made, for scoring (below). No strict
+validators or TTL indexes are installed. Their complete
 field/type/lifecycle specification is in [SCHEMA_MONGO.md](SCHEMA_MONGO.md).
 
 `availability_readings`: `carpark_id`, `lot_type`, `timestamp` (BSON date), `available`, `total`, `source`.

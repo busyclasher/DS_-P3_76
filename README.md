@@ -5,7 +5,7 @@ A working parking decision-support baseline for Singapore: destination search, c
 **To install and use the application, start with the [user manual](USER_MANUAL.md).** This README is the full technical reference.
 
 The schema contains **18 business tables plus one migration-history table in
-PostgreSQL (19 total), and six MongoDB collections**. See the
+PostgreSQL (19 total), and six MongoDB collections** plus an optional forecast log. See the
 [schema/setup guide](docs/SCHEMA.md), [editable ERD](docs/schema.mmd),
 [SVG diagram](docs/schema.svg), [SQL dictionary](docs/SCHEMA_SQL.md) and
 [MongoDB dictionary](docs/SCHEMA_MONGO.md).
@@ -311,6 +311,19 @@ curl -b cookies.txt 'http://localhost:8765/api/admin/insights?arrival=2026-11-29
 Parameters: `arrival` (default: the current hour), `history_days` (7, 30, 90 or
 365), `vehicle` (`C` or `M`) and `min_carparks` (1 to 50). The response is
 private and never cached.
+
+## Forecast log and accuracy
+
+Each live search records the forecasts it returned in the MongoDB `forecast_log`
+collection, after the response is sent; the first forecast for a car park, lot type,
+arrival and history window is kept. `GET /api/admin/forecast-accuracy?days=7`
+(administrators only) compares every logged forecast whose arrival has passed with
+the first reading up to ten minutes after it, using a `$lookup` served by the
+readings' unique index, and reports the mean absolute error, bias and RMSE in lots
+and in percentage points of capacity per method and horizon. `forecast_log` is
+optional: `python -m app.schema apply` creates it, and until then the schema check
+only warns, the API still starts and nothing is logged. On 66.9 million synthetic
+readings, scoring 2,000 forecasts took 156 ms with no collection scan.
 
 ## Run PostgreSQL + MongoDB + live ingestion
 

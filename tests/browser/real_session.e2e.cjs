@@ -46,7 +46,7 @@ test.beforeAll(async ({ baseURL }) => {
 
 test('anonymous and ordinary sessions are refused by administrator endpoints, privately', async ({ baseURL }) => {
   const anonymous = await playwrightRequest.newContext({ baseURL });
-  for (const pathName of ['/api/admin/overview', '/api/admin/tariffs', '/api/admin/events', '/api/admin/insights', '/api/favourites']) {
+  for (const pathName of ['/api/admin/overview', '/api/admin/tariffs', '/api/admin/events', '/api/admin/insights', '/api/admin/forecast-accuracy', '/api/favourites']) {
     const response = await anonymous.get(pathName);
     expect(response.status(), `anonymous ${pathName}`).toBe(401);
     expect(response.headers()['cache-control']).toBe('private, no-store');
@@ -56,7 +56,7 @@ test('anonymous and ordinary sessions are refused by administrator endpoints, pr
     const api = await playwrightRequest.newContext({ baseURL });
     const signIn = await api.post('/api/account/login', { data: { username, password: PASSWORD }, headers: { Origin: baseURL } });
     expect(signIn.status()).toBe(200);
-    for (const pathName of ['/api/admin/overview', '/api/admin/carparks', '/api/admin/tariffs', '/api/admin/events', '/api/admin/monitoring', '/api/admin/insights']) {
+    for (const pathName of ['/api/admin/overview', '/api/admin/carparks', '/api/admin/tariffs', '/api/admin/events', '/api/admin/monitoring', '/api/admin/insights', '/api/admin/forecast-accuracy']) {
       const response = await api.get(pathName);
       expect(response.status(), `${username} ${pathName}`).toBe(expected);
       expect(response.headers()['cache-control']).toBe('private, no-store');

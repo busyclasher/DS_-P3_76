@@ -108,6 +108,7 @@ docker compose exec -T mongo mongodump --archive > parksmart-mongo-backup.archiv
 docker compose build api ingestor
 docker compose run --rm --no-deps api python -m app.schema migrate --dry-run
 docker compose run --rm --no-deps api python -m app.schema migrate
+docker compose run --rm --no-deps api python -m app.schema apply    # adds optional parts such as the forecast log; safe to repeat
 docker compose run --rm --no-deps api python -m app.schema check
 docker compose up -d api ingestor
 ```

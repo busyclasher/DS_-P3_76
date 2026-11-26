@@ -18,7 +18,7 @@ from pymongo import MongoClient, timeout
 from . import accounts, areas, audit, carparks, locations, plans, vehicle_tariffs
 from . import capacities, favourites, schema_migrations, tariff_pricing, sql_pricing
 from .history import SUMMARY_COLLECTION
-from .schema_indexes import MONGO_INDEXES, drop_retired_indexes, ensure_indexes, retired
+from .schema_indexes import MONGO_INDEXES, OPTIONAL_MONGO_INDEXES, drop_retired_indexes, ensure_indexes, retired
 from .store import DEFAULT_RATE, SCHEMA, SEARCH_SCHEMA
 from . import schema_migration_registry as registry
 
@@ -278,9 +278,13 @@ def inspect_mongo(db):
     result = report()
     with timeout(10):
         collections = {item['name']: item for item in db.list_collections()}
-        for name, indexes in MONGO_INDEXES.items():
+        declared = [(name, indexes, False) for name, indexes in MONGO_INDEXES.items()]
+        declared += [(name, indexes, True) for name, indexes in OPTIONAL_MONGO_INDEXES.items()]
+        for name, indexes, optional in declared:
+            absent = 'warnings' if optional else 'missing'
             if name not in collections:
-                result['missing'].append(f'collection:{name}')
+                result[absent].append(f'{"optional " if optional else ""}collection:{name}'
+                                      + (' (apply creates it)' if optional else ''))
                 continue
             meta = collections[name]
             options = meta.get('options', {})
@@ -304,7 +308,7 @@ def inspect_mongo(db):
                 elif candidates or any(item['name'] == index_name(keys) for item in existing):
                     result['incompatible'].append(f'index:{name}:{index_name(keys)}')
                 else:
-                    result['missing'].append(f'index:{name}:{index_name(keys)}')
+                    result[absent].append(f'{"optional " if optional else ""}index:{name}:{index_name(keys)}')
             for item in existing:
                 if item['name'] in matched:
                     continue
@@ -379,7 +383,7 @@ def install_mongo(db, outcome):
     outcome['mongo_started'] = True
     with timeout(60):
         present = set(db.list_collection_names())
-        for name in MONGO_INDEXES:
+        for name in [*MONGO_INDEXES, *OPTIONAL_MONGO_INDEXES]:
             if name not in present:
                 db.create_collection(name)
             ensure_indexes(db[name])

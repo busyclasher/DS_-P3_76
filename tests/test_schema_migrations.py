@@ -225,7 +225,9 @@ def test_fresh_setup_has_nineteen_tables_and_readonly_inspection(databases):
     result = schema.apply(connect, db, expected, name)
     assert result['status'] == 'ready', result
     assert len(snapshot(connect, name)['tables']) == 19
-    assert len(db.list_collection_names()) == 6
+    # Six required collections plus the optional forecast log, which apply also creates.
+    assert sorted(db.list_collection_names()) == sorted([*schema.MONGO_INDEXES, *schema.OPTIONAL_MONGO_INDEXES])
+    assert len(schema.MONGO_INDEXES) == 6 and list(schema.OPTIONAL_MONGO_INDEXES) == ['forecast_log']
     commands.names.clear()
     assert_ready(read_only_connect, db, name, expected)
     assert not set(commands.names) & MONGO_WRITES
