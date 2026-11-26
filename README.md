@@ -431,8 +431,9 @@ gives 404 "No places found" with the typed text; a rejected or expired token is
 refreshed once on the server and then the lookup stops; rate limiting gives 503
 "temporarily busy" with no retry loop; timeouts, provider errors and unusable
 responses give 503 and coordinates are never guessed; results outside Singapore are
-dropped. Results are cached for ten minutes per query. Tokens and credentials are
-never logged or sent to the browser.
+dropped. An exact name match, then a name starting with the typed text, outranks
+OneMap's own order. Results are cached for ten minutes per query. Tokens and
+credentials are never logged or sent to the browser.
 
 ## Current availability (FR-03)
 

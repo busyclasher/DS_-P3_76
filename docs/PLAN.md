@@ -8,10 +8,10 @@ scripts against real PostgreSQL 16 and MongoDB 7 (`scripts.verify_isolated_datab
 covering accounts, favourites, saved locations and plans, SQL-priced search and all
 five administrator pages under session expiry, revocation and demotion
 (`npm run test:browser:real`, 26 November); results are in `VERIFICATION.md`.
-OneMap place search is implemented to the contract below and tested against a simulated
-provider; its live check needs OneMap credentials. Still open: loading URA car parks and
-rates (needs a URA access key), the forecast backtest on the one-year archive and
-the archive-scale benchmarks (need the archive). TinyTimeMixer is implemented as an offline
+OneMap place search is implemented to the contract below and was checked live on 26
+November; URA car parks, rates and availability were loaded and checked live the same day.
+Still open: the forecast backtest on the one-year archive and the archive-scale
+benchmarks (need the archive). TinyTimeMixer is implemented as an offline
 comparison against the baseline (`scripts/ttm_backtest.py`); its real-data result also needs
 the archive.
 

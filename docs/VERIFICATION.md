@@ -1047,6 +1047,29 @@ On `main` after pull request 10 (`0f90d40`), plus this change:
   added, the full Python suite passed 717. `node --test tests/*.test.cjs`: 145 passed;
   headless fixture suite: 28 passed.
 
+## OneMap and URA on the local live stack — 26 November 2026
+
+With a team OneMap account and URA Data Service access key in the local `.env` (never
+committed; none of the credentials appear in the container logs):
+
+- **OneMap.** Token login and search worked on the first attempt; OneMap accepts the
+  `Bearer` form. Search near "Tiong Bahru Plaza" (80 results), "Bugis Junction" (29) and
+  suggestions for "plaza singapura" resolved to the right places with
+  `"source": "OneMap"`; "zzqx nowhere place" gave 404 "No places found" with the typed
+  text. OneMap's first result is not always the place typed ("National Library" returned
+  a university library first, "NATIONAL LIBRARY" second), so an exact name match, then a
+  name starting with the typed text, now outranks OneMap's order. Abbreviations OneMap
+  does not know, such as "SIT Punggol", still need the full name or a suggestion.
+- **URA.** After a PostgreSQL backup, `python -m app.ingest ura` loaded 724 URA car parks,
+  36 distinct tariffs and 282 motorcycle links in under 3 seconds and placed every car
+  park in a planning area. Of 3,962 URA rows, 663 heavy-vehicle rows (out of scope) and 1
+  invalid row were skipped. The schema check stayed `ready` with no tariff errors. Car
+  results near Chinatown rose from 29 to 91 (62 URA car parks, all priced) and
+  motorcycle results include 64 URA car parks; the cost route gave the same price as
+  search. The collector stores URA availability every poll (86 car and 55 motorcycle
+  lot readings in the first), and from the first poll after the import URA lot counts
+  synchronise with no unmatched URA references.
+
 ## Deliberate limitations
 
 Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.

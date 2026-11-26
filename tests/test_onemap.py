@@ -186,3 +186,11 @@ def test_suggestions_add_onemap_places_after_local_matches_and_survive_failures(
     use(monkeypatch, client_for(counting))
     client.get('/api/destinations', params={'q': 'chi'})            # too short: no OneMap call
     assert counting.calls == []
+
+
+def test_an_exact_or_leading_name_match_outranks_onemaps_order():
+    places = [{'name': n, 'address': '', 'postal': '', 'lat': 1.3, 'lon': 103.8} for n in
+              ('NATIONAL INSTITUTE OF EDUCATION (LIBRARY)', 'NATIONAL LIBRARY BUILDING', 'NATIONAL LIBRARY', 'OTHER')]
+    assert [p['name'] for p in onemap.ranked(places, '  national   library ')] == [
+        'NATIONAL LIBRARY', 'NATIONAL LIBRARY BUILDING', 'NATIONAL INSTITUTE OF EDUCATION (LIBRARY)', 'OTHER']
+    assert onemap.ranked(places, 'nowhere')[0]['name'] == 'NATIONAL INSTITUTE OF EDUCATION (LIBRARY)'
