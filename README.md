@@ -953,7 +953,7 @@ The backfill command rebuilds the hourly summaries when it finishes (skip with `
 same folder can be rebuilt from the API: `python -m scripts.fetch_history --start
 2025-09-15T00:00 --end 2026-11-28T00:00 --out raw --workers 4` saves one snapshot
 per 15 minutes in the layout above (about 31 KB each, 42,000 for that period, about
-four hours), skips files it already has, and backs off on rate limits. Load it with
+about 1.5 hours with --workers 8), skips files it already has, and backs off on rate limits. Load it with
 the same `backfill` command. Set `DATA_GOV_API_KEY` for higher rate limits.
 
 ## Hourly summaries
