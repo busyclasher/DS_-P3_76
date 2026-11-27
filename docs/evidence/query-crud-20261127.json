@@ -1,0 +1,92 @@
+{
+  "run_at_utc": "2026-11-27T05:31:22.390705+00:00",
+  "fixture": "Synthetic, two records per engine",
+  "expected": "Only the target changes on update and disappears on delete. The control survives unchanged.",
+  "postgresql": {
+    "version": "16.15",
+    "scope": "Session-temporary saved_location table and fixture owner",
+    "code": "app.locations.create_location/get_location/list_locations/update_location/delete_location",
+    "row_fields": [
+      "name",
+      "revision"
+    ],
+    "before": [],
+    "after_create": [
+      [
+        "Home",
+        1
+      ],
+      [
+        "Work",
+        1
+      ]
+    ],
+    "after_update": [
+      [
+        "Home",
+        1
+      ],
+      [
+        "Office",
+        2
+      ]
+    ],
+    "after_delete": [
+      [
+        "Home",
+        1
+      ]
+    ],
+    "control_unchanged": true,
+    "temporary_table_absent_after_rollback": true
+  },
+  "mongodb": {
+    "version": "7.0.45",
+    "scope": "query_crud_a5347f1cde234079abe9096f2da38894",
+    "create_update": "app.history.summary_build_pipeline ($merge)",
+    "read": "find on derived hourly summaries",
+    "delete": "Fixture-only delete_one by carpark_id and hour_start on a derived summary",
+    "document_fields": [
+      "carpark_id",
+      "fraction",
+      "readings"
+    ],
+    "before": [],
+    "after_create": [
+      [
+        "CONTROL",
+        0.25,
+        1
+      ],
+      [
+        "TARGET",
+        0.5,
+        1
+      ]
+    ],
+    "after_update": [
+      [
+        "CONTROL",
+        0.25,
+        1
+      ],
+      [
+        "TARGET",
+        0.75,
+        2
+      ]
+    ],
+    "after_delete": [
+      [
+        "CONTROL",
+        0.25,
+        1
+      ]
+    ],
+    "deleted_count": 1,
+    "control_unchanged": true,
+    "raw_readings_after_scoped_delete": 3,
+    "fixture_collections_removed": true
+  },
+  "outcome": "PASS"
+}

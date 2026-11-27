@@ -45,3 +45,11 @@ hourly issue times on 5 and 6 November, 30, 60 and 120 minutes ahead: 1,440 pair
 in 7.5 seconds. The errors (model 3.98 lots, baseline 3.90) say nothing about real
 accuracy: the synthetic readings follow a weekday-and-hour pattern, which favours the
 baseline by construction.
+
+## Isolated database CRUD demonstration, 27 November 2026
+
+The [CRUD run](query-crud-20261127.json) follows one saved location in PostgreSQL
+and one derived hourly summary in MongoDB through creation, readback, update and
+deletion. Each engine retained its control record. The MongoDB fixture also retained
+all three source readings. See the [query coverage map](../QUERY_COVERAGE.md) for the
+assessment criteria and the command to repeat the demonstration.

@@ -1038,10 +1038,11 @@ automated coverage. On 9 November, on live data, it returned the same 1,086 quot
 as the Python-priced API (30 searches, cars and motorcycles, three stays), and its
 latency was measured in B-13 and B-14. A browser check remains pending.
 
-The [database query coverage map](docs/QUERY_COVERAGE.md) links implemented
-PostgreSQL/MongoDB workloads to code and recorded evidence, with outstanding
-rubric and demonstration gaps. The exact assessment query categories still need
-to be supplied before rubric coverage can be confirmed.
+The INF2003 database query map links each Task D CRUD operation to PostgreSQL
+and MongoDB code and before-and-after results. It also covers the brief's
+examples of queries, views and integrity constraints, with a measured comparison
+of the same query in both engines for the team demonstration.
+[Database query coverage](docs/QUERY_COVERAGE.md)
 
 The table below records the benchmark work and its linked evidence at the recorded
 benchmark revisions. It is not a claim that this schema release has completed all

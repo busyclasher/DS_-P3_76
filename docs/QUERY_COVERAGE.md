@@ -1,55 +1,36 @@
-# Database query evidence — 9 November 2026
+# Database query coverage for INF2003
 
-This is an inventory of implemented workloads, not an assessment-rubric sign-off.
-The authoritative rubric and its four required query categories were not found in
-the repository. Obtain their exact wording before deciding whether these
-workloads satisfy it. Benchmark A/B identifiers are not application FR identifiers.
+Task D of the *INF2003 Project Description* (`INF2003_project_description.pdf`, p. 1) names CRUD as an example of common database functions. The final report template’s *Implementation details* section explicitly asks for basic CRUD under the relational implementation and asks for the corresponding basic functions under the non-relational implementation. The four operations below give the team a demonstrable example in each engine.
 
-## Existing coverage
+The brief allows the two databases to serve different functions (p. 1). It asks the team to demonstrate both and compare them rigorously (p. 3). ParkSmart compares the same history query in both engines. Page 4 gives examples of SQL constructs including simple queries, aggregates, integrity constraints and views. Page 6 lists opportunities for extra credit, including complex aggregates, nested queries, views, non-standard integrity constraints and analytics.
 
-| Workload (provisional category) | PostgreSQL implementation | MongoDB implementation | Recorded evidence | Remaining gap |
-| --- | --- | --- | --- | --- |
-| Filtered history retrieval | Parameterised `SELECT` by car-park IDs, lot type and half-open time window in [B-06](../scripts/bench/b06_history.py) | Projected `find` with matching filters in the same script | [B-06 results](benchmarks/results/B-06-history.csv), [full-size query plans](benchmarks/results/plans/B-06-full.json) | Confirm the rubric accepts retrieval as a category. B-06 compares counts and sums of available lots, rather than full row equality. |
-| Weekday/hour aggregation | Two-level `GROUP BY` in [A-03](../scripts/bench/a03_occupancy.py); materialized-view comparison in [B-07](../scripts/bench/b07_aggregation.py) | Raw-reading and stored-summary aggregation pipelines in the same scripts | [A-03 parity](benchmarks/results/A-03-occupancy-parity.json), [B-07 results](benchmarks/results/B-07-aggregation.csv), [full-size plans](benchmarks/results/plans/B-07-full.json) | Confirm the required aggregation operators. Dates receive equal weight; groups/sample counts and numerical tolerance are checked. |
-| Latest reading per car park | `DISTINCT ON`, `ROW_NUMBER()` and `LATERAL` alternatives in [A-04](../scripts/bench/a04_latest.py) | `$match`, `$sort`, `$group` and `$first` pipeline in A-04; current `LiveStore.latest` also exercised by [B-08](../scripts/bench/b08_latest.py) | [A-04 parity](benchmarks/results/A-04-latest-parity.json), [B-08 results](benchmarks/results/B-08-latest.csv), [full-size plans](benchmarks/results/plans/B-08-full.json) | This is a distinct workload, but the rubric may classify it with retrieval or aggregation rather than as a fourth query type. |
-| Inserts and upserts | `INSERT`, `COPY`, `INSERT ... ON CONFLICT DO UPDATE` in [B-10](../scripts/bench/b10_writes.py) | `insert_many` and bulk `UpdateOne` with `upsert=True` in B-10 | [B-10 results](benchmarks/results/B-10-writes.csv), [recorded run log](benchmarks/results/B-16-run-log.json) | Write timings do not independently prove an existing record was updated correctly. These cases are not a complete CRUD demonstration; they do not demonstrate scoped business-record deletion. |
+## Task D — CRUD in both databases
 
-Additional SQL evidence includes the multi-table search view (A-01),
-`GROUP BY`/`HAVING`/`ROLLUP` (A-02), nearby search (A-05), SQL pricing (A-06) and a
-materialized view (A-07). See the [benchmark evidence index](benchmarks/README.md).
-These SQL examples do not establish equivalent MongoDB rubric coverage.
+On 27 November 2026, a disposable fixture passed all four operations on PostgreSQL 16.15 and MongoDB 7.0.45. Each engine started with an empty result. The verifier created a target and a control, changed the target, deleted it and checked that the control retained its original values. PostgreSQL used the application's saved-location functions. MongoDB used the application's hourly-summary pipeline and a fixture-only delete. [Verifier](../scripts/verify_query_crud.py) · [Recorded before-and-after results](evidence/query-crud-20261127.json)
 
-## Evidence boundaries
+| Operation | PostgreSQL — saved locations | MongoDB — hourly availability summaries |
+| --- | --- | --- |
+| Create | `create_location` inserts the owner's `Work` and `Home` locations, each at revision 1. [SQL implementation](../app/locations.py) | After two raw observations, `summary_build_pipeline` uses `$merge` to insert two hourly documents. The target has a free fraction of 0.50 from one reading. The control has 0.25 from one. [Pipeline](../app/history.py) |
+| Read | `list_locations` returns both records for the owner. `get_location` retrieves the target by owner and ID. [Read queries](../app/locations.py) | A sorted `find` reads back both summaries after each operation. A filtered `find_one` checks the complete control document. [Read queries](../scripts/verify_query_crud.py) |
+| Update | `update_location` checks the owner, ID and expected revision. `Work` becomes `Office` at revision 2 and `Home` stays at revision 1. [Update query](../app/locations.py) | A second target reading triggers a rebuild in the fixture. `$merge` replaces the existing target for the same park and hour. Its fraction becomes 0.75 from two readings. [Replacement logic](../app/history.py) |
+| Delete | `delete_location` removes `Office` at revision 2. The owner's list then contains only `Home` at revision 1. [Delete query](../app/locations.py) | The verifier calls `delete_one` on the derived target by park ID and hour. Exactly one summary is deleted. The control and all three raw readings survive. This delete is a database demonstration in a disposable collection. [Scoped delete](../scripts/verify_query_crud.py) |
 
-- The recorded benchmark run uses synthetic readings at approximately 1M, 5M,
-  20M and 66.9M records with real HDB car-park references/capacities. Its
-  [manifest](benchmarks/results/manifest.json), [datasets](benchmarks/results/datasets.jsonl),
-  [raw timings](benchmarks/results/timings/) and [environment](benchmarks/ENVIRONMENT.md)
-  describe that run. Reviewing these files is not a fresh database execution.
-- PostgreSQL's mirrored readings and materialized occupancy view belong to the
-  benchmark schema. The live application stores availability/history in MongoDB
-  and reference/account data in PostgreSQL. Benchmark parity does not mean every
-  workload is exposed through both databases in the live UI.
-- [Schema verification](SCHEMA_VERIFICATION.md) records separate disposable
-  database checks. It does not verify migration of every teammate's database.
-- Full-year real-archive loading remains blocked (B-02). Synthetic timing and
-  parity evidence do not establish real-world forecast accuracy.
-- Live search/cost routes use managed relational SQL pricing through one batch per
-  search. Its live-data parity and latency were checked on 9 and 19 November
-  (B-13, B-14, A-06), and on 26 November the real-session browser suite confirmed
-  every search price equals the cost route's quote. Favourites, saved locations and
-  saved plans were confirmed to persist across sessions and stay private to their
-  owner in the same suite. The typed tariff tables became the only price store on
-  16 November (pull request 9).
-- `GET /api/admin/insights` (26 November) brings `GROUP BY ROLLUP`, `FILTER`,
-  `HAVING` and a `rank()` window into the live application, over MongoDB's
-  per-car-park weekday-and-hour averages.
+To repeat the demonstration, set `PARKSMART_SCHEMA_TEST_PG_URL` and `PARKSMART_SCHEMA_TEST_MONGO_URL` to isolated PostgreSQL 16 and MongoDB 7 services. From the repository root, run `python -m scripts.verify_query_crud`. It prints the observations, rolls back the temporary SQL tables and removes its own MongoDB fixture collections. For additional SQL checks of ownership, stale revisions and duplicate names, run the [saved-location verifier](../scripts/verify_locations.py).
 
-## Next increment
+## Query and integrity examples for the assessment
 
-Obtain the authoritative query-category and demonstration requirements, then map
-each category verbatim to code, representative output and recorded checks in
-both databases. Select one actual uncovered category for implementation and
-focused tests. If all categories are covered, complete the required demonstration
-or verification instead of adding another feature. Do not delete raw history to
-manufacture a delete-query example.
+| Category in the brief | PostgreSQL code | MongoDB code | Evidence |
+| --- | --- | --- | --- |
+| Simple queries (p. 4) | Parameterised `SELECT` filters by park IDs, lot type and a half-open time window. [B-06](../scripts/bench/b06_history.py) | A projected `find` uses the same filters. [B-06](../scripts/bench/b06_history.py) | Each returned 2,880 readings for one park over 30 days on the full synthetic dataset. The verifier compares row counts and sums of available lots. [Timings](benchmarks/results/B-06-history.csv) · [Query plans](benchmarks/results/plans/B-06-full.json) |
+| Aggregates (p. 4) | Two levels of `GROUP BY` average observations by local hour, then by weekday and hour. [A-03](../scripts/bench/a03_occupancy.py) | Raw and stored-summary pipelines give each date equal weight. [A-03](../scripts/bench/a03_occupancy.py) | For 20 parks over 365 days, all 3,360 groups matched in the recorded parity run. Largest difference in mean free fraction was below 6 × 10⁻¹⁶. [Parity](benchmarks/results/A-03-occupancy-parity.json) · [B-07 scaling](benchmarks/results/B-07-aggregation.csv) · [Plans](benchmarks/results/plans/B-07-full.json) |
+| Integrity constraints (p. 4) and non-standard constraints (p. 6) | Foreign keys and cascades link vehicle assignments to parks and tariffs. Price checks reject negative values. Deferred constraint triggers check pricing completeness at commit. An append-only trigger protects audit history. [Assignments](../app/vehicle_tariffs.py) · [Tariff definitions](../app/tariff_pricing.py) · [Audit trigger](../app/audit.py) | A unique compound index on `(carpark_id, lot_type, timestamp)` rejects duplicate observations. Park IDs in MongoDB have no cross-database foreign key. [Index definitions](../app/schema_indexes.py) | Isolated tests exercised deferred failures, cascades and audit rollback in PostgreSQL. A duplicate insert into MongoDB raised `DuplicateKeyError`. [Recorded checks](SCHEMA_VERIFICATION.md) · [Integration test](../tests/test_schema_integration.py) |
+| Views (pp. 4, 6) | Live car search uses the `carpark_search` view. The benchmark also defines a materialised hourly occupancy view. [Live view](../app/store.py) · [A-07](../scripts/bench/a07_matview.py) | The application materialises hourly aggregates into an indexed collection with `$merge`. Queries read those stored documents. [Summary pipeline](../app/history.py) | The A-07 benchmark matched 254,069 SQL view rows and 254,069 MongoDB summaries on keys and sample counts. Its largest fraction difference was 1.11 × 10⁻¹⁶. The post-cutover search comparison matched 2,272 car and 208 motorcycle rows against the reference SQL. [A-07 parity](benchmarks/results/A-07-matview-parity.json) · [Search-query parity](benchmarks/results/A-01-search-parity.json) |
+| Complex aggregates and analytics (p. 6) | Administrator insights join per-park averages to planning areas and capacities. `ROLLUP`, `FILTER`, `HAVING` and `rank()` produce area, region and national results. [SQL](../app/insights.py) | The forecast summary pipeline groups by park and computes average availability and sample days for the selected weekday and hour. Its output feeds the SQL report. [Pipeline](../app/history.py) | On 26 November the live Sunday 20:00 report found 1,701 qualifying parks across 29 areas. Rochor had 42.6% free and Choa Chu Kang 67.5%. [Recorded insights run](VERIFICATION.md#real-session-browser-suite-insights-dataset-audit-and-live-backtest--26-november-2026) |
+| Nested queries (p. 6) | A correlated `LATERAL` subquery returns the latest eligible reading per park. [A-04](../scripts/bench/a04_latest.py) | Forecast scoring uses a correlated `$lookup` subpipeline to find the first matching observation within ten minutes of the target. [Scoring query](../app/forecast_log.py) | On synthetic data, SQL's `LATERAL`, `ROW_NUMBER()` and `DISTINCT ON` all matched MongoDB's latest-reading pipeline for 1, 20 and 29 parks. On 27 November the MongoDB scoring fixture matched two of three forecasts, with signed errors of +10 and −6 lots. The third observation arrived outside the ten-minute window. [A-04 parity](benchmarks/results/A-04-latest-parity.json) · [B-08 implementation](../scripts/bench/b08_latest.py) · [Scoring fixture](../tests/test_forecast_log.py) |
+
+## Comparison and demonstration
+
+- **Same query, both engines.** B-06 ran the indexed 30-day query above 30 times on 66,891,360 synthetic readings. Median runtime was 4.67 ms in PostgreSQL and 9.04 ms in MongoDB. With index use forced off, the five-run medians were 2,909.08 ms and 26,567.97 ms respectively. The PostgreSQL readings table is a benchmark copy. The live application keeps observations in MongoDB. [B-06 results](benchmarks/results/B-06-history.csv) · [Run environment](benchmarks/ENVIRONMENT.md) · [Datasets](benchmarks/results/datasets.jsonl)
+- **Other comparisons.** B-07 measures aggregate performance and the cost of maintaining summaries, B-08 measures latest-reading retrieval, and B-10 compares inserts and upserts on batches totalling 60,000 readings per method. Use the Task D fixture above for verified update and delete outcomes. [B-07 build costs](benchmarks/results/B-07-precompute.csv) · [B-08 results](benchmarks/results/B-08-latest.csv) · [B-08 plans](benchmarks/results/plans/B-08-full.json) · [B-10 code](../scripts/bench/b10_writes.py) · [Write timings](benchmarks/results/B-10-writes.csv)
+- **Dataset limits.** The scaling run used synthetic readings at approximately 1M, 5M, 20M and 66.9M with real HDB reference data. The live dataset audit on 26 November counted 3,527,422 observations with gaps. The live [forecast backtest](../scripts/backtest_forecast.py) scored 1,000 of 5,760 cases, all with the latest-reading fallback. Full-year archive benchmarks and weekday-and-hour forecast accuracy on that archive remain unverified. [Run manifest](benchmarks/results/manifest.json) · [Timings](benchmarks/results/timings/) · [Run log](benchmarks/results/B-16-run-log.json) · [Live data evidence](evidence/README.md)
+- **Team presentation.** Demonstrate the four operations and their before-and-after results in each database, then compare a common query with its plans and timings. For the live workflows, show search and its relational tariff quote, followed by the area insights that use both databases. The 26 November real-session suite verified search quotes, saved records and account isolation. The team still has to present the demonstrations and explain the trade-offs. [Live workflow evidence](VERIFICATION.md#real-session-browser-suite-insights-dataset-audit-and-live-backtest--26-november-2026) · [Benchmark findings](benchmarks/FINDINGS.md)
