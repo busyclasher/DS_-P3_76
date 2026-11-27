@@ -53,3 +53,37 @@ and one derived hourly summary in MongoDB through creation, readback, update and
 deletion. Each engine retained its control record. The MongoDB fixture also retained
 all three source readings. See the [query coverage map](../QUERY_COVERAGE.md) for the
 assessment criteria and the command to repeat the demonstration.
+
+## Real accuracy on the rebuilt history — 27 November 2026
+
+The history from 15 September 2025 was rebuilt from data.gov.sg's historical snapshots
+(`scripts/fetch_history.py`, one snapshot per 15 minutes) and loaded with the backfill
+command. Both tools then ran on the week of 2 to 9 March 2026 for 20 HDB car parks, the
+four nearest each preset destination, with hourly issue times and forecasts 30, 60 and
+120 minutes ahead. The snapshots are 15 minutes apart, so truth is the first reading
+within **15** minutes after the target (`--truth-tolerance-minutes 15`); with 10 minutes,
+most targets fall between snapshots.
+
+[`backtest-real-20260302.json`](backtest-real-20260302.json) — the application's
+weekday-and-hour forecast (`scripts/backtest_forecast.py`): 12,504 forecasts scored, all
+by the weekday-and-hour average. Mean absolute error 17.7 lots (7.9 percentage points of
+capacity), bias +3.6 lots. The 90-day window (16.9 to 17.6 lots, 7.5 to 7.6 points) is a
+little better than the 30-day window (17.7 to 18.3 lots, 8.1 to 8.2 points). On the
+11,952 cases with a fresh reading at issue time, repeating that reading was off by 19.5
+lots against the forecast's 18.0.
+
+[`ttm-real-20260302.json`](ttm-real-20260302.json) — TinyTimeMixer (TTM-R2, zero-shot)
+against the same baseline on the same cases (`scripts/ttm_backtest.py`, 30-day window):
+
+| Ahead | TinyTimeMixer | Weekday-and-hour baseline | Latest reading repeated |
+|---|---|---|---|
+| 30 minutes | 8.0 lots (5.4 points) | 17.7 lots (8.1 points) | 11.4 lots |
+| 1 hour | 10.5 lots (6.0 points) | 18.3 lots (8.2 points) | 17.7 lots |
+| 2 hours | 13.9 lots (7.1 points) | 18.2 lots (8.2 points) | 29.5 lots |
+| All (6,252 paired cases) | 10.8 lots (6.2 points) | 18.1 lots (8.2 points) | — |
+
+TinyTimeMixer, given the last 5.3 days of each car park, is the most accurate at every
+horizon; the weekday-and-hour average only beats repeating the latest reading two hours
+ahead. This is one week and 20 car parks, zero-shot, so it shows a direction rather than
+a settled ranking; 1,227 cases were skipped because the model's 5.3-day context was more
+than 10 per cent empty.

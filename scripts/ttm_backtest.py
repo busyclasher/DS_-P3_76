@@ -182,21 +182,32 @@ def mongo_source(ids, start, end, history_days, horizons, tolerance_minutes):
         client.close()
 
 
+def file_source(path):
+    """JSON lines of readings (carpark_id, lot_type, timestamp, available, total), as backtest --input."""
+    with open(path, encoding="utf-8") as lines:
+        return ReplaySource(json.loads(line) for line in lines if line.strip())
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--input", help="JSON lines of readings instead of MongoDB (MONGO_URL, MONGO_DATABASE)")
     parser.add_argument("--ids", nargs="+", required=True)
     parser.add_argument("--start", required=True, help="First issue time, ISO 8601")
     parser.add_argument("--end", required=True, help="Exclusive last issue time, ISO 8601")
     parser.add_argument("--history-days", type=int, default=30)
     parser.add_argument("--horizons", type=int, nargs="+", default=[30, 60, 120])
     parser.add_argument("--step-minutes", type=int, default=60)
+    parser.add_argument("--truth-tolerance-minutes", type=int, default=10,
+                        help="Truth is the first reading this many minutes after the target (15 for 15-minute snapshots)")
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--revision", help="Model revision on Hugging Face (default: the 512-96 model)")
     args = parser.parse_args(argv)
-    source = mongo_source(args.ids, args.start, args.end, args.history_days, args.horizons, 10)
+    source = (file_source(args.input) if args.input else
+              mongo_source(args.ids, args.start, args.end, args.history_days, args.horizons,
+                           args.truth_tolerance_minutes))
     report = evaluate(source, args.ids, args.start, args.end, TinyTimeMixer(args.model, args.revision),
-                      args.history_days, tuple(args.horizons), args.step_minutes)
-    report["source"] = {"kind": "stored_mongodb", "readings_loaded": sum(len(r) for r in source.rows.values()),
+                      args.history_days, tuple(args.horizons), args.step_minutes, args.truth_tolerance_minutes)
+    report["source"] = {"kind": "jsonl" if args.input else "stored_mongodb", "readings_loaded": sum(len(r) for r in source.rows.values()),
                         "rejected_rows": source.rejected}
     json.dump(report, sys.stdout, indent=1, default=str)
     print()

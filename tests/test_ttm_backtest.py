@@ -84,3 +84,12 @@ def test_horizons_must_fit_the_forecast():
         ttm.evaluate(ReplaySource([]), ['A1'], ORIGIN, ORIGIN + timedelta(hours=1), Recorder(), horizons=(20,))
     with pytest.raises(ValueError):
         ttm.evaluate(ReplaySource([]), ['A1'], ORIGIN, ORIGIN + timedelta(hours=1), Recorder(), horizons=(1500,))
+
+
+def test_readings_can_come_from_a_json_lines_file(tmp_path):
+    import json
+    rows = readings('A1', days=2)
+    path = tmp_path / 'readings.jsonl'
+    path.write_text(''.join(json.dumps(dict(r, timestamp=r['timestamp'].isoformat())) + '\n' for r in rows))
+    source = ttm.file_source(path)
+    assert len(source.rows['A1']) == len(rows) and source.rejected == 0

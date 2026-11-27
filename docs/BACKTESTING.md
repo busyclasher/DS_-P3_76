@@ -169,4 +169,8 @@ The replay logic is tested without PyTorch (`tests/test_ttm_backtest.py`). A run
 real model on synthetic benchmark readings, ten car parks hourly over two days, scored
 1,440 cases in 7.5 seconds ([evidence](evidence/ttm-synthetic-smoke-20261126.json)); being
 synthetic data built from a weekday-and-hour pattern, it checks the pipeline, not
-accuracy. The comparison that counts needs the one-year archive.
+accuracy. On real data, rebuilt from data.gov.sg's historical snapshots, the model was the most
+accurate at every horizon: 10.8 lots against the baseline's 18.1 over 6,252 paired cases
+in the week of 2 March 2026 ([evidence](evidence/README.md#real-accuracy-on-the-rebuilt-history--27-november-2026)).
+With 15-minute snapshots use `--truth-tolerance-minutes 15` (in this script and in
+`scripts/backtest_forecast.py`); `--input` reads JSON lines of readings instead of MongoDB.
