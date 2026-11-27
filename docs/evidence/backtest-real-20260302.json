@@ -1,0 +1,1462 @@
+{
+  "schema_version": 1,
+  "evaluation": "retrospective_sensor_timestamp_replay",
+  "config": {
+    "carpark_ids": [
+      "TE9",
+      "TE23",
+      "TE22",
+      "TE27",
+      "KAML",
+      "KAM",
+      "HLM",
+      "PRM",
+      "HDBH",
+      "TP61",
+      "TP16",
+      "TP17",
+      "T12",
+      "T54",
+      "T25",
+      "T11",
+      "J57L",
+      "J58",
+      "J57",
+      "J56"
+    ],
+    "start": "2026-03-02T00:00:00+08:00",
+    "end_exclusive": "2026-03-09T00:00:00+08:00",
+    "history_days": [
+      30,
+      90
+    ],
+    "horizons_minutes": [
+      30,
+      60,
+      120
+    ],
+    "step_minutes": 60,
+    "truth_tolerance_minutes": 15,
+    "timezone": "Asia/Singapore"
+  },
+  "overall": {
+    "cases": 20160,
+    "forecast_available": 13104,
+    "truth_available": 12504,
+    "scored": 12504,
+    "forecast_coverage_percent": 65.0,
+    "truth_coverage_percent": 62.023809523809526,
+    "scored_coverage_percent": 62.023809523809526,
+    "missing_truth": 7656,
+    "unavailable_forecast_with_truth": 0,
+    "baseline": {
+      "n": 12504,
+      "mae_lots": 17.694977607165708,
+      "rmse_lots": 40.42420417014424,
+      "bias_lots": 3.564779270633397,
+      "mae_percentage_points": 7.87164783912354,
+      "rmse_percentage_points": 12.931554937674187,
+      "bias_percentage_points": 0.1560921588684449
+    },
+    "paired_comparison": {
+      "baseline": {
+        "n": 11952,
+        "mae_lots": 17.996569611780455,
+        "rmse_lots": 40.930800199277144,
+        "bias_lots": 3.4957329317269075,
+        "mae_percentage_points": 7.990069556899084,
+        "rmse_percentage_points": 13.065571482071862,
+        "bias_percentage_points": 0.19257667422554672
+      },
+      "fresh_reading_persistence": {
+        "n": 11952,
+        "mae_lots": 19.53363453815261,
+        "rmse_lots": 39.955315151245415,
+        "bias_lots": -0.5001673360107095,
+        "mae_percentage_points": 9.64093419301644,
+        "rmse_percentage_points": 16.601331415091582,
+        "bias_percentage_points": -0.3075909372707532
+      },
+      "mae_lots_improvement": 1.5370649263721567
+    }
+  },
+  "groups": {
+    "history_days": {
+      "30": {
+        "cases": 10080,
+        "forecast_available": 6552,
+        "truth_available": 6252,
+        "scored": 6252,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 62.023809523809526,
+        "scored_coverage_percent": 62.023809523809526,
+        "missing_truth": 3828,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 6252,
+          "mae_lots": 18.074376199616122,
+          "rmse_lots": 40.189006830147,
+          "bias_lots": 1.470089571337172,
+          "mae_percentage_points": 8.147644921862996,
+          "rmse_percentage_points": 13.302884704746809,
+          "bias_percentage_points": -0.5515001980348904
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 5976,
+            "mae_lots": 18.383701472556893,
+            "rmse_lots": 40.71200111522265,
+            "bias_lots": 1.4077978580990629,
+            "mae_percentage_points": 8.260833238562974,
+            "rmse_percentage_points": 13.420631426052527,
+            "bias_percentage_points": -0.489019644323699
+          },
+          "fresh_reading_persistence": {
+            "n": 5976,
+            "mae_lots": 19.53363453815261,
+            "rmse_lots": 39.955315151245415,
+            "bias_lots": -0.5001673360107095,
+            "mae_percentage_points": 9.640934193016491,
+            "rmse_percentage_points": 16.60133141509153,
+            "bias_percentage_points": -0.30759093727075393
+          },
+          "mae_lots_improvement": 1.149933065595718
+        }
+      },
+      "90": {
+        "cases": 10080,
+        "forecast_available": 6552,
+        "truth_available": 6252,
+        "scored": 6252,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 62.023809523809526,
+        "scored_coverage_percent": 62.023809523809526,
+        "missing_truth": 3828,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 6252,
+          "mae_lots": 17.31557901471529,
+          "rmse_lots": 40.658040970826576,
+          "bias_lots": 5.659468969929622,
+          "mae_percentage_points": 7.595650756384085,
+          "rmse_percentage_points": 12.549242397228086,
+          "bias_percentage_points": 0.8636845157717876
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 5976,
+            "mae_lots": 17.609437751004016,
+            "rmse_lots": 41.148435876718345,
+            "bias_lots": 5.5836680053547525,
+            "mae_percentage_points": 7.719305875235199,
+            "rmse_percentage_points": 12.700589294686782,
+            "bias_percentage_points": 0.8741729927748003
+          },
+          "fresh_reading_persistence": {
+            "n": 5976,
+            "mae_lots": 19.53363453815261,
+            "rmse_lots": 39.955315151245415,
+            "bias_lots": -0.5001673360107095,
+            "mae_percentage_points": 9.640934193016491,
+            "rmse_percentage_points": 16.60133141509153,
+            "bias_percentage_points": -0.30759093727075393
+          },
+          "mae_lots_improvement": 1.9241967871485954
+        }
+      }
+    },
+    "horizon_minutes": {
+      "120": {
+        "cases": 6720,
+        "forecast_available": 4368,
+        "truth_available": 4164,
+        "scored": 4164,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 61.964285714285715,
+        "scored_coverage_percent": 61.964285714285715,
+        "missing_truth": 2556,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 4164,
+          "mae_lots": 17.876320845341017,
+          "rmse_lots": 40.54236348897106,
+          "bias_lots": 3.384005763688761,
+          "mae_percentage_points": 7.897559134211061,
+          "rmse_percentage_points": 12.835071861682437,
+          "bias_percentage_points": 0.1676254634517129
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 3980,
+            "mae_lots": 18.19824120603015,
+            "rmse_lots": 41.04380855994638,
+            "bias_lots": 3.264572864321608,
+            "mae_percentage_points": 8.035944617524818,
+            "rmse_percentage_points": 13.009907110533648,
+            "bias_percentage_points": 0.19720997295504844
+          },
+          "fresh_reading_persistence": {
+            "n": 3980,
+            "mae_lots": 29.498492462311557,
+            "rmse_lots": 55.79446308149908,
+            "bias_lots": -0.42412060301507537,
+            "mae_percentage_points": 13.196264766616311,
+            "rmse_percentage_points": 20.749963184868594,
+            "bias_percentage_points": -0.23445004251678095
+          },
+          "mae_lots_improvement": 11.300251256281406
+        }
+      },
+      "30": {
+        "cases": 6720,
+        "forecast_available": 4368,
+        "truth_available": 4170,
+        "scored": 4170,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 62.05357142857143,
+        "scored_coverage_percent": 62.05357142857143,
+        "missing_truth": 2550,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 4170,
+          "mae_lots": 17.28968824940048,
+          "rmse_lots": 40.090162173749135,
+          "bias_lots": 3.8599520383693045,
+          "mae_percentage_points": 7.808355633486224,
+          "rmse_percentage_points": 13.108121272501428,
+          "bias_percentage_points": 0.13353096725125596
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 3986,
+            "mae_lots": 17.555444054189664,
+            "rmse_lots": 40.597574690461705,
+            "bias_lots": 3.860511791269443,
+            "mae_percentage_points": 7.906913222477452,
+            "rmse_percentage_points": 13.226048611516973,
+            "bias_percentage_points": 0.18630683185796457
+          },
+          "fresh_reading_persistence": {
+            "n": 3986,
+            "mae_lots": 11.376818866031108,
+            "rmse_lots": 22.085656357886567,
+            "bias_lots": -0.4977420973406924,
+            "mae_percentage_points": 6.832194410793253,
+            "rmse_percentage_points": 12.80708243301641,
+            "bias_percentage_points": -0.38129426623911966
+          },
+          "mae_lots_improvement": -6.178625188158556
+        }
+      },
+      "60": {
+        "cases": 6720,
+        "forecast_available": 4368,
+        "truth_available": 4170,
+        "scored": 4170,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 62.05357142857143,
+        "scored_coverage_percent": 62.05357142857143,
+        "missing_truth": 2550,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 4170,
+          "mae_lots": 17.919184652278176,
+          "rmse_lots": 40.63813816332258,
+          "bias_lots": 3.4501199040767387,
+          "mae_percentage_points": 7.909066032112274,
+          "rmse_percentage_points": 12.849507744976997,
+          "bias_percentage_points": 0.16713664058522792
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 3986,
+            "mae_lots": 18.236327145007525,
+            "rmse_lots": 41.14909315569879,
+            "bias_lots": 3.361766181635725,
+            "mae_percentage_points": 8.02741988497589,
+            "rmse_percentage_points": 12.95913749833554,
+            "bias_percentage_points": 0.194220192221985
+          },
+          "fresh_reading_persistence": {
+            "n": 3986,
+            "mae_lots": 17.740592072252884,
+            "rmse_lots": 34.50748008237815,
+            "bias_lots": -0.5785248369292524,
+            "mae_percentage_points": 8.899695128544602,
+            "rmse_percentage_points": 15.246754840723408,
+            "bias_percentage_points": -0.3069184063758472
+          },
+          "mae_lots_improvement": -0.49573507275464124
+        }
+      }
+    },
+    "window_horizon": {
+      "30d/120m": {
+        "cases": 3360,
+        "forecast_available": 2184,
+        "truth_available": 2082,
+        "scored": 2082,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 61.964285714285715,
+        "scored_coverage_percent": 61.964285714285715,
+        "missing_truth": 1278,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 2082,
+          "mae_lots": 18.242555235350626,
+          "rmse_lots": 40.25982496539194,
+          "bias_lots": 1.3049951969260327,
+          "mae_percentage_points": 8.164910753826321,
+          "rmse_percentage_points": 13.193580015606765,
+          "bias_percentage_points": -0.5311690736132216
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 1990,
+            "mae_lots": 18.58894472361809,
+            "rmse_lots": 40.80327851641878,
+            "bias_lots": 1.1829145728643216,
+            "mae_percentage_points": 8.299976293397469,
+            "rmse_percentage_points": 13.359537630286754,
+            "bias_percentage_points": -0.4807133933779911
+          },
+          "fresh_reading_persistence": {
+            "n": 1990,
+            "mae_lots": 29.498492462311557,
+            "rmse_lots": 55.79446308149908,
+            "bias_lots": -0.42412060301507537,
+            "mae_percentage_points": 13.19626476661634,
+            "rmse_percentage_points": 20.749963184868573,
+            "bias_percentage_points": -0.23445004251678145
+          },
+          "mae_lots_improvement": 10.909547738693465
+        }
+      },
+      "30d/30m": {
+        "cases": 3360,
+        "forecast_available": 2184,
+        "truth_available": 2085,
+        "scored": 2085,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 62.05357142857143,
+        "scored_coverage_percent": 62.05357142857143,
+        "missing_truth": 1275,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 2085,
+          "mae_lots": 17.697841726618705,
+          "rmse_lots": 39.96704877783187,
+          "bias_lots": 1.7390887290167865,
+          "mae_percentage_points": 8.095710389762266,
+          "rmse_percentage_points": 13.497643419242854,
+          "bias_percentage_points": -0.5856126542262214
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 1993,
+            "mae_lots": 17.95132965378826,
+            "rmse_lots": 40.46081153964368,
+            "bias_lots": 1.7466131460110386,
+            "mae_percentage_points": 8.180597152716988,
+            "rmse_percentage_points": 13.587580392223598,
+            "bias_percentage_points": -0.5055947042509978
+          },
+          "fresh_reading_persistence": {
+            "n": 1993,
+            "mae_lots": 11.376818866031108,
+            "rmse_lots": 22.085656357886567,
+            "bias_lots": -0.4977420973406924,
+            "mae_percentage_points": 6.8321944107932415,
+            "rmse_percentage_points": 12.807082433016415,
+            "bias_percentage_points": -0.38129426623911994
+          },
+          "mae_lots_improvement": -6.574510787757152
+        }
+      },
+      "30d/60m": {
+        "cases": 3360,
+        "forecast_available": 2184,
+        "truth_available": 2085,
+        "scored": 2085,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 62.05357142857143,
+        "scored_coverage_percent": 62.05357142857143,
+        "missing_truth": 1275,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 2085,
+          "mae_lots": 18.282973621103118,
+          "rmse_lots": 40.33929242301417,
+          "bias_lots": 1.365947242206235,
+          "mae_percentage_points": 8.182338464924147,
+          "rmse_percentage_points": 13.215109750787725,
+          "bias_percentage_points": -0.5376896128487962
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 1993,
+            "mae_lots": 18.611138986452584,
+            "rmse_lots": 40.87086365905214,
+            "bias_lots": 1.293527345709985,
+            "mae_percentage_points": 8.301985190379577,
+            "rmse_percentage_points": 13.313076062228676,
+            "bias_percentage_points": -0.48073833220470913
+          },
+          "fresh_reading_persistence": {
+            "n": 1993,
+            "mae_lots": 17.740592072252884,
+            "rmse_lots": 34.50748008237815,
+            "bias_lots": -0.5785248369292524,
+            "mae_percentage_points": 8.899695128544582,
+            "rmse_percentage_points": 15.246754840723403,
+            "bias_percentage_points": -0.30691840637584716
+          },
+          "mae_lots_improvement": -0.8705469141997
+        }
+      },
+      "90d/120m": {
+        "cases": 3360,
+        "forecast_available": 2184,
+        "truth_available": 2082,
+        "scored": 2082,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 61.964285714285715,
+        "scored_coverage_percent": 61.964285714285715,
+        "missing_truth": 1278,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 2082,
+          "mae_lots": 17.51008645533141,
+          "rmse_lots": 40.822946590119045,
+          "bias_lots": 5.463016330451489,
+          "mae_percentage_points": 7.630207514595832,
+          "rmse_percentage_points": 12.46625788923391,
+          "bias_percentage_points": 0.8664200005166465
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 1990,
+            "mae_lots": 17.80753768844221,
+            "rmse_lots": 41.282937208035634,
+            "bias_lots": 5.346231155778894,
+            "mae_percentage_points": 7.771912941652182,
+            "rmse_percentage_points": 12.65061739024545,
+            "bias_percentage_points": 0.8751333392880879
+          },
+          "fresh_reading_persistence": {
+            "n": 1990,
+            "mae_lots": 29.498492462311557,
+            "rmse_lots": 55.79446308149908,
+            "bias_lots": -0.42412060301507537,
+            "mae_percentage_points": 13.19626476661634,
+            "rmse_percentage_points": 20.749963184868573,
+            "bias_percentage_points": -0.23445004251678145
+          },
+          "mae_lots_improvement": 11.690954773869347
+        }
+      },
+      "90d/30m": {
+        "cases": 3360,
+        "forecast_available": 2184,
+        "truth_available": 2085,
+        "scored": 2085,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 62.05357142857143,
+        "scored_coverage_percent": 62.05357142857143,
+        "missing_truth": 1275,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 2085,
+          "mae_lots": 16.881534772182253,
+          "rmse_lots": 40.212898654852275,
+          "bias_lots": 5.980815347721823,
+          "mae_percentage_points": 7.521000877210203,
+          "rmse_percentage_points": 12.70666394913235,
+          "bias_percentage_points": 0.8526745887287352
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 1993,
+            "mae_lots": 17.159558454591068,
+            "rmse_lots": 40.73387866443202,
+            "bias_lots": 5.974410436527847,
+            "mae_percentage_points": 7.633229292237928,
+            "rmse_percentage_points": 12.854352680445707,
+            "bias_percentage_points": 0.8782083679669294
+          },
+          "fresh_reading_persistence": {
+            "n": 1993,
+            "mae_lots": 11.376818866031108,
+            "rmse_lots": 22.085656357886567,
+            "bias_lots": -0.4977420973406924,
+            "mae_percentage_points": 6.8321944107932415,
+            "rmse_percentage_points": 12.807082433016415,
+            "bias_percentage_points": -0.38129426623911994
+          },
+          "mae_lots_improvement": -5.782739588559959
+        }
+      },
+      "90d/60m": {
+        "cases": 3360,
+        "forecast_available": 2184,
+        "truth_available": 2085,
+        "scored": 2085,
+        "forecast_coverage_percent": 65.0,
+        "truth_coverage_percent": 62.05357142857143,
+        "scored_coverage_percent": 62.05357142857143,
+        "missing_truth": 1275,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 2085,
+          "mae_lots": 17.555395683453238,
+          "rmse_lots": 40.9348022295594,
+          "bias_lots": 5.534292565947243,
+          "mae_percentage_points": 7.635793599300411,
+          "rmse_percentage_points": 12.473194171946629,
+          "bias_percentage_points": 0.8719628940192512
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 1993,
+            "mae_lots": 17.86151530356247,
+            "rmse_lots": 41.42545399673884,
+            "bias_lots": 5.430005017561465,
+            "mae_percentage_points": 7.752854579572216,
+            "rmse_percentage_points": 12.595256851801267,
+            "bias_percentage_points": 0.869178716648679
+          },
+          "fresh_reading_persistence": {
+            "n": 1993,
+            "mae_lots": 17.740592072252884,
+            "rmse_lots": 34.50748008237815,
+            "bias_lots": -0.5785248369292524,
+            "mae_percentage_points": 8.899695128544582,
+            "rmse_percentage_points": 15.246754840723403,
+            "bias_percentage_points": -0.30691840637584716
+          },
+          "mae_lots_improvement": -0.12092323130958604
+        }
+      }
+    },
+    "carpark": {
+      "HDBH": {
+        "cases": 1008,
+        "forecast_available": 0,
+        "truth_available": 0,
+        "scored": 0,
+        "forecast_coverage_percent": 0.0,
+        "truth_coverage_percent": 0.0,
+        "scored_coverage_percent": 0.0,
+        "missing_truth": 1008,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 0,
+          "mae_lots": null,
+          "rmse_lots": null,
+          "bias_lots": null,
+          "mae_percentage_points": null,
+          "rmse_percentage_points": null,
+          "bias_percentage_points": null
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "fresh_reading_persistence": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "mae_lots_improvement": null
+        }
+      },
+      "HLM": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1000,
+        "scored": 1000,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 99.2063492063492,
+        "scored_coverage_percent": 99.2063492063492,
+        "missing_truth": 8,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1000,
+          "mae_lots": 67.918,
+          "rmse_lots": 88.71697695480837,
+          "bias_lots": 55.45,
+          "mae_percentage_points": 11.647860682294652,
+          "rmse_percentage_points": 15.214061195494393,
+          "bias_percentage_points": 9.510856203544893
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 948,
+            "mae_lots": 68.45464135021098,
+            "rmse_lots": 89.21566933004785,
+            "bias_lots": 55.722573839662445,
+            "mae_percentage_points": 11.739564460784909,
+            "rmse_percentage_points": 15.29947090497361,
+            "bias_percentage_points": 9.557465628339761
+          },
+          "fresh_reading_persistence": {
+            "n": 948,
+            "mae_lots": 56.72573839662447,
+            "rmse_lots": 87.0009214753082,
+            "bias_lots": -1.5738396624472575,
+            "mae_percentage_points": 9.729972280724612,
+            "rmse_percentage_points": 14.922971093534855,
+            "bias_percentage_points": -0.26995534518820963
+          },
+          "mae_lots_improvement": -11.728902953586505
+        }
+      },
+      "J56": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1008,
+        "scored": 1008,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 100.0,
+        "scored_coverage_percent": 100.0,
+        "missing_truth": 0,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1008,
+          "mae_lots": 1.2946428571428572,
+          "rmse_lots": 1.843316972285955,
+          "bias_lots": 0.25496031746031744,
+          "mae_percentage_points": 8.907865025920575,
+          "rmse_percentage_points": 12.217836348754862,
+          "bias_percentage_points": 1.9340778819945528
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 966,
+            "mae_lots": 1.3074534161490683,
+            "rmse_lots": 1.8630658852422861,
+            "bias_lots": 0.30745341614906835,
+            "mae_percentage_points": 9.002289109173168,
+            "rmse_percentage_points": 12.361007529682627,
+            "bias_percentage_points": 2.285162703640961
+          },
+          "fresh_reading_persistence": {
+            "n": 966,
+            "mae_lots": 1.9627329192546583,
+            "rmse_lots": 3.702162090020742,
+            "bias_lots": -0.07039337474120083,
+            "mae_percentage_points": 13.084886128364353,
+            "rmse_percentage_points": 24.68108060013826,
+            "bias_percentage_points": -0.46928916494133854
+          },
+          "mae_lots_improvement": 0.65527950310559
+        }
+      },
+      "J57": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1008,
+        "scored": 1008,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 100.0,
+        "scored_coverage_percent": 100.0,
+        "missing_truth": 0,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1008,
+          "mae_lots": 30.23611111111111,
+          "rmse_lots": 44.938317513591684,
+          "bias_lots": 27.29563492063492,
+          "mae_percentage_points": 8.350948910197305,
+          "rmse_percentage_points": 12.418935738395025,
+          "bias_percentage_points": 7.544190050664493
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 966,
+            "mae_lots": 30.87784679089027,
+            "rmse_lots": 45.38870537445806,
+            "bias_lots": 27.848861283643892,
+            "mae_percentage_points": 8.527857906010682,
+            "rmse_percentage_points": 12.543324985084142,
+            "bias_percentage_points": 7.697222906807336
+          },
+          "fresh_reading_persistence": {
+            "n": 966,
+            "mae_lots": 34.47412008281574,
+            "rmse_lots": 52.33771130690298,
+            "bias_lots": -1.6666666666666667,
+            "mae_percentage_points": 9.523237591938061,
+            "rmse_percentage_points": 14.457931300249449,
+            "bias_percentage_points": -0.46040515653775427
+          },
+          "mae_lots_improvement": 3.596273291925467
+        }
+      },
+      "J57L": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1008,
+        "scored": 1008,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 100.0,
+        "scored_coverage_percent": 100.0,
+        "missing_truth": 0,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1008,
+          "mae_lots": 1.75,
+          "rmse_lots": 2.2616541214516785,
+          "bias_lots": -0.31746031746031744,
+          "mae_percentage_points": 13.60449735449737,
+          "rmse_percentage_points": 17.277665654109462,
+          "bias_percentage_points": -2.485061235061238
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 966,
+            "mae_lots": 1.7888198757763976,
+            "rmse_lots": 2.2995183580674077,
+            "bias_lots": -0.3146997929606625,
+            "mae_percentage_points": 13.898212294951442,
+            "rmse_percentage_points": 17.57058355777511,
+            "bias_percentage_points": -2.433016862364691
+          },
+          "fresh_reading_persistence": {
+            "n": 966,
+            "mae_lots": 2.229813664596273,
+            "rmse_lots": 3.0110218511315585,
+            "bias_lots": -0.06418219461697723,
+            "mae_percentage_points": 17.15241280458682,
+            "rmse_percentage_points": 23.161706547165856,
+            "bias_percentage_points": -0.4937091893613624
+          },
+          "mae_lots_improvement": 0.4409937888198756
+        }
+      },
+      "J58": {
+        "cases": 1008,
+        "forecast_available": 0,
+        "truth_available": 0,
+        "scored": 0,
+        "forecast_coverage_percent": 0.0,
+        "truth_coverage_percent": 0.0,
+        "scored_coverage_percent": 0.0,
+        "missing_truth": 1008,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 0,
+          "mae_lots": null,
+          "rmse_lots": null,
+          "bias_lots": null,
+          "mae_percentage_points": null,
+          "rmse_percentage_points": null,
+          "bias_percentage_points": null
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "fresh_reading_persistence": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "mae_lots_improvement": null
+        }
+      },
+      "KAM": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 820,
+        "scored": 820,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 81.34920634920636,
+        "scored_coverage_percent": 81.34920634920636,
+        "missing_truth": 188,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 820,
+          "mae_lots": 43.73780487804878,
+          "rmse_lots": 66.56270654382246,
+          "bias_lots": -41.92560975609756,
+          "mae_percentage_points": 11.044765490268547,
+          "rmse_percentage_points": 16.805671760362692,
+          "bias_percentage_points": -10.586062607785173
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 784,
+            "mae_lots": 44.91709183673469,
+            "rmse_lots": 67.92675940199962,
+            "bias_lots": -43.02168367346939,
+            "mae_percentage_points": 11.343162975417448,
+            "rmse_percentage_points": 17.150267958533814,
+            "bias_percentage_points": -10.863397205473106
+          },
+          "fresh_reading_persistence": {
+            "n": 784,
+            "mae_lots": 36.11479591836735,
+            "rmse_lots": 51.04342389034046,
+            "bias_lots": -1.9872448979591837,
+            "mae_percentage_points": 9.119897959183684,
+            "rmse_percentage_points": 12.889753507661716,
+            "bias_percentage_points": -0.5018295196866632
+          },
+          "mae_lots_improvement": -8.802295918367342
+        }
+      },
+      "KAML": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 820,
+        "scored": 820,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 81.34920634920636,
+        "scored_coverage_percent": 81.34920634920636,
+        "missing_truth": 188,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 820,
+          "mae_lots": 1.0829268292682928,
+          "rmse_lots": 1.3933640639237637,
+          "bias_lots": -0.5317073170731708,
+          "mae_percentage_points": 22.332655826558266,
+          "rmse_percentage_points": 27.49589615843709,
+          "bias_percentage_points": -10.220528455284565
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 784,
+            "mae_lots": 1.0816326530612246,
+            "rmse_lots": 1.3933149430807972,
+            "bias_lots": -0.5102040816326531,
+            "mae_percentage_points": 22.276077097505667,
+            "rmse_percentage_points": 27.469859216806267,
+            "bias_percentage_points": -9.84693877551021
+          },
+          "fresh_reading_persistence": {
+            "n": 784,
+            "mae_lots": 1.1505102040816326,
+            "rmse_lots": 1.5575687490968946,
+            "bias_lots": -0.058673469387755105,
+            "mae_percentage_points": 23.010204081632654,
+            "rmse_percentage_points": 31.151374981937895,
+            "bias_percentage_points": -1.1734693877551021
+          },
+          "mae_lots_improvement": 0.06887755102040805
+        }
+      },
+      "PRM": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 792,
+        "scored": 792,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 78.57142857142857,
+        "scored_coverage_percent": 78.57142857142857,
+        "missing_truth": 216,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 792,
+          "mae_lots": 39.21212121212121,
+          "rmse_lots": 83.85176615235177,
+          "bias_lots": -34.60858585858586,
+          "mae_percentage_points": 6.806008276729484,
+          "rmse_percentage_points": 14.559304320005658,
+          "bias_percentage_points": -6.007550609782238
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 754,
+            "mae_lots": 40.4893899204244,
+            "rmse_lots": 85.85115272611768,
+            "bias_lots": -35.759946949602124,
+            "mae_percentage_points": 7.027295716569241,
+            "rmse_percentage_points": 14.906386051573355,
+            "bias_percentage_points": -6.2073055714174625
+          },
+          "fresh_reading_persistence": {
+            "n": 754,
+            "mae_lots": 38.55702917771883,
+            "rmse_lots": 60.45723218174086,
+            "bias_lots": 1.4588859416445623,
+            "mae_percentage_points": 6.693928676687315,
+            "rmse_percentage_points": 10.496047253774456,
+            "bias_percentage_points": 0.2532788093132929
+          },
+          "mae_lots_improvement": -1.9323607427055691
+        }
+      },
+      "T11": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1008,
+        "scored": 1008,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 100.0,
+        "scored_coverage_percent": 100.0,
+        "missing_truth": 0,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1008,
+          "mae_lots": 7.609126984126984,
+          "rmse_lots": 9.239322451623787,
+          "bias_lots": 3.0952380952380953,
+          "mae_percentage_points": 3.043865740740746,
+          "rmse_percentage_points": 3.6910478254587287,
+          "bias_percentage_points": 1.215889550264551
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 966,
+            "mae_lots": 7.719461697722568,
+            "rmse_lots": 9.353922129954393,
+            "bias_lots": 3.036231884057971,
+            "mae_percentage_points": 3.0877415458937243,
+            "rmse_percentage_points": 3.736432466854587,
+            "bias_percentage_points": 1.1910024154589367
+          },
+          "fresh_reading_persistence": {
+            "n": 966,
+            "mae_lots": 9.821946169772257,
+            "rmse_lots": 14.29604181562865,
+            "bias_lots": -0.6252587991718427,
+            "mae_percentage_points": 3.9287784679089075,
+            "rmse_percentage_points": 5.718416726251457,
+            "bias_percentage_points": -0.2501035196687366
+          },
+          "mae_lots_improvement": 2.1024844720496896
+        }
+      },
+      "T12": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1008,
+        "scored": 1008,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 100.0,
+        "scored_coverage_percent": 100.0,
+        "missing_truth": 0,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1008,
+          "mae_lots": 0.0,
+          "rmse_lots": 0.0,
+          "bias_lots": 0.0,
+          "mae_percentage_points": 0.0,
+          "rmse_percentage_points": 0.0,
+          "bias_percentage_points": 0.0
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 966,
+            "mae_lots": 0.0,
+            "rmse_lots": 0.0,
+            "bias_lots": 0.0,
+            "mae_percentage_points": 0.0,
+            "rmse_percentage_points": 0.0,
+            "bias_percentage_points": 0.0
+          },
+          "fresh_reading_persistence": {
+            "n": 966,
+            "mae_lots": 0.0,
+            "rmse_lots": 0.0,
+            "bias_lots": 0.0,
+            "mae_percentage_points": 0.0,
+            "rmse_percentage_points": 0.0,
+            "bias_percentage_points": 0.0
+          },
+          "mae_lots_improvement": 0.0
+        }
+      },
+      "T25": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1008,
+        "scored": 1008,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 100.0,
+        "scored_coverage_percent": 100.0,
+        "missing_truth": 0,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1008,
+          "mae_lots": 5.557539682539683,
+          "rmse_lots": 6.990923821142372,
+          "bias_lots": 1.8988095238095237,
+          "mae_percentage_points": 3.2746800108932526,
+          "rmse_percentage_points": 4.114084435101588,
+          "bias_percentage_points": 1.1250048630563336
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 966,
+            "mae_lots": 5.572463768115942,
+            "rmse_lots": 7.026053261301242,
+            "bias_lots": 1.7939958592132506,
+            "mae_percentage_points": 3.2833571834530964,
+            "rmse_percentage_points": 4.135023085804443,
+            "bias_percentage_points": 1.06343370681606
+          },
+          "fresh_reading_persistence": {
+            "n": 966,
+            "mae_lots": 8.50103519668737,
+            "rmse_lots": 12.83079886779936,
+            "bias_lots": -0.16563146997929606,
+            "mae_percentage_points": 5.000608939227876,
+            "rmse_percentage_points": 7.5475287457643345,
+            "bias_percentage_points": -0.0974302764584099
+          },
+          "mae_lots_improvement": 2.928571428571428
+        }
+      },
+      "T54": {
+        "cases": 1008,
+        "forecast_available": 0,
+        "truth_available": 0,
+        "scored": 0,
+        "forecast_coverage_percent": 0.0,
+        "truth_coverage_percent": 0.0,
+        "scored_coverage_percent": 0.0,
+        "missing_truth": 1008,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 0,
+          "mae_lots": null,
+          "rmse_lots": null,
+          "bias_lots": null,
+          "mae_percentage_points": null,
+          "rmse_percentage_points": null,
+          "bias_percentage_points": null
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "fresh_reading_persistence": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "mae_lots_improvement": null
+        }
+      },
+      "TE22": {
+        "cases": 1008,
+        "forecast_available": 0,
+        "truth_available": 0,
+        "scored": 0,
+        "forecast_coverage_percent": 0.0,
+        "truth_coverage_percent": 0.0,
+        "scored_coverage_percent": 0.0,
+        "missing_truth": 1008,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 0,
+          "mae_lots": null,
+          "rmse_lots": null,
+          "bias_lots": null,
+          "mae_percentage_points": null,
+          "rmse_percentage_points": null,
+          "bias_percentage_points": null
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "fresh_reading_persistence": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "mae_lots_improvement": null
+        }
+      },
+      "TE23": {
+        "cases": 1008,
+        "forecast_available": 0,
+        "truth_available": 0,
+        "scored": 0,
+        "forecast_coverage_percent": 0.0,
+        "truth_coverage_percent": 0.0,
+        "scored_coverage_percent": 0.0,
+        "missing_truth": 1008,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 0,
+          "mae_lots": null,
+          "rmse_lots": null,
+          "bias_lots": null,
+          "mae_percentage_points": null,
+          "rmse_percentage_points": null,
+          "bias_percentage_points": null
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "fresh_reading_persistence": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "mae_lots_improvement": null
+        }
+      },
+      "TE27": {
+        "cases": 1008,
+        "forecast_available": 0,
+        "truth_available": 0,
+        "scored": 0,
+        "forecast_coverage_percent": 0.0,
+        "truth_coverage_percent": 0.0,
+        "scored_coverage_percent": 0.0,
+        "missing_truth": 1008,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 0,
+          "mae_lots": null,
+          "rmse_lots": null,
+          "bias_lots": null,
+          "mae_percentage_points": null,
+          "rmse_percentage_points": null,
+          "bias_percentage_points": null
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "fresh_reading_persistence": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "mae_lots_improvement": null
+        }
+      },
+      "TE9": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1008,
+        "scored": 1008,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 100.0,
+        "scored_coverage_percent": 100.0,
+        "missing_truth": 0,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1008,
+          "mae_lots": 9.586309523809524,
+          "rmse_lots": 14.40510133405678,
+          "bias_lots": 0.12400793650793651,
+          "mae_percentage_points": 7.605426429831189,
+          "rmse_percentage_points": 11.414640162657436,
+          "bias_percentage_points": 0.10832650961619451
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 966,
+            "mae_lots": 9.91407867494824,
+            "rmse_lots": 14.705353175231174,
+            "bias_lots": 0.050724637681159424,
+            "mae_percentage_points": 7.864174252631806,
+            "rmse_percentage_points": 11.652597990607209,
+            "bias_percentage_points": 0.04908968418285474
+          },
+          "fresh_reading_persistence": {
+            "n": 966,
+            "mae_lots": 20.196687370600415,
+            "rmse_lots": 29.16310241457627,
+            "bias_lots": -0.15942028985507245,
+            "mae_percentage_points": 16.029116960793935,
+            "rmse_percentage_points": 23.145319376647876,
+            "bias_percentage_points": -0.12652403956751707
+          },
+          "mae_lots_improvement": 10.282608695652176
+        }
+      },
+      "TP16": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1008,
+        "scored": 1008,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 100.0,
+        "scored_coverage_percent": 100.0,
+        "missing_truth": 0,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1008,
+          "mae_lots": 22.33730158730159,
+          "rmse_lots": 29.855106446843912,
+          "bias_lots": 15.787698412698413,
+          "mae_percentage_points": 3.3503757723944965,
+          "rmse_percentage_points": 4.478095147961544,
+          "bias_percentage_points": 2.3667322465265723
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 966,
+            "mae_lots": 22.86128364389234,
+            "rmse_lots": 30.38888731180675,
+            "bias_lots": 16.248447204968944,
+            "mae_percentage_points": 3.4288577009640955,
+            "rmse_percentage_points": 4.558036681934622,
+            "bias_percentage_points": 2.435544662972243
+          },
+          "fresh_reading_persistence": {
+            "n": 966,
+            "mae_lots": 39.15320910973085,
+            "rmse_lots": 56.45352070508977,
+            "bias_lots": -0.9710144927536232,
+            "mae_percentage_points": 5.870046343287997,
+            "rmse_percentage_points": 8.46379620765964,
+            "bias_percentage_points": -0.1455793842209332
+          },
+          "mae_lots_improvement": 16.291925465838514
+        }
+      },
+      "TP17": {
+        "cases": 1008,
+        "forecast_available": 1008,
+        "truth_available": 1008,
+        "scored": 1008,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 100.0,
+        "scored_coverage_percent": 100.0,
+        "missing_truth": 0,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 1008,
+          "mae_lots": 6.4811507936507935,
+          "rmse_lots": 8.441970450040978,
+          "bias_lots": 2.802579365079365,
+          "mae_percentage_points": 5.4529953816543335,
+          "rmse_percentage_points": 7.107158235046864,
+          "bias_percentage_points": 2.337968015489024
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 954,
+            "mae_lots": 6.591194968553459,
+            "rmse_lots": 8.568016192066004,
+            "bias_lots": 2.8742138364779874,
+            "mae_percentage_points": 5.54380892500573,
+            "rmse_percentage_points": 7.212092644172746,
+            "bias_percentage_points": 2.398090692347074
+          },
+          "fresh_reading_persistence": {
+            "n": 954,
+            "mae_lots": 9.452830188679245,
+            "rmse_lots": 13.723611995588142,
+            "bias_lots": -0.40461215932914046,
+            "mae_percentage_points": 7.943554780402739,
+            "rmse_percentage_points": 11.532447055116082,
+            "bias_percentage_points": -0.34001021792364694
+          },
+          "mae_lots_improvement": 2.8616352201257858
+        }
+      },
+      "TP61": {
+        "cases": 1008,
+        "forecast_available": 0,
+        "truth_available": 0,
+        "scored": 0,
+        "forecast_coverage_percent": 0.0,
+        "truth_coverage_percent": 0.0,
+        "scored_coverage_percent": 0.0,
+        "missing_truth": 1008,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 0,
+          "mae_lots": null,
+          "rmse_lots": null,
+          "bias_lots": null,
+          "mae_percentage_points": null,
+          "rmse_percentage_points": null,
+          "bias_percentage_points": null
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "fresh_reading_persistence": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "mae_lots_improvement": null
+        }
+      }
+    },
+    "method": {
+      "insufficient history": {
+        "cases": 7056,
+        "forecast_available": 0,
+        "truth_available": 0,
+        "scored": 0,
+        "forecast_coverage_percent": 0.0,
+        "truth_coverage_percent": 0.0,
+        "scored_coverage_percent": 0.0,
+        "missing_truth": 7056,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 0,
+          "mae_lots": null,
+          "rmse_lots": null,
+          "bias_lots": null,
+          "mae_percentage_points": null,
+          "rmse_percentage_points": null,
+          "bias_percentage_points": null
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "fresh_reading_persistence": {
+            "n": 0,
+            "mae_lots": null,
+            "rmse_lots": null,
+            "bias_lots": null,
+            "mae_percentage_points": null,
+            "rmse_percentage_points": null,
+            "bias_percentage_points": null
+          },
+          "mae_lots_improvement": null
+        }
+      },
+      "weekday-hour average": {
+        "cases": 13104,
+        "forecast_available": 13104,
+        "truth_available": 12504,
+        "scored": 12504,
+        "forecast_coverage_percent": 100.0,
+        "truth_coverage_percent": 95.42124542124542,
+        "scored_coverage_percent": 95.42124542124542,
+        "missing_truth": 600,
+        "unavailable_forecast_with_truth": 0,
+        "baseline": {
+          "n": 12504,
+          "mae_lots": 17.694977607165708,
+          "rmse_lots": 40.42420417014424,
+          "bias_lots": 3.564779270633397,
+          "mae_percentage_points": 7.87164783912354,
+          "rmse_percentage_points": 12.931554937674187,
+          "bias_percentage_points": 0.1560921588684449
+        },
+        "paired_comparison": {
+          "baseline": {
+            "n": 11952,
+            "mae_lots": 17.996569611780455,
+            "rmse_lots": 40.930800199277144,
+            "bias_lots": 3.4957329317269075,
+            "mae_percentage_points": 7.990069556899084,
+            "rmse_percentage_points": 13.065571482071862,
+            "bias_percentage_points": 0.19257667422554672
+          },
+          "fresh_reading_persistence": {
+            "n": 11952,
+            "mae_lots": 19.53363453815261,
+            "rmse_lots": 39.955315151245415,
+            "bias_lots": -0.5001673360107095,
+            "mae_percentage_points": 9.64093419301644,
+            "rmse_percentage_points": 16.601331415091582,
+            "bias_percentage_points": -0.3075909372707532
+          },
+          "mae_lots_improvement": 1.5370649263721567
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Training and capacity use sensor timestamps strictly before issue time; ingestion arrival times are unavailable, so this is not an exact replay of what the service knew.",
+    "Raw date/hour means reproduce the baseline with live hour-start window selection; current-hour training is truncated at issue time. Stored completed summaries are never read.",
+    "Truth is the first valid reading at or after arrival within the inclusive tolerance; missing truth is not zero lots.",
+    "Errors are prediction minus observation. Capacity changes affect lot errors; fraction errors use percentage points.",
+    "Paired comparisons use only cases with a baseline, truth and a persistence reading no older than ten minutes at issue time.",
+    "Pooled cases have equal weight and can overlap across horizons/windows; these are descriptive errors, not independent samples or calibrated confidence intervals.",
+    "Requested IDs and dates determine the sample; results do not establish nationwide accuracy or a probability of obtaining a space."
+  ],
+  "source": {
+    "kind": "stored_mongodb",
+    "provenance_verified": false,
+    "invalid_input_rows_rejected": null
+  }
+}
