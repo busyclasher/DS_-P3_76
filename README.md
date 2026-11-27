@@ -949,6 +949,13 @@ The backfill ends on 14 Sep 2026, so the default 30-day window will not include 
 
 The backfill command rebuilds the hourly summaries when it finishes (skip with `--no-summaries`).
 
+**Without the archive.** data.gov.sg serves the snapshot for any past time, so the
+same folder can be rebuilt from the API: `python -m scripts.fetch_history --start
+2025-09-15T00:00 --end 2026-11-28T00:00 --out raw --workers 4` saves one snapshot
+per 15 minutes in the layout above (about 31 KB each, 42,000 for that period, about
+four hours), skips files it already has, and backs off on rate limits. Load it with
+the same `backfill` command. Set `DATA_GOV_API_KEY` for higher rate limits.
+
 ## Hourly summaries
 
 Forecasts and the typical-day chart average stored hourly summaries rather than raw readings. With a year of history, averaging raw readings needed about two million documents per search and exceeded the 15-second query limit; summaries reduce that to about 52 documents per car park.
