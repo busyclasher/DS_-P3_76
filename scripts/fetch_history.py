@@ -70,7 +70,7 @@ def main(argv=None):
     parser.add_argument("--end", required=True, help="Exclusive end, Singapore time (ISO)")
     parser.add_argument("--step-minutes", type=int, default=15)
     parser.add_argument("--out", default="raw")
-    parser.add_argument("--workers", type=int, default=2, help="Parallel requests (be gentle; default 2)")
+    parser.add_argument("--workers", type=int, default=2, help="Parallel requests, at most 8 (be gentle; default 2)")
     args = parser.parse_args(argv)
     start = datetime.fromisoformat(args.start).replace(tzinfo=SG)
     end = datetime.fromisoformat(args.end).replace(tzinfo=SG)
@@ -79,7 +79,7 @@ def main(argv=None):
     out = Path(args.out)
     todo = list(stamps(start, end, timedelta(minutes=args.step_minutes)))
     counts, began = {}, time.time()
-    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(args.workers, 8))) as pool:
         futures = {pool.submit(fetch_one, out, t): t for t in todo}
         for n, future in enumerate(as_completed(futures), 1):
             result = future.result()
