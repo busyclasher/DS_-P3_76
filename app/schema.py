@@ -42,11 +42,15 @@ def seed_sql():
     metadata, pricing, bands, prices = tariff_pricing.encode_rules(DEFAULT_RATE)
     if bands or prices:
         raise ValueError('The default seed must remain a minute tariff')
+
     def literal(value):
         """Render a Python value as a SQL literal for the exported script."""
-        if value is None: return 'NULL'
-        if isinstance(value, bool): return 'TRUE' if value else 'FALSE'
-        if isinstance(value, int): return str(value)
+        if value is None:
+            return 'NULL'
+        if isinstance(value, bool):
+            return 'TRUE' if value else 'FALSE'
+        if isinstance(value, int):
+            return str(value)
         return "'" + str(value).replace("'", "''") + "'"
     meta = literal(json.dumps(metadata, ensure_ascii=False)) + '::jsonb'
     fields = ','.join(literal(value) for value in pricing)

@@ -77,19 +77,22 @@ def table(date):
         line("B-05", "MongoDB", b05["size"], "yes", ms(forecast["summary"]["p50_ms"]), ms(forecast["summary"]["p95_ms"]),
              f"Summaries, {most} car parks, 365-day forecast; raw strategy {ms(forecast['raw']['p50_ms'])}")
 
-    t = rows("B-06-history"); size = largest(t)
+    t = rows("B-06-history")
+    size = largest(t)
     for database in ("PostgreSQL", "MongoDB"):
         r = pick(t, size=size, case="1 car park, 365 days", database=database, index="yes")
         line("B-06", database, millions(r["readings"]), "yes", ms(r["p50_ms"]), ms(r["p95_ms"]), "History, 1 car park, 365 days")
 
-    t = rows("B-07-aggregation"); size = largest(t)
+    t = rows("B-07-aggregation")
+    size = largest(t)
     for database, variant in (("PostgreSQL", "GROUP BY on raw readings"), ("PostgreSQL", "materialized view"),
                               ("MongoDB", "pipeline on raw readings"), ("MongoDB", "pipeline on hourly summaries")):
         r = pick(t, size=size, case="20 car parks, 365 days", database=database, variant=variant, index="yes")
         line("B-07", database, millions(r["readings"]), "yes", ms(r["p50_ms"]), ms(r["p95_ms"]),
              f"Weekday and hour profile, 20 car parks, 365 days: {variant}")
 
-    t = rows("B-08-latest"); size = largest(t)
+    t = rows("B-08-latest")
+    size = largest(t)
     # 70 car parks, or the most a small dataset has.
     case = max({r["case"] for r in t if r["size"] == size}, key=lambda c: int(c.split()[0]))
     for database, variant in (("PostgreSQL", "distinct_on"), ("PostgreSQL", "lateral"), ("MongoDB", "LiveStore.latest (current app)"),
@@ -121,14 +124,16 @@ def table(date):
                  f"Capacity sync in a {path.split(' (')[0]}; whole call {ms(whole['p50_ms'])}, {write} {ms(mongo_part['p50_ms'])}",
                  on=dated(sync["run_date"]))
 
-    t = rows("B-11-storage"); size = largest(t)
+    t = rows("B-11-storage")
+    size = largest(t)
     if size:
         r = pick(t, size=size)
         line("B-11", "Both", millions(r["readings"]), "yes", "-", "-",
              f"Storage: PostgreSQL {r['postgres_bytes_per_reading']} bytes per reading ({r['postgres_total_mb']} MB), "
              f"MongoDB {r['mongo_bytes_per_reading']} ({r['mongo_total_mb']} MB)")
 
-    t = rows("B-12-timeseries"); size = largest(t)
+    t = rows("B-12-timeseries")
+    size = largest(t)
     for database, variant in (("PostgreSQL", "B-tree on ts"), ("PostgreSQL", "BRIN on ts"),
                               ("MongoDB", "normal collection + timestamp index"), ("MongoDB", "native time-series collection")):
         r = pick(t, size=size, case="all car parks, 1 day", database=database, variant=variant)

@@ -56,7 +56,7 @@ class MongoSource:
         """The first valid reading at or after arrival, within the tolerance, for each car park."""
         result = {}
         for ident in ids:
-            query = valid_match({ident}) | {"timestamp": {"$gte": arrival, "$lte": arrival+tolerance}}
+            query = valid_match({ident}) | {"timestamp": {"$gte": arrival, "$lte": arrival + tolerance}}
             row = self.collection.find_one(query, {"_id": 0}, sort=[("timestamp", 1)],
                                            max_time_ms=self.max_time_ms)
             if row:

@@ -58,7 +58,7 @@ class DemoStore:
         now = datetime.now(SG).replace(second=0, microsecond=0)
         for area, dest in enumerate(DESTINATIONS):
             for n in range(5):
-                ident = f"DEMO-{area+1}{n+1}"
+                ident = f"DEMO-{area + 1}{n + 1}"
                 total = 120 + n * 65
                 rate = dict(
                     DEFAULT_RATE,
@@ -68,7 +68,7 @@ class DemoStore:
                 )
                 park = {
                     "id": ident,
-                    "address": f"{dest['name']} · {['Market Street','Neighbourhood Centre','Garden Residences','Community Hub','Parkside'][n]}",
+                    "address": f"{dest['name']} · {['Market Street', 'Neighbourhood Centre', 'Garden Residences', 'Community Hub', 'Parkside'][n]}",
                     "lat": dest["lat"] + (n - 2) * 0.0022,
                     "lon": dest["lon"] + (n % 3 - 1) * 0.003,
                     "operator": "HDB (demo)",

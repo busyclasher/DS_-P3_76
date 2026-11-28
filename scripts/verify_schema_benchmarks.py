@@ -62,7 +62,7 @@ def main():
         with store.connect() as conn:
             apply_hdb_tariffs(conn, {park['id'] for park in parks[::2]})
         now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
-        store.write_readings([dict(carpark_id=park['id'], lot_type='C', timestamp=now-timedelta(days=day),
+        store.write_readings([dict(carpark_id=park['id'], lot_type='C', timestamp=now - timedelta(days=day),
                                   available=30, total=60, source='synthetic verifier')
                               for park in parks for day in (0, 7, 14, 21)])
         store.initialize()

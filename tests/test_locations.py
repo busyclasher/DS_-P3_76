@@ -36,10 +36,13 @@ def client(monkeypatch):
     identity = {'user': USER.copy()}
     monkeypatch.setattr(accounts, 'current_user', lambda *_: identity['user'])
     monkeypatch.setattr(accounts, 'valid_csrf', lambda _connect, token, csrf: token == 'session' and csrf == 'csrf')
+
     class FakeLive:
         mode = 'live'
         connect = object()
-        def close(self): pass
+
+        def close(self):
+            pass
     with TestClient(app) as client:
         client.app.state.store = FakeLive()
         client.cookies.set('parksmart_session', 'session')
@@ -71,24 +74,33 @@ def test_every_write_requires_csrf_and_same_origin(client, method, path, payload
 def test_api_crud_uses_session_owner_and_preserves_versions(client, monkeypatch):
     api, identity = client
     records = {}
+
     def create(_connect, owner, payload):
         assert owner == USER['id']
         record = {'id': IDENT, **payload.model_dump(), 'revision': 1}
         records[IDENT] = (owner, record)
         return record
+
     def get(_connect, owner, ident):
         item = records.get(str(ident))
-        if not item or item[0] != owner: raise locations.LocationError(404, 'Saved location not found')
+        if not item or item[0] != owner:
+            raise locations.LocationError(404, 'Saved location not found')
         return item[1]
-    def listing(_connect, owner): return [row for user, row in records.values() if user == owner]
+
+    def listing(_connect, owner):
+        return [row for user, row in records.values() if user == owner]
+
     def update(conn, owner, ident, payload):
         old = get(conn, owner, ident)
-        if old['revision'] != payload.revision: raise locations.LocationError(409, 'Reload before trying again')
+        if old['revision'] != payload.revision:
+            raise locations.LocationError(409, 'Reload before trying again')
         records[str(ident)] = (owner, old | payload.model_dump() | {'revision': old['revision'] + 1})
         return records[str(ident)][1]
+
     def delete(conn, owner, ident, revision):
         old = get(conn, owner, ident)
-        if old['revision'] != revision: raise locations.LocationError(409, 'Reload before trying again')
+        if old['revision'] != revision:
+            raise locations.LocationError(409, 'Reload before trying again')
         del records[str(ident)]
     for function, fake in [('create_location', create), ('get_location', get), ('list_locations', listing),
                            ('update_location', update), ('delete_location', delete)]:
@@ -125,30 +137,45 @@ def test_client_cannot_supply_an_owner_or_skip_delete_revision(client):
 @pytest.mark.parametrize('operation', ['get', 'update', 'delete'])
 def test_repository_queries_include_owner_and_hide_nonowned_records(operation):
     calls = []
+
     class Connection:
-        def __enter__(self): return self
-        def __exit__(self, *_): pass
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
         def execute(self, sql, params):
             calls.append((sql, params))
             return SimpleNamespace(fetchone=lambda: (False,) if sql.startswith('SELECT EXISTS') else None)
     with pytest.raises(locations.LocationError) as error:
-        if operation == 'get': locations.get_location(Connection, USER['id'], UUID(IDENT))
-        elif operation == 'update': locations.update_location(Connection, USER['id'], UUID(IDENT), locations.LocationUpdate(**BASE, revision=1))
-        else: locations.delete_location(Connection, USER['id'], UUID(IDENT), 1)
+        if operation == 'get':
+            locations.get_location(Connection, USER['id'], UUID(IDENT))
+        elif operation == 'update':
+            locations.update_location(Connection, USER['id'], UUID(IDENT), locations.LocationUpdate(**BASE, revision=1))
+        else:
+            locations.delete_location(Connection, USER['id'], UUID(IDENT), 1)
     assert error.value.status == 404
     assert all('user_id=%s' in sql and USER['id'] in params for sql, params in calls)
 
 
 def test_duplicate_name_and_missing_schema_have_actionable_errors(client, monkeypatch):
     class Connection:
-        def __enter__(self): return self
-        def __exit__(self, *_): pass
-        def execute(self, *_): raise UniqueViolation()
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def execute(self, *_):
+            raise UniqueViolation()
     with pytest.raises(locations.LocationError) as error:
         locations.create_location(Connection, USER['id'], locations.LocationInput(**BASE))
     assert error.value.status == 409
     api, _ = client
-    def missing(*_): raise UndefinedTable()
+
+    def missing(*_):
+        raise UndefinedTable()
     monkeypatch.setattr(locations, 'list_locations', missing)
     response = api.get('/api/locations')
     assert response.status_code == 503 and 'python -m app.locations' in response.json()['detail']

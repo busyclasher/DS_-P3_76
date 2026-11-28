@@ -40,7 +40,9 @@ def timed(fn, *, warmups=WARMUPS, runs=RUNS):
         fn()
     samples = []
     for _ in range(runs):
-        t0 = time.perf_counter(); fn(); samples.append((time.perf_counter() - t0) * 1000)
+        t0 = time.perf_counter()
+        fn()
+        samples.append((time.perf_counter() - t0) * 1000)
     ordered = sorted(samples)
     return {"p50_ms": round(statistics.median(ordered), 3),
             "p95_ms": round(ordered[math.ceil(len(ordered) * .95) - 1], 3)}

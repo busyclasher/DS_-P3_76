@@ -18,8 +18,12 @@ class Response(io.BytesIO):
     def __init__(self, status, body):
         super().__init__(json.dumps(body).encode() if not isinstance(body, bytes) else body)
         self.status = status
-    def __enter__(self): return self
-    def __exit__(self, *_): self.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
 
 
 class Server:

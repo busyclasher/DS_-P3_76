@@ -48,6 +48,7 @@ def load(base, users, arrival):
     urls = [base + "/api/search?" + urlencode({"destination": d["name"], "arrival": arrival, "duration": 120,
                                                 "radius": 1500, "history_days": 30}) for d in DESTINATIONS]
     deadline = time.perf_counter() + DURATION_S
+
     def user(u):
         """One user's loop of searches across the destinations."""
         times, errors, i = [], 0, u
@@ -81,9 +82,13 @@ def run(size, at=None):
             for users in (1, 5, 10, 20):
                 stop, written = threading.Event(), []
                 thread = threading.Thread(target=writer, args=(stop, written), daemon=True) if mode != "idle" else None
-                if thread: thread.start(); time.sleep(1)
+                if thread:
+                    thread.start()
+                    time.sleep(1)
                 times, errors, elapsed = load(base, users, arrival)
-                if thread: stop.set(); thread.join()
+                if thread:
+                    stop.set()
+                    thread.join()
                 st = stats(times)
                 rows.append({"run_date": day, "size": size, "readings": info["readings"], "mode": mode, "users": users,
                              "requests": len(times), "errors": errors, "requests_per_second": round(len(times) / elapsed, 1),

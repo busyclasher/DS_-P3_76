@@ -56,12 +56,16 @@ class LockedTariffConnection:
         self.count = count
         self.rules = dict(BASE, revision=1, archived=archived)
         self.calls = []
+
     def __enter__(self):
         self.before = deepcopy(self.rules)
         self.locked = False
         return self
+
     def __exit__(self, kind, *_):
-        if kind: self.rules = self.before
+        if kind:
+            self.rules = self.before
+
     def execute(self, sql, params=()):
         self.calls.append(sql)
         if sql.startswith('SELECT pg_advisory_xact_lock'):
@@ -83,6 +87,7 @@ def tariff_storage_boundary(monkeypatch):
     """Exercise admin policy independently of the relational storage layout."""
     original_load = tariffs.tariff_pricing.load_tariff
     original_write = tariffs.tariff_pricing.write_tariff
+
     def load(conn, ident, lock=False):
         if not isinstance(conn, LockedTariffConnection):
             return original_load(conn, ident, lock=lock)
@@ -90,6 +95,7 @@ def tariff_storage_boundary(monkeypatch):
             conn.locked = True
             conn.calls.append('lock tariff')
         return (conn.ident, 'C', deepcopy(conn.rules)) if ident == conn.ident else None
+
     def write(conn, ident, category, rules, *, insert_only=False):
         if not isinstance(conn, LockedTariffConnection):
             return original_write(conn, ident, category, rules, insert_only=insert_only)
@@ -129,9 +135,14 @@ def test_archive_restore_and_revision_conflicts_preserve_rules():
 
 def test_duplicate_id_is_a_conflict():
     class DuplicateConnection:
-        def __enter__(self): return self
-        def __exit__(self, *_): pass
-        def execute(self, *_): raise UniqueViolation()
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def execute(self, *_):
+            raise UniqueViolation()
     with pytest.raises(tariffs.TariffError) as error:
         tariffs.create_tariff(DuplicateConnection, tariffs.TariffCreate(**BASE, id='test'), ADMIN)
     assert error.value.status == 409
@@ -149,10 +160,13 @@ def test_archived_tariff_cannot_be_assigned():
 def admin_client(monkeypatch):
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     identity = {'user': ADMIN}
+
     class FakeLive:
         mode = 'live'
         connect = object()
-        def close(self): pass
+
+        def close(self):
+            pass
     monkeypatch.setattr(accounts, 'current_user', lambda *_: identity['user'])
     monkeypatch.setattr(accounts, 'valid_csrf', lambda _connect, token, csrf: token == 'session' and csrf == 'csrf')
     with TestClient(app) as client:
@@ -196,6 +210,7 @@ def test_admin_api_routes_typed_payloads_and_conflicts(admin_client, monkeypatch
     record = tariffs.public_tariff(('test', 'C', dict(BASE, revision=1)))
     monkeypatch.setattr(tariffs, 'list_tariffs', lambda *_: [record])
     monkeypatch.setattr(tariffs, 'get_tariff', lambda *_: record)
+
     def create(_connect, payload, user):
         assert isinstance(payload, tariffs.TariffCreate) and user == ADMIN
         return record
@@ -204,7 +219,9 @@ def test_admin_api_routes_typed_payloads_and_conflicts(admin_client, monkeypatch
     assert client.get('/api/admin/tariffs/test').json() == record
     response = client.post('/api/admin/tariffs', json=BASE | {'id': 'test'}, headers=headers)
     assert response.status_code == 201 and response.json() == record
-    def changed(*_): raise tariffs.TariffError(409, 'Reload before saving')
+
+    def changed(*_):
+        raise tariffs.TariffError(409, 'Reload before saving')
     monkeypatch.setattr(tariffs, 'update_tariff', changed)
     assert client.put('/api/admin/tariffs/test', json=BASE | {'revision': 1}, headers=headers).status_code == 409
     assert client.post('/api/admin/tariffs', json=BASE | {'id': 'test', 'verified': True}, headers=headers).status_code == 422
@@ -225,6 +242,7 @@ def test_demo_management_is_disabled(monkeypatch):
 def test_authorized_writes_forward_validated_payloads(admin_client, monkeypatch, method, path, payload, function, model):
     client, _ = admin_client
     received = []
+
     def operation(*args):
         received.extend(args)
         return {'saved': True}

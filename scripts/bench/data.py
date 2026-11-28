@@ -95,7 +95,8 @@ def availability(parks, stamps):
     weekend = np.array([t.weekday() >= 5 for t in local])
     base, amp = rng.uniform(.25, .75, n), rng.uniform(.10, .30, n)
     phase, shift = rng.uniform(-2, 2, n), rng.uniform(-.15, .15, n)
-    kernel = np.exp(-np.arange(12) / 4); kernel /= kernel.sum()
+    kernel = np.exp(-np.arange(12) / 4)
+    kernel /= kernel.sum()
     totals = np.array([cap for _, cap in parks])
     out = np.empty((n, len(stamps)), dtype=np.int32)
     for k in range(n):
@@ -259,6 +260,7 @@ def load_real(size):
             reader.close()
     write_both(report, stream, expected)
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("setup", "load", "import-archive"))
@@ -266,6 +268,9 @@ if __name__ == "__main__":
     parser.add_argument("--source", choices=("synthetic", "real"), default="synthetic")
     parser.add_argument("--raw-dir", help="import-archive: folder of saved snapshot files")
     args = parser.parse_args()
-    if args.command == "setup": setup()
-    elif args.command == "import-archive": import_archive(args.raw_dir or sys.exit("--raw-dir is required"))
-    else: load(args.size, args.source)
+    if args.command == "setup":
+        setup()
+    elif args.command == "import-archive":
+        import_archive(args.raw_dir or sys.exit("--raw-dir is required"))
+    else:
+        load(args.size, args.source)

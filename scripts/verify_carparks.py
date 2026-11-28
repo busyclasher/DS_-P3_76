@@ -75,6 +75,7 @@ def verify(connect):
     # Equal-version concurrent status writes must not silently overwrite each other.
     barrier = Barrier(2)
     latest = carparks.get_carpark(connect, 'MANUAL-1')
+
     def change(_):
         """One of two concurrent saves at the same version; returns 'saved' or the refusal status."""
         barrier.wait(timeout=10)
@@ -88,21 +89,21 @@ def verify(connect):
     assert sorted(results, key=str) == [409, 'saved'], results
 
     # Release/reapply import protection while preserving assignments and active status.
-    current=carparks.get_carpark(connect,'A')
-    released=carparks.set_import_protection(connect,'A',carparks.ImportProtectionUpdate(protected=False,version=current['version']),actor)
-    assert not released['reference_locked'] and released['active']==current['active'] and released['tariff_id']=='custom'
-    assert released['address']==current['address']  # Releasing does not itself import anything.
-    rejects(409,lambda:carparks.set_import_protection(connect,'A',carparks.ImportProtectionUpdate(protected=True,version=current['version']),actor))
-    LiveStore.upsert_parks(store,[dict(imported,address='Updated after release')])
-    fresh=carparks.get_carpark(connect,'A')
-    assert fresh['address']=='Updated after release' and fresh['tariff_id']=='custom'
-    protected=carparks.set_import_protection(connect,'A',carparks.ImportProtectionUpdate(protected=True,version=fresh['version']),actor)
-    LiveStore.upsert_parks(store,[dict(imported,address='Must remain blocked')])
-    assert carparks.get_carpark(connect,'A')['address']==protected['address']
+    current = carparks.get_carpark(connect, 'A')
+    released = carparks.set_import_protection(connect, 'A', carparks.ImportProtectionUpdate(protected=False, version=current['version']), actor)
+    assert not released['reference_locked'] and released['active'] == current['active'] and released['tariff_id'] == 'custom'
+    assert released['address'] == current['address']  # Releasing does not itself import anything.
+    rejects(409, lambda: carparks.set_import_protection(connect, 'A', carparks.ImportProtectionUpdate(protected=True, version=current['version']), actor))
+    LiveStore.upsert_parks(store, [dict(imported, address='Updated after release')])
+    fresh = carparks.get_carpark(connect, 'A')
+    assert fresh['address'] == 'Updated after release' and fresh['tariff_id'] == 'custom'
+    protected = carparks.set_import_protection(connect, 'A', carparks.ImportProtectionUpdate(protected=True, version=fresh['version']), actor)
+    LiveStore.upsert_parks(store, [dict(imported, address='Must remain blocked')])
+    assert carparks.get_carpark(connect, 'A')['address'] == protected['address']
     # Releasing protection on an inactive record must not reactivate it.
-    inactive=carparks.get_carpark(connect,'B')
-    changed=carparks.set_import_protection(connect,'B',carparks.ImportProtectionUpdate(protected=True,version=inactive['version']),actor)
-    changed=carparks.set_import_protection(connect,'B',carparks.ImportProtectionUpdate(protected=False,version=changed['version']),actor)
+    inactive = carparks.get_carpark(connect, 'B')
+    changed = carparks.set_import_protection(connect, 'B', carparks.ImportProtectionUpdate(protected=True, version=inactive['version']), actor)
+    changed = carparks.set_import_protection(connect, 'B', carparks.ImportProtectionUpdate(protected=False, version=changed['version']), actor)
     assert not changed['active']
 
 
@@ -112,6 +113,7 @@ def main():
     schema = 'carpark_check_' + uuid4().hex
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
+
     def connect():
         """Open a connection whose search path is the temporary schema."""
         return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)

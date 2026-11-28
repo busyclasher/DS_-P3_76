@@ -74,6 +74,7 @@ def verify(connect):
     # Simultaneous archive/assignment: the row lock must allow exactly one to succeed.
     tariffs.create_tariff(connect, tariffs.TariffCreate(id='race-rate', **base), actor)
     barrier = Barrier(2)
+
     def race(archive):
         """Archive the tariff or assign it, concurrently with the other; returns the outcome."""
         barrier.wait(timeout=10)
@@ -98,6 +99,7 @@ def main():
     url = os.environ['DATABASE_URL']
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
+
     def connect():
         """Open a connection whose search path is the temporary schema."""
         return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)

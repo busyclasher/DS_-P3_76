@@ -86,7 +86,9 @@ def measure(fn, warmups=5, runs=30, slow_s=2.0):
 
     Normal cases: 5 warm-ups, 30 timed runs. Slower than slow_s: 1 warm-up, 5 timed runs.
     Slower than 30 s: the single run is recorded. Every rule is reported through the "runs" column."""
-    t0 = time.perf_counter(); fn(); first = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    fn()
+    first = time.perf_counter() - t0
     if first > 30:
         return stats([first * 1000])  # very slow cases: the single run is the measurement
     if first > slow_s:
@@ -95,7 +97,9 @@ def measure(fn, warmups=5, runs=30, slow_s=2.0):
         fn()
     samples = []
     for _ in range(runs):
-        t0 = time.perf_counter(); fn(); samples.append((time.perf_counter() - t0) * 1000)
+        t0 = time.perf_counter()
+        fn()
+        samples.append((time.perf_counter() - t0) * 1000)
     return stats(samples)
 
 
@@ -209,17 +213,21 @@ def mongo_plan_summary(db, collection, pipeline, indexed):
     explained = db.command("explain", command, verbosity="executionStats", maxTimeMS=TIMEOUT_MS)
     text = json.dumps(explained, default=str)
     stages = [s for s in ("COLLSCAN", "IXSCAN", "DISTINCT_SCAN", "FETCH", "GROUP", "SORT", "CLUSTERED_IXSCAN") if f'"{s}"' in text]
+
     def find(obj, key):
         """First value for this key anywhere in a nested explain result, or None."""
         if isinstance(obj, dict):
-            if key in obj: return obj[key]
+            if key in obj:
+                return obj[key]
             for v in obj.values():
                 r = find(v, key)
-                if r is not None: return r
+                if r is not None:
+                    return r
         if isinstance(obj, list):
             for v in obj:
                 r = find(v, key)
-                if r is not None: return r
+                if r is not None:
+                    return r
         return None
     # Whether any stage spilled to disk because it outgrew its memory limit (usedDisk or a spill count).
     spilled = '"usedDisk": true' in text or any(int(n) > 0 for n in re.findall(r'"(?:spills|spilledRecords)": (\d+)', text))

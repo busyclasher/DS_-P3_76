@@ -28,7 +28,7 @@ def api(port=PORT):
                 break
             except OSError:
                 if proc.poll() is not None:
-                    raise SystemExit("benchmark API exited:\n" + proc.stderr.read())
+                    raise SystemExit("benchmark API exited:\n" + proc.stderr.read()) from None
                 time.sleep(1)
         else:
             raise SystemExit("benchmark API did not start")

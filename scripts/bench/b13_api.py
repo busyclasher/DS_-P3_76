@@ -30,7 +30,9 @@ def sample(url, warmups=5, runs=30):
         body = get(url)
     times = []
     for _ in range(runs):
-        t0 = time.perf_counter(); body = get(url); times.append((time.perf_counter() - t0) * 1000)
+        t0 = time.perf_counter()
+        body = get(url)
+        times.append((time.perf_counter() - t0) * 1000)
     return stats(times), body
 
 

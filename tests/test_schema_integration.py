@@ -25,10 +25,17 @@ pytestmark = pytest.mark.skipif(not PG or not MONGO, reason='Isolated schema dat
 
 
 class Commands(monitoring.CommandListener):
-    def __init__(self): self.names = []
-    def started(self, event): self.names.append(event.command_name)
-    def succeeded(self, event): pass
-    def failed(self, event): pass
+    def __init__(self):
+        self.names = []
+
+    def started(self, event):
+        self.names.append(event.command_name)
+
+    def succeeded(self, event):
+        pass
+
+    def failed(self, event):
+        pass
 
 
 @pytest.fixture
@@ -40,6 +47,7 @@ def databases():
         assert conn.info.server_version // 10000 == 16
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(name)))
     assert client.server_info()['version'].startswith('7.')
+
     def connect():
         return psycopg.connect(PG, options=f'-csearch_path={name}', connect_timeout=5)
     try:
@@ -66,9 +74,9 @@ def test_fresh_readonly_check_apply_and_repeat(databases):
     assert apply(databases)['status'] == 'ready'
     with connect() as conn:
         assert schema.catalogue(conn, name) == expected
-        tariff_pricing.write_tariff(conn, 'standard', 'C', {'label':'Custom', 'cents_per_minute':7})
+        tariff_pricing.write_tariff(conn, 'standard', 'C', {'label': 'Custom', 'cents_per_minute': 7})
         before = schema.catalogue(conn, name)
-    db.ingestion_jobs.insert_one({'kind':'backfill', 'result':'running'})
+    db.ingestion_jobs.insert_one({'kind': 'backfill', 'result': 'running'})
     assert apply(databases)['status'] == 'ready'
     with connect() as conn:
         assert schema.catalogue(conn, name) == before
@@ -85,27 +93,28 @@ def test_baseline_upgrade_preserves_data_and_summaries(databases):
         baseline = Path(__file__).resolve().parents[1] / 'app/schema_baselines/original_four_283e82e.sql'
         conn.execute('\n'.join(line for line in baseline.read_text(encoding='utf-8').splitlines()
                                if line not in ('BEGIN;', 'COMMIT;')))
-        conn.execute("UPDATE rate_schedule SET rules=%s WHERE id='standard'", (Jsonb({'cents_per_minute':9}),))
+        conn.execute("UPDATE rate_schedule SET rules=%s WHERE id='standard'", (Jsonb({'cents_per_minute': 9}),))
         conn.execute("INSERT INTO carpark VALUES ('TEST','Before upgrade',1.3,103.8,'HDB','standard','SURFACE','YES','WHOLE DAY')")
-    row = {'carpark_id':'TEST','lot_type':'C','timestamp':datetime.now(timezone.utc)-timedelta(days=200),
-           'available':40,'total':100,'source':'fixture'}
+    row = {'carpark_id': 'TEST', 'lot_type': 'C', 'timestamp': datetime.now(timezone.utc) - timedelta(days=200),
+           'available': 40, 'total': 100, 'source': 'fixture'}
     db.availability_readings.insert_one(deepcopy(row))
     assert apply(databases)['status'] == 'blocked'  # An old schema requires an explicit migration.
     migrated = schema.migrate(connect, db, schema.load_contract(), name)
     assert migrated['status'] == 'ready', migrated
     with connect() as conn:
         assert conn.execute('SELECT address FROM carpark').fetchone()[0] == 'Before upgrade'
-        assert conn.execute("SELECT tariff_rules('standard')").fetchone()[0] == {'cents_per_minute':9}
+        assert conn.execute("SELECT tariff_rules('standard')").fetchone()[0] == {'cents_per_minute': 9}
         assert conn.execute("SELECT rate_id FROM carpark_tariff WHERE carpark_id='TEST' AND vehicle_category_id='C'").fetchone() == ('standard',)
     assert db.availability_readings.count_documents({}) == 1
-    with pytest.raises(DuplicateKeyError): db.availability_readings.insert_one(deepcopy(row))
+    with pytest.raises(DuplicateKeyError):
+        db.availability_readings.insert_one(deepcopy(row))
     assert db.hourly_summaries.count_documents({}) == 0
     store = object.__new__(LiveStore)
     store.collection, store.summaries = db.availability_readings, db.hourly_summaries
     store.refresh_summaries([row])
     assert db.hourly_summaries.find_one({})['fraction'] == .4
     assert db.availability_readings.count_documents({}) == 1
-    db.ingestion_attempts.insert_many([{'result':'running'}, {'result':'failed', 'accepted_rows':None}])
+    db.ingestion_attempts.insert_many([{'result': 'running'}, {'result': 'failed', 'accepted_rows': None}])
     assert not schema.inspect_mongo(db)['incompatible']
 
 
@@ -123,11 +132,14 @@ def test_baseline_upgrade_preserves_data_and_summaries(databases):
 def test_incompatible_sql_is_not_repaired_automatically(databases, mutation):
     connect, db, name, _ = databases
     assert apply(databases)['status'] == 'ready'
-    with connect() as conn: conn.execute(mutation)
-    with connect() as conn: before = schema.catalogue(conn, name)
+    with connect() as conn:
+        conn.execute(mutation)
+    with connect() as conn:
+        before = schema.catalogue(conn, name)
     result = apply(databases)
     assert result['status'] == 'blocked' and result['checks']['postgres']['incompatible']
-    with connect() as conn: assert schema.catalogue(conn, name) == before
+    with connect() as conn:
+        assert schema.catalogue(conn, name) == before
 
 
 def test_missing_index_constraint_and_trigger_repair(databases):
@@ -178,21 +190,23 @@ def test_missing_target_schema_cannot_fall_back_to_another_namespace(databases):
 
 def test_ttl_preflight_prevents_postgres_writes(databases):
     connect, db, name, _ = databases
-    db.availability_readings.create_index('timestamp', expireAfterSeconds=90*86400)
+    db.availability_readings.create_index('timestamp', expireAfterSeconds=90 * 86400)
     result = apply(databases)
     assert result['status'] == 'blocked' and not result['postgres_committed']
     assert any(item.startswith('TTL:') for item in result['checks']['mongo']['incompatible'])
     with pytest.raises(RuntimeError, match='Schema setup or migration required'):
         schema.require_ready(connect, db)
-    with connect() as conn: assert schema.catalogue(conn, name)['tables'] == {}
+    with connect() as conn:
+        assert schema.catalogue(conn, name)['tables'] == {}
     assert 'expireAfterSeconds' in db.availability_readings.index_information()['timestamp_1']
 
 
 def test_wrong_mongo_unique_index_blocks_both_databases(databases):
     connect, db, name, _ = databases
-    db.availability_readings.create_index([('carpark_id',1),('lot_type',1),('timestamp',-1)], unique=False)
+    db.availability_readings.create_index([('carpark_id', 1), ('lot_type', 1), ('timestamp', -1)], unique=False)
     assert apply(databases)['status'] == 'blocked'
-    with connect() as conn: assert not schema.catalogue(conn, name)['tables']
+    with connect() as conn:
+        assert not schema.catalogue(conn, name)['tables']
 
 
 def test_sql_failure_rolls_back_new_tables(databases):
@@ -205,12 +219,12 @@ def test_sql_failure_rolls_back_new_tables(databases):
     result = apply(databases)
     assert result['status'] == 'failed' and not result['postgres_committed']
     with connect() as conn:
-        assert set(schema.catalogue(conn, name)['tables']) == {'operator','vehicle_category','rate_schedule','carpark'}
+        assert set(schema.catalogue(conn, name)['tables']) == {'operator', 'vehicle_category', 'rate_schedule', 'carpark'}
         assert conn.execute('SELECT lat FROM carpark').fetchone()[0] == 100
     assert not db.list_collection_names()
 
 
-@pytest.mark.parametrize('module', ['verify_account_deletion','verify_locations','verify_plans','verify_audit','verify_tariffs'])
+@pytest.mark.parametrize('module', ['verify_account_deletion', 'verify_locations', 'verify_plans', 'verify_audit', 'verify_tariffs'])
 def test_existing_postgres_feature_verifiers(databases, module):
     from importlib import import_module
     connect, _, _, _ = databases
@@ -225,8 +239,9 @@ def test_workspace_partial_setup_verifier(databases):
 
 def test_equivalent_custom_mongo_index_name_survives_startup(databases):
     _, db, name, commands = databases
-    db.availability_readings.create_index([('carpark_id',1),('lot_type',1),('timestamp',-1)], unique=True, name='custom_readings')
+    db.availability_readings.create_index([('carpark_id', 1), ('lot_type', 1), ('timestamp', -1)], unique=True, name='custom_readings')
     assert apply(databases)['status'] == 'ready'
+
     def read_only_connect():
         return psycopg.connect(PG, options=f'-csearch_path={name} -cdefault_transaction_read_only=on')
     store = object.__new__(LiveStore)
@@ -241,8 +256,8 @@ def test_equivalent_custom_mongo_index_name_survives_startup(databases):
 
 def test_retired_reading_indexes_are_reported_then_dropped_by_apply(databases):
     connect, db, name, _ = databases
-    db.availability_readings.create_index([('carpark_id',1),('timestamp',-1)], unique=False)
-    db.availability_readings.create_index([('location','2dsphere')])
+    db.availability_readings.create_index([('carpark_id', 1), ('timestamp', -1)], unique=False)
+    db.availability_readings.create_index([('location', '2dsphere')])
     # MongoDB 7 adds these server options to the historical declarations. They
     # are recognised explicitly; an unknown sphere/index version is preserved.
     descriptors = {item['name']: dict(item) for item in db.availability_readings.list_indexes()}
@@ -298,10 +313,12 @@ def test_cross_database_partial_failure_is_explicit(databases, monkeypatch):
     connect, db, name, _ = databases
     original = schema.inspect_mongo
     calls = 0
+
     def lose_connection(database):
         nonlocal calls
         calls += 1
-        if calls > 1: raise ConnectionError('fixture interruption')
+        if calls > 1:
+            raise ConnectionError('fixture interruption')
         return original(database)
     monkeypatch.setattr(schema, 'inspect_mongo', lose_connection)
     result = apply(databases)
@@ -326,26 +343,26 @@ def test_http_features_work_with_the_installed_schema(databases, monkeypatch):
     password = 'Schema integration password 123!'
     with TestClient(main.app) as client:
         registered = client.post('/api/account/register', json={
-            'username':'schema_user', 'password':password, 'display_name':'Schema User'})
+            'username': 'schema_user', 'password': password, 'display_name': 'Schema User'})
         assert registered.status_code == 201, registered.text
         user_id = registered.json()['id']
-        headers = {'x-csrf-token':client.cookies['parksmart_csrf']}
+        headers = {'x-csrf-token': client.cookies['parksmart_csrf']}
         assert client.get('/api/account/me').json()['id'] == user_id
         assert client.get('/api/admin/overview').status_code == 403
 
-        location = {'name':'Office', 'lat':1.3, 'lon':103.8}
+        location = {'name': 'Office', 'lat': 1.3, 'lon': 103.8}
         assert client.post('/api/locations', json=location).status_code == 403
         saved = client.post('/api/locations', json=location, headers=headers)
         assert saved.status_code == 201, saved.text
-        assert client.post('/api/locations', json=location | {'name':'OFFICE'}, headers=headers).status_code == 409
+        assert client.post('/api/locations', json=location | {'name': 'OFFICE'}, headers=headers).status_code == 409
         location_url = '/api/locations/' + saved.json()['id']
-        update = location | {'revision':saved.json()['revision'], 'name':'Work'}
+        update = location | {'revision': saved.json()['revision'], 'name': 'Work'}
         assert client.put(location_url, json=update, headers=headers).status_code == 200
         assert client.put(location_url, json=update, headers=headers).status_code == 409
 
-        plan = {'name':'Commute','destination':'Independent destination','lat':1.31,'lon':103.81,
-                'arrival':(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat(),
-                'duration':60,'radius':1000,'preference':'balanced','history_days':30}
+        plan = {'name': 'Commute', 'destination': 'Independent destination', 'lat': 1.31, 'lon': 103.81,
+                'arrival': (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(),
+                'duration': 60, 'radius': 1000, 'preference': 'balanced', 'history_days': 30}
         saved_plan = client.post('/api/plans', json=plan, headers=headers)
         assert saved_plan.status_code == 201, saved_plan.text
         assert client.get('/api/plans/' + saved_plan.json()['id']).json()['lat'] == 1.31
@@ -357,7 +374,7 @@ def test_http_features_work_with_the_installed_schema(databases, monkeypatch):
         assert overview.status_code == 200
         assert all(module['available'] for module in overview.json()['modules'])
         tariff = client.post('/api/admin/tariffs', headers=headers,
-                             json={'id':'schema_rate','label':'Fixture tariff','cents_per_minute':3})
+                             json={'id': 'schema_rate', 'label': 'Fixture tariff', 'cents_per_minute': 3})
         assert tariff.status_code == 201, tariff.text
         events = client.get('/api/admin/events')
         assert events.status_code == 200 and len(events.json()['items']) == 1
@@ -365,10 +382,10 @@ def test_http_features_work_with_the_installed_schema(databases, monkeypatch):
         assert client.get('/api/admin/monitoring').status_code == 200
 
         deleted = client.request('DELETE', '/api/account/me', headers=headers,
-                                 json={'password':password,'confirmation':'schema_user'})
+                                 json={'password': password, 'confirmation': 'schema_user'})
         assert deleted.status_code == 204, deleted.text
         assert client.get('/api/account/me').status_code == 401
     with connect() as conn:
-        for table in ('app_user','auth_session','saved_location','parking_plan'):
+        for table in ('app_user', 'auth_session', 'saved_location', 'parking_plan'):
             assert conn.execute(sql.SQL('SELECT COUNT(*) FROM {}').format(sql.Identifier(table))).fetchone()[0] == 0
         assert conn.execute('SELECT actor_id FROM admin_event').fetchone()[0] == user_id

@@ -147,7 +147,7 @@ def upsert_capacities(conn, rows, *, preview=False):
         if vehicle not in vehicles:
             counts['unknown_categories'] += 1
             continue
-        wanted_operator = {'hdb_availability':'HDB', 'ura_details':'URA'}.get(row['source'])
+        wanted_operator = {'hdb_availability': 'HDB', 'ura_details': 'URA'}.get(row['source'])
         if wanted_operator and parks[ident] != wanted_operator:
             counts['operator_mismatch'] += 1
             continue
@@ -204,20 +204,20 @@ def reconcile(connect, collection, *, apply=False, carpark_ids=None, limit=None)
         for ident, operator in parks:
             for vehicle in ('C', 'M'):
                 row = collection.find_one(
-                    {'carpark_id':ident, 'lot_type':vehicle, 'timestamp':{'$lte':latest_allowed},
-                     'total':{'$type':['int','long'], '$gte':0, '$lte':2147483647}},
-                    {'total':1,'timestamp':1}, sort=[('timestamp', -1)], max_time_ms=5000)
+                    {'carpark_id': ident, 'lot_type': vehicle, 'timestamp': {'$lte': latest_allowed},
+                     'total': {'$type': ['int', 'long'], '$gte': 0, '$lte': 2147483647}},
+                    {'total': 1, 'timestamp': 1}, sort=[('timestamp', -1)], max_time_ms=5000)
                 if row is None:
                     missing += 1
                     continue
-                rows.append({'carpark_id':ident, 'vehicle_category_id':vehicle, 'total_lots':row['total'],
-                             'observed_at':row['timestamp'],
-                             'source':'hdb_availability' if operator == 'HDB' else 'legacy_observation'})
+                rows.append({'carpark_id': ident, 'vehicle_category_id': vehicle, 'total_lots': row['total'],
+                             'observed_at': row['timestamp'],
+                             'source': 'hdb_availability' if operator == 'HDB' else 'legacy_observation'})
         result = upsert_capacities(conn, rows, preview=not apply)
     if not apply:
         result['would_change'] = result.pop('changed')
-    return {'operation':'reconcile', 'mode':'apply' if apply else 'preview',
-            'carparks_checked':len(parks), 'missing_readings':missing, **result}
+    return {'operation': 'reconcile', 'mode': 'apply' if apply else 'preview',
+            'carparks_checked': len(parks), 'missing_readings': missing, **result}
 
 
 def main(argv=None):
@@ -241,7 +241,7 @@ def main(argv=None):
         print(json.dumps(result, indent=2))
         return 0
     except Exception as exc:
-        print(json.dumps({'status':'failed', 'error':type(exc).__name__}))
+        print(json.dumps({'status': 'failed', 'error': type(exc).__name__}))
         return 1
 
 

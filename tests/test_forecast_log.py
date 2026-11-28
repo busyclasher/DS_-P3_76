@@ -32,7 +32,8 @@ def test_entries_keep_numeric_forecasts_in_utc_with_their_horizon():
 
 def test_record_never_raises():
     class Broken:
-        def __getitem__(self, name): raise RuntimeError('database down')
+        def __getitem__(self, name):
+            raise RuntimeError('database down')
     forecast_log.record(Broken(), [{'carpark_id': 'A1', 'lot_type': 'C', 'target_time': 1, 'history_days': 30}])
 
 

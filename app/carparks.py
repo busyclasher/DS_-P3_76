@@ -50,15 +50,18 @@ class CarparkInput(BaseModel):
     def schedule(cls, value):
         """Normalise the short-term parking hours to WHOLE DAY, NO or a valid time range."""
         compact = value.upper().replace(' ', '')
-        if compact == 'WHOLEDAY': return 'WHOLE DAY'
-        if compact in {'NO', 'NONE'}: return 'NO'
+        if compact == 'WHOLEDAY':
+            return 'WHOLE DAY'
+        if compact in {'NO', 'NONE'}:
+            return 'NO'
         match = re.fullmatch(r'(\d{1,2})(?:\.(\d{2}))?(AM|PM)-(\d{1,2})(?:\.(\d{2}))?(AM|PM)', compact)
         if match:
             a, b, c, d, e, f = match.groups()
             if 1 <= int(a) <= 12 and 1 <= int(d) <= 12 and int(b or 0) < 60 and int(e or 0) < 60:
                 start = (int(a) % 12 + (12 if c == 'PM' else 0)) * 60 + int(b or 0)
                 end = (int(d) % 12 + (12 if f == 'PM' else 0)) * 60 + int(e or 0)
-                if start != end: return compact
+                if start != end:
+                    return compact
         raise ValueError('Use WHOLE DAY, NO, or a time range such as 7AM-10.30PM')
 
 
@@ -117,9 +120,11 @@ def _load(conn, ident, lock=False):
         # Read metadata in a fresh statement after waiting for the base-row lock.
         # A single joined SELECT could otherwise retain pre-wait metadata.
         locked = conn.execute('SELECT id FROM carpark WHERE id=%s FOR UPDATE', (ident,)).fetchone()
-        if locked is None: raise CarparkError(404, 'Car park not found')
+        if locked is None:
+            raise CarparkError(404, 'Car park not found')
     row = conn.execute(SELECT + ' WHERE c.id=%s', (ident,)).fetchone()
-    if row is None: raise CarparkError(404, 'Car park not found')
+    if row is None:
+        raise CarparkError(404, 'Car park not found')
     return public_carpark(row)
 
 
@@ -220,7 +225,8 @@ def set_active(connect, ident, payload, actor):
         lock_changes(conn)
         if payload.active:
             initial = _load(conn, ident)
-            if not initial['tariff_id']: raise CarparkError(409, 'Assign an active tariff before reactivating')
+            if not initial['tariff_id']:
+                raise CarparkError(409, 'Assign an active tariff before reactivating')
             _active_tariff(conn, initial['tariff_id'])
         record = _load(conn, ident, lock=True)
         _version(record, payload.version)

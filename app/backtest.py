@@ -56,7 +56,7 @@ class ReplaySource:
         """The last reading strictly before the issue time for each car park."""
         result = {}
         for ident in ids:
-            index = bisect_left(self.times.get(ident, []), origin)-1
+            index = bisect_left(self.times.get(ident, []), origin) - 1
             if index >= 0:
                 result[ident] = self.rows[ident][index]
         return result
@@ -76,7 +76,7 @@ class ReplaySource:
             index = bisect_left(self.times.get(ident, []), arrival)
             if index < len(self.rows[ident]):
                 row = self.rows[ident][index]
-                if row["timestamp"] <= arrival+tolerance:
+                if row["timestamp"] <= arrival + tolerance:
                     result[ident] = row
         return result
 
@@ -100,8 +100,8 @@ def validate_config(ids, start, end, history_days, horizons, step_minutes,
         raise ValueError("Truth tolerance must be between 0 and 60 minutes")
     if type(max_cases) is not int or not 1 <= max_cases <= 1000000:
         raise ValueError("Maximum cases must be between 1 and 1000000")
-    origins = ceil((end-start).total_seconds()/(step_minutes*60))
-    if origins*len(ids)*len(history_days)*len(horizons) > max_cases:
+    origins = ceil((end - start).total_seconds() / (step_minutes * 60))
+    if origins * len(ids) * len(history_days) * len(horizons) > max_cases:
         raise ValueError("Requested evaluation exceeds --max-cases; narrow the range or increase the step")
 
 
@@ -115,24 +115,24 @@ class Errors:
 
     def add(self, prediction, truth):
         """Add one forecast compared with what was observed."""
-        error = prediction["available"]-truth["available"]
-        pp = 100*(prediction["fraction"]-truth["available"]/truth["total"])
+        error = prediction["available"] - truth["available"]
+        pp = 100 * (prediction["fraction"] - truth["available"] / truth["total"])
         self.n += 1
         self.signed += error
         self.absolute += abs(error)
-        self.squared += error*error
+        self.squared += error * error
         self.pp_signed += pp
         self.pp_absolute += abs(pp)
-        self.pp_squared += pp*pp
+        self.pp_squared += pp * pp
 
     def report(self):
         """Mean absolute error, root mean square error and bias, or None when nothing was scored."""
-        return {"n": self.n, "mae_lots": self.absolute/self.n if self.n else None,
-                "rmse_lots": sqrt(self.squared/self.n) if self.n else None,
-                "bias_lots": self.signed/self.n if self.n else None,
-                "mae_percentage_points": self.pp_absolute/self.n if self.n else None,
-                "rmse_percentage_points": sqrt(self.pp_squared/self.n) if self.n else None,
-                "bias_percentage_points": self.pp_signed/self.n if self.n else None}
+        return {"n": self.n, "mae_lots": self.absolute / self.n if self.n else None,
+                "rmse_lots": sqrt(self.squared / self.n) if self.n else None,
+                "bias_lots": self.signed / self.n if self.n else None,
+                "mae_percentage_points": self.pp_absolute / self.n if self.n else None,
+                "rmse_percentage_points": sqrt(self.pp_squared / self.n) if self.n else None,
+                "bias_percentage_points": self.pp_signed / self.n if self.n else None}
 
 
 class Scores:
@@ -161,14 +161,14 @@ class Scores:
         paired, persistence = self.paired_baseline.report(), self.persistence.report()
         return {"cases": self.cases, "forecast_available": self.forecasts,
                 "truth_available": self.truths, "scored": self.scored,
-                "forecast_coverage_percent": 100*self.forecasts/self.cases if self.cases else None,
-                "truth_coverage_percent": 100*self.truths/self.cases if self.cases else None,
-                "scored_coverage_percent": 100*self.scored/self.cases if self.cases else None,
-                "missing_truth": self.cases-self.truths,
-                "unavailable_forecast_with_truth": self.truths-self.scored,
+                "forecast_coverage_percent": 100 * self.forecasts / self.cases if self.cases else None,
+                "truth_coverage_percent": 100 * self.truths / self.cases if self.cases else None,
+                "scored_coverage_percent": 100 * self.scored / self.cases if self.cases else None,
+                "missing_truth": self.cases - self.truths,
+                "unavailable_forecast_with_truth": self.truths - self.scored,
                 "baseline": self.all.report(),
                 "paired_comparison": {"baseline": paired, "fresh_reading_persistence": persistence,
-                    "mae_lots_improvement": persistence["mae_lots"]-paired["mae_lots"] if paired["n"] else None}}
+                    "mae_lots_improvement": persistence["mae_lots"] - paired["mae_lots"] if paired["n"] else None}}
 
 
 def evaluate(source, ids, start, end, history_days=(30,), horizons=(30, 60, 120),
@@ -193,14 +193,14 @@ def evaluate(source, ids, start, end, history_days=(30,), horizons=(30, 60, 120)
             reading = current_availability(latest.get(ident), origin)
             if reading["total"] is not None and not reading["stale"]:
                 persistence[ident] = {"available": reading["available"],
-                                      "fraction": reading["available"]/reading["total"]}
+                                      "fraction": reading["available"] / reading["total"]}
         for horizon in horizons:
-            arrival = origin+timedelta(minutes=horizon)
+            arrival = origin + timedelta(minutes=horizon)
             truth = source.truth(ids, arrival, timedelta(minutes=tolerance_minutes))
             for days in history_days:
                 # Match live hour-start window selection, but clip raw training
                 # at issue time so completed current-hour summaries cannot leak.
-                training_start = origin-timedelta(days=days)
+                training_start = origin - timedelta(days=days)
                 aligned = hour_start(training_start)
                 if aligned < training_start:
                     aligned += timedelta(hours=1)
@@ -221,7 +221,7 @@ def evaluate(source, ids, start, end, history_days=(30,), horizons=(30, 60, 120)
                                       "capacity_timestamp": latest[ident]["timestamp"] if ident in latest else None,
                                       "prediction": prediction,
                                       "truth": {key: observed[key] for key in ("timestamp", "available", "total")} if observed else None,
-                                      "truth_delay_minutes": (parse_time(observed["timestamp"])-arrival).total_seconds()/60 if observed else None,
+                                      "truth_delay_minutes": (parse_time(observed["timestamp"]) - arrival).total_seconds() / 60 if observed else None,
                                       "persistence": comparator})
         origin += timedelta(minutes=step_minutes)
     report = {"schema_version": 1, "evaluation": "retrospective_sensor_timestamp_replay",

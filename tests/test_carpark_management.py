@@ -34,7 +34,8 @@ def test_supported_schedules_are_normalized(value, expected):
 def test_record_version_changes_for_imports_assignments_and_status():
     first = carparks.public_carpark(ROW)
     for index, value in [(1, 'Changed by importer'), (7, 'custom-rate'), (9, False), (10, 1)]:
-        changed = list(ROW); changed[index] = value
+        changed = list(ROW)
+        changed[index] = value
         assert carparks.public_carpark(tuple(changed))['version'] != first['version']
     with pytest.raises(carparks.CarparkError) as error:
         carparks._version(first, '0' * 64)
@@ -54,13 +55,17 @@ def client(monkeypatch):
     identity = {'user': ADMIN}
     monkeypatch.setattr(accounts, 'current_user', lambda *_: identity['user'])
     monkeypatch.setattr(accounts, 'valid_csrf', lambda _connect, token, csrf: token == 'session' and csrf == 'csrf')
+
     class FakeLive:
         mode = 'live'
         connect = object()
-        def close(self): pass
+
+        def close(self):
+            pass
     with TestClient(app) as api:
         api.app.state.store = FakeLive()
-        api.cookies.set('parksmart_session', 'session'); api.cookies.set('parksmart_csrf', 'csrf')
+        api.cookies.set('parksmart_session', 'session')
+        api.cookies.set('parksmart_csrf', 'csrf')
         yield api, identity
 
 
@@ -97,13 +102,16 @@ def test_admin_routes_and_backward_compatible_assignment_list(client, monkeypatc
     assert api.get('/api/admin/carparks?full=true').json() == [record]
     assert api.get('/api/admin/carparks/A').json() == record
     assert api.get('/api/admin/carparks').json() == [{'id': 'A', 'address': 'Test address', 'tariff_id': 'standard'}]
+
     def create(_connect, payload, actor):
         assert isinstance(payload, carparks.CarparkCreate) and actor == ADMIN
         return record
     monkeypatch.setattr(carparks, 'create_carpark', create)
     response = api.post('/api/admin/carparks', json=BASE | {'id': 'A'}, headers={'x-csrf-token': 'csrf'})
     assert response.status_code == 201
-    def conflict(*_): raise carparks.CarparkError(409, 'Reload before saving')
+
+    def conflict(*_):
+        raise carparks.CarparkError(409, 'Reload before saving')
     monkeypatch.setattr(carparks, 'update_carpark', conflict)
     assert api.put('/api/admin/carparks/A', json=BASE | {'version': '0' * 64}, headers={'x-csrf-token': 'csrf'}).status_code == 409
     assert api.get('/admin/carparks').status_code == 200
@@ -112,17 +120,35 @@ def test_admin_routes_and_backward_compatible_assignment_list(client, monkeypatc
 @pytest.mark.parametrize('managed', [False, True])
 def test_live_store_filters_inactive_and_protects_imports_only_when_metadata_exists(managed):
     reads, writes = [], []
+
     class Cursor:
-        def __enter__(self): return self
-        def __exit__(self, *_): pass
-        def execute(self, sql, params=None): reads.append((sql, params))
-        def fetchall(self): return []
-        def executemany(self, sql, values): writes.append(sql)
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def execute(self, sql, params=None):
+            reads.append((sql, params))
+
+        def fetchall(self):
+            return []
+
+        def executemany(self, sql, values):
+            writes.append(sql)
+
     class Connection:
-        def __enter__(self): return self
-        def __exit__(self, *_): pass
-        def execute(self, *_): return SimpleNamespace(fetchone=lambda: (managed,))
-        def cursor(self, **_): return Cursor()
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def execute(self, *_):
+            return SimpleNamespace(fetchone=lambda: (managed,))
+
+        def cursor(self, **_):
+            return Cursor()
     store = SimpleNamespace(connect=Connection)
     LiveStore.carparks(store)
     LiveStore.carparks(store, bbox=(1.2, 1.4, 103.7, 103.9))
@@ -150,23 +176,27 @@ def test_missing_management_setup_is_actionable():
 
 
 @pytest.mark.parametrize('payload', [
-    {'protected':'false','version':'0'*64}, {'protected':1,'version':'0'*64},
-    {'protected':False,'version':'invalid'}, {'protected':True,'version':'0'*64,'active':True},
+    {'protected': 'false', 'version': '0' * 64}, {'protected': 1, 'version': '0' * 64},
+    {'protected': False, 'version': 'invalid'}, {'protected': True, 'version': '0' * 64, 'active': True},
 ])
 def test_import_protection_payload_is_strict(payload):
-    with pytest.raises(ValidationError):carparks.ImportProtectionUpdate.model_validate(payload)
+    with pytest.raises(ValidationError):
+        carparks.ImportProtectionUpdate.model_validate(payload)
 
 
-def test_import_protection_route_passes_validated_actor_and_conflicts(client,monkeypatch):
-    api,_=client
-    def operation(connect,ident,payload,actor):
-        assert ident=='A' and actor==ADMIN and isinstance(payload,carparks.ImportProtectionUpdate)
-        assert payload.protected is False and payload.version=='0'*64
-        return {'id':'A','reference_locked':False}
-    monkeypatch.setattr(carparks,'set_import_protection',operation)
-    response=api.patch('/api/admin/carparks/A/import-protection',json={'protected':False,'version':'0'*64},headers={'x-csrf-token':'csrf'})
-    assert response.status_code==200 and response.json()['reference_locked'] is False
-    assert response.headers['cache-control']=='private, no-store'
-    def conflict(*_):raise carparks.CarparkError(409,'Car park changed since it was loaded. Reload before saving.')
-    monkeypatch.setattr(carparks,'set_import_protection',conflict)
-    assert api.patch('/api/admin/carparks/A/import-protection',json={'protected':False,'version':'0'*64},headers={'x-csrf-token':'csrf'}).status_code==409
+def test_import_protection_route_passes_validated_actor_and_conflicts(client, monkeypatch):
+    api, _ = client
+
+    def operation(connect, ident, payload, actor):
+        assert ident == 'A' and actor == ADMIN and isinstance(payload, carparks.ImportProtectionUpdate)
+        assert payload.protected is False and payload.version == '0' * 64
+        return {'id': 'A', 'reference_locked': False}
+    monkeypatch.setattr(carparks, 'set_import_protection', operation)
+    response = api.patch('/api/admin/carparks/A/import-protection', json={'protected': False, 'version': '0' * 64}, headers={'x-csrf-token': 'csrf'})
+    assert response.status_code == 200 and response.json()['reference_locked'] is False
+    assert response.headers['cache-control'] == 'private, no-store'
+
+    def conflict(*_):
+        raise carparks.CarparkError(409, 'Car park changed since it was loaded. Reload before saving.')
+    monkeypatch.setattr(carparks, 'set_import_protection', conflict)
+    assert api.patch('/api/admin/carparks/A/import-protection', json={'protected': False, 'version': '0' * 64}, headers={'x-csrf-token': 'csrf'}).status_code == 409

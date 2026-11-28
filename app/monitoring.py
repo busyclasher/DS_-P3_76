@@ -50,7 +50,7 @@ class Job:
     def finish(self, failed=False):
         """Record the end time, duration and result of the job."""
         self.values.update(finished_at=datetime.now(timezone.utc),
-            duration_ms=max(0, round((perf_counter()-self.clock)*1000)),
+            duration_ms=max(0, round((perf_counter() - self.clock) * 1000)),
             result='failed' if failed else 'completed_with_gaps' if self.values.get('unreadable_files', 0) else 'success',
             counts_complete=not failed)
         self.persist()
@@ -130,7 +130,7 @@ def collect_once(store, fetch, normalize, *, after_write=None):
     except Exception:
         finished = datetime.now(timezone.utc)
         record_attempt(store, ident, {'started_at': started, 'finished_at': finished, 'result': 'failed',
-            'failure_stage': stage, 'duration_ms': max(0, round((perf_counter()-clock)*1000)),
+            'failure_stage': stage, 'duration_ms': max(0, round((perf_counter() - clock) * 1000)),
             'validated_rows': len(rows) if rows is not None else None,
             'accepted_rows': None, 'rejected_rows': rejected})
         checkpoint(store, {'last_result': 'failed', 'last_finished': finished}, failed=True)
@@ -138,7 +138,7 @@ def collect_once(store, fetch, normalize, *, after_write=None):
     finished = datetime.now(timezone.utc)
     newest = max(row['timestamp'] for row in rows)
     record_attempt(store, ident, {'started_at': started, 'finished_at': finished, 'result': 'success',
-        'failure_stage': None, 'duration_ms': max(0, round((perf_counter()-clock)*1000)),
+        'failure_stage': None, 'duration_ms': max(0, round((perf_counter() - clock) * 1000)),
         'validated_rows': len(rows), 'accepted_rows': len(rows), 'rejected_rows': rejected,
         'latest_observation': newest})
     checkpoint(store, {'last_result': 'success', 'last_finished': finished,

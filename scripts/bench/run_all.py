@@ -85,7 +85,9 @@ def main():
     def step(name, fn, *a):
         """Run one step and record how long it took."""
         log(f"{name} ...")
-        t0 = time.perf_counter(); fn(*a); timings[name] = round(time.perf_counter() - t0, 1)
+        t0 = time.perf_counter()
+        fn(*a)
+        timings[name] = round(time.perf_counter() - t0, 1)
         log(f"{name} done in {timings[name]} s")
 
     infra.up()

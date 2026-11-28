@@ -91,6 +91,7 @@ def DAYTIME_ONLY_SUMMARY():
 
 def test_unknown_prices_earn_no_cost_points_and_do_not_set_the_scale():
     from app.domain import rank
+
     def option(ident, amount):
         return {'id': ident, 'distance_m': 100, 'cost': {'amount': amount}, 'prediction': {'fraction': .5}}
     ranked = {o['id']: o for o in rank([option('A', 2.0), option('B', None), option('C', 3.0)], 'cost')}
@@ -158,11 +159,13 @@ def test_ura_availability_uses_capacity_and_rejects_impossible_counts():
 def test_ura_parsers():
     assert ura.clock('12.00 AM') == '00:00' and ura.clock('12.30 PM') == '12:30' and ura.clock('05.00 PM') == '17:00'
     assert ura.cents('$1.20') == 120 and ura.cents('') is None and ura.block_minutes('510 mins') == 510
-    with pytest.raises(ValueError): ura.clock('13.00 PM')
+    with pytest.raises(ValueError):
+        ura.clock('13.00 PM')
 
 
 def test_ura_token_is_reused_daily_and_renewed_once_on_rejection():
     calls, tokens = [], iter(['t1', 't2'])
+
     def opener(url, headers):
         calls.append((url.rsplit('/', 2)[-2:], headers.get('Token')))
         if 'insertNewToken' in url:
@@ -174,7 +177,8 @@ def test_ura_token_is_reused_daily_and_renewed_once_on_rejection():
     assert client.service('Car_Park_Availability') == [{'carparkNo': 'A'}]
     assert client.service('Car_Park_Availability') == [{'carparkNo': 'A'}]
     assert [token for _, token in calls] == [None, 't1', 't1', None, 't2']
-    with pytest.raises(ura.UraError): ura.UraClient('', opener)
+    with pytest.raises(ura.UraError):
+        ura.UraClient('', opener)
 
 
 def test_ura_failure_never_blocks_hdb_collection(monkeypatch):

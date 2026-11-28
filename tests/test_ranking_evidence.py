@@ -24,19 +24,19 @@ def test_explanation_reconciles_with_existing_ranking(preference, weights):
         evidence = row["ranking_evidence"]
         wa, wc, wd = weights
         expected = round(100 * (wa * row["prediction"]["fraction"]
-                               + wc * (1-row["cost"]["amount"]/4)
-                               + wd * (1-row["distance_m"]/400)), 1)
+                               + wc * (1 - row["cost"]["amount"] / 4)
+                               + wd * (1 - row["distance_m"] / 400)), 1)
         assert row["score"] == expected
         # Preserve the original arithmetic/rounding order at half-decimal ties.
-        assert abs(sum(evidence["points"].values())-expected) <= .050001
+        assert abs(sum(evidence["points"].values()) - expected) <= .050001
         for key in evidence["points"]:
             assert evidence["points"][key] == pytest.approx(
-                100*evidence["weights"][key]*evidence["factors"][key])
+                100 * evidence["weights"][key] * evidence["factors"][key])
         assert tuple(evidence["weights"].values()) == weights
         assert evidence["preference"] == preference
         assert evidence["cost_scale"] == 4 and evidence["distance_scale_m"] == 400
-        assert evidence["factors"]["cost"] == 1-row["cost"]["amount"]/4
-        assert evidence["factors"]["distance"] == 1-row["distance_m"]/400
+        assert evidence["factors"]["cost"] == 1 - row["cost"]["amount"] / 4
+        assert evidence["factors"]["distance"] == 1 - row["distance_m"] / 400
     assert result == sorted(result, key=lambda row: (-row["score"], row["distance_m"], row["id"]))
 
 
@@ -91,11 +91,14 @@ def test_priority_first_orders_by_selected_metric_and_keeps_unknowns_last(prefer
 def test_priority_ties_use_score_then_distance_and_id(preference):
     rows = [option('Z', .5, 2, 100), option('A', .5, 2, 100), option('better', .9, 0, 1)]
     if preference == 'cost':
-        for row in rows: row['cost']['amount'] = 2
+        for row in rows:
+            row['cost']['amount'] = 2
     elif preference == 'distance':
-        for row in rows: row['distance_m'] = 100
+        for row in rows:
+            row['distance_m'] = 100
     else:
-        for row in rows: row['prediction']['fraction'] = .5
+        for row in rows:
+            row['prediction']['fraction'] = .5
     assert [row['id'] for row in rank(rows, preference, 'priority')] == ['better', 'A', 'Z']
 
 
@@ -120,6 +123,7 @@ def test_search_exposes_ranking_without_additional_storage_reads(monkeypatch, pr
         park_queries, batch_ids = [], {}
         for name in calls:
             original = getattr(store, name)
+
             def counted(*args, _name=name, _original=original, **kwargs):
                 calls[_name] += 1
                 if _name == 'carparks':
@@ -132,7 +136,7 @@ def test_search_exposes_ranking_without_additional_storage_reads(monkeypatch, pr
             monkeypatch.setattr(store, name, counted)
         response = client.get("/api/search", params={
             "destination": "Tiong Bahru Market", "preference": preference, 'ordering': ordering,
-            "arrival": (datetime.now(SG)+timedelta(hours=1)).isoformat(),
+            "arrival": (datetime.now(SG) + timedelta(hours=1)).isoformat(),
         })
         assert response.status_code == 200
         rows = response.json()["results"]
@@ -144,7 +148,7 @@ def test_search_exposes_ranking_without_additional_storage_reads(monkeypatch, pr
             evidence = row["ranking_evidence"]
             assert evidence["preference"] == preference
             assert evidence['ordering'] == ordering
-            assert abs(sum(evidence["points"].values())-row["score"]) <= .050001
+            assert abs(sum(evidence["points"].values()) - row["score"]) <= .050001
             assert evidence["availability_missing"] == (row["prediction"]["fraction"] is None)
 
 

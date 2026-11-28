@@ -40,8 +40,8 @@ def summarize_search(data):
     return {"results": len(results), "with_latest_availability": latest,
             "with_cost_estimate": costs, "with_two_or_more_forecast_sample_days": historical,
             "with_verified_tariff": sum(bool(row["cost"].get("verified")) for row in results),
-            "ranked_by_descending_score": all(results[i]["score"] >= results[i+1]["score"]
-                                              for i in range(len(results)-1)),
+            "ranked_by_descending_score": all(results[i]["score"] >= results[i + 1]["score"]
+                                              for i in range(len(results) - 1)),
             "within_requested_radius": all(row["distance_m"] <= 1500 for row in results),
             "has_fresh_latest_reading": any(row["availability"]["available"] is not None
                                             and not row["availability"]["stale"] for row in results)}

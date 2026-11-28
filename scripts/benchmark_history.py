@@ -171,8 +171,10 @@ def api_benchmark(base, ident, days, warmups, runs):
             with urlopen(base.rstrip("/") + path, timeout=60) as response:
                 data = json.load(response)
             elapsed = (time.perf_counter() - t0) * 1000
-            if i >= warmups: samples.append(elapsed)
-            if name == "search": result_count = len(data["results"])
+            if i >= warmups:
+                samples.append(elapsed)
+            if name == "search":
+                result_count = len(data["results"])
         output[name] = {**shape(samples), "search_results": result_count}
     return output
 
@@ -193,7 +195,8 @@ def main():
         target = DESTINATIONS[0]
         parks.sort(key=lambda p: distance_m(target["lat"], target["lon"], p["lat"], p["lon"]))
         ids = [p["id"] for p in parks[:70]]
-        if len(ids) < 70: raise RuntimeError("At least 70 reference carparks are required")
+        if len(ids) < 70:
+            raise RuntimeError("At least 70 reference carparks are required")
         # Summaries are selected by hour start, so hour-aligned windows give raw and summary
         # strategies exactly the same readings and the parity check can be exact.
         now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
@@ -247,4 +250,5 @@ def main():
         store.close()
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    main()

@@ -142,11 +142,17 @@ def history():
                 ax.plot(*zip(*pts), line, color=COLOR[db], lw=2, marker="o", ms=5)
                 labels.append((pts[-1][0], pts[-1][1], f"{db}, index {index}"))
                 sizes.update(p[0] for p in pts)
-    ax.set_xscale("log"); ax.set_yscale("log")
-    end_labels(ax, labels); readings_axis(ax, sorted(sizes)); log_ms(ax, "y")
-    ax.set_xlabel("Readings in the dataset (log scale)"); ax.set_ylabel("Median time (log scale)")
-    ax.grid(color=GRID, lw=.7); ax.set_axisbelow(True)
-    for side in ("top", "right"): ax.spines[side].set_visible(False)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    end_labels(ax, labels)
+    readings_axis(ax, sorted(sizes))
+    log_ms(ax, "y")
+    ax.set_xlabel("Readings in the dataset (log scale)")
+    ax.set_ylabel("Median time (log scale)")
+    ax.grid(color=GRID, lw=.7)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
     ax.set_title("History for 1 car park over 30 days: an index keeps the time flat as data grows", fontsize=10, loc="left", color=INK)
     ax.set_xlim(right=ax.get_xlim()[1] * 6)
     save(fig, "B-06-history-scaling")
@@ -168,7 +174,8 @@ def aggregation():
     fig, ax = plt.subplots(figsize=(6.4, 2.6))
     labels = [f'{r["database"]}: {r["variant"]}' + ("" if r["index"] == "yes" else " (index off)") for r in case]
     barh(ax, labels, [num(r["p50_ms"]) for r in case], [r["database"] for r in case])
-    style(ax, "Median time (log scale)", log=True); legend(ax)
+    style(ax, "Median time (log scale)", log=True)
+    legend(ax)
     ax.set_title(f"Weekday and hour profile, 20 car parks over 365 days ({size} dataset)", fontsize=10, loc="left", color=INK)
     save(fig, "B-07-aggregation")
 
@@ -187,11 +194,17 @@ def precompute():
         pts = sorted((int(r["readings"]), num(r[key])) for r in rows)
         ax.plot(*zip(*pts), line, color=COLOR[db], lw=2, marker="o", ms=5)
         labels.append((pts[-1][0], pts[-1][1], label))
-    ax.set_xscale("log"); ax.set_yscale("log")
-    end_labels(ax, labels); readings_axis(ax, sorted(int(r["readings"]) for r in rows)); log_seconds(ax)
-    ax.set_xlabel("Readings in the dataset (log scale)"); ax.set_ylabel("Seconds (log scale)")
-    ax.grid(color=GRID, lw=.7); ax.set_axisbelow(True)
-    for side in ("top", "right"): ax.spines[side].set_visible(False)
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    end_labels(ax, labels)
+    readings_axis(ax, sorted(int(r["readings"]) for r in rows))
+    log_seconds(ax)
+    ax.set_xlabel("Readings in the dataset (log scale)")
+    ax.set_ylabel("Seconds (log scale)")
+    ax.grid(color=GRID, lw=.7)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
     ax.set_xlim(right=ax.get_xlim()[1] * 9)
     ax.set_title("Cost of keeping the precomputed hourly averages", fontsize=10, loc="left", color=INK)
     save(fig, "B-07-precompute")
@@ -206,7 +219,8 @@ def latest():
         return
     fig, ax = plt.subplots(figsize=(6.4, 0.45 * len(case) + 0.6))
     barh(ax, [f'{r["database"]}: {r["variant"]}' for r in case], [num(r["p50_ms"]) for r in case], [r["database"] for r in case])
-    style(ax, "Median time (log scale)", log=True); legend(ax)
+    style(ax, "Median time (log scale)", log=True)
+    legend(ax)
     ax.set_title(f"Latest reading for 70 car parks ({size} dataset, indexed)", fontsize=10, loc="left", color=INK)
     save(fig, "B-08-latest")
 
@@ -219,7 +233,8 @@ def writes():
     fig, ax = plt.subplots(figsize=(6.4, 2.8))
     labels = [f'{r["database"]}: {r["method"]}, index {r["index"]}' for r in rows]
     barh(ax, labels, [num(r["rows_per_second"]) for r in rows], [r["database"] for r in rows], fmt="{:,.0f} rows/s", log=False)
-    style(ax, "Readings written per second (median batch of 2,000)"); legend(ax)
+    style(ax, "Readings written per second (median batch of 2,000)")
+    legend(ax)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     ax.set_xlim(0, max(num(r["rows_per_second"]) for r in rows) * 1.3)
     ax.set_title("Write speed for one live poll of 2,000 readings", fontsize=10, loc="left", color=INK)
@@ -241,10 +256,12 @@ def storage():
     dbs = ["PostgreSQL", "MongoDB"]
     if ts:
         labels.append("MongoDB: native time-series collection")
-        values.append(num(ts["mb"]) * 2**20 / readings); dbs.append("MongoDB")
+        values.append(num(ts["mb"]) * 2**20 / readings)
+        dbs.append("MongoDB")
     fig, ax = plt.subplots(figsize=(6.4, 1.9))
     barh(ax, labels, values, dbs, fmt="{:,.1f} bytes", log=False)
-    style(ax, f"Bytes on disk per reading ({size} dataset)"); legend(ax)
+    style(ax, f"Bytes on disk per reading ({size} dataset)")
+    legend(ax)
     ax.set_xlim(0, max(values) * 1.3)
     ax.set_title("Storage per reading, including indexes", fontsize=10, loc="left", color=INK)
     save(fig, "B-11-storage")
@@ -259,7 +276,8 @@ def timeseries():
         return
     fig, ax = plt.subplots(figsize=(6.4, 2.6))
     barh(ax, [f'{r["database"]}: {r["variant"]}' for r in case], [num(r["p50_ms"]) for r in case], [r["database"] for r in case])
-    style(ax, "Median time (log scale)", log=True); legend(ax)
+    style(ax, "Median time (log scale)", log=True)
+    legend(ax)
     ax.set_title(f"All car parks over one day ({size} dataset)", fontsize=10, loc="left", color=INK)
     save(fig, "B-12-timeseries")
 
@@ -273,7 +291,8 @@ def api_latency():
     windows = ["30", "90", "365"]
     search = [max(num(r["p95_ms"]) for r in rows if r["endpoint"] == "/api/search" and r["history_days"] == w) for w in windows]
     chart = [next(num(r["p95_ms"]) for r in rows if r["endpoint"] != "/api/search" and r["history_days"] == w) for w in windows]
-    xs = range(len(windows)); w = .36
+    xs = range(len(windows))
+    w = .36
     for i, (vals, label, color) in enumerate(((search, "Search, slowest destination", APP_PRIMARY), (chart, "History chart", APP_SECONDARY))):
         bars = ax.bar([x + (i - .5) * w for x in xs], vals, w * .95, color=color, label=label, zorder=2)
         for b, v in zip(bars, vals):
@@ -281,9 +300,12 @@ def api_latency():
     ax.axhline(1000, color="#8a8984", lw=.9)
     ax.text(len(windows) - .5, 1010, "one-second target", ha="right", va="bottom", fontsize=8, color=MUTED, style="italic")
     ax.set_xticks(list(xs), [f"{w} days" for w in windows])
-    ax.set_ylabel("95th percentile, ms"); ax.set_ylim(0, max(1100, max(search + chart) * 1.25))
-    ax.grid(axis="y", color=GRID, lw=.7); ax.set_axisbelow(True)
-    for side in ("top", "right"): ax.spines[side].set_visible(False)
+    ax.set_ylabel("95th percentile, ms")
+    ax.set_ylim(0, max(1100, max(search + chart) * 1.25))
+    ax.grid(axis="y", color=GRID, lw=.7)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
     ax.legend(frameon=False, fontsize=8, loc="upper left")
     ax.set_title("End-to-end API latency by history window", fontsize=10, loc="left", color=INK)
     save(fig, "B-13-api")
@@ -301,9 +323,14 @@ def concurrency():
         left.plot(users, rps, line, color=APP_PRIMARY, lw=2, marker="o", ms=4, label=mode)
         right.plot(users, p95, line, color=APP_PRIMARY, lw=2, marker="o", ms=4, label=mode)
     for ax, title, ylabel in ((left, "Throughput", "Requests per second"), (right, "Latency", "95th percentile, ms")):
-        ax.set_title(title, fontsize=10, loc="left", color=INK); ax.set_xlabel("Concurrent users"); ax.set_ylabel(ylabel)
-        ax.set_xticks([1, 5, 10, 20]); ax.grid(color=GRID, lw=.7); ax.set_axisbelow(True)
-        for side in ("top", "right"): ax.spines[side].set_visible(False)
+        ax.set_title(title, fontsize=10, loc="left", color=INK)
+        ax.set_xlabel("Concurrent users")
+        ax.set_ylabel(ylabel)
+        ax.set_xticks([1, 5, 10, 20])
+        ax.grid(color=GRID, lw=.7)
+        ax.set_axisbelow(True)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
         ax.set_ylim(bottom=0)
     left.legend(frameon=False, fontsize=8)
     fig.tight_layout()

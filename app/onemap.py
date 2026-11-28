@@ -190,6 +190,7 @@ def ranked(places, query):
     university library before "NATIONAL LIBRARY".
     """
     wanted = " ".join(query.split()).casefold()
+
     def rank(place):
         """0 for an exact name, 1 for a name starting with the query, otherwise 2."""
         name = place["name"].casefold()

@@ -228,6 +228,7 @@ def test_initialize_requires_ready_before_reading_history(monkeypatch):
     store.connect, store.db = object(), object()
     # No collection properties are supplied: a failed gate must stop before any
     # collection access, let alone the old automatic setup/index writes.
+
     def blocked(connect, db):
         assert (connect, db) == (store.connect, store.db)
         raise RuntimeError('Schema setup or migration required')

@@ -149,6 +149,7 @@ def evaluate(source, ids, start, end, forecaster, history_days=30, horizons=(30,
                         for method in METHODS:
                             with_persistence[group][method].add(forecasts[method], observed)
         origin += timedelta(minutes=step_minutes)
+
     def summarise(table):
         """Error reports for every method in each group."""
         return {group: {method: errors.report() for method, errors in methods.items()} for group, methods in table.items()}

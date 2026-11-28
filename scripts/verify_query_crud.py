@@ -31,6 +31,7 @@ def check_postgres(url):
         expect(conn.info.server_version // 10000, 16)
         # The helpers normally open connections. Here all four share a transaction
         # and can resolve only our session's temporary tables.
+
         def connect():
             """Hand the helpers the shared transaction instead of a new connection."""
             return nullcontext(conn)

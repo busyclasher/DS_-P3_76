@@ -28,10 +28,13 @@ def test_normalize_without_snapshot_time_keeps_previous_behaviour():
 
 
 class FakeStore:
-    def __init__(self): self.rows = {}
+    def __init__(self):
+        self.rows = {}
+
     def insert_readings(self, rows):
         before = len(self.rows)
-        for r in rows: self.rows.setdefault((r['carpark_id'], r['lot_type'], r['timestamp']), r)
+        for r in rows:
+            self.rows.setdefault((r['carpark_id'], r['lot_type'], r['timestamp']), r)
         inserted = len(self.rows) - before
         return inserted, len(rows) - inserted
 
@@ -66,4 +69,5 @@ def test_backfill_loads_files_and_is_safe_to_rerun(tmp_path):
 
 
 def test_backfill_requires_snapshot_files(tmp_path):
-    with pytest.raises(ValueError): load_backfill(FakeStore(), tmp_path)
+    with pytest.raises(ValueError):
+        load_backfill(FakeStore(), tmp_path)

@@ -6,7 +6,6 @@ from uuid import uuid4
 
 import psycopg
 from psycopg import sql
-from psycopg.types.json import Jsonb
 import pytest
 
 from app import sql_pricing, tariff_pricing

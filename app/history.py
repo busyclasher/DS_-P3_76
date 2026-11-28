@@ -452,4 +452,3 @@ def analyze_profile(
         "window_basis": "hour_start" if hour_start_window else "reading_timestamp",
         "method": "Average within each Singapore date/hour, then weight matching dates equally.",
     }
-

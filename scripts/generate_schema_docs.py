@@ -5,20 +5,20 @@ from app import schema
 
 
 PURPOSES = {
-    'operator':'Reference operator names (HDB, URA).', 'vehicle_category':'Vehicle categories: C (car) and M (motorcycle; HDB lot type Y and URA lot type M).',
-    'rate_schedule':'Tariff identity and metadata-only JSONB; pricing is authoritative in the three typed tables.', 'carpark':'Reference car-park catalogue.',
-    'app_user':'Local accounts and authentication lockout state.', 'auth_session':'Hashed session and CSRF tokens.',
-    'saved_location':'Private named destination coordinates.', 'parking_plan':'Reusable private search inputs, not reservations.',
-    'carpark_management':'Optional management metadata for a car park.', 'admin_event':'Append-only administrator change snapshots.',
-    'carpark_tariff':'Sole car/motorcycle assignment junction; at most one tariff per car park and vehicle category.',
-    'planning_area':'URA Master Plan 2019 planning areas.',
-    'carpark_area':'The planning area containing each car park (zero or one row per car park).',
-    'carpark_capacity':'Current per-vehicle capacity snapshot; historical totals remain in MongoDB.',
-    'favourite':'Private user-to-car-park memberships used by authenticated API routes and the frontend.',
-    'tariff_pricing':'Authoritative typed pricing. Deferred checks require exactly one pricing row per tariff.',
-    'tariff_band':'Ordered time bands. Overlap and overnight coverage retain existing pricing semantics.',
-    'tariff_band_price':'Per-band day prices. A null pair is a free covered period; uncovered time is unknown.',
-    'schema_migration':'Technical migration ledger, separate from the eighteen business tables.',
+    'operator': 'Reference operator names (HDB, URA).', 'vehicle_category': 'Vehicle categories: C (car) and M (motorcycle; HDB lot type Y and URA lot type M).',
+    'rate_schedule': 'Tariff identity and metadata-only JSONB; pricing is authoritative in the three typed tables.', 'carpark': 'Reference car-park catalogue.',
+    'app_user': 'Local accounts and authentication lockout state.', 'auth_session': 'Hashed session and CSRF tokens.',
+    'saved_location': 'Private named destination coordinates.', 'parking_plan': 'Reusable private search inputs, not reservations.',
+    'carpark_management': 'Optional management metadata for a car park.', 'admin_event': 'Append-only administrator change snapshots.',
+    'carpark_tariff': 'Sole car/motorcycle assignment junction; at most one tariff per car park and vehicle category.',
+    'planning_area': 'URA Master Plan 2019 planning areas.',
+    'carpark_area': 'The planning area containing each car park (zero or one row per car park).',
+    'carpark_capacity': 'Current per-vehicle capacity snapshot; historical totals remain in MongoDB.',
+    'favourite': 'Private user-to-car-park memberships used by authenticated API routes and the frontend.',
+    'tariff_pricing': 'Authoritative typed pricing. Deferred checks require exactly one pricing row per tariff.',
+    'tariff_band': 'Ordered time bands. Overlap and overnight coverage retain existing pricing semantics.',
+    'tariff_band_price': 'Per-band day prices. A null pair is a free covered period; uncovered time is unknown.',
+    'schema_migration': 'Technical migration ledger, separate from the eighteen business tables.',
 }
 WORDS = {10: 'Ten', 11: 'Eleven', 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 19: 'Nineteen'}
 
@@ -48,14 +48,15 @@ def main():
                        for c in table['constraints'] if c['type'] == 'p')
         for item in sorted(table['constraints'], key=lambda c: 'pfu'.index(c['type']) if c['type'] in 'pfu' else 3):
             match = re.search(r'\(([\w, ]+)\)', item['definition'])
-            if match and item['type'] in ('p','f','u'):
+            if match and item['type'] in ('p', 'f', 'u'):
                 for column in columns(match[1]):
-                    label = {'p':'PK','f':'FK','u':'UK'}[item['type']]
-                    if label not in keys.setdefault(column, []): keys[column].append(label)
+                    label = {'p': 'PK', 'f': 'FK', 'u': 'UK'}[item['type']]
+                    if label not in keys.setdefault(column, []):
+                        keys[column].append(label)
             if item['type'] == 'f':
                 fk = re.search(r'FOREIGN KEY \(([\w, ]+)\) REFERENCES (\w+)\(([\w, ]+)\)', item['definition'])
                 cols, parent = columns(fk[1]), fk[2]
-                nullable = any(not next(c['not_null'] for c in table['columns'] if c['name']==column) for column in cols)
+                nullable = any(not next(c['not_null'] for c in table['columns'] if c['name'] == column) for column in cols)
                 identifying = all(column in primary for column in cols)
                 parent_end = '|o' if nullable else '||'
                 # A foreign key that is the whole primary key allows at most one child row.
@@ -75,7 +76,7 @@ def main():
             key = ', '.join(keys.get(column['name'], []))
             default = column['default'] or '—'
             dictionary.append(f"| `{column['name']}` | `{column['type']}` | {'no' if column['not_null'] else 'yes'} | `{default}` | {key or '—'} |")
-            dtype = {'timestamp with time zone':'timestamptz','double precision':'double','character varying':'varchar'}.get(column['type'], column['type'])
+            dtype = {'timestamp with time zone': 'timestamptz', 'double precision': 'double', 'character varying': 'varchar'}.get(column['type'], column['type'])
             dtype = re.sub(r'character varying\(\d+\)', 'varchar', dtype)
             diagram.append(f"        {dtype} {column['name']} {key} \"{'NOT NULL' if column['not_null'] else 'nullable'}\"")
         diagram.append('    }')
@@ -96,8 +97,8 @@ def main():
     dictionary += ['', 'Managed aggregates:', '']
     dictionary += [f"- `{item['name']}({item['arguments']})`: transition `{item['transition']}`, state `{item['state_type']}`, initial `{item['initial']}`."
                    for item in contract['aggregates']]
-    (root / 'SCHEMA_SQL.md').write_text('\n'.join(dictionary).rstrip()+'\n', encoding='utf-8')
-    (root / 'schema.mmd').write_text('\n'.join(diagram)+'\n', encoding='utf-8')
+    (root / 'SCHEMA_SQL.md').write_text('\n'.join(dictionary).rstrip() + '\n', encoding='utf-8')
+    (root / 'schema.mmd').write_text('\n'.join(diagram) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

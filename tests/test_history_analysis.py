@@ -112,11 +112,18 @@ def test_stored_summary_coverage_excludes_first_partial_hour():
 
 def test_live_history_endpoint_selects_stored_summary_coverage(monkeypatch):
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
+
     class FakeLive:
         mode = 'live'
-        def has_carpark(self, ident): return ident == 'A'
-        def history_profile(self, ident, weekday, start, end): return empty_points()
-        def close(self): pass
+
+        def has_carpark(self, ident):
+            return ident == 'A'
+
+        def history_profile(self, ident, weekday, start, end):
+            return empty_points()
+
+        def close(self):
+            pass
     with TestClient(app) as client:
         client.app.state.store = FakeLive()
         data = client.get('/api/carparks/A/history', params={

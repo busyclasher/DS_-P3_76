@@ -53,6 +53,7 @@ def verify(connect):
 
     # Concurrent same-name creates must serialize through the unique owner/name index.
     barrier = Barrier(2)
+
     def create_race(_):
         """One of two concurrent creates with the same name; returns 'saved' or the refusal status."""
         barrier.wait(timeout=10)
@@ -76,6 +77,7 @@ def main():
     url = os.environ['DATABASE_URL']
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
+
     def connect():
         """Open a connection whose search path is the temporary schema."""
         return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)

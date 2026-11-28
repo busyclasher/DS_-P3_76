@@ -56,7 +56,10 @@ def postgres(size, rows, plans, build):
         for variant, ddl in (("B-tree on ts", "CREATE INDEX bench_readings_ts_btree ON bench.readings (ts)"),
                              ("BRIN on ts", "CREATE INDEX bench_readings_ts_brin ON bench.readings USING brin (ts)")):
             index = ddl.split()[2]
-            t0 = time.perf_counter(); conn.execute(ddl); conn.execute("ANALYZE bench.readings"); built = time.perf_counter() - t0
+            t0 = time.perf_counter()
+            conn.execute(ddl)
+            conn.execute("ANALYZE bench.readings")
+            built = time.perf_counter() - t0
             mb = conn.execute("SELECT pg_relation_size(%s)", ("bench." + index,)).fetchone()[0] / MB
             build.append({"size": size, "database": "PostgreSQL", "structure": variant, "build_s": round(built, 2), "mb": round(mb, 3)})
             for name, result in timed_variant(variant):
@@ -86,7 +89,9 @@ def mongodb(size, rows, plans, build, expected):
             plans[f"MongoDB | {variant} | {name}"] = mongo_plan_summary(db, collection.name, pipeline, True)
 
     timed_variant(readings, "lot_type", "normal collection, no time index")
-    t0 = time.perf_counter(); readings.create_index([("timestamp", 1)], name="bench_ts"); built = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    readings.create_index([("timestamp", 1)], name="bench_ts")
+    built = time.perf_counter() - t0
     stats = db.command("collStats", "availability_readings")
     build.append({"size": size, "database": "MongoDB", "structure": "timestamp index on normal collection",
                   "build_s": round(built, 2), "mb": round(stats["indexSizes"]["bench_ts"] / MB, 3)})
@@ -110,7 +115,8 @@ def mongodb(size, rows, plans, build, expected):
 
     # Per-car-park history: the time-series collection against the normal collection (the B-06 query).
     ids = nearest_ids(1)
-    end = data_end(); start = end - timedelta(days=30)
+    end = data_end()
+    start = end - timedelta(days=30)
     flt = {"meta.carpark_id": {"$in": ids}, "timestamp": {"$gte": start, "$lt": end}}
     ts_find = lambda: list(db.readings_ts.find(flt, {"_id": 0}, max_time_ms=TIMEOUT_MS))
     if len(ts_find()) != len(mongo_find(db, ids, start, end, True)):

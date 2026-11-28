@@ -43,7 +43,7 @@ def installed(databases):
                          "VALUES (%s,%s,%s,%s,'HDB','SURFACE','YES','WHOLE DAY')",
                          (ident, f'Block {ident}', lat, lon))
             conn.execute("INSERT INTO carpark_tariff VALUES (%s,'C','standard')", (ident,))
-        write_tariff(conn, 'admin_rate', 'C', {'cents_per_minute':3})
+        write_tariff(conn, 'admin_rate', 'C', {'cents_per_minute': 3})
         conn.execute("UPDATE carpark_tariff SET rate_id='admin_rate' WHERE carpark_id='A2' AND vehicle_category_id='C'")
         conn.execute("INSERT INTO carpark_management (carpark_id,reference_locked,created_by,updated_by) "
                      "VALUES ('A3',TRUE,'fixture','fixture')")

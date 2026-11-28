@@ -1,7 +1,6 @@
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-import pytest
 from fastapi.testclient import TestClient
 
 from app.domain import SG, estimate_cost
