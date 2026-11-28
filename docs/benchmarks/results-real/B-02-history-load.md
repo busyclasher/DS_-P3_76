@@ -1,7 +1,7 @@
 # B-02: the history loaded into the local stack (26 and 27 November 2026)
 
-The one-year archive was never handed over, so the history was rebuilt from data.gov.sg,
-which serves the availability snapshot for any past time (`?date_time=`).
+The history was rebuilt from data.gov.sg, which serves the availability snapshot for any
+past time (`?date_time=`).
 
 **Download.** `python -m scripts.fetch_history --start 2025-09-15T00:00 --end 2026-11-28T00:00 --out raw --workers 8`
 on 27 November (the end is capped at the current time), one snapshot every 15 minutes: 42,110 times asked for, 41,667 snapshots saved (1.1 GB,
