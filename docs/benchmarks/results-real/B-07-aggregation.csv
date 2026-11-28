@@ -1,0 +1,41 @@
+size,readings,carparks_in_dataset,case,database,variant,index,groups,runs,min_ms,p50_ms,p95_ms,max_ms,mean_ms,stdev_ms,timeout
+1M,1228102,29,"1 car park, 365 days",PostgreSQL,GROUP BY on raw readings,yes,168,30,26.17,26.77,30.88,31.0,27.13,1.23,False
+1M,1228102,29,"1 car park, 365 days",PostgreSQL,materialized view,yes,168,30,4.19,4.52,6.79,6.93,4.79,0.74,False
+1M,1228102,29,"1 car park, 365 days",MongoDB,pipeline on raw readings,yes,168,30,69.29,70.31,79.59,99.42,72.05,5.62,False
+1M,1228102,29,"1 car park, 365 days",MongoDB,pipeline on hourly summaries,yes,168,30,12.54,16.1,33.47,38.69,18.61,6.82,False
+1M,1228102,29,"1 car park, 365 days",PostgreSQL,GROUP BY on raw readings,forced off,168,30,36.31,36.85,38.2,39.25,37.03,0.62,False
+1M,1228102,29,"1 car park, 365 days",MongoDB,pipeline on raw readings,forced off,168,30,261.0,262.25,277.14,277.84,264.0,4.57,False
+1M,1228102,29,"20 car parks, 365 days",PostgreSQL,GROUP BY on raw readings,yes,3360,30,225.16,231.52,256.05,268.09,234.77,9.92,False
+1M,1228102,29,"20 car parks, 365 days",PostgreSQL,materialized view,yes,3360,30,26.86,27.2,28.42,29.26,27.43,0.57,False
+1M,1228102,29,"20 car parks, 365 days",MongoDB,pipeline on raw readings,yes,3360,30,1496.33,1529.84,1638.1,1658.36,1543.65,41.79,False
+1M,1228102,29,"20 car parks, 365 days",MongoDB,pipeline on hourly summaries,yes,3360,30,239.91,243.26,263.33,285.68,246.73,9.27,False
+5M,6004171,143,"1 car park, 365 days",PostgreSQL,GROUP BY on raw readings,yes,168,30,42.64,43.24,45.88,47.98,43.58,1.08,False
+5M,6004171,143,"1 car park, 365 days",PostgreSQL,materialized view,yes,168,30,5.77,6.96,9.79,9.85,7.19,1.14,False
+5M,6004171,143,"1 car park, 365 days",MongoDB,pipeline on raw readings,yes,168,30,81.2,85.6,151.8,168.29,100.13,25.82,False
+5M,6004171,143,"1 car park, 365 days",MongoDB,pipeline on hourly summaries,yes,168,30,11.47,12.38,13.23,14.8,12.47,0.64,False
+5M,6004171,143,"1 car park, 365 days",PostgreSQL,GROUP BY on raw readings,forced off,168,30,137.8,139.6,142.77,144.07,139.81,1.31,False
+5M,6004171,143,"1 car park, 365 days",MongoDB,pipeline on raw readings,forced off,168,30,1169.85,1206.86,1244.99,1254.69,1205.78,20.83,False
+5M,6004171,143,"20 car parks, 365 days",PostgreSQL,GROUP BY on raw readings,yes,3360,30,419.78,423.04,434.28,434.37,424.2,3.78,False
+5M,6004171,143,"20 car parks, 365 days",PostgreSQL,materialized view,yes,3360,30,54.15,54.86,55.96,57.17,55.01,0.58,False
+5M,6004171,143,"20 car parks, 365 days",MongoDB,pipeline on raw readings,yes,3360,30,1689.14,1706.98,1771.48,2578.98,1742.15,159.17,False
+5M,6004171,143,"20 car parks, 365 days",MongoDB,pipeline on hourly summaries,yes,3360,30,246.99,249.27,265.52,274.44,251.94,6.35,False
+20M,23705973,571,"1 car park, 365 days",PostgreSQL,GROUP BY on raw readings,yes,168,30,53.25,54.47,58.42,58.97,55.18,1.73,False
+20M,23705973,571,"1 car park, 365 days",PostgreSQL,materialized view,yes,168,30,3.13,3.37,4.45,4.67,3.46,0.31,False
+20M,23705973,571,"1 car park, 365 days",MongoDB,pipeline on raw readings,yes,168,30,1157.78,1336.14,1516.6,1615.34,1348.56,105.9,False
+20M,23705973,571,"1 car park, 365 days",MongoDB,pipeline on hourly summaries,yes,168,30,12.33,12.74,13.81,14.59,12.86,0.48,False
+20M,23705973,571,"1 car park, 365 days",PostgreSQL,GROUP BY on raw readings,forced off,168,30,1151.69,1222.22,1305.63,1435.48,1236.84,58.09,False
+20M,23705973,571,"1 car park, 365 days",MongoDB,pipeline on raw readings,forced off,168,5,6308.48,6328.36,6384.3,6384.3,6338.29,31.71,False
+20M,23705973,571,"20 car parks, 365 days",PostgreSQL,GROUP BY on raw readings,yes,3360,30,537.82,549.8,704.94,736.03,571.81,50.65,False
+20M,23705973,571,"20 car parks, 365 days",PostgreSQL,materialized view,yes,3360,30,35.89,37.2,45.22,48.24,37.86,2.54,False
+20M,23705973,571,"20 car parks, 365 days",MongoDB,pipeline on raw readings,yes,3360,5,24456.88,25577.95,26093.48,26093.48,25480.4,621.13,False
+20M,23705973,571,"20 car parks, 365 days",MongoDB,pipeline on hourly summaries,yes,3360,30,252.93,256.82,299.96,304.17,266.14,15.21,False
+full,79309386,1909,"1 car park, 365 days",PostgreSQL,GROUP BY on raw readings,yes,168,30,60.2,61.95,76.35,77.14,65.04,5.77,False
+full,79309386,1909,"1 car park, 365 days",PostgreSQL,materialized view,yes,168,30,8.9,9.99,12.57,20.84,10.53,2.1,False
+full,79309386,1909,"1 car park, 365 days",MongoDB,pipeline on raw readings,yes,168,5,3072.8,3193.0,3397.16,3397.16,3216.5,123.73,False
+full,79309386,1909,"1 car park, 365 days",MongoDB,pipeline on hourly summaries,yes,168,30,13.02,13.83,19.65,29.65,14.72,3.16,False
+full,79309386,1909,"1 car park, 365 days",PostgreSQL,GROUP BY on raw readings,forced off,168,5,3510.97,3834.46,4099.58,4099.58,3794.64,254.22,False
+full,79309386,1909,"1 car park, 365 days",MongoDB,pipeline on raw readings,forced off,168,5,24859.55,25866.82,26046.66,26046.66,25620.06,487.57,False
+full,79309386,1909,"20 car parks, 365 days",PostgreSQL,GROUP BY on raw readings,yes,3360,5,8384.64,9446.62,13958.13,13958.13,10241.39,2179.34,False
+full,79309386,1909,"20 car parks, 365 days",PostgreSQL,materialized view,yes,3360,5,152.34,176.94,230.56,230.56,181.58,29.88,False
+full,79309386,1909,"20 car parks, 365 days",MongoDB,pipeline on raw readings,yes,3360,1,95591.16,95591.16,95591.16,95591.16,95591.16,0.0,False
+full,79309386,1909,"20 car parks, 365 days",MongoDB,pipeline on hourly summaries,yes,3360,30,267.89,285.38,325.98,331.91,291.02,16.25,False

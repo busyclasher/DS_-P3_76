@@ -1,0 +1,35 @@
+region,planning_area,carparks,central_area_tariff,with_night_parking,multi_storey_pct
+Central Region,Bukit Merah,132,0,105,40.2
+Central Region,Toa Payoh,100,0,89,48.0
+Central Region,Geylang,87,0,60,27.6
+Central Region,Queenstown,85,0,56,43.5
+Central Region,Kallang,75,0,52,36.0
+Central Region,Bishan,52,0,38,42.3
+Central Region,Novena,26,0,23,26.9
+Central Region,Marine Parade,21,0,18,33.3
+Central Region,Outram,16,9,12,37.5
+Central Region,Rochor,15,6,10,20.0
+Central Region,All planning areas,618,16,470,38.3
+East Region,Tampines,160,0,126,51.9
+East Region,Bedok,114,0,105,31.6
+East Region,Pasir Ris,65,0,55,70.8
+East Region,All planning areas,343,0,290,48.1
+North Region,Woodlands,146,0,131,72.6
+North Region,Yishun,102,0,92,36.3
+North Region,Sembawang,61,0,50,80.3
+North Region,All planning areas,309,0,273,62.1
+North-East Region,Sengkang,126,0,101,84.1
+North-East Region,Hougang,106,0,89,45.3
+North-East Region,Ang Mo Kio,102,0,91,21.6
+North-East Region,Punggol,102,0,77,69.6
+North-East Region,Serangoon,49,0,30,28.6
+North-East Region,All planning areas,485,0,388,53.8
+West Region,Jurong West,140,0,131,57.1
+West Region,Choa Chu Kang,102,0,86,63.7
+West Region,Bukit Batok,77,0,69,46.8
+West Region,Bukit Panjang,72,0,64,66.7
+West Region,Jurong East,59,0,53,27.1
+West Region,Clementi,48,0,41,33.3
+West Region,Tengah,20,0,16,80.0
+West Region,All planning areas,518,0,460,53.5
+All regions,All planning areas,2273,16,1881,49.8

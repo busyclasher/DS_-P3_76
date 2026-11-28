@@ -1,0 +1,39 @@
+{
+  "all_match": true,
+  "rows": 300089,
+  "mongo_summaries": 300089,
+  "same_keys_weekday_hour_and_counts": true,
+  "max_fraction_diff": 4.440892098500626e-16,
+  "profile_checks": [
+    {
+      "carparks": 1,
+      "days": 30,
+      "matches_raw_sql": true,
+      "max_diff": 2.220446049250313e-16
+    },
+    {
+      "carparks": 1,
+      "days": 365,
+      "matches_raw_sql": true,
+      "max_diff": 5.551115123125783e-16
+    },
+    {
+      "carparks": 20,
+      "days": 30,
+      "matches_raw_sql": true,
+      "max_diff": 2.220446049250313e-16
+    },
+    {
+      "carparks": 20,
+      "days": 365,
+      "matches_raw_sql": true,
+      "max_diff": 7.771561172376096e-16
+    }
+  ],
+  "timing_s": {
+    "postgres_create_with_indexes": 1.2,
+    "postgres_refresh": 1.08,
+    "postgres_refresh_concurrently": 2.83,
+    "mongo_full_rebuild_app_4_workers": 4.02
+  }
+}

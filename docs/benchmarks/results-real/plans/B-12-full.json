@@ -1,0 +1,156 @@
+{
+  "PostgreSQL | no time index (primary key only) | all car parks, 1 hour": [
+    "Finalize Aggregate  (cost=1084513.99..1084514.00 rows=1 width=16) (actual time=4293.483..4315.474 rows=1 loops=1)",
+    "  Buffers: shared hit=130892 read=374308",
+    "  ->  Gather  (cost=1084513.77..1084513.98 rows=2 width=40) (actual time=4293.107..4315.428 rows=3 loops=1)",
+    "        Workers Planned: 2",
+    "        Workers Launched: 2",
+    "        Buffers: shared hit=130892 read=374308",
+    "        ->  Partial Aggregate  (cost=1083513.77..1083513.78 rows=1 width=40) (actual time=4278.090..4278.090 rows=1 loops=3)",
+    "              Buffers: shared hit=130892 read=374308",
+    "              ->  Parallel Seq Scan on readings  (cost=0.00..1083471.63 rows=3371 width=8) (actual time=3090.054..4277.870 rows=2475 loops=3)",
+    "                    Filter: ((ts >= '2026-11-17 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-17 14:00:00+00'::timestamp with time zone) AND (lot_type = 'C'::text))",
+    "                    Rows Removed by Filter: 26433987",
+    "                    Buffers: shared hit=130892 read=374308",
+    "Planning Time: 0.248 ms",
+    "JIT:",
+    "  Functions: 17",
+    "  Options: Inlining true, Optimization true, Expressions true, Deforming true",
+    "  Timing: Generation 2.271 ms, Inlining 117.687 ms, Optimization 81.437 ms, Emission 77.056 ms, Total 278.451 ms",
+    "Execution Time: 4316.715 ms"
+  ],
+  "PostgreSQL | no time index (primary key only) | all car parks, 1 day": [
+    "Finalize Aggregate  (cost=1085483.14..1085483.15 rows=1 width=16) (actual time=4275.465..4308.295 rows=1 loops=1)",
+    "  Buffers: shared hit=130850 read=374350",
+    "  ->  Gather  (cost=1085482.92..1085483.13 rows=2 width=40) (actual time=4275.168..4308.249 rows=3 loops=1)",
+    "        Workers Planned: 2",
+    "        Workers Launched: 2",
+    "        Buffers: shared hit=130850 read=374350",
+    "        ->  Partial Aggregate  (cost=1084482.92..1084482.93 rows=1 width=40) (actual time=4261.193..4261.196 rows=1 loops=3)",
+    "              Buffers: shared hit=130850 read=374350",
+    "              ->  Parallel Seq Scan on readings  (cost=0.00..1083471.63 rows=80903 width=8) (actual time=677.812..4257.947 rows=58950 loops=3)",
+    "                    Filter: ((ts >= '2026-11-17 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-18 13:00:00+00'::timestamp with time zone) AND (lot_type = 'C'::text))",
+    "                    Rows Removed by Filter: 26377512",
+    "                    Buffers: shared hit=130850 read=374350",
+    "Planning Time: 0.116 ms",
+    "JIT:",
+    "  Functions: 17",
+    "  Options: Inlining true, Optimization true, Expressions true, Deforming true",
+    "  Timing: Generation 2.051 ms, Inlining 126.024 ms, Optimization 87.500 ms, Emission 71.626 ms, Total 287.201 ms",
+    "Execution Time: 4309.016 ms"
+  ],
+  "PostgreSQL | B-tree on ts | all car parks, 1 hour": [
+    "Aggregate  (cost=334.20..334.21 rows=1 width=16) (actual time=2.445..2.446 rows=1 loops=1)",
+    "  Buffers: shared hit=62",
+    "  ->  Index Scan using bench_readings_ts_btree on readings  (cost=0.57..246.47 rows=7018 width=8) (actual time=0.072..1.556 rows=7425 loops=1)",
+    "        Index Cond: ((ts >= '2026-11-17 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-17 14:00:00+00'::timestamp with time zone))",
+    "        Filter: (lot_type = 'C'::text)",
+    "        Buffers: shared hit=62",
+    "Planning Time: 0.112 ms",
+    "Execution Time: 2.518 ms"
+  ],
+  "PostgreSQL | B-tree on ts | all car parks, 1 day": [
+    "Finalize Aggregate  (cost=6456.80..6456.81 rows=1 width=16) (actual time=17.457..20.454 rows=1 loops=1)",
+    "  Buffers: shared hit=1540",
+    "  ->  Gather  (cost=6456.57..6456.78 rows=2 width=40) (actual time=17.364..20.449 rows=3 loops=1)",
+    "        Workers Planned: 2",
+    "        Workers Launched: 2",
+    "        Buffers: shared hit=1540",
+    "        ->  Partial Aggregate  (cost=5456.57..5456.58 rows=1 width=40) (actual time=10.045..10.045 rows=1 loops=3)",
+    "              Buffers: shared hit=1540",
+    "              ->  Parallel Index Scan using bench_readings_ts_btree on readings  (cost=0.57..4579.27 rows=70184 width=8) (actual time=0.030..6.261 rows=58950 loops=3)",
+    "                    Index Cond: ((ts >= '2026-11-17 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-18 13:00:00+00'::timestamp with time zone))",
+    "                    Filter: (lot_type = 'C'::text)",
+    "                    Buffers: shared hit=1540",
+    "Planning Time: 0.059 ms",
+    "Execution Time: 20.477 ms"
+  ],
+  "PostgreSQL | BRIN on ts | all car parks, 1 hour": [
+    "Aggregate  (cost=67650.55..67650.56 rows=1 width=16) (actual time=2.966..2.966 rows=1 loops=1)",
+    "  Buffers: shared hit=277",
+    "  ->  Bitmap Heap Scan on readings  (cost=67.81..67561.44 rows=7129 width=8) (actual time=1.077..2.504 rows=7425 loops=1)",
+    "        Recheck Cond: ((ts >= '2026-11-17 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-17 14:00:00+00'::timestamp with time zone))",
+    "        Rows Removed by Index Recheck: 32767",
+    "        Filter: (lot_type = 'C'::text)",
+    "        Heap Blocks: lossy=256",
+    "        Buffers: shared hit=277",
+    "        ->  Bitmap Index Scan on bench_readings_ts_brin  (cost=0.00..66.03 rows=20095 width=0) (actual time=0.212..0.212 rows=2560 loops=1)",
+    "              Index Cond: ((ts >= '2026-11-17 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-17 14:00:00+00'::timestamp with time zone))",
+    "              Buffers: shared hit=21",
+    "Planning:",
+    "  Buffers: shared hit=1",
+    "Planning Time: 0.034 ms",
+    "Execution Time: 2.983 ms"
+  ],
+  "PostgreSQL | BRIN on ts | all car parks, 1 day": [
+    "Aggregate  (cost=365422.40..365422.41 rows=1 width=16) (actual time=32.974..32.975 rows=1 loops=1)",
+    "  Buffers: shared hit=1301",
+    "  ->  Bitmap Heap Scan on readings  (cost=109.06..363283.60 rows=171104 width=8) (actual time=4.114..21.361 rows=176850 loops=1)",
+    "        Recheck Cond: ((ts >= '2026-11-17 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-18 13:00:00+00'::timestamp with time zone))",
+    "        Rows Removed by Index Recheck: 24110",
+    "        Filter: (lot_type = 'C'::text)",
+    "        Heap Blocks: lossy=1280",
+    "        Buffers: shared hit=1301",
+    "        ->  Bitmap Index Scan on bench_readings_ts_brin  (cost=0.00..66.29 rows=180854 width=0) (actual time=0.223..0.223 rows=12800 loops=1)",
+    "              Index Cond: ((ts >= '2026-11-17 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-18 13:00:00+00'::timestamp with time zone))",
+    "              Buffers: shared hit=21",
+    "Planning:",
+    "  Buffers: shared hit=1",
+    "Planning Time: 0.062 ms",
+    "JIT:",
+    "  Functions: 7",
+    "  Options: Inlining false, Optimization false, Expressions true, Deforming true",
+    "  Timing: Generation 0.277 ms, Inlining 0.000 ms, Optimization 0.120 ms, Emission 2.905 ms, Total 3.302 ms",
+    "Execution Time: 33.308 ms"
+  ],
+  "MongoDB | normal collection, no time index | all car parks, 1 hour": {
+    "stages": [
+      "COLLSCAN"
+    ],
+    "docs_examined": 79309386,
+    "keys_examined": 0,
+    "spilled_to_disk": false
+  },
+  "MongoDB | normal collection, no time index | all car parks, 1 day": {
+    "stages": [
+      "COLLSCAN"
+    ],
+    "docs_examined": 79309386,
+    "keys_examined": 0,
+    "spilled_to_disk": false
+  },
+  "MongoDB | normal collection + timestamp index | all car parks, 1 hour": {
+    "stages": [
+      "IXSCAN",
+      "FETCH"
+    ],
+    "docs_examined": 7425,
+    "keys_examined": 7425,
+    "spilled_to_disk": false
+  },
+  "MongoDB | normal collection + timestamp index | all car parks, 1 day": {
+    "stages": [
+      "IXSCAN",
+      "FETCH"
+    ],
+    "docs_examined": 176850,
+    "keys_examined": 176850,
+    "spilled_to_disk": false
+  },
+  "MongoDB | native time-series collection | all car parks, 1 hour": {
+    "stages": [
+      "CLUSTERED_IXSCAN"
+    ],
+    "docs_examined": 7694,
+    "keys_examined": 0,
+    "spilled_to_disk": false
+  },
+  "MongoDB | native time-series collection | all car parks, 1 day": {
+    "stages": [
+      "CLUSTERED_IXSCAN"
+    ],
+    "docs_examined": 7874,
+    "keys_examined": 0,
+    "spilled_to_disk": false
+  }
+}

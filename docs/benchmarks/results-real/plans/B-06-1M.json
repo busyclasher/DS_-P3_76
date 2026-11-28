@@ -1,0 +1,90 @@
+{
+  "1 car park, 30 days | index yes": {
+    "postgres": [
+      "Bitmap Heap Scan on readings  (cost=124.76..6827.63 rows=3956 width=20) (actual time=0.461..1.404 rows=4249 loops=1)",
+      "  Recheck Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2026-10-28 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-27 13:00:00+00'::timestamp with time zone))",
+      "  Heap Blocks: exact=726",
+      "  Buffers: shared hit=745",
+      "  ->  Bitmap Index Scan on readings_pkey  (cost=0.00..123.77 rows=3956 width=0) (actual time=0.407..0.407 rows=4249 loops=1)",
+      "        Index Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2026-10-28 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-27 13:00:00+00'::timestamp with time zone))",
+      "        Buffers: shared hit=19",
+      "Planning Time: 0.057 ms",
+      "Execution Time: 1.527 ms"
+    ],
+    "mongo": {
+      "stages": [
+        "PROJECTION_SIMPLE",
+        "FETCH",
+        "IXSCAN"
+      ],
+      "docs_examined": 4249,
+      "keys_examined": 4249
+    }
+  },
+  "1 car park, 30 days | index off": {
+    "postgres": [
+      "Gather  (cost=1000.00..18846.15 rows=3956 width=20) (actual time=31.995..37.796 rows=4249 loops=1)",
+      "  Workers Planned: 2",
+      "  Workers Launched: 2",
+      "  Buffers: shared hit=7856",
+      "  ->  Parallel Seq Scan on readings  (cost=0.00..17450.55 rows=1648 width=20) (actual time=29.584..32.853 rows=1416 loops=3)",
+      "        Filter: ((carpark_id = ANY ('{TE9}'::text[])) AND (ts >= '2026-10-28 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-27 13:00:00+00'::timestamp with time zone) AND (lot_type = 'C'::text))",
+      "        Rows Removed by Filter: 407951",
+      "        Buffers: shared hit=7856",
+      "Planning Time: 0.072 ms",
+      "Execution Time: 37.953 ms"
+    ],
+    "mongo": {
+      "stages": [
+        "PROJECTION_SIMPLE",
+        "COLLSCAN"
+      ],
+      "docs_examined": 1228102,
+      "keys_examined": 0
+    }
+  },
+  "1 car park, 365 days | index yes": {
+    "postgres": [
+      "Bitmap Heap Scan on readings  (cost=1095.79..9619.85 rows=35630 width=20) (actual time=3.705..11.038 rows=36447 loops=1)",
+      "  Recheck Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-11-27 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-27 13:00:00+00'::timestamp with time zone))",
+      "  Heap Blocks: exact=6545",
+      "  Buffers: shared hit=6688",
+      "  ->  Bitmap Index Scan on readings_pkey  (cost=0.00..1086.88 rows=35630 width=0) (actual time=3.176..3.176 rows=36447 loops=1)",
+      "        Index Cond: ((carpark_id = ANY ('{TE9}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2025-11-27 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-27 13:00:00+00'::timestamp with time zone))",
+      "        Buffers: shared hit=143",
+      "Planning Time: 0.059 ms",
+      "Execution Time: 11.864 ms"
+    ],
+    "mongo": {
+      "stages": [
+        "PROJECTION_SIMPLE",
+        "FETCH",
+        "IXSCAN"
+      ],
+      "docs_examined": 36447,
+      "keys_examined": 36447
+    }
+  },
+  "20 car parks, 30 days | index yes": {
+    "postgres": [
+      "Bitmap Heap Scan on readings  (cost=2449.99..12078.48 rows=78777 width=20) (actual time=5.985..11.287 rows=77153 loops=1)",
+      "  Recheck Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2026-10-28 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-27 13:00:00+00'::timestamp with time zone))",
+      "  Heap Blocks: exact=726",
+      "  Buffers: shared hit=1082",
+      "  ->  Bitmap Index Scan on readings_pkey  (cost=0.00..2430.25 rows=78777 width=0) (actual time=5.935..5.935 rows=77153 loops=1)",
+      "        Index Cond: ((carpark_id = ANY ('{TE9,BTM,TE13,H8,BTM2,KTM5,H14,BTM3,KTM,H4,KTM2,KTM3,JMB2,H17,YHS,KTM4,JMB1,H3,TE1,H18}'::text[])) AND (lot_type = 'C'::text) AND (ts >= '2026-10-28 13:00:00+00'::timestamp with time zone) AND (ts < '2026-11-27 13:00:00+00'::timestamp with time zone))",
+      "        Buffers: shared hit=356",
+      "Planning Time: 0.068 ms",
+      "Execution Time: 12.969 ms"
+    ],
+    "mongo": {
+      "stages": [
+        "PROJECTION_SIMPLE",
+        "FETCH",
+        "IXSCAN"
+      ],
+      "docs_examined": 77153,
+      "keys_examined": 77183
+    }
+  }
+}

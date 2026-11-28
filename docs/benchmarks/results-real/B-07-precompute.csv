@@ -1,0 +1,5 @@
+size,readings,repeats,postgres_matview_create_s,postgres_refresh_s,postgres_refresh_concurrently_s,postgres_matview_rows,postgres_matview_mb,mongo_summary_rebuild_s,mongo_summary_docs,mongo_summary_mb
+1M,1228102,3,1.13,1.07,2.9,300089,40.7,4.39,300089,45.5
+5M,6004171,3,6.32,5.93,15.01,1476853,198.2,21.36,1476853,119.6
+20M,23705973,1,23.6,22.26,47.9,5841419,953.5,288.27,5841419,479.1
+full,79309386,1,101.09,97.5,243.63,19530464,2616.3,2448.36,19530464,1592.2
