@@ -261,7 +261,7 @@ Every query was run on both engines with the same data, the same container limit
 
 | Workload | PostgreSQL | MongoDB |
 |---|---|---|
-| One car park's history over a year | **57 ms** | 2.9 s |
+| One car park's history over a year | **56 ms** | 2.9 s |
 | Weekday and hour profile, 20 car parks, from raw readings | **9.4 s** | 96 s |
 | The same profile from precomputed hourly data | **177 ms** (materialized view) | 285 ms (summaries) |
 | Latest reading for 70 car parks | 2.3 ms (`LATERAL`) | **1.2 ms** |

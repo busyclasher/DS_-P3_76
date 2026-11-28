@@ -1,4 +1,4 @@
-"""Run the documented CRUD examples on isolated PostgreSQL 16 and MongoDB 7 services.
+"""Run the Task D CRUD examples on isolated PostgreSQL 16 and MongoDB 7 services.
 
 Set PARKSMART_SCHEMA_TEST_PG_URL and PARKSMART_SCHEMA_TEST_MONGO_URL, then run
 python -m scripts.verify_query_crud [--output evidence.json].

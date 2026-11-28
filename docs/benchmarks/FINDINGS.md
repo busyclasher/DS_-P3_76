@@ -8,7 +8,7 @@ The whole suite was run again on the real readings: `run_all --source real --arr
 
 | Benchmark (full size unless stated) | Synthetic, 66.9M (9 to 19 Nov) | Real, 79.3M (27 and 28 Nov) |
 |---|---|---|
-| B-06 history, 1 car park, 365 days: PostgreSQL / MongoDB | 49 ms / 3.0 s | 57 ms / 2.9 s |
+| B-06 history, 1 car park, 365 days: PostgreSQL / MongoDB | 49 ms / 3.0 s | 56 ms / 2.9 s |
 | B-07 weekday and hour profile, 20 car parks, 365 days: `GROUP BY` on raw readings | 427 ms | 9.4 s |
 | B-07 the same: materialized view / MongoDB summaries | 135 / 252 ms | 177 / 285 ms |
 | B-07 the same: MongoDB pipeline on raw readings | 43 s | 96 s |

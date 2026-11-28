@@ -1,6 +1,6 @@
 # Baseline implementation plan — completed
 
-**Status on 26 November 2026.** The entries below are kept as written at the time,
+**Status on 29 November 2026.** The entries below are kept as written at the time,
 so many say that real-database or browser verification "remains pending". That
 verification has since been run: the full Python suite and the seven feature smoke
 scripts against real PostgreSQL 16 and MongoDB 7 (`scripts.verify_isolated_databases`,
@@ -10,10 +10,12 @@ five administrator pages under session expiry, revocation and demotion
 (`npm run test:browser:real`, 26 November); results are in `VERIFICATION.md`.
 OneMap place search is implemented to the contract below and was checked live on 26
 November; URA car parks, rates and availability were loaded and checked live the same day.
-Still open: the forecast backtest on the one-year archive and the archive-scale
-benchmarks (need the archive). TinyTimeMixer is implemented as an offline
-comparison against the baseline (`scripts/ttm_backtest.py`); its real-data result also needs
-the archive.
+On 27 November the history from 15 September 2025 was rebuilt from data.gov.sg's snapshots
+and loaded (91.8 million readings). The forecast backtest and the offline TinyTimeMixer
+comparison then ran on it, and on 27 and 28 November the benchmark suite was rerun on
+79.3 million real readings; see the [evidence](evidence/README.md) and the
+[benchmark findings](benchmarks/FINDINGS.md). Ingestion start and stop controls,
+public-holiday tariffs and walking routes remain deferred, as listed below.
 
 On 27 November the [database query coverage map](QUERY_COVERAGE.md) was checked
 against the INF2003 project brief. It supersedes the provisional query categories
@@ -54,7 +56,7 @@ datalist popup selection and other browser engines remain unverified. See
 [BROWSER_TESTING.md](BROWSER_TESTING.md) for exact scope and reproducible commands.
 Item 2 remains blocked locally: test URLs are absent and Docker is not usable.
 A separate disposable test Compose file and fail-fast isolated-database runner
-are prepared. An explicitly requested Docker/test-project startup on 11 November
+are prepared. A Docker test-project startup on 11 November
 created the test containers and briefly reached PostgreSQL health, but the engine
 failed with disk-space errors before MongoDB health was confirmed. Recover host
 space/Desktop and recheck both services before running integration checks. No
@@ -142,7 +144,7 @@ requirement number is assigned.
 
 ### Agreed OneMap lookup failure behaviour — 10 November 2026
 
-This is an implementation contract, not implemented or verified functionality.
+Agreed before implementation; `app/onemap.py` now follows this contract and was checked live on 26 November.
 
 | Situation | Application behaviour |
 | --- | --- |
@@ -166,8 +168,7 @@ one authenticated search without logging credentials or tokens. See the official
 documentation. No provider quota or rate-limit value has been established here.
 
 For each selected increment, finish focused implementation/tests, appropriate
-regression checks and README/architecture/verification updates together. Do not
-auto-commit or push as part of the plan.
+regression checks and README/architecture/verification updates together.
 
 ## Implemented increments — verification pending
 

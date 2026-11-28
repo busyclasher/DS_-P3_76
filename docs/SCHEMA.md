@@ -176,7 +176,7 @@ new migration automatically.
 
 ### Fresh local deployment
 
-Each group member has separate local databases. Pulling code does not update
+Every installation has its own local databases. Pulling code does not update
 them. For genuinely empty volumes:
 
 ```sh
