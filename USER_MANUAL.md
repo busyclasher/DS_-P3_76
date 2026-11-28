@@ -1,6 +1,6 @@
 # ParkSmart SG user manual
 
-This manual gets ParkSmart SG running on a new machine and explains how to use it. The [README](README.md) is the full technical reference; this file is the short path through it.
+This manual gets ParkSmart SG running on a new machine and explains how to use it. The [README](README.md) gives the overview and design, and the [technical reference](docs/REFERENCE.md) has every feature's details.
 
 ## 1. What you need
 
@@ -92,23 +92,26 @@ With a URA key, load URA's car parks once: `docker compose exec api python -m ap
 
 ## 6. Loading the one-year history (optional)
 
-The team's archive is a folder of saved API snapshots (`raw/YYYY-MM-DD/HH/snapshot-*.json.gz`, about 870 MB). It is not in Git; get the folder from the team.
+Forecasts need several past dates for the same weekday and hour, so a fresh install starts with recent-reading fallbacks. data.gov.sg serves the availability snapshot for any past time, so the history can be rebuilt and loaded:
 
-1. Add the folder's location to a file named `.env` in the project folder (never commit this file):
+1. Download the snapshots into the `raw` folder of the project (about 1.1 GB and 1.5 hours for September 2025 to November 2026; run it again to resume after an interruption):
 
    ```sh
-   RAW_DATA_DIR=/full/path/to/raw
+   uv sync --frozen
+   uv run python -m scripts.fetch_history --start 2025-09-15T00:00 --end 2026-11-28T00:00 --out raw --workers 8
    ```
 
-2. Recreate the containers so they see the folder, check one day, then load the year:
+   To keep the folder elsewhere, put its location in `.env` as `RAW_DATA_DIR=/full/path/to/raw`.
+
+2. Recreate the containers so they see the folder, check one day, then load everything:
 
    ```sh
    docker compose up -d --build api ingestor
-   docker compose exec api python -m app.ingest backfill /data/raw/2026-09-07
+   docker compose exec api python -m app.ingest backfill /data/raw/2026-03-02
    docker compose exec api python -m app.ingest backfill
    ```
 
-Loading takes about 30 to 40 minutes, skips readings already stored and rebuilds the hourly summaries at the end. The archive ends on 14 September 2026, so choose the 90 or 365-day window to see it.
+Every reading goes through the same checks as live polling. The load skips readings already stored and rebuilds the hourly summaries at the end. The full period holds about 88 million readings, so loading takes several hours.
 
 ## 7. Updating an existing install after pulling new code
 
