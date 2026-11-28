@@ -1,7 +1,7 @@
-"""Headline results table for the README, generated from the result CSVs.
+"""Headline results table for docs/benchmarks/README.md, generated from the result CSVs.
 
   python -m scripts.bench.summary            # print the table
-  python -m scripts.bench.summary --readme   # replace the results table in README.md (Benchmarks section)
+  python -m scripts.bench.summary --readme   # replace the first results table in docs/benchmarks/README.md
 
 Each row picks one headline case per benchmark at the largest size measured; the CSVs hold
 every case and the findings explain them.
@@ -155,7 +155,7 @@ def run_date():
 
 
 def write_readme(lines):
-    path = ROOT / "README.md"
+    path = ROOT / "docs" / "benchmarks" / "README.md"
     text = path.read_text().split("\n")
     start = next(i for i, l in enumerate(text) if l.startswith("| Date | Task |"))
     end = start
@@ -166,7 +166,7 @@ def write_readme(lines):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--readme", action="store_true", help="replace the Results table in README.md")
+    parser.add_argument("--readme", action="store_true", help="replace the first results table in docs/benchmarks/README.md")
     lines = table(run_date())
     if parser.parse_args().readme:
         write_readme(lines)

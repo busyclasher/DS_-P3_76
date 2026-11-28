@@ -1,6 +1,6 @@
 # Relational tariff cutover verification — 16 November 2026
 
-Implemented on `codex/relational-tariff-cutover`, based on `79dbbb7` after safety
+Implemented on the relational tariff cutover branch (merged as PR #9), based on `79dbbb7` after safety
 PR #7 and `cody` PR #8 merged. The target remains **19 PostgreSQL tables and six
 MongoDB collections**. Prices now come solely from typed tables; both vehicle
 categories use `carpark_tariff`. API JSON is reconstructed without changing its shape.
@@ -51,7 +51,7 @@ No retention settings or historical summaries are changed automatically.
 
 # Archived schema safety verification — 14 November 2026
 
-Implemented on `codex/schema-safety-fixes`, based on `0851239`. This release fixes
+Implemented on the schema safety fixes branch (merged as PR #7), based on `0851239`. This release fixes
 migration identity and MongoDB index retirement. It does not perform the later
 relational-authority or unified-assignment cutover. The target remains 19 SQL
 tables and six MongoDB collections; the PostgreSQL catalogue is unchanged.
@@ -83,7 +83,7 @@ the larger tariff-storage/assignment PR follows after that merge.
 
 # Archived schema verification — 6 November 2026
 
-Implemented on `codex/schema-completion`, based on `8ba1de8`. The target is
+Implemented on the schema release branch (merged as PR #5), based on `8ba1de8`. The target is
 **18 business tables plus `schema_migration` (19 SQL tables), and six MongoDB
 collections**. The current release is an additive tariff bridge: JSON remains
 authoritative and the live API retains Python pricing.

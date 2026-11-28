@@ -16,7 +16,7 @@ harness insists on 30 timed runs of every strategy and a 60-second limit per Mon
 and at full size its raw-reading strategies exceed that limit on this resource budget (B-07
 measured 45 s for 20 car parks; the harness uses 70), so it cannot complete there. Last, it takes
 the inventory again and compares it with the first, completes the manifest, redraws the charts
-and rewrites the README results table. Every previous result is replaced, including the raw
+and rewrites the results table in docs/benchmarks/README.md. Every previous result is replaced, including the raw
 per-run timings in results/timings, except the checks taken on the live stack (A-01, B-01 and
 A-06's managed-pricing comparison).
 """
