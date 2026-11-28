@@ -1,0 +1,113 @@
+{
+  "all_match": true,
+  "carparks": 2273,
+  "checks": [
+    {
+      "destination": "Tiong Bahru Market",
+      "radius_m": 500,
+      "found": 19,
+      "identical": true
+    },
+    {
+      "destination": "Tiong Bahru Market",
+      "radius_m": 1500,
+      "found": 78,
+      "identical": true
+    },
+    {
+      "destination": "Tiong Bahru Market",
+      "radius_m": 5000,
+      "found": 274,
+      "identical": true
+    },
+    {
+      "destination": "Chinatown",
+      "radius_m": 500,
+      "found": 9,
+      "identical": true
+    },
+    {
+      "destination": "Chinatown",
+      "radius_m": 1500,
+      "found": 35,
+      "identical": true
+    },
+    {
+      "destination": "Chinatown",
+      "radius_m": 5000,
+      "found": 284,
+      "identical": true
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "radius_m": 500,
+      "found": 15,
+      "identical": true
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "radius_m": 1500,
+      "found": 95,
+      "identical": true
+    },
+    {
+      "destination": "Toa Payoh Central",
+      "radius_m": 5000,
+      "found": 454,
+      "identical": true
+    },
+    {
+      "destination": "Tampines Central",
+      "radius_m": 500,
+      "found": 12,
+      "identical": true
+    },
+    {
+      "destination": "Tampines Central",
+      "radius_m": 1500,
+      "found": 110,
+      "identical": true
+    },
+    {
+      "destination": "Tampines Central",
+      "radius_m": 5000,
+      "found": 338,
+      "identical": true
+    },
+    {
+      "destination": "Jurong East",
+      "radius_m": 500,
+      "found": 5,
+      "identical": true
+    },
+    {
+      "destination": "Jurong East",
+      "radius_m": 1500,
+      "found": 45,
+      "identical": true
+    },
+    {
+      "destination": "Jurong East",
+      "radius_m": 5000,
+      "found": 326,
+      "identical": true
+    }
+  ],
+  "plan_tiong_bahru_1500m": [
+    "Nested Loop  (cost=15.60..120.41 rows=9 width=4)",
+    "  ->  Nested Loop  (cost=15.32..89.71 rows=9 width=4)",
+    "        ->  Bitmap Heap Scan on carpark c  (cost=15.16..81.62 rows=9 width=8)",
+    "              Recheck Cond: ((lat >= '1.27053568470678'::double precision) AND (lat <= '1.29886431529322'::double precision) AND (lon >= '103.81823204437558'::double precision) AND (lon <= '103.84656795562444'::double precision))",
+    "              Filter: (('12742000'::double precision * asin(LEAST('1'::double precision, sqrt((power(sin(((radians(lat) - '0.02242224490037115'::double precision) / '2'::double precision)), '2'::double precision) + (('0.9997486319984985'::double precision * cos(radians(lat))) * power(sin((radians((lon - '103.8324'::double precision)) / '2'::double precision)), '2'::double precision))))))) <= '1500'::double precision)",
+    "              ->  Bitmap Index Scan on carpark_coordinates  (cost=0.00..15.16 rows=27 width=0)",
+    "                    Index Cond: ((lat >= '1.27053568470678'::double precision) AND (lat <= '1.29886431529322'::double precision) AND (lon >= '103.81823204437558'::double precision) AND (lon <= '103.84656795562444'::double precision))",
+    "        ->  Memoize  (cost=0.16..4.18 rows=1 width=32)",
+    "              Cache Key: c.operator_id",
+    "              Cache Mode: logical",
+    "              ->  Index Only Scan using operator_pkey on operator o  (cost=0.15..4.17 rows=1 width=32)",
+    "                    Index Cond: (id = c.operator_id)",
+    "  ->  Index Only Scan using carpark_tariff_pkey on carpark_tariff t  (cost=0.28..3.41 rows=1 width=4)",
+    "        Index Cond: ((carpark_id = c.id) AND (vehicle_category_id = 'C'::text))"
+  ],
+  "uses_coordinate_index": true
+}

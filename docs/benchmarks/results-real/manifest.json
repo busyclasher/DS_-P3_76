@@ -1,0 +1,763 @@
+{
+  "run_id": "20261127-2125-18fc0c4",
+  "written": "2026-11-27T21:25:20.646516+08:00",
+  "git": {
+    "commit": "18fc0c4040d4c4a779130e5ff71d8b610a845246",
+    "branch": "",
+    "uncommitted_code_changes": true,
+    "other_uncommitted_files": []
+  },
+  "machine": {
+    "model": "Mac15,6",
+    "cpu": "Apple M3 Pro",
+    "logical_cpus": 11,
+    "memory_gb": 18.0,
+    "os": "macOS-26.3-arm64-arm-64bit-Mach-O",
+    "python": "3.14.0",
+    "docker": "29.0.1"
+  },
+  "containers": {
+    "pb-postgres": {
+      "image": "postgres:16-alpine",
+      "image_id": "sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea",
+      "command": [
+        "postgres",
+        "-c",
+        "shared_buffers=1GB",
+        "-c",
+        "effective_cache_size=2GB",
+        "-c",
+        "work_mem=64MB",
+        "-c",
+        "maintenance_work_mem=512MB",
+        "-c",
+        "max_wal_size=4GB",
+        "-c",
+        "max_parallel_workers_per_gather=2"
+      ],
+      "cpus": 4.0,
+      "memory_gb": 3.0,
+      "shm_gb": 1.0
+    },
+    "pb-mongo": {
+      "image": "mongo:7",
+      "image_id": "sha256:9854f7139445d766a9523571d6f047530c45547460ffcf8259eb2bf4264632ca",
+      "command": [
+        "--wiredTigerCacheSizeGB",
+        "1",
+        "--setParameter",
+        "ttlMonitorEnabled=false"
+      ],
+      "cpus": 4.0,
+      "memory_gb": 3.0,
+      "shm_gb": 0.06
+    }
+  },
+  "servers": {
+    "postgres": {
+      "shared_buffers": "1GB",
+      "work_mem": "64MB",
+      "hash_mem_multiplier": "2",
+      "maintenance_work_mem": "512MB",
+      "effective_cache_size": "2GB",
+      "max_connections": "100",
+      "max_worker_processes": "8",
+      "max_parallel_workers": "8",
+      "max_parallel_workers_per_gather": "2",
+      "jit": "on",
+      "random_page_cost": "4",
+      "huge_pages": "try",
+      "shared_memory_type": "mmap",
+      "server_version": "16.15",
+      "bench_role_settings": [
+        "search_path=public"
+      ]
+    },
+    "mongodb": {
+      "version": "7.0.43",
+      "wiredtiger_cache_bytes": 1073741824,
+      "ttl_monitor_enabled": false,
+      "sort_stage_memory_limit_bytes": 104857600,
+      "group_stage_memory_limit_bytes": 104857600
+    }
+  },
+  "memory_note": "Both engines get the same container (CPU and memory limit) and the same 1 GB main cache: PostgreSQL shared_buffers and MongoDB's WiredTiger cache. That does not make total memory equal. PostgreSQL work_mem is a limit per sort operation (hash operations may use hash_mem_multiplier times it), per worker, not per server, so one query can use several multiples of it and concurrent queries add up. MongoDB has its own per-stage limits (100 MB for blocking $sort and $group stages before they spill, with allowDiskUse). Both also use the operating system's file cache inside the same container memory limit, which is where most of the remaining memory goes.",
+  "parameters": {
+    "sizes": [
+      "1M",
+      "5M",
+      "20M",
+      "full"
+    ],
+    "source": "real",
+    "carparks_per_size": {
+      "1M": 29,
+      "5M": 143,
+      "20M": 571,
+      "full": 1909
+    },
+    "slots_per_carpark": 35040,
+    "seed": 2003,
+    "warmups": 5,
+    "timed_runs": 30,
+    "slow_rule": "slower than 2 s: 1 warm-up and 5 runs; slower than 30 s: the single run",
+    "query_time_limit_ms": 120000,
+    "index_forced_off": "PostgreSQL enable_indexscan, enable_bitmapscan and enable_indexonlyscan off; MongoDB hint {$natural: 1}",
+    "prepared_statements": "off (psycopg prepare_threshold=None)"
+  },
+  "datasets": [
+    {
+      "size": "1M",
+      "source": "real",
+      "carparks": 29,
+      "readings": 1228102,
+      "start": "2025-09-14T16:04:41+00:00",
+      "end": "2026-11-27T13:06:00+00:00",
+      "shifted_days": 0,
+      "pg_copy_s": 52.1,
+      "pg_index_s": 0.8,
+      "pg_vacuum_s": 0.1,
+      "mongo_insert_s": 57.8,
+      "mongo_index_s": 1.4,
+      "pg_rows": 1228102,
+      "mongo_rows": 1228102,
+      "observed": {
+        "first": "2025-09-14T16:07:24+00:00",
+        "last": "2026-11-27T13:04:10+00:00",
+        "carparks": 29,
+        "mongo_first": "2025-09-14T16:07:24+00:00",
+        "mongo_last": "2026-11-27T13:04:10+00:00"
+      },
+      "identical": true
+    },
+    {
+      "size": "5M",
+      "source": "real",
+      "carparks": 143,
+      "readings": 6004171,
+      "start": "2025-09-14T16:04:41+00:00",
+      "end": "2026-11-27T13:06:00+00:00",
+      "shifted_days": 0,
+      "pg_copy_s": 99.0,
+      "pg_index_s": 4.5,
+      "pg_vacuum_s": 0.6,
+      "mongo_insert_s": 116.0,
+      "mongo_index_s": 8.3,
+      "pg_rows": 6004171,
+      "mongo_rows": 6004171,
+      "observed": {
+        "first": "2025-09-14T16:07:24+00:00",
+        "last": "2026-11-27T13:04:20+00:00",
+        "carparks": 143,
+        "mongo_first": "2025-09-14T16:07:24+00:00",
+        "mongo_last": "2026-11-27T13:04:20+00:00"
+      },
+      "identical": true
+    },
+    {
+      "size": "20M",
+      "source": "real",
+      "carparks": 571,
+      "readings": 23705973,
+      "start": "2025-09-14T16:04:41+00:00",
+      "end": "2026-11-27T13:06:00+00:00",
+      "shifted_days": 0,
+      "pg_copy_s": 146.5,
+      "pg_index_s": 18.2,
+      "pg_vacuum_s": 2.1,
+      "mongo_insert_s": 242.4,
+      "mongo_index_s": 30.4,
+      "pg_rows": 23705973,
+      "mongo_rows": 23705973,
+      "observed": {
+        "first": "2025-09-14T16:06:20+00:00",
+        "last": "2026-11-27T13:04:30+00:00",
+        "carparks": 571,
+        "mongo_first": "2025-09-14T16:06:20+00:00",
+        "mongo_last": "2026-11-27T13:04:30+00:00"
+      },
+      "identical": true
+    },
+    {
+      "size": "full",
+      "source": "real",
+      "carparks": 1909,
+      "readings": 79309386,
+      "start": "2025-09-14T16:04:41+00:00",
+      "end": "2026-11-27T13:06:00+00:00",
+      "shifted_days": 0,
+      "pg_copy_s": 321.1,
+      "pg_index_s": 65.1,
+      "pg_vacuum_s": 9.9,
+      "mongo_insert_s": 604.8,
+      "mongo_index_s": 102.4,
+      "pg_rows": 79309386,
+      "mongo_rows": 79309386,
+      "observed": {
+        "first": "2025-09-14T16:04:41+00:00",
+        "last": "2026-11-27T13:06:00+00:00",
+        "carparks": 1909,
+        "mongo_first": "2025-09-14T16:04:41+00:00",
+        "mongo_last": "2026-11-27T13:06:00+00:00"
+      },
+      "identical": true
+    },
+    {
+      "size": "5M",
+      "source": "real",
+      "carparks": 143,
+      "readings": 6004171,
+      "start": "2025-09-14T16:04:41+00:00",
+      "end": "2026-11-27T13:06:00+00:00",
+      "shifted_days": 0,
+      "pg_copy_s": 100.7,
+      "pg_index_s": 4.8,
+      "pg_vacuum_s": 0.6,
+      "mongo_insert_s": 124.1,
+      "mongo_index_s": 8.6,
+      "pg_rows": 6004171,
+      "mongo_rows": 6004171,
+      "observed": {
+        "first": "2025-09-14T16:07:24+00:00",
+        "last": "2026-11-27T13:04:20+00:00",
+        "carparks": 143,
+        "mongo_first": "2025-09-14T16:07:24+00:00",
+        "mongo_last": "2026-11-27T13:04:20+00:00"
+      },
+      "identical": true
+    }
+  ],
+  "selection": {
+    "destinations": [
+      {
+        "name": "Tiong Bahru Market",
+        "lat": 1.2847,
+        "lon": 103.8324
+      },
+      {
+        "name": "Chinatown",
+        "lat": 1.2838,
+        "lon": 103.8436
+      },
+      {
+        "name": "Toa Payoh Central",
+        "lat": 1.3321,
+        "lon": 103.8475
+      },
+      {
+        "name": "Tampines Central",
+        "lat": 1.3525,
+        "lon": 103.945
+      },
+      {
+        "name": "Jurong East",
+        "lat": 1.3331,
+        "lon": 103.742
+      }
+    ],
+    "nearest_carparks": {
+      "1": [
+        "TE9"
+      ],
+      "20": [
+        "TE9",
+        "BTM",
+        "TE13",
+        "H8",
+        "BTM2",
+        "KTM5",
+        "H14",
+        "BTM3",
+        "KTM",
+        "H4",
+        "KTM2",
+        "KTM3",
+        "JMB2",
+        "H17",
+        "YHS",
+        "KTM4",
+        "JMB1",
+        "H3",
+        "TE1",
+        "H18"
+      ],
+      "70": [
+        "TE9",
+        "BTM",
+        "TE13",
+        "H8",
+        "BTM2",
+        "KTM5",
+        "H14",
+        "BTM3",
+        "KTM",
+        "H4",
+        "KTM2",
+        "KTM3",
+        "JMB2",
+        "H17",
+        "YHS",
+        "KTM4",
+        "JMB1",
+        "H3",
+        "TE1",
+        "H18",
+        "HVM",
+        "JKM",
+        "JMB3",
+        "H6",
+        "TE25",
+        "JBM",
+        "TE4",
+        "TE3",
+        "JKS",
+        "JBM2",
+        "TE14",
+        "TE2",
+        "H12",
+        "BVM2",
+        "CSM",
+        "BMVM",
+        "HE4",
+        "PRM",
+        "SPS",
+        "EPL",
+        "HE3",
+        "EPM",
+        "SLS",
+        "HE1",
+        "KAML",
+        "KAS",
+        "KAM",
+        "HE9",
+        "SPM",
+        "HRM",
+        "HE24",
+        "DUXM",
+        "HCM",
+        "BP2",
+        "CM1",
+        "HE19",
+        "HLM",
+        "TPL",
+        "TBCM",
+        "TPM",
+        "BM20",
+        "BM19",
+        "RHM",
+        "BP1",
+        "HE12",
+        "TBC2",
+        "TB6",
+        "TB2",
+        "TB3",
+        "TB1"
+      ]
+    },
+    "windows": "Every window ends at the hour after the last reading of the dataset loaded for that step (its observed last timestamp in datasets). B-06: 30, 90 and 365 days for 1, 20 and 70 car parks. B-07: 365 days for 1 and 20 car parks. B-08: latest reading for 1, 20 and 70 car parks. B-12: all car parks over 1 hour and 1 day starting 10 days before the end, and 1 car park over 30 days. B-13: search at 30, 90 and 365 days of history for the five destinations, arrival one hour after the run starts, 120 minutes, 1.5 km."
+  },
+  "indexes": {
+    "postgres": [
+      {
+        "schema": "bench",
+        "table": "readings",
+        "name": "readings_pkey",
+        "definition": "CREATE UNIQUE INDEX readings_pkey ON bench.readings USING btree (carpark_id, lot_type, ts)"
+      },
+      {
+        "schema": "public",
+        "table": "admin_event",
+        "name": "admin_event_actor",
+        "definition": "CREATE INDEX admin_event_actor ON public.admin_event USING btree (actor_username, id DESC)"
+      },
+      {
+        "schema": "public",
+        "table": "admin_event",
+        "name": "admin_event_entity",
+        "definition": "CREATE INDEX admin_event_entity ON public.admin_event USING btree (entity_type, entity_id, id DESC)"
+      },
+      {
+        "schema": "public",
+        "table": "admin_event",
+        "name": "admin_event_pkey",
+        "definition": "CREATE UNIQUE INDEX admin_event_pkey ON public.admin_event USING btree (id)"
+      },
+      {
+        "schema": "public",
+        "table": "app_user",
+        "name": "app_user_pkey",
+        "definition": "CREATE UNIQUE INDEX app_user_pkey ON public.app_user USING btree (id)"
+      },
+      {
+        "schema": "public",
+        "table": "app_user",
+        "name": "app_user_username_key",
+        "definition": "CREATE UNIQUE INDEX app_user_username_key ON public.app_user USING btree (username)"
+      },
+      {
+        "schema": "public",
+        "table": "auth_session",
+        "name": "auth_session_pkey",
+        "definition": "CREATE UNIQUE INDEX auth_session_pkey ON public.auth_session USING btree (token_hash)"
+      },
+      {
+        "schema": "public",
+        "table": "auth_session",
+        "name": "auth_session_user",
+        "definition": "CREATE INDEX auth_session_user ON public.auth_session USING btree (user_id)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark",
+        "name": "carpark_coordinates",
+        "definition": "CREATE INDEX carpark_coordinates ON public.carpark USING btree (lat, lon)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark",
+        "name": "carpark_operator_id_idx",
+        "definition": "CREATE INDEX carpark_operator_id_idx ON public.carpark USING btree (operator_id)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark",
+        "name": "carpark_operator_source_key",
+        "definition": "CREATE UNIQUE INDEX carpark_operator_source_key ON public.carpark USING btree (operator_id, source_code)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark",
+        "name": "carpark_pkey",
+        "definition": "CREATE UNIQUE INDEX carpark_pkey ON public.carpark USING btree (id)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark_area",
+        "name": "carpark_area_pkey",
+        "definition": "CREATE UNIQUE INDEX carpark_area_pkey ON public.carpark_area USING btree (carpark_id)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark_area",
+        "name": "carpark_area_planning_area",
+        "definition": "CREATE INDEX carpark_area_planning_area ON public.carpark_area USING btree (planning_area_id)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark_capacity",
+        "name": "carpark_capacity_pkey",
+        "definition": "CREATE UNIQUE INDEX carpark_capacity_pkey ON public.carpark_capacity USING btree (carpark_id, vehicle_category_id)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark_management",
+        "name": "carpark_management_pkey",
+        "definition": "CREATE UNIQUE INDEX carpark_management_pkey ON public.carpark_management USING btree (carpark_id)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark_tariff",
+        "name": "carpark_tariff_pkey",
+        "definition": "CREATE UNIQUE INDEX carpark_tariff_pkey ON public.carpark_tariff USING btree (carpark_id, vehicle_category_id)"
+      },
+      {
+        "schema": "public",
+        "table": "carpark_tariff",
+        "name": "carpark_tariff_rate",
+        "definition": "CREATE INDEX carpark_tariff_rate ON public.carpark_tariff USING btree (rate_id)"
+      },
+      {
+        "schema": "public",
+        "table": "favourite",
+        "name": "favourite_carpark",
+        "definition": "CREATE INDEX favourite_carpark ON public.favourite USING btree (carpark_id)"
+      },
+      {
+        "schema": "public",
+        "table": "favourite",
+        "name": "favourite_pkey",
+        "definition": "CREATE UNIQUE INDEX favourite_pkey ON public.favourite USING btree (user_id, carpark_id)"
+      },
+      {
+        "schema": "public",
+        "table": "operator",
+        "name": "operator_pkey",
+        "definition": "CREATE UNIQUE INDEX operator_pkey ON public.operator USING btree (id)"
+      },
+      {
+        "schema": "public",
+        "table": "parking_plan",
+        "name": "parking_plan_owner_name",
+        "definition": "CREATE UNIQUE INDEX parking_plan_owner_name ON public.parking_plan USING btree (user_id, lower(name))"
+      },
+      {
+        "schema": "public",
+        "table": "parking_plan",
+        "name": "parking_plan_pkey",
+        "definition": "CREATE UNIQUE INDEX parking_plan_pkey ON public.parking_plan USING btree (id)"
+      },
+      {
+        "schema": "public",
+        "table": "planning_area",
+        "name": "planning_area_name_key",
+        "definition": "CREATE UNIQUE INDEX planning_area_name_key ON public.planning_area USING btree (name)"
+      },
+      {
+        "schema": "public",
+        "table": "planning_area",
+        "name": "planning_area_pkey",
+        "definition": "CREATE UNIQUE INDEX planning_area_pkey ON public.planning_area USING btree (id)"
+      },
+      {
+        "schema": "public",
+        "table": "rate_schedule",
+        "name": "rate_schedule_id_vehicle_category_key",
+        "definition": "CREATE UNIQUE INDEX rate_schedule_id_vehicle_category_key ON public.rate_schedule USING btree (id, vehicle_category_id)"
+      },
+      {
+        "schema": "public",
+        "table": "rate_schedule",
+        "name": "rate_schedule_pkey",
+        "definition": "CREATE UNIQUE INDEX rate_schedule_pkey ON public.rate_schedule USING btree (id)"
+      },
+      {
+        "schema": "public",
+        "table": "saved_location",
+        "name": "saved_location_owner_name",
+        "definition": "CREATE UNIQUE INDEX saved_location_owner_name ON public.saved_location USING btree (user_id, lower(name))"
+      },
+      {
+        "schema": "public",
+        "table": "saved_location",
+        "name": "saved_location_pkey",
+        "definition": "CREATE UNIQUE INDEX saved_location_pkey ON public.saved_location USING btree (id)"
+      },
+      {
+        "schema": "public",
+        "table": "schema_migration",
+        "name": "schema_migration_pkey",
+        "definition": "CREATE UNIQUE INDEX schema_migration_pkey ON public.schema_migration USING btree (id)"
+      },
+      {
+        "schema": "public",
+        "table": "tariff_band",
+        "name": "tariff_band_pkey",
+        "definition": "CREATE UNIQUE INDEX tariff_band_pkey ON public.tariff_band USING btree (rate_id, ordinal)"
+      },
+      {
+        "schema": "public",
+        "table": "tariff_band_price",
+        "name": "tariff_band_price_pkey",
+        "definition": "CREATE UNIQUE INDEX tariff_band_price_pkey ON public.tariff_band_price USING btree (rate_id, ordinal, day_type)"
+      },
+      {
+        "schema": "public",
+        "table": "tariff_pricing",
+        "name": "tariff_pricing_pkey",
+        "definition": "CREATE UNIQUE INDEX tariff_pricing_pkey ON public.tariff_pricing USING btree (rate_id)"
+      },
+      {
+        "schema": "public",
+        "table": "vehicle_category",
+        "name": "vehicle_category_pkey",
+        "definition": "CREATE UNIQUE INDEX vehicle_category_pkey ON public.vehicle_category USING btree (id)"
+      }
+    ],
+    "mongodb": {
+      "availability_readings": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false
+        },
+        {
+          "name": "carpark_id_1_lot_type_1_timestamp_-1",
+          "key": {
+            "carpark_id": 1,
+            "lot_type": 1,
+            "timestamp": -1
+          },
+          "unique": true
+        }
+      ],
+      "forecast_log": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false
+        },
+        {
+          "name": "carpark_id_1_lot_type_1_target_time_1_history_days_1",
+          "key": {
+            "carpark_id": 1,
+            "lot_type": 1,
+            "target_time": 1,
+            "history_days": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "target_time_1",
+          "key": {
+            "target_time": 1
+          },
+          "unique": false
+        }
+      ],
+      "hourly_summaries": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false
+        },
+        {
+          "name": "carpark_id_1_hour_start_1",
+          "key": {
+            "carpark_id": 1,
+            "hour_start": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+          "key": {
+            "carpark_id": 1,
+            "weekday": 1,
+            "hour": 1,
+            "hour_start": 1
+          },
+          "unique": false
+        }
+      ],
+      "hourly_summaries_motorcycle": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false
+        },
+        {
+          "name": "carpark_id_1_hour_start_1",
+          "key": {
+            "carpark_id": 1,
+            "hour_start": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+          "key": {
+            "carpark_id": 1,
+            "weekday": 1,
+            "hour": 1,
+            "hour_start": 1
+          },
+          "unique": false
+        }
+      ],
+      "ingestion_attempts": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false
+        }
+      ],
+      "ingestion_jobs": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false
+        }
+      ],
+      "ingestion_status": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false
+        }
+      ],
+      "system.views": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false
+        }
+      ]
+    }
+  },
+  "finished": "2026-11-28T09:39:02.702222",
+  "step_seconds": {
+    "setup": 3.8,
+    "inventory before": 2.8,
+    "manifest": 0.3,
+    "A-02": 0.3,
+    "A-05": 0.1,
+    "A-06": 44.9,
+    "load 1M": 241.4,
+    "A-07 1M": 12.0,
+    "A-03 1M": 2.5,
+    "A-04 1M": 4.1,
+    "B-06 1M": 20.8,
+    "B-07 1M": 124.6,
+    "B-08 1M": 242.9,
+    "B-11 1M": 0.0,
+    "B-12 1M": 32.3,
+    "load 5M": 397.7,
+    "B-06 5M": 66.0,
+    "B-07 5M": 306.4,
+    "B-08 5M": 271.6,
+    "B-11 5M": 0.0,
+    "B-12 5M": 160.2,
+    "load 20M": 690.6,
+    "B-06 20M": 115.9,
+    "B-07 20M": 766.3,
+    "B-08 20M": 387.3,
+    "B-11 20M": 0.0,
+    "B-12 20M": 273.6,
+    "load full": 1381.4,
+    "B-06 full": 261.4,
+    "B-07 full": 3598.1,
+    "B-08 full": 777.5,
+    "B-11 full": 0.0,
+    "B-12 full": 773.0,
+    "B-09": 26.9,
+    "B-10": 27.6,
+    "B-10 capacity sync": 21.3,
+    "B-13 full": 71.0,
+    "B-14 full": 188.4,
+    "load 5M for B-05": 414.0,
+    "summaries 5M": 33.4,
+    "B-05 5M": 1542.8,
+    "inventory after": 3.3,
+    "total": 13288.5
+  },
+  "app_schema_unchanged": {
+    "benchmark_databases": {
+      "unchanged": true,
+      "differences": [],
+      "collections_added": [],
+      "collections_removed": []
+    },
+    "live_stack": {
+      "unchanged": true,
+      "differences": [],
+      "collections_added": [],
+      "collections_removed": []
+    }
+  }
+}

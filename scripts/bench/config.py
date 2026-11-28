@@ -16,5 +16,6 @@ SLOTS_PER_YEAR = 365 * 96
 SIZES = {"1M": 29, "5M": 143, "20M": 571, "full": 1909}
 SEED = 2003
 
-RESULTS = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "benchmarks", "results")
-CHARTS = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "benchmarks", "charts")
+# The real-data run keeps its own folders (results-real, charts-real) so it does not replace these.
+RESULTS = os.environ.get("BENCH_RESULTS", os.path.join(os.path.dirname(__file__), "..", "..", "docs", "benchmarks", "results"))
+CHARTS = os.environ.get("BENCH_CHARTS", os.path.join(os.path.dirname(__file__), "..", "..", "docs", "benchmarks", "charts"))

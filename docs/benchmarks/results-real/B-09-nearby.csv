@@ -1,0 +1,17 @@
+table,table_rows,case,variant,index,found,runs,p50_ms,p95_ms,mean_ms,stdev_ms
+real HDB car parks,2273,"Tiong Bahru, 1.5 km","Python filter over all rows (app, destination by name)",not used,78,30,7.69,11.23,8.25,1.55
+real HDB car parks,2273,"Tiong Bahru, 1.5 km","SQL box, then Python distance (app, destination by coordinates)",yes,78,30,2.46,3.52,2.54,0.52
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,78,30,1.85,5.04,2.45,1.39
+real HDB car parks,2273,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,78,30,2.47,3.31,2.57,0.37
+real HDB car parks,2273,"Tiong Bahru, 5 km","Python filter over all rows (app, destination by name)",not used,274,30,4.47,8.99,5.48,2.36
+real HDB car parks,2273,"Tiong Bahru, 5 km","SQL box, then Python distance (app, destination by coordinates)",yes,274,30,2.27,3.3,2.36,0.51
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,yes,274,30,1.85,2.9,1.95,0.32
+real HDB car parks,2273,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,274,30,2.7,4.26,2.95,0.67
+100x scaled copy,227300,"Tiong Bahru, 1.5 km","Python filter over all rows (app, destination by name)",not used,7767,30,275.1,281.53,274.19,9.13
+100x scaled copy,227300,"Tiong Bahru, 1.5 km","SQL box, then Python distance (app, destination by coordinates)",yes,7767,30,19.38,27.78,20.38,3.05
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,yes,7767,30,12.14,20.34,13.39,3.48
+100x scaled copy,227300,"Tiong Bahru, 1.5 km",SQL box and Haversine,forced off,7767,30,14.38,24.84,15.56,3.79
+100x scaled copy,227300,"Tiong Bahru, 5 km","Python filter over all rows (app, destination by name)",not used,27662,30,274.44,284.68,274.27,9.26
+100x scaled copy,227300,"Tiong Bahru, 5 km","SQL box, then Python distance (app, destination by coordinates)",yes,27662,30,50.47,62.79,52.78,4.55
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,yes,27662,30,18.72,28.11,20.51,3.7
+100x scaled copy,227300,"Tiong Bahru, 5 km",SQL box and Haversine,forced off,27662,30,21.86,31.35,23.35,3.91

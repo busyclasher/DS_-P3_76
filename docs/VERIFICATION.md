@@ -1070,6 +1070,28 @@ committed; none of the credentials appear in the container logs):
   lot readings in the first), and from the first poll after the import URA lot counts
   synchronise with no unmatched URA references.
 
+## History load and real-data benchmark — 27 and 28 November 2026
+
+- **History (B-02).** 41,667 snapshots from 15 September 2025 to 27 November 2026 were
+  downloaded with `scripts/fetch_history.py` (0 failures, 443 times with no snapshot at
+  data.gov.sg) and loaded with `python -m app.ingest backfill` after a backup: 87,907,669
+  readings inserted, 1,248,715 already stored, 2,700,655 rejected by validation. Six
+  snapshots (20 September 2025, 22:15 to 23:30) held no valid record and were skipped. The
+  local stack then held 91.8 million readings from 2,098 car parks, the summaries were
+  rebuilt, and the schema check reports `ready`.
+  [Evidence](benchmarks/results-real/B-02-history-load.md)
+- **Real-data benchmark.** `run_all --source real --arrival 11:00` on a copy of those
+  readings (full size 79,309,386, identical in both benchmark databases). Every parity check
+  passed and the application schema inventories before and after were unchanged. The
+  laptop slept at 23:48 during B-07 at full size (battery empty, lid closed); the remaining
+  steps were resumed at 07:34 on mains power against the same loaded data, with B-07 timed
+  again from the start. Every winner matches the synthetic run; the differences, and why
+  real readings make raw reads slower, are in the [findings](benchmarks/FINDINGS.md).
+- **Loader fix.** Reading the archive one car park at a time ran at about 2,000 readings a
+  second (11 hours for the full size), because the archive is stored in time order. The
+  loader now reads it through an `archive_time_order` index, in time order, and loaded the
+  full size in 23 minutes.
+
 ## Deliberate limitations
 
-Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; limited destination lookup; straight-line distances; sparse initial live history; no prediction accuracy claim. No TinyTimeMixer integration, live-verified accounts, production deployment or load testing in this baseline.
+Unverified default tariffs until per-carpark rules are configured; no public-holiday or special-tariff handling; destination lookup limited to presets, car park numbers, coordinates and OneMap places (OneMap does not know some abbreviations); straight-line distances. Forecast accuracy is measured on one week and 20 car parks, so it shows a direction rather than a settled ranking. TinyTimeMixer is evaluated offline (`scripts/ttm_backtest.py`) and is not served by the application. Load was measured on one laptop with a single API process (B-14: 20 users reach 1.31 s at the 95th percentile on the real readings). No production deployment.

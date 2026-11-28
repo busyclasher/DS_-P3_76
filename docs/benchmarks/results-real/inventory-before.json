@@ -1,0 +1,3148 @@
+{
+  "label": "before",
+  "taken": "2026-11-27T21:25:17.886273+08:00",
+  "git": {
+    "commit": "18fc0c4040d4c4a779130e5ff71d8b610a845246",
+    "branch": "",
+    "uncommitted_code_changes": true,
+    "other_uncommitted_files": []
+  },
+  "benchmark_databases": {
+    "app_schema_check": "ready",
+    "postgres_app_schema": {
+      "relations": [
+        {
+          "name": "admin_event",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "not_null": true
+            },
+            {
+              "name": "occurred_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "actor_id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "actor_username",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "entity_type",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "entity_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "action",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "before_state",
+              "type": "jsonb",
+              "not_null": false
+            },
+            {
+              "name": "after_state",
+              "type": "jsonb",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "app_user",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "username",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "password_hash",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "display_name",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "role",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "failed_logins",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "locked_until",
+              "type": "timestamp with time zone",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "auth_session",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "token_hash",
+              "type": "bytea",
+              "not_null": true
+            },
+            {
+              "name": "csrf_hash",
+              "type": "bytea",
+              "not_null": true
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "expires_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "address",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "lat",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "lon",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "operator_id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "type",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "night_parking",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "short_term",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "source_code",
+              "type": "character varying(20)",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_area",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "planning_area_id",
+              "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_capacity",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "vehicle_category_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "total_lots",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "observed_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "source",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_management",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "active",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "reference_locked",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "revision",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "created_by",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "updated_by",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_search",
+          "kind": "view",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "address",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "lat",
+              "type": "double precision",
+              "not_null": false
+            },
+            {
+              "name": "lon",
+              "type": "double precision",
+              "not_null": false
+            },
+            {
+              "name": "operator",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "type",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "night_parking",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "short_term",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "rate",
+              "type": "jsonb",
+              "not_null": false
+            }
+          ],
+          "definition": " SELECT c.id,\n    c.address,\n    c.lat,\n    c.lon,\n    o.name AS operator,\n    c.type,\n    c.night_parking,\n    c.short_term,\n    t.rate_id,\n    tariff_rules(t.rate_id) AS rate\n   FROM ((carpark c\n     JOIN operator o ON ((o.id = c.operator_id)))\n     JOIN carpark_tariff t ON (((t.carpark_id = c.id) AND (t.vehicle_category_id = 'C'::text))));"
+        },
+        {
+          "name": "carpark_tariff",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "vehicle_category_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "favourite",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "operator",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "parking_plan",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "destination",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "lat",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "lon",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "arrival",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "duration",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "radius",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "preference",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "history_days",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "revision",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "planning_area",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "region",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "central_area",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "boundary",
+              "type": "jsonb",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "rate_schedule",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "vehicle_category_id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "metadata",
+              "type": "jsonb",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "saved_location",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "lat",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "lon",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "revision",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "schema_migration",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "checksum",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "applied_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_band",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "ordinal",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "start_minute",
+              "type": "smallint",
+              "not_null": true
+            },
+            {
+              "name": "end_minute",
+              "type": "smallint",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_band_price",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "ordinal",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "day_type",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "block_minutes",
+              "type": "integer",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_pricing",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "kind",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "cents_per_minute",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "peak_cents_per_minute",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "central",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "night_cap_cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "free_sunday",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "session_cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "system",
+              "type": "text",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "vehicle_category",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        }
+      ],
+      "constraints": [
+        {
+          "table": "admin_event",
+          "name": "admin_event_action_check",
+          "definition": "CHECK ((action = ANY (ARRAY['create'::text, 'edit'::text, 'deactivate'::text, 'reactivate'::text, 'archive'::text, 'restore'::text, 'assign_tariff'::text])))"
+        },
+        {
+          "table": "admin_event",
+          "name": "admin_event_entity_type_check",
+          "definition": "CHECK ((entity_type = ANY (ARRAY['carpark'::text, 'tariff'::text])))"
+        },
+        {
+          "table": "admin_event",
+          "name": "admin_event_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_display_name_check",
+          "definition": "CHECK (((length(display_name) >= 1) AND (length(display_name) <= 60)))"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_role_check",
+          "definition": "CHECK ((role = ANY (ARRAY['user'::text, 'admin'::text])))"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_username_key",
+          "definition": "UNIQUE (username)"
+        },
+        {
+          "table": "auth_session",
+          "name": "auth_session_pkey",
+          "definition": "PRIMARY KEY (token_hash)"
+        },
+        {
+          "table": "auth_session",
+          "name": "auth_session_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_lat_check",
+          "definition": "CHECK (((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision)))"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_lon_check",
+          "definition": "CHECK (((lon >= ('-180'::integer)::double precision) AND (lon <= (180)::double precision)))"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_operator_id_fkey",
+          "definition": "FOREIGN KEY (operator_id) REFERENCES operator(id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_operator_source_key",
+          "definition": "UNIQUE (operator_id, source_code)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_source_code_check",
+          "definition": "CHECK (((source_code IS NULL) OR (((source_code)::text <> ''::text) AND ((source_code)::text = btrim((source_code)::text)))))"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_source_operator_check",
+          "definition": "CHECK (((source_code IS NULL) OR (operator_id IS NOT NULL)))"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_pkey",
+          "definition": "PRIMARY KEY (carpark_id)"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_planning_area_id_fkey",
+          "definition": "FOREIGN KEY (planning_area_id) REFERENCES planning_area(id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_pkey",
+          "definition": "PRIMARY KEY (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_source_check",
+          "definition": "CHECK ((source = ANY (ARRAY['hdb_availability'::text, 'ura_details'::text, 'legacy_observation'::text])))"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_total_lots_check",
+          "definition": "CHECK ((total_lots >= 0))"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_vehicle_category_id_fkey",
+          "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
+        },
+        {
+          "table": "carpark_management",
+          "name": "carpark_management_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_management",
+          "name": "carpark_management_pkey",
+          "definition": "PRIMARY KEY (carpark_id)"
+        },
+        {
+          "table": "carpark_management",
+          "name": "carpark_management_revision_check",
+          "definition": "CHECK ((revision > 0))"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_pkey",
+          "definition": "PRIMARY KEY (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_rate_fkey",
+          "definition": "FOREIGN KEY (rate_id, vehicle_category_id) REFERENCES rate_schedule(id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_vehicle_category_id_fkey",
+          "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_pkey",
+          "definition": "PRIMARY KEY (user_id, carpark_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "operator",
+          "name": "operator_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_destination_check",
+          "definition": "CHECK (((length(btrim(destination)) >= 1) AND (length(btrim(destination)) <= 150)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_duration_check",
+          "definition": "CHECK (((duration >= 1) AND (duration <= 1440)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_history_days_check",
+          "definition": "CHECK ((history_days = ANY (ARRAY[7, 30, 90, 365])))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_lat_check",
+          "definition": "CHECK (((lat >= (1.15)::double precision) AND (lat <= (1.5)::double precision)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_lon_check",
+          "definition": "CHECK (((lon >= (103.55)::double precision) AND (lon <= (104.15)::double precision)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_name_check",
+          "definition": "CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_preference_check",
+          "definition": "CHECK ((preference = ANY (ARRAY['balanced'::text, 'availability'::text, 'cost'::text, 'distance'::text])))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_radius_check",
+          "definition": "CHECK (((radius >= 100) AND (radius <= 5000)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_revision_check",
+          "definition": "CHECK ((revision > 0))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_boundary_check",
+          "definition": "CHECK (((jsonb_typeof(boundary) = 'array'::text) AND (jsonb_array_length(boundary) > 0)))"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_id_check",
+          "definition": "CHECK ((id ~ '^[A-Z0-9]{1,8}$'::text))"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_name_check",
+          "definition": "CHECK (((length(name) >= 1) AND (length(name) <= 80)))"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_name_key",
+          "definition": "UNIQUE (name)"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_region_check",
+          "definition": "CHECK (((length(region) >= 1) AND (length(region) <= 80)))"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_complete",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_id_vehicle_category_key",
+          "definition": "UNIQUE (id, vehicle_category_id)"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_metadata_check",
+          "definition": "CHECK (((jsonb_typeof(metadata) = 'object'::text) AND (NOT (metadata ?| ARRAY['kind'::text, 'cents_per_minute'::text, 'peak_cents_per_minute'::text, 'central'::text, 'night_cap_cents'::text, 'free_sunday'::text, 'session_cents'::text, 'system'::text, 'bands'::text]))))"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_vehicle_category_id_fkey",
+          "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_lat_check",
+          "definition": "CHECK (((lat >= (1.15)::double precision) AND (lat <= (1.5)::double precision)))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_lon_check",
+          "definition": "CHECK (((lon >= (103.55)::double precision) AND (lon <= (104.15)::double precision)))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_name_check",
+          "definition": "CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_revision_check",
+          "definition": "CHECK ((revision > 0))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "schema_migration",
+          "name": "schema_migration_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_complete",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_end_minute_check",
+          "definition": "CHECK (((end_minute >= 0) AND (end_minute <= 1439)))"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_ordinal_check",
+          "definition": "CHECK ((ordinal >= 0))"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_pkey",
+          "definition": "PRIMARY KEY (rate_id, ordinal)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_rate_id_fkey",
+          "definition": "FOREIGN KEY (rate_id) REFERENCES tariff_pricing(rate_id) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_start_minute_check",
+          "definition": "CHECK (((start_minute >= 0) AND (start_minute <= 1439)))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_block_minutes_check",
+          "definition": "CHECK ((block_minutes > 0))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_cents_check",
+          "definition": "CHECK ((cents >= 0))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_check",
+          "definition": "CHECK (((cents IS NULL) = (block_minutes IS NULL)))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_complete",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_day_type_check",
+          "definition": "CHECK ((day_type = ANY (ARRAY['weekday'::text, 'saturday'::text, 'sunday_ph'::text])))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_pkey",
+          "definition": "PRIMARY KEY (rate_id, ordinal, day_type)"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_rate_id_ordinal_fkey",
+          "definition": "FOREIGN KEY (rate_id, ordinal) REFERENCES tariff_band(rate_id, ordinal) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_cents_per_minute_check",
+          "definition": "CHECK ((cents_per_minute >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_check",
+          "definition": "CHECK ((((kind = 'minute'::text) AND (cents_per_minute IS NOT NULL) AND (session_cents IS NULL) AND (system IS NULL)) OR ((kind = 'session'::text) AND (session_cents IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (system IS NULL)) OR ((kind = 'bands'::text) AND (system IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (session_cents IS NULL))))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_complete",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_kind_check",
+          "definition": "CHECK ((kind = ANY (ARRAY['minute'::text, 'session'::text, 'bands'::text])))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_night_cap_cents_check",
+          "definition": "CHECK ((night_cap_cents >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_peak_cents_per_minute_check",
+          "definition": "CHECK ((peak_cents_per_minute >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_pkey",
+          "definition": "PRIMARY KEY (rate_id)"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_rate_id_fkey",
+          "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_session_cents_check",
+          "definition": "CHECK ((session_cents >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_system_check",
+          "definition": "CHECK ((system = ANY (ARRAY['coupon'::text, 'electronic'::text])))"
+        },
+        {
+          "table": "vehicle_category",
+          "name": "vehicle_category_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "indexes": [
+        {
+          "table": "admin_event",
+          "name": "admin_event_actor",
+          "definition": "CREATE INDEX admin_event_actor ON public.admin_event USING btree (actor_username, id DESC)"
+        },
+        {
+          "table": "admin_event",
+          "name": "admin_event_entity",
+          "definition": "CREATE INDEX admin_event_entity ON public.admin_event USING btree (entity_type, entity_id, id DESC)"
+        },
+        {
+          "table": "admin_event",
+          "name": "admin_event_pkey",
+          "definition": "CREATE UNIQUE INDEX admin_event_pkey ON public.admin_event USING btree (id)"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_pkey",
+          "definition": "CREATE UNIQUE INDEX app_user_pkey ON public.app_user USING btree (id)"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_username_key",
+          "definition": "CREATE UNIQUE INDEX app_user_username_key ON public.app_user USING btree (username)"
+        },
+        {
+          "table": "auth_session",
+          "name": "auth_session_pkey",
+          "definition": "CREATE UNIQUE INDEX auth_session_pkey ON public.auth_session USING btree (token_hash)"
+        },
+        {
+          "table": "auth_session",
+          "name": "auth_session_user",
+          "definition": "CREATE INDEX auth_session_user ON public.auth_session USING btree (user_id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_coordinates",
+          "definition": "CREATE INDEX carpark_coordinates ON public.carpark USING btree (lat, lon)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_operator_id_idx",
+          "definition": "CREATE INDEX carpark_operator_id_idx ON public.carpark USING btree (operator_id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_operator_source_key",
+          "definition": "CREATE UNIQUE INDEX carpark_operator_source_key ON public.carpark USING btree (operator_id, source_code)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_pkey ON public.carpark USING btree (id)"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_area_pkey ON public.carpark_area USING btree (carpark_id)"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_planning_area",
+          "definition": "CREATE INDEX carpark_area_planning_area ON public.carpark_area USING btree (planning_area_id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_capacity_pkey ON public.carpark_capacity USING btree (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_management",
+          "name": "carpark_management_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_management_pkey ON public.carpark_management USING btree (carpark_id)"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_tariff_pkey ON public.carpark_tariff USING btree (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_rate",
+          "definition": "CREATE INDEX carpark_tariff_rate ON public.carpark_tariff USING btree (rate_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_carpark",
+          "definition": "CREATE INDEX favourite_carpark ON public.favourite USING btree (carpark_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_pkey",
+          "definition": "CREATE UNIQUE INDEX favourite_pkey ON public.favourite USING btree (user_id, carpark_id)"
+        },
+        {
+          "table": "operator",
+          "name": "operator_pkey",
+          "definition": "CREATE UNIQUE INDEX operator_pkey ON public.operator USING btree (id)"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_owner_name",
+          "definition": "CREATE UNIQUE INDEX parking_plan_owner_name ON public.parking_plan USING btree (user_id, lower(name))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_pkey",
+          "definition": "CREATE UNIQUE INDEX parking_plan_pkey ON public.parking_plan USING btree (id)"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_name_key",
+          "definition": "CREATE UNIQUE INDEX planning_area_name_key ON public.planning_area USING btree (name)"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_pkey",
+          "definition": "CREATE UNIQUE INDEX planning_area_pkey ON public.planning_area USING btree (id)"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_id_vehicle_category_key",
+          "definition": "CREATE UNIQUE INDEX rate_schedule_id_vehicle_category_key ON public.rate_schedule USING btree (id, vehicle_category_id)"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_pkey",
+          "definition": "CREATE UNIQUE INDEX rate_schedule_pkey ON public.rate_schedule USING btree (id)"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_owner_name",
+          "definition": "CREATE UNIQUE INDEX saved_location_owner_name ON public.saved_location USING btree (user_id, lower(name))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_pkey",
+          "definition": "CREATE UNIQUE INDEX saved_location_pkey ON public.saved_location USING btree (id)"
+        },
+        {
+          "table": "schema_migration",
+          "name": "schema_migration_pkey",
+          "definition": "CREATE UNIQUE INDEX schema_migration_pkey ON public.schema_migration USING btree (id)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_band_pkey ON public.tariff_band USING btree (rate_id, ordinal)"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_band_price_pkey ON public.tariff_band_price USING btree (rate_id, ordinal, day_type)"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_pricing_pkey ON public.tariff_pricing USING btree (rate_id)"
+        },
+        {
+          "table": "vehicle_category",
+          "name": "vehicle_category_pkey",
+          "definition": "CREATE UNIQUE INDEX vehicle_category_pkey ON public.vehicle_category USING btree (id)"
+        }
+      ],
+      "functions": [
+        "reject_admin_event_change()",
+        "tariff_assert_complete(text)",
+        "tariff_check_deferred()",
+        "tariff_cost_periods(text,timestamp with time zone,integer)",
+        "tariff_lcm(numeric,numeric)",
+        "tariff_lcm_agg(numeric)",
+        "tariff_lock_parent()",
+        "tariff_quote(text,timestamp with time zone,integer)",
+        "tariff_reject_truncate()",
+        "tariff_rules(text)",
+        "tariff_stay_minutes(timestamp with time zone,integer)",
+        "tariff_validate_metadata(jsonb)"
+      ]
+    },
+    "mongodb_collections": [
+      {
+        "name": "availability_readings",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_lot_type_1_timestamp_-1",
+            "key": {
+              "carpark_id": 1,
+              "lot_type": 1,
+              "timestamp": -1
+            },
+            "unique": true,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "forecast_log",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_lot_type_1_target_time_1_history_days_1",
+            "key": {
+              "carpark_id": 1,
+              "lot_type": 1,
+              "target_time": 1,
+              "history_days": 1
+            },
+            "unique": true,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "target_time_1",
+            "key": {
+              "target_time": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "hourly_summaries",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_hour_start_1",
+            "key": {
+              "carpark_id": 1,
+              "hour_start": 1
+            },
+            "unique": true,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+            "key": {
+              "carpark_id": 1,
+              "weekday": 1,
+              "hour": 1,
+              "hour_start": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "hourly_summaries_motorcycle",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_hour_start_1",
+            "key": {
+              "carpark_id": 1,
+              "hour_start": 1
+            },
+            "unique": true,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+            "key": {
+              "carpark_id": 1,
+              "weekday": 1,
+              "hour": 1,
+              "hour_start": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "ingestion_attempts",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "ingestion_jobs",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "ingestion_status",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "system.views",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      }
+    ],
+    "postgres_bench_schema": {
+      "relations": [
+        {
+          "name": "readings",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "lot_type",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "ts",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "available",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "total",
+              "type": "integer",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        }
+      ],
+      "constraints": [
+        {
+          "table": "bench.readings",
+          "name": "readings_pkey",
+          "definition": "PRIMARY KEY (carpark_id, lot_type, ts)"
+        }
+      ],
+      "indexes": [
+        {
+          "table": "readings",
+          "name": "readings_pkey",
+          "definition": "CREATE UNIQUE INDEX readings_pkey ON bench.readings USING btree (carpark_id, lot_type, ts)"
+        }
+      ],
+      "functions": [
+        "bench.clock_minutes(text)",
+        "bench.estimate_cost_cents(jsonb,timestamp with time zone,integer)",
+        "bench.lcm_agg(bigint)",
+        "bench.stay_minutes(timestamp with time zone,integer)"
+      ]
+    }
+  },
+  "live_stack": {
+    "app_schema_check": "ready",
+    "postgres_app_schema": {
+      "relations": [
+        {
+          "name": "admin_event",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "bigint",
+              "not_null": true
+            },
+            {
+              "name": "occurred_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "actor_id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "actor_username",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "entity_type",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "entity_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "action",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "before_state",
+              "type": "jsonb",
+              "not_null": false
+            },
+            {
+              "name": "after_state",
+              "type": "jsonb",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "app_user",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "username",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "password_hash",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "display_name",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "role",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "failed_logins",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "locked_until",
+              "type": "timestamp with time zone",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "auth_session",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "token_hash",
+              "type": "bytea",
+              "not_null": true
+            },
+            {
+              "name": "csrf_hash",
+              "type": "bytea",
+              "not_null": true
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "expires_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "address",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "lat",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "lon",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "operator_id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "type",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "night_parking",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "short_term",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "source_code",
+              "type": "character varying(20)",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_area",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "planning_area_id",
+              "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_capacity",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "vehicle_category_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "total_lots",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "observed_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "source",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_management",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "active",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "reference_locked",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "revision",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "created_by",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "updated_by",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "carpark_search",
+          "kind": "view",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "address",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "lat",
+              "type": "double precision",
+              "not_null": false
+            },
+            {
+              "name": "lon",
+              "type": "double precision",
+              "not_null": false
+            },
+            {
+              "name": "operator",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "type",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "night_parking",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "short_term",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "rate",
+              "type": "jsonb",
+              "not_null": false
+            }
+          ],
+          "definition": " SELECT c.id,\n    c.address,\n    c.lat,\n    c.lon,\n    o.name AS operator,\n    c.type,\n    c.night_parking,\n    c.short_term,\n    t.rate_id,\n    tariff_rules(t.rate_id) AS rate\n   FROM ((carpark c\n     JOIN operator o ON ((o.id = c.operator_id)))\n     JOIN carpark_tariff t ON (((t.carpark_id = c.id) AND (t.vehicle_category_id = 'C'::text))));"
+        },
+        {
+          "name": "carpark_tariff",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "vehicle_category_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "favourite",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "carpark_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "operator",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "parking_plan",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "destination",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "lat",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "lon",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "arrival",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "duration",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "radius",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "preference",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "history_days",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "revision",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "planning_area",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "region",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "central_area",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "boundary",
+              "type": "jsonb",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "rate_schedule",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "vehicle_category_id",
+              "type": "text",
+              "not_null": false
+            },
+            {
+              "name": "metadata",
+              "type": "jsonb",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "saved_location",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "user_id",
+              "type": "uuid",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "lat",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "lon",
+              "type": "double precision",
+              "not_null": true
+            },
+            {
+              "name": "revision",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "schema_migration",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "checksum",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "applied_at",
+              "type": "timestamp with time zone",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_band",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "ordinal",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "start_minute",
+              "type": "smallint",
+              "not_null": true
+            },
+            {
+              "name": "end_minute",
+              "type": "smallint",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_band_price",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "ordinal",
+              "type": "integer",
+              "not_null": true
+            },
+            {
+              "name": "day_type",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "block_minutes",
+              "type": "integer",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "tariff_pricing",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "rate_id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "kind",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "cents_per_minute",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "peak_cents_per_minute",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "central",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "night_cap_cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "free_sunday",
+              "type": "boolean",
+              "not_null": true
+            },
+            {
+              "name": "session_cents",
+              "type": "bigint",
+              "not_null": false
+            },
+            {
+              "name": "system",
+              "type": "text",
+              "not_null": false
+            }
+          ],
+          "definition": null
+        },
+        {
+          "name": "vehicle_category",
+          "kind": "table",
+          "columns": [
+            {
+              "name": "id",
+              "type": "text",
+              "not_null": true
+            },
+            {
+              "name": "name",
+              "type": "text",
+              "not_null": true
+            }
+          ],
+          "definition": null
+        }
+      ],
+      "constraints": [
+        {
+          "table": "admin_event",
+          "name": "admin_event_action_check",
+          "definition": "CHECK ((action = ANY (ARRAY['create'::text, 'edit'::text, 'deactivate'::text, 'reactivate'::text, 'archive'::text, 'restore'::text, 'assign_tariff'::text])))"
+        },
+        {
+          "table": "admin_event",
+          "name": "admin_event_entity_type_check",
+          "definition": "CHECK ((entity_type = ANY (ARRAY['carpark'::text, 'tariff'::text])))"
+        },
+        {
+          "table": "admin_event",
+          "name": "admin_event_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_display_name_check",
+          "definition": "CHECK (((length(display_name) >= 1) AND (length(display_name) <= 60)))"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_role_check",
+          "definition": "CHECK ((role = ANY (ARRAY['user'::text, 'admin'::text])))"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_username_key",
+          "definition": "UNIQUE (username)"
+        },
+        {
+          "table": "auth_session",
+          "name": "auth_session_pkey",
+          "definition": "PRIMARY KEY (token_hash)"
+        },
+        {
+          "table": "auth_session",
+          "name": "auth_session_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_lat_check",
+          "definition": "CHECK (((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision)))"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_lon_check",
+          "definition": "CHECK (((lon >= ('-180'::integer)::double precision) AND (lon <= (180)::double precision)))"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_operator_id_fkey",
+          "definition": "FOREIGN KEY (operator_id) REFERENCES operator(id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_operator_source_key",
+          "definition": "UNIQUE (operator_id, source_code)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_source_code_check",
+          "definition": "CHECK (((source_code IS NULL) OR (((source_code)::text <> ''::text) AND ((source_code)::text = btrim((source_code)::text)))))"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_source_operator_check",
+          "definition": "CHECK (((source_code IS NULL) OR (operator_id IS NOT NULL)))"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_pkey",
+          "definition": "PRIMARY KEY (carpark_id)"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_planning_area_id_fkey",
+          "definition": "FOREIGN KEY (planning_area_id) REFERENCES planning_area(id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_pkey",
+          "definition": "PRIMARY KEY (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_source_check",
+          "definition": "CHECK ((source = ANY (ARRAY['hdb_availability'::text, 'ura_details'::text, 'legacy_observation'::text])))"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_total_lots_check",
+          "definition": "CHECK ((total_lots >= 0))"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_vehicle_category_id_fkey",
+          "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
+        },
+        {
+          "table": "carpark_management",
+          "name": "carpark_management_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_management",
+          "name": "carpark_management_pkey",
+          "definition": "PRIMARY KEY (carpark_id)"
+        },
+        {
+          "table": "carpark_management",
+          "name": "carpark_management_revision_check",
+          "definition": "CHECK ((revision > 0))"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_pkey",
+          "definition": "PRIMARY KEY (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_rate_fkey",
+          "definition": "FOREIGN KEY (rate_id, vehicle_category_id) REFERENCES rate_schedule(id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_vehicle_category_id_fkey",
+          "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_carpark_id_fkey",
+          "definition": "FOREIGN KEY (carpark_id) REFERENCES carpark(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_pkey",
+          "definition": "PRIMARY KEY (user_id, carpark_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "operator",
+          "name": "operator_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_destination_check",
+          "definition": "CHECK (((length(btrim(destination)) >= 1) AND (length(btrim(destination)) <= 150)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_duration_check",
+          "definition": "CHECK (((duration >= 1) AND (duration <= 1440)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_history_days_check",
+          "definition": "CHECK ((history_days = ANY (ARRAY[7, 30, 90, 365])))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_lat_check",
+          "definition": "CHECK (((lat >= (1.15)::double precision) AND (lat <= (1.5)::double precision)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_lon_check",
+          "definition": "CHECK (((lon >= (103.55)::double precision) AND (lon <= (104.15)::double precision)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_name_check",
+          "definition": "CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_preference_check",
+          "definition": "CHECK ((preference = ANY (ARRAY['balanced'::text, 'availability'::text, 'cost'::text, 'distance'::text])))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_radius_check",
+          "definition": "CHECK (((radius >= 100) AND (radius <= 5000)))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_revision_check",
+          "definition": "CHECK ((revision > 0))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_boundary_check",
+          "definition": "CHECK (((jsonb_typeof(boundary) = 'array'::text) AND (jsonb_array_length(boundary) > 0)))"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_id_check",
+          "definition": "CHECK ((id ~ '^[A-Z0-9]{1,8}$'::text))"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_name_check",
+          "definition": "CHECK (((length(name) >= 1) AND (length(name) <= 80)))"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_name_key",
+          "definition": "UNIQUE (name)"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_region_check",
+          "definition": "CHECK (((length(region) >= 1) AND (length(region) <= 80)))"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_complete",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_id_vehicle_category_key",
+          "definition": "UNIQUE (id, vehicle_category_id)"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_metadata_check",
+          "definition": "CHECK (((jsonb_typeof(metadata) = 'object'::text) AND (NOT (metadata ?| ARRAY['kind'::text, 'cents_per_minute'::text, 'peak_cents_per_minute'::text, 'central'::text, 'night_cap_cents'::text, 'free_sunday'::text, 'session_cents'::text, 'system'::text, 'bands'::text]))))"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_vehicle_category_id_fkey",
+          "definition": "FOREIGN KEY (vehicle_category_id) REFERENCES vehicle_category(id)"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_lat_check",
+          "definition": "CHECK (((lat >= (1.15)::double precision) AND (lat <= (1.5)::double precision)))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_lon_check",
+          "definition": "CHECK (((lon >= (103.55)::double precision) AND (lon <= (104.15)::double precision)))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_name_check",
+          "definition": "CHECK (((length(btrim(name)) >= 1) AND (length(btrim(name)) <= 60)))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_revision_check",
+          "definition": "CHECK ((revision > 0))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "schema_migration",
+          "name": "schema_migration_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_complete",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_end_minute_check",
+          "definition": "CHECK (((end_minute >= 0) AND (end_minute <= 1439)))"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_ordinal_check",
+          "definition": "CHECK ((ordinal >= 0))"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_pkey",
+          "definition": "PRIMARY KEY (rate_id, ordinal)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_rate_id_fkey",
+          "definition": "FOREIGN KEY (rate_id) REFERENCES tariff_pricing(rate_id) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_start_minute_check",
+          "definition": "CHECK (((start_minute >= 0) AND (start_minute <= 1439)))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_block_minutes_check",
+          "definition": "CHECK ((block_minutes > 0))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_cents_check",
+          "definition": "CHECK ((cents >= 0))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_check",
+          "definition": "CHECK (((cents IS NULL) = (block_minutes IS NULL)))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_complete",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_day_type_check",
+          "definition": "CHECK ((day_type = ANY (ARRAY['weekday'::text, 'saturday'::text, 'sunday_ph'::text])))"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_pkey",
+          "definition": "PRIMARY KEY (rate_id, ordinal, day_type)"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_rate_id_ordinal_fkey",
+          "definition": "FOREIGN KEY (rate_id, ordinal) REFERENCES tariff_band(rate_id, ordinal) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_cents_per_minute_check",
+          "definition": "CHECK ((cents_per_minute >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_check",
+          "definition": "CHECK ((((kind = 'minute'::text) AND (cents_per_minute IS NOT NULL) AND (session_cents IS NULL) AND (system IS NULL)) OR ((kind = 'session'::text) AND (session_cents IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (system IS NULL)) OR ((kind = 'bands'::text) AND (system IS NOT NULL) AND (cents_per_minute IS NULL) AND (peak_cents_per_minute IS NULL) AND (night_cap_cents IS NULL) AND (NOT central) AND (NOT free_sunday) AND (session_cents IS NULL))))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_complete",
+          "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_kind_check",
+          "definition": "CHECK ((kind = ANY (ARRAY['minute'::text, 'session'::text, 'bands'::text])))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_night_cap_cents_check",
+          "definition": "CHECK ((night_cap_cents >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_peak_cents_per_minute_check",
+          "definition": "CHECK ((peak_cents_per_minute >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_pkey",
+          "definition": "PRIMARY KEY (rate_id)"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_rate_id_fkey",
+          "definition": "FOREIGN KEY (rate_id) REFERENCES rate_schedule(id) ON DELETE CASCADE"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_session_cents_check",
+          "definition": "CHECK ((session_cents >= 0))"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_system_check",
+          "definition": "CHECK ((system = ANY (ARRAY['coupon'::text, 'electronic'::text])))"
+        },
+        {
+          "table": "vehicle_category",
+          "name": "vehicle_category_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "indexes": [
+        {
+          "table": "admin_event",
+          "name": "admin_event_actor",
+          "definition": "CREATE INDEX admin_event_actor ON public.admin_event USING btree (actor_username, id DESC)"
+        },
+        {
+          "table": "admin_event",
+          "name": "admin_event_entity",
+          "definition": "CREATE INDEX admin_event_entity ON public.admin_event USING btree (entity_type, entity_id, id DESC)"
+        },
+        {
+          "table": "admin_event",
+          "name": "admin_event_pkey",
+          "definition": "CREATE UNIQUE INDEX admin_event_pkey ON public.admin_event USING btree (id)"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_pkey",
+          "definition": "CREATE UNIQUE INDEX app_user_pkey ON public.app_user USING btree (id)"
+        },
+        {
+          "table": "app_user",
+          "name": "app_user_username_key",
+          "definition": "CREATE UNIQUE INDEX app_user_username_key ON public.app_user USING btree (username)"
+        },
+        {
+          "table": "auth_session",
+          "name": "auth_session_pkey",
+          "definition": "CREATE UNIQUE INDEX auth_session_pkey ON public.auth_session USING btree (token_hash)"
+        },
+        {
+          "table": "auth_session",
+          "name": "auth_session_user",
+          "definition": "CREATE INDEX auth_session_user ON public.auth_session USING btree (user_id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_coordinates",
+          "definition": "CREATE INDEX carpark_coordinates ON public.carpark USING btree (lat, lon)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_operator_id_idx",
+          "definition": "CREATE INDEX carpark_operator_id_idx ON public.carpark USING btree (operator_id)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_operator_source_key",
+          "definition": "CREATE UNIQUE INDEX carpark_operator_source_key ON public.carpark USING btree (operator_id, source_code)"
+        },
+        {
+          "table": "carpark",
+          "name": "carpark_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_pkey ON public.carpark USING btree (id)"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_area_pkey ON public.carpark_area USING btree (carpark_id)"
+        },
+        {
+          "table": "carpark_area",
+          "name": "carpark_area_planning_area",
+          "definition": "CREATE INDEX carpark_area_planning_area ON public.carpark_area USING btree (planning_area_id)"
+        },
+        {
+          "table": "carpark_capacity",
+          "name": "carpark_capacity_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_capacity_pkey ON public.carpark_capacity USING btree (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_management",
+          "name": "carpark_management_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_management_pkey ON public.carpark_management USING btree (carpark_id)"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_pkey",
+          "definition": "CREATE UNIQUE INDEX carpark_tariff_pkey ON public.carpark_tariff USING btree (carpark_id, vehicle_category_id)"
+        },
+        {
+          "table": "carpark_tariff",
+          "name": "carpark_tariff_rate",
+          "definition": "CREATE INDEX carpark_tariff_rate ON public.carpark_tariff USING btree (rate_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_carpark",
+          "definition": "CREATE INDEX favourite_carpark ON public.favourite USING btree (carpark_id)"
+        },
+        {
+          "table": "favourite",
+          "name": "favourite_pkey",
+          "definition": "CREATE UNIQUE INDEX favourite_pkey ON public.favourite USING btree (user_id, carpark_id)"
+        },
+        {
+          "table": "operator",
+          "name": "operator_pkey",
+          "definition": "CREATE UNIQUE INDEX operator_pkey ON public.operator USING btree (id)"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_owner_name",
+          "definition": "CREATE UNIQUE INDEX parking_plan_owner_name ON public.parking_plan USING btree (user_id, lower(name))"
+        },
+        {
+          "table": "parking_plan",
+          "name": "parking_plan_pkey",
+          "definition": "CREATE UNIQUE INDEX parking_plan_pkey ON public.parking_plan USING btree (id)"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_name_key",
+          "definition": "CREATE UNIQUE INDEX planning_area_name_key ON public.planning_area USING btree (name)"
+        },
+        {
+          "table": "planning_area",
+          "name": "planning_area_pkey",
+          "definition": "CREATE UNIQUE INDEX planning_area_pkey ON public.planning_area USING btree (id)"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_id_vehicle_category_key",
+          "definition": "CREATE UNIQUE INDEX rate_schedule_id_vehicle_category_key ON public.rate_schedule USING btree (id, vehicle_category_id)"
+        },
+        {
+          "table": "rate_schedule",
+          "name": "rate_schedule_pkey",
+          "definition": "CREATE UNIQUE INDEX rate_schedule_pkey ON public.rate_schedule USING btree (id)"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_owner_name",
+          "definition": "CREATE UNIQUE INDEX saved_location_owner_name ON public.saved_location USING btree (user_id, lower(name))"
+        },
+        {
+          "table": "saved_location",
+          "name": "saved_location_pkey",
+          "definition": "CREATE UNIQUE INDEX saved_location_pkey ON public.saved_location USING btree (id)"
+        },
+        {
+          "table": "schema_migration",
+          "name": "schema_migration_pkey",
+          "definition": "CREATE UNIQUE INDEX schema_migration_pkey ON public.schema_migration USING btree (id)"
+        },
+        {
+          "table": "tariff_band",
+          "name": "tariff_band_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_band_pkey ON public.tariff_band USING btree (rate_id, ordinal)"
+        },
+        {
+          "table": "tariff_band_price",
+          "name": "tariff_band_price_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_band_price_pkey ON public.tariff_band_price USING btree (rate_id, ordinal, day_type)"
+        },
+        {
+          "table": "tariff_pricing",
+          "name": "tariff_pricing_pkey",
+          "definition": "CREATE UNIQUE INDEX tariff_pricing_pkey ON public.tariff_pricing USING btree (rate_id)"
+        },
+        {
+          "table": "vehicle_category",
+          "name": "vehicle_category_pkey",
+          "definition": "CREATE UNIQUE INDEX vehicle_category_pkey ON public.vehicle_category USING btree (id)"
+        }
+      ],
+      "functions": [
+        "reject_admin_event_change()",
+        "tariff_assert_complete(text)",
+        "tariff_check_deferred()",
+        "tariff_cost_periods(text,timestamp with time zone,integer)",
+        "tariff_lcm(numeric,numeric)",
+        "tariff_lcm_agg(numeric)",
+        "tariff_lock_parent()",
+        "tariff_quote(text,timestamp with time zone,integer)",
+        "tariff_reject_truncate()",
+        "tariff_rules(text)",
+        "tariff_stay_minutes(timestamp with time zone,integer)",
+        "tariff_validate_metadata(jsonb)"
+      ]
+    },
+    "mongodb_collections": [
+      {
+        "name": "availability_readings",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_lot_type_1_timestamp_-1",
+            "key": {
+              "carpark_id": 1,
+              "lot_type": 1,
+              "timestamp": -1
+            },
+            "unique": true,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "forecast_log",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_lot_type_1_target_time_1_history_days_1",
+            "key": {
+              "carpark_id": 1,
+              "lot_type": 1,
+              "target_time": 1,
+              "history_days": 1
+            },
+            "unique": true,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "target_time_1",
+            "key": {
+              "target_time": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "hourly_summaries",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_hour_start_1",
+            "key": {
+              "carpark_id": 1,
+              "hour_start": 1
+            },
+            "unique": true,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+            "key": {
+              "carpark_id": 1,
+              "weekday": 1,
+              "hour": 1,
+              "hour_start": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "hourly_summaries_motorcycle",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_hour_start_1",
+            "key": {
+              "carpark_id": 1,
+              "hour_start": 1
+            },
+            "unique": true,
+            "expireAfterSeconds": null
+          },
+          {
+            "name": "carpark_id_1_weekday_1_hour_1_hour_start_1",
+            "key": {
+              "carpark_id": 1,
+              "weekday": 1,
+              "hour": 1,
+              "hour_start": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "ingestion_attempts",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "ingestion_jobs",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      },
+      {
+        "name": "ingestion_status",
+        "type": "collection",
+        "indexes": [
+          {
+            "name": "_id_",
+            "key": {
+              "_id": 1
+            },
+            "unique": false,
+            "expireAfterSeconds": null
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1487 @@
+size,readings,carparks_in_dataset,case,database,variant,index,run,ms
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,1,830.828
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,2,810.245
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,3,869.883
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,4,880.865
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,5,829.016
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,6,819.958
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,7,803.342
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,8,804.514
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,9,799.193
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,10,843.962
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,11,798.936
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,12,800.044
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,13,799.659
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,14,809.701
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,15,826.233
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,16,852.534
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,17,824.387
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,18,814.862
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,19,817.268
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,20,802.146
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,21,812.831
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,22,805.27
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,23,819.884
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,24,814.458
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,25,801.323
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,26,807.108
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,27,808.191
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,28,816.785
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,29,833.79
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,yes,30,840.762
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,1,809.14
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,2,787.552
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,3,827.895
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,4,822.579
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,5,841.926
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,6,815.918
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,7,849.539
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,8,810.221
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,9,807.295
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,10,813.412
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,11,804.457
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,12,805.508
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,13,827.221
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,14,809.39
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,15,804.519
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,16,817.247
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,17,806.161
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,18,804.88
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,19,801.931
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,20,838.79
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,21,813.98
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,22,806.927
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,23,805.634
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,24,805.729
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,25,799.376
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,26,816.832
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,27,803.978
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,28,802.077
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,29,806.327
+1M,1228102,29,20 car parks,PostgreSQL,row_number,yes,30,807.456
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,1,1.381
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,2,1.36
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,3,1.377
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,4,1.426
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,5,1.343
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,6,1.33
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,7,1.599
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,8,1.569
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,9,1.49
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,10,1.367
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,11,1.331
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,12,1.336
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,13,1.373
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,14,1.377
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,15,2.777
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,16,1.551
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,17,1.532
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,18,1.538
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,19,1.32
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,20,1.467
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,21,1.357
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,22,1.374
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,23,1.333
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,24,1.314
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,25,1.336
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,26,1.525
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,27,1.486
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,28,1.48
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,29,1.326
+1M,1228102,29,20 car parks,PostgreSQL,lateral,yes,30,1.332
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,1,0.768
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,2,0.72
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,3,0.712
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,4,0.664
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,5,0.69
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,6,0.713
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,7,0.624
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,8,0.635
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,9,0.581
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,10,0.605
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,11,0.648
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,12,0.62
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,13,0.637
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,14,0.592
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,15,0.625
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,16,0.637
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,17,0.649
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,18,0.541
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,19,0.574
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,20,0.592
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,21,0.542
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,22,0.569
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,23,0.567
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,24,0.69
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,25,0.675
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,26,0.644
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,27,0.691
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,28,0.692
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,29,0.71
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,yes,30,0.693
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,1,803.798
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,2,800.281
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,3,811.205
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,4,817.83
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,5,822.098
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,6,805.911
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,7,881.568
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,8,810.035
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,9,813.778
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,10,836.28
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,11,828.294
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,12,840.185
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,13,808.84
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,14,804.178
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,15,802.871
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,16,804.003
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,17,830.691
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,18,849.133
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,19,821.915
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,20,813.546
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,21,806.934
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,22,811.816
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,23,822.527
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,24,839.973
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,25,806.608
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,26,801.383
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,27,803.553
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,28,806.64
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,29,804.756
+1M,1228102,29,20 car parks,PostgreSQL,distinct_on,forced off,30,830.835
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,1,803.667
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,2,838.639
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,3,803.628
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,4,804.636
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,5,805.071
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,6,789.804
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,7,782.116
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,8,843.903
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,9,826.754
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,10,801.885
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,11,804.044
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,12,798.578
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,13,801.364
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,14,802.729
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,15,808.291
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,16,787.395
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,17,800.125
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,18,789.638
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,19,790.358
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,20,790.51
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,21,821.229
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,22,788.609
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,23,787.732
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,24,817.043
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,25,796.803
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,26,816.131
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,27,796.417
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,28,815.427
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,29,789.614
+1M,1228102,29,20 car parks,PostgreSQL,row_number,forced off,30,793.152
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,1,793.276
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,2,795.778
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,3,816.148
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,4,792.589
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,5,794.505
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,6,811.035
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,7,787.521
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,8,782.337
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,9,793.813
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,10,792.816
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,11,792.88
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,12,766.82
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,13,826.801
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,14,819.913
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,15,794.117
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,16,786.771
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,17,792.87
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,18,787.011
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,19,793.717
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,20,795.464
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,21,786.647
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,22,797.314
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,23,796.876
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,24,794.539
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,25,787.859
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,26,799.787
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,27,788.053
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,28,788.571
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,29,791.228
+1M,1228102,29,20 car parks,PostgreSQL,lateral,forced off,30,796.264
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,forced off,1,1810.139
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,forced off,2,1812.426
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,forced off,3,1848.659
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,forced off,4,1799.319
+1M,1228102,29,20 car parks,MongoDB,$sort + $group $first,forced off,5,1855.138
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,1,0.764
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,2,0.798
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,3,0.762
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,4,0.773
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,5,0.646
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,6,0.703
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,7,0.757
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,8,0.747
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,9,0.69
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,10,0.69
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,11,0.609
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,12,0.719
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,13,0.727
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,14,0.782
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,15,0.68
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,16,0.592
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,17,0.708
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,18,0.73
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,19,0.714
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,20,0.744
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,21,0.669
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,22,0.664
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,23,0.718
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,24,0.757
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,25,0.716
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,26,0.733
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,27,0.714
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,28,0.721
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,29,0.691
+1M,1228102,29,20 car parks,MongoDB,LiveStore.latest (current app),yes,30,0.702
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,1,11.165
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,2,13.812
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,3,13.649
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,4,13.22
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,5,11.806
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,6,13.666
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,7,12.339
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,8,10.777
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,9,10.077
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,10,9.45
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,11,10.856
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,12,11.603
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,13,12.931
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,14,12.083
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,15,12.106
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,16,12.344
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,17,12.562
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,18,13.761
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,19,14.269
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,20,13.112
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,21,13.425
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,22,13.13
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,23,12.208
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,24,14.464
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,25,12.461
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,26,13.01
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,27,12.336
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,28,13.403
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,29,12.126
+1M,1228102,29,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,30,13.125
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,1,1130.669
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,2,1152.33
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,3,1140.565
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,4,1132.936
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,5,1136.326
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,6,1197.655
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,7,1151.427
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,8,1137.997
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,9,1130.717
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,10,1132.846
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,11,1162.764
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,12,1141.87
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,13,1133.197
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,14,1195.383
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,15,1137.696
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,16,1131.488
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,17,1130.742
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,18,1145.599
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,19,1141.382
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,20,1171.875
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,21,1160.655
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,22,1148.491
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,23,1136.239
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,24,1130.77
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,25,1163.111
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,26,1135.098
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,27,1130.217
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,28,1132.721
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,29,1168.676
+1M,1228102,29,29 car parks,PostgreSQL,distinct_on,yes,30,1137.637
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,1,1133.785
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,2,1133.388
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,3,1151.991
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,4,1138.154
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,5,1133.349
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,6,1127.757
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,7,1135.907
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,8,1159.753
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,9,1154.121
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,10,1141.633
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,11,1111.609
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,12,1181.567
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,13,1174.926
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,14,1140.923
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,15,1136.306
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,16,1146.671
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,17,1168.672
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,18,1136.625
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,19,1133.519
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,20,1130.805
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,21,1145.291
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,22,1157.761
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,23,1136.911
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,24,1142.087
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,25,1139.926
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,26,1141.506
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,27,1142.248
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,28,1133.095
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,29,1147.059
+1M,1228102,29,29 car parks,PostgreSQL,row_number,yes,30,1153.784
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,1,1.498
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,2,1.776
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,3,2.1
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,4,2.038
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,5,2.012
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,6,1.718
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,7,3.76
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,8,1.538
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,9,1.564
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,10,1.514
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,11,1.602
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,12,1.505
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,13,1.514
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,14,1.5
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,15,1.49
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,16,1.436
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,17,1.465
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,18,1.436
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,19,1.543
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,20,1.417
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,21,1.527
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,22,1.364
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,23,1.47
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,24,1.508
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,25,1.524
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,26,1.562
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,27,1.465
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,28,1.673
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,29,1.673
+1M,1228102,29,29 car parks,PostgreSQL,lateral,yes,30,1.739
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,1,0.979
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,2,0.7
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,3,0.642
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,4,1.095
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,5,1.264
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,6,1.185
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,7,1.211
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,8,1.211
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,9,1.194
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,10,1.303
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,11,1.229
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,12,1.256
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,13,2.459
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,14,1.148
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,15,1.113
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,16,1.233
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,17,0.977
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,18,0.955
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,19,1.193
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,20,1.172
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,21,1.259
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,22,1.255
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,23,1.219
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,24,1.24
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,25,1.216
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,26,1.183
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,27,1.205
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,28,1.218
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,29,0.827
+1M,1228102,29,29 car parks,MongoDB,$sort + $group $first,yes,30,0.903
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,1,1.238
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,2,1.161
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,3,1.292
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,4,1.237
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,5,1.257
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,6,1.211
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,7,0.82
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,8,0.977
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,9,1.187
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,10,1.177
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,11,1.184
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,12,1.227
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,13,1.347
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,14,0.919
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,15,0.609
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,16,0.979
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,17,1.24
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,18,1.301
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,19,1.277
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,20,1.232
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,21,1.341
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,22,1.279
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,23,0.839
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,24,0.635
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,25,0.976
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,26,1.178
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,27,1.198
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,28,1.215
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,29,1.271
+1M,1228102,29,29 car parks,MongoDB,LiveStore.latest (current app),yes,30,1.294
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,1,18.645
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,2,19.758
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,3,18.985
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,4,13.496
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,5,17.077
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,6,19.463
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,7,18.318
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,8,17.47
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,9,18.958
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,10,20.451
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,11,22.274
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,12,20.098
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,13,22.632
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,14,16.199
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,15,13.966
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,16,14.664
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,17,16.216
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,18,18.47
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,19,13.722
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,20,14.069
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,21,14.87
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,22,15.969
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,23,17.581
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,24,17.928
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,25,17.1
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,26,13.389
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,27,17.463
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,28,14.905
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,29,18.055
+1M,1228102,29,29 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,30,20.609
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,1,807.622
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,2,803.465
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,3,806.57
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,4,804.592
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,5,820.731
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,6,820.939
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,7,776.784
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,8,790.002
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,9,814.939
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,10,897.375
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,11,939.299
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,12,814.068
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,13,816.442
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,14,806.217
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,15,805.139
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,16,801.009
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,17,839.427
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,18,826.283
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,19,811.766
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,20,801.647
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,21,804.76
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,22,807.95
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,23,799.789
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,24,835.318
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,25,844.139
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,26,863.156
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,27,808.097
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,28,805.631
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,29,806.557
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,yes,30,828.709
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,1,803.031
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,2,833.906
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,3,855.775
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,4,830.907
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,5,810.085
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,6,829.861
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,7,793.105
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,8,894.059
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,9,840.608
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,10,803.834
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,11,817.169
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,12,887.223
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,13,808.395
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,14,807.16
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,15,862.206
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,16,809.456
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,17,819.454
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,18,805.606
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,19,804.439
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,20,805.214
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,21,840.324
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,22,843.591
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,23,856.211
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,24,866.087
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,25,818.968
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,26,810.705
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,27,854.583
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,28,810.594
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,29,806.217
+5M,6004171,143,20 car parks,PostgreSQL,row_number,yes,30,805.838
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,1,1.36
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,2,2.993
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,3,1.724
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,4,3.353
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,5,1.455
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,6,1.587
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,7,1.491
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,8,1.801
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,9,1.825
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,10,1.636
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,11,1.815
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,12,1.568
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,13,1.742
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,14,1.397
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,15,2.691
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,16,1.708
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,17,1.823
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,18,1.825
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,19,1.724
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,20,1.766
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,21,1.808
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,22,1.407
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,23,1.425
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,24,1.454
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,25,1.769
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,26,1.76
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,27,1.392
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,28,1.75
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,29,1.41
+5M,6004171,143,20 car parks,PostgreSQL,lateral,yes,30,1.251
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,1,1.062
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,2,1.408
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,3,0.909
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,4,0.979
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,5,1.17
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,6,1.206
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,7,0.843
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,8,0.854
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,9,2.089
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,10,1.136
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,11,1.149
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,12,1.073
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,13,1.137
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,14,1.239
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,15,1.13
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,16,0.853
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,17,1.03
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,18,1.158
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,19,1.137
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,20,1.147
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,21,0.783
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,22,0.981
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,23,1.192
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,24,0.813
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,25,0.786
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,26,0.733
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,27,0.826
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,28,1.008
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,29,1.063
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,yes,30,1.062
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,1,482.984
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,2,469.793
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,3,467.021
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,4,464.478
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,5,468.329
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,6,468.172
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,7,467.214
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,8,471.502
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,9,469.65
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,10,470.611
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,11,493.183
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,12,503.585
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,13,468.172
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,14,468.282
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,15,465.762
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,16,467.092
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,17,468.723
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,18,464.832
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,19,469.863
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,20,465.071
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,21,476.032
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,22,465.526
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,23,470.301
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,24,475.504
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,25,468.429
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,26,469.531
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,27,466.576
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,28,466.719
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,29,465.35
+5M,6004171,143,20 car parks,PostgreSQL,distinct_on,forced off,30,468.299
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,1,471.195
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,2,469.329
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,3,469.836
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,4,468.272
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,5,471.743
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,6,470.67
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,7,470.309
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,8,471.379
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,9,475.917
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,10,470.064
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,11,480.207
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,12,481.577
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,13,475.815
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,14,469.275
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,15,468.963
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,16,471.186
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,17,469.926
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,18,476.571
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,19,468.291
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,20,477.781
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,21,475.879
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,22,485.755
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,23,472.647
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,24,469.273
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,25,469.013
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,26,468.598
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,27,467.306
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,28,470.625
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,29,471.672
+5M,6004171,143,20 car parks,PostgreSQL,row_number,forced off,30,470.194
+5M,6004171,143,20 car parks,PostgreSQL,lateral,forced off,1,3531.796
+5M,6004171,143,20 car parks,PostgreSQL,lateral,forced off,2,3527.391
+5M,6004171,143,20 car parks,PostgreSQL,lateral,forced off,3,3523.15
+5M,6004171,143,20 car parks,PostgreSQL,lateral,forced off,4,3534.736
+5M,6004171,143,20 car parks,PostgreSQL,lateral,forced off,5,3531.859
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,forced off,1,3419.184
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,forced off,2,3418.229
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,forced off,3,3380.861
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,forced off,4,3369.936
+5M,6004171,143,20 car parks,MongoDB,$sort + $group $first,forced off,5,3348.21
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,1,0.652
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,2,0.587
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,3,0.588
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,4,0.651
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,5,0.699
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,6,0.575
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,7,0.647
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,8,0.733
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,9,0.718
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,10,0.747
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,11,0.807
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,12,0.764
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,13,0.693
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,14,0.703
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,15,0.629
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,16,0.602
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,17,0.802
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,18,0.717
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,19,0.681
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,20,0.712
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,21,0.732
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,22,0.775
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,23,0.714
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,24,0.695
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,25,0.705
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,26,1.468
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,27,0.707
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,28,0.923
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,29,0.701
+5M,6004171,143,20 car parks,MongoDB,LiveStore.latest (current app),yes,30,0.703
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,1,12.141
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,2,11.854
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,3,10.185
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,4,13.843
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,5,13.37
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,6,16.378
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,7,13.805
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,8,11.291
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,9,9.119
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,10,13.714
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,11,12.364
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,12,13.431
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,13,11.983
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,14,12.844
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,15,12.873
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,16,12.323
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,17,12.734
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,18,13.518
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,19,13.986
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,20,13.952
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,21,13.356
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,22,11.681
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,23,13.448
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,24,11.075
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,25,12.574
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,26,13.12
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,27,12.705
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,28,13.534
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,29,12.799
+5M,6004171,143,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,30,12.056
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,1,1742.774
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,2,1772.948
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,3,1762.045
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,4,1741.173
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,5,1865.118
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,6,1742.311
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,7,1739.351
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,8,1786.093
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,9,1785.292
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,10,1938.963
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,11,1820.041
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,12,1738.325
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,13,1767.421
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,14,1776.074
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,15,1760.656
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,16,1767.558
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,17,1765.721
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,18,1738.515
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,19,1737.598
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,20,1800.038
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,21,1806.683
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,22,1746.283
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,23,1780.435
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,24,1764.807
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,25,1788.028
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,26,1775.4
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,27,1745.229
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,28,1735.933
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,29,1770.411
+5M,6004171,143,70 car parks,PostgreSQL,distinct_on,yes,30,1810.837
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,1,1805.04
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,2,1867.701
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,3,1741.65
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,4,1774.625
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,5,1817.671
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,6,1792.471
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,7,1928.475
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,8,1927.275
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,9,1792.423
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,10,1788.961
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,11,1807.4
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,12,1850.903
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,13,1776.672
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,14,1811.672
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,15,1801.298
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,16,1771.472
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,17,1834.985
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,18,1817.625
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,19,1786.134
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,20,1814.985
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,21,1767.143
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,22,1746.716
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,23,1831.103
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,24,1794.685
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,25,1770.328
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,26,1803.08
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,27,1773.411
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,28,1771.241
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,29,1804.883
+5M,6004171,143,70 car parks,PostgreSQL,row_number,yes,30,1769.821
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,1,1.989
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,2,2.233
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,3,2.202
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,4,1.958
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,5,1.97
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,6,2.041
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,7,2.035
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,8,2.076
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,9,2.172
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,10,2.11
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,11,2.475
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,12,1.977
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,13,1.976
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,14,2.615
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,15,2.023
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,16,2.085
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,17,2.044
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,18,1.991
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,19,2.095
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,20,1.928
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,21,1.917
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,22,3.111
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,23,2.077
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,24,2.223
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,25,1.991
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,26,1.984
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,27,1.883
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,28,1.912
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,29,2.161
+5M,6004171,143,70 car parks,PostgreSQL,lateral,yes,30,2.305
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,1,1.078
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,2,1.143
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,3,1.029
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,4,1.012
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,5,0.967
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,6,0.974
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,7,0.882
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,8,0.951
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,9,1.387
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,10,0.95
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,11,0.946
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,12,0.923
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,13,0.867
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,14,1.926
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,15,1.057
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,16,1.017
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,17,1.002
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,18,0.991
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,19,0.938
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,20,0.911
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,21,0.917
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,22,0.926
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,23,0.945
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,24,1.002
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,25,0.924
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,26,0.862
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,27,0.902
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,28,0.865
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,29,0.975
+5M,6004171,143,70 car parks,MongoDB,$sort + $group $first,yes,30,1.054
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,1,1.122
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,2,1.073
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,3,1.147
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,4,1.043
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,5,1.008
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,6,1.023
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,7,0.98
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,8,0.949
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,9,0.956
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,10,1.069
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,11,1.049
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,12,1.074
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,13,1.065
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,14,1.01
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,15,0.941
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,16,0.963
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,17,0.979
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,18,1.025
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,19,0.993
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,20,0.995
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,21,0.948
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,22,0.919
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,23,0.937
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,24,1.05
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,25,1.071
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,26,1.06
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,27,1.073
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,28,1.024
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,29,0.929
+5M,6004171,143,70 car parks,MongoDB,LiveStore.latest (current app),yes,30,0.91
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,1,31.497
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,2,33.405
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,3,32.209
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,4,31.576
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,5,32.934
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,6,33.466
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,7,32.951
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,8,33.978
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,9,31.102
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,10,32.622
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,11,32.456
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,12,35.136
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,13,35.965
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,14,30.928
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,15,33.064
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,16,31.019
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,17,36.319
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,18,32.78
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,19,31.052
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,20,32.0
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,21,34.606
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,22,31.433
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,23,38.337
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,24,30.803
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,25,37.273
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,26,31.678
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,27,35.377
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,28,34.193
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,29,33.843
+5M,6004171,143,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,30,30.718
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,yes,1,3149.206
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,yes,2,3536.935
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,yes,3,3153.207
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,yes,4,3181.75
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,yes,5,3695.17
+20M,23705973,571,20 car parks,PostgreSQL,row_number,yes,1,3121.742
+20M,23705973,571,20 car parks,PostgreSQL,row_number,yes,2,3039.553
+20M,23705973,571,20 car parks,PostgreSQL,row_number,yes,3,4032.626
+20M,23705973,571,20 car parks,PostgreSQL,row_number,yes,4,3682.109
+20M,23705973,571,20 car parks,PostgreSQL,row_number,yes,5,1390.221
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,1,1.484
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,2,1.985
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,3,1.563
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,4,1.585
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,5,1.477
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,6,1.56
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,7,1.506
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,8,1.484
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,9,2.43
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,10,1.565
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,11,2.034
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,12,2.87
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,13,1.953
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,14,1.951
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,15,2.432
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,16,5.544
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,17,11.162
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,18,8.309
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,19,3.287
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,20,2.775
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,21,4.476
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,22,4.879
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,23,2.908
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,24,3.173
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,25,3.762
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,26,4.575
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,27,2.584
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,28,1.892
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,29,2.132
+20M,23705973,571,20 car parks,PostgreSQL,lateral,yes,30,2.362
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,1,1.177
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,2,1.022
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,3,1.053
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,4,1.022
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,5,0.984
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,6,1.038
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,7,0.984
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,8,0.98
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,9,1.007
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,10,0.983
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,11,0.963
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,12,0.804
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,13,0.675
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,14,0.54
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,15,0.888
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,16,1.312
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,17,0.853
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,18,0.578
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,19,0.659
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,20,0.785
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,21,0.807
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,22,0.744
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,23,0.988
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,24,1.25
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,25,1.765
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,26,1.613
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,27,0.858
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,28,0.923
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,29,0.874
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,yes,30,1.098
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,1,958.821
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,2,934.836
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,3,952.182
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,4,950.156
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,5,958.598
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,6,982.127
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,7,959.483
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,8,948.252
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,9,991.891
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,10,962.615
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,11,1022.524
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,12,1206.476
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,13,977.184
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,14,1006.28
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,15,956.34
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,16,967.392
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,17,947.697
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,18,945.335
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,19,986.05
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,20,1103.913
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,21,1007.563
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,22,1023.884
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,23,999.983
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,24,943.547
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,25,944.191
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,26,942.344
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,27,967.12
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,28,1070.831
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,29,1035.179
+20M,23705973,571,20 car parks,PostgreSQL,distinct_on,forced off,30,1045.974
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,1,813.386
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,2,811.525
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,3,841.173
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,4,855.915
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,5,833.178
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,6,834.844
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,7,838.366
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,8,817.952
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,9,828.383
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,10,850.047
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,11,819.745
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,12,814.141
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,13,824.451
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,14,841.955
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,15,817.74
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,16,828.392
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,17,824.047
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,18,910.61
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,19,906.785
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,20,1042.005
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,21,860.138
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,22,819.511
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,23,949.94
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,24,852.715
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,25,829.783
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,26,820.67
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,27,825.138
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,28,817.479
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,29,847.584
+20M,23705973,571,20 car parks,PostgreSQL,row_number,forced off,30,826.382
+20M,23705973,571,20 car parks,PostgreSQL,lateral,forced off,1,14816.188
+20M,23705973,571,20 car parks,PostgreSQL,lateral,forced off,2,14844.319
+20M,23705973,571,20 car parks,PostgreSQL,lateral,forced off,3,15029.685
+20M,23705973,571,20 car parks,PostgreSQL,lateral,forced off,4,14702.532
+20M,23705973,571,20 car parks,PostgreSQL,lateral,forced off,5,15102.723
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,forced off,1,11681.196
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,forced off,2,11289.02
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,forced off,3,11460.151
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,forced off,4,11394.262
+20M,23705973,571,20 car parks,MongoDB,$sort + $group $first,forced off,5,11684.895
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,1,0.704
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,2,0.705
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,3,0.899
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,4,0.896
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,5,0.878
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,6,0.785
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,7,0.807
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,8,0.827
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,9,0.816
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,10,0.81
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,11,0.794
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,12,0.858
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,13,0.813
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,14,0.66
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,15,0.503
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,16,0.81
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,17,0.993
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,18,1.359
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,19,1.154
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,20,0.811
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,21,0.842
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,22,1.08
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,23,1.058
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,24,1.061
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,25,0.787
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,26,2.242
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,27,1.092
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,28,1.065
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,29,1.064
+20M,23705973,571,20 car parks,MongoDB,LiveStore.latest (current app),yes,30,1.113
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,1,13.568
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,2,13.348
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,3,13.295
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,4,12.79
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,5,14.895
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,6,12.508
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,7,12.702
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,8,14.104
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,9,16.051
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,10,15.01
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,11,12.015
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,12,14.545
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,13,11.449
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,14,13.025
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,15,12.821
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,16,14.533
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,17,11.862
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,18,12.162
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,19,12.445
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,20,13.117
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,21,15.0
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,22,14.185
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,23,13.444
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,24,10.74
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,25,11.343
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,26,9.872
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,27,12.287
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,28,13.696
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,29,12.869
+20M,23705973,571,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,30,12.844
+20M,23705973,571,70 car parks,PostgreSQL,distinct_on,yes,1,6352.872
+20M,23705973,571,70 car parks,PostgreSQL,distinct_on,yes,2,6103.283
+20M,23705973,571,70 car parks,PostgreSQL,distinct_on,yes,3,6471.496
+20M,23705973,571,70 car parks,PostgreSQL,distinct_on,yes,4,6599.958
+20M,23705973,571,70 car parks,PostgreSQL,distinct_on,yes,5,6103.338
+20M,23705973,571,70 car parks,PostgreSQL,row_number,yes,1,6598.825
+20M,23705973,571,70 car parks,PostgreSQL,row_number,yes,2,6055.553
+20M,23705973,571,70 car parks,PostgreSQL,row_number,yes,3,6604.489
+20M,23705973,571,70 car parks,PostgreSQL,row_number,yes,4,6233.181
+20M,23705973,571,70 car parks,PostgreSQL,row_number,yes,5,5648.325
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,1,2.047
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,2,2.165
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,3,2.393
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,4,2.279
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,5,2.53
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,6,2.17
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,7,2.323
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,8,2.227
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,9,2.81
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,10,2.714
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,11,3.018
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,12,3.081
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,13,2.453
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,14,2.343
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,15,2.441
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,16,2.734
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,17,2.599
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,18,5.365
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,19,2.083
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,20,1.964
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,21,1.848
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,22,2.04
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,23,2.084
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,24,1.991
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,25,2.079
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,26,2.062
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,27,2.126
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,28,2.275
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,29,2.276
+20M,23705973,571,70 car parks,PostgreSQL,lateral,yes,30,2.146
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,1,1.141
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,2,1.105
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,3,1.187
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,4,1.123
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,5,1.181
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,6,1.422
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,7,1.275
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,8,0.909
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,9,0.783
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,10,0.776
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,11,0.738
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,12,0.799
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,13,0.79
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,14,0.781
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,15,0.75
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,16,1.627
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,17,1.846
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,18,1.817
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,19,1.816
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,20,1.756
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,21,1.997
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,22,3.437
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,23,3.493
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,24,2.551
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,25,1.835
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,26,1.473
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,27,1.917
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,28,1.663
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,29,1.181
+20M,23705973,571,70 car parks,MongoDB,$sort + $group $first,yes,30,1.507
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,1,1.868
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,2,2.005
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,3,1.119
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,4,0.908
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,5,1.659
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,6,1.897
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,7,1.903
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,8,1.851
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,9,1.91
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,10,1.878
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,11,1.921
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,12,1.98
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,13,2.006
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,14,1.959
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,15,1.931
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,16,1.872
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,17,1.838
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,18,1.864
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,19,1.852
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,20,1.896
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,21,1.238
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,22,1.899
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,23,1.271
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,24,1.332
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,25,1.327
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,26,1.926
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,27,1.87
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,28,1.865
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,29,1.852
+20M,23705973,571,70 car parks,MongoDB,LiveStore.latest (current app),yes,30,1.193
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,1,41.503
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,2,44.013
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,3,44.456
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,4,45.855
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,5,32.2
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,6,40.717
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,7,46.267
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,8,53.967
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,9,47.819
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,10,46.338
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,11,44.504
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,12,41.456
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,13,41.138
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,14,41.552
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,15,43.703
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,16,34.28
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,17,44.913
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,18,44.535
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,19,46.572
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,20,46.024
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,21,35.838
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,22,45.46
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,23,47.182
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,24,38.432
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,25,35.127
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,26,41.733
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,27,51.285
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,28,44.217
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,29,48.101
+20M,23705973,571,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,30,45.856
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,yes,1,13164.114
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,yes,2,13072.762
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,yes,3,13426.599
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,yes,4,13698.877
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,yes,5,13099.703
+full,79309386,1909,20 car parks,PostgreSQL,row_number,yes,1,13374.112
+full,79309386,1909,20 car parks,PostgreSQL,row_number,yes,2,11968.444
+full,79309386,1909,20 car parks,PostgreSQL,row_number,yes,3,13257.526
+full,79309386,1909,20 car parks,PostgreSQL,row_number,yes,4,11777.495
+full,79309386,1909,20 car parks,PostgreSQL,row_number,yes,5,11631.605
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,1,1.162
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,2,1.385
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,3,1.316
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,4,1.398
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,5,1.365
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,6,2.095
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,7,1.341
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,8,1.328
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,9,1.359
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,10,1.331
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,11,1.291
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,12,1.335
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,13,2.291
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,14,1.269
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,15,1.266
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,16,1.284
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,17,2.838
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,18,1.572
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,19,1.475
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,20,1.372
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,21,1.456
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,22,1.405
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,23,1.306
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,24,1.393
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,25,1.685
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,26,1.428
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,27,1.364
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,28,1.352
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,29,1.354
+full,79309386,1909,20 car parks,PostgreSQL,lateral,yes,30,1.281
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,1,0.587
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,2,0.853
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,3,1.494
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,4,1.209
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,5,1.08
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,6,0.846
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,7,1.075
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,8,0.997
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,9,1.019
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,10,0.599
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,11,0.538
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,12,0.585
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,13,0.573
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,14,0.539
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,15,0.54
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,16,0.572
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,17,0.541
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,18,0.539
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,19,0.511
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,20,0.514
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,21,0.578
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,22,0.512
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,23,0.535
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,24,0.574
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,25,0.555
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,26,0.552
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,27,0.551
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,28,0.496
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,29,0.515
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,yes,30,0.583
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,forced off,1,7129.891
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,forced off,2,6089.001
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,forced off,3,6623.695
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,forced off,4,6157.814
+full,79309386,1909,20 car parks,PostgreSQL,distinct_on,forced off,5,5905.862
+full,79309386,1909,20 car parks,PostgreSQL,row_number,forced off,1,5970.551
+full,79309386,1909,20 car parks,PostgreSQL,row_number,forced off,2,5470.477
+full,79309386,1909,20 car parks,PostgreSQL,row_number,forced off,3,5542.864
+full,79309386,1909,20 car parks,PostgreSQL,row_number,forced off,4,6072.212
+full,79309386,1909,20 car parks,PostgreSQL,row_number,forced off,5,6385.376
+full,79309386,1909,20 car parks,MongoDB,$sort + $group $first,forced off,1,41969.57
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,1,0.905
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,2,1.023
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,3,0.633
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,4,0.769
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,5,1.12
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,6,1.048
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,7,1.091
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,8,0.856
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,9,0.626
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,10,1.033
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,11,0.853
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,12,0.683
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,13,0.642
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,14,1.183
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,15,1.038
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,16,0.709
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,17,0.66
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,18,1.041
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,19,1.334
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,20,0.974
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,21,0.652
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,22,0.742
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,23,0.821
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,24,1.636
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,25,0.763
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,26,0.684
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,27,0.944
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,28,1.226
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,29,1.185
+full,79309386,1909,20 car parks,MongoDB,LiveStore.latest (current app),yes,30,2.716
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,1,9.072
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,2,10.778
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,3,9.355
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,4,10.664
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,5,9.376
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,6,9.506
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,7,9.126
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,8,9.268
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,9,9.13
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,10,9.35
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,11,10.922
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,12,9.918
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,13,10.464
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,14,9.976
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,15,9.075
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,16,11.921
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,17,10.91
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,18,10.181
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,19,22.243
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,20,14.66
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,21,9.167
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,22,11.872
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,23,9.394
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,24,11.115
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,25,10.506
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,26,9.128
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,27,9.113
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,28,10.278
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,29,11.442
+full,79309386,1909,20 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,30,8.877
+full,79309386,1909,70 car parks,PostgreSQL,distinct_on,yes,1,19248.399
+full,79309386,1909,70 car parks,PostgreSQL,distinct_on,yes,2,18193.46
+full,79309386,1909,70 car parks,PostgreSQL,distinct_on,yes,3,19696.945
+full,79309386,1909,70 car parks,PostgreSQL,distinct_on,yes,4,17796.617
+full,79309386,1909,70 car parks,PostgreSQL,distinct_on,yes,5,18470.46
+full,79309386,1909,70 car parks,PostgreSQL,row_number,yes,1,18456.803
+full,79309386,1909,70 car parks,PostgreSQL,row_number,yes,2,18685.368
+full,79309386,1909,70 car parks,PostgreSQL,row_number,yes,3,19271.119
+full,79309386,1909,70 car parks,PostgreSQL,row_number,yes,4,19258.923
+full,79309386,1909,70 car parks,PostgreSQL,row_number,yes,5,18254.05
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,1,2.655
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,2,2.502
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,3,2.222
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,4,2.087
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,5,3.695
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,6,2.265
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,7,3.789
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,8,2.21
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,9,2.114
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,10,2.337
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,11,2.271
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,12,2.245
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,13,2.168
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,14,2.248
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,15,2.286
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,16,2.311
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,17,2.261
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,18,2.252
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,19,2.047
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,20,2.223
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,21,2.177
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,22,2.085
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,23,2.333
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,24,2.465
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,25,2.284
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,26,2.201
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,27,2.105
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,28,2.258
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,29,2.336
+full,79309386,1909,70 car parks,PostgreSQL,lateral,yes,30,3.073
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,1,1.44
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,2,1.305
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,3,1.521
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,4,2.604
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,5,1.171
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,6,1.826
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,7,1.215
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,8,1.112
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,9,1.044
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,10,1.026
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,11,1.033
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,12,0.987
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,13,1.587
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,14,1.224
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,15,1.054
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,16,1.848
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,17,1.34
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,18,1.059
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,19,1.564
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,20,1.294
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,21,1.026
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,22,1.096
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,23,1.057
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,24,1.273
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,25,1.1
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,26,1.191
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,27,1.346
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,28,1.164
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,29,1.159
+full,79309386,1909,70 car parks,MongoDB,$sort + $group $first,yes,30,0.963
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,1,1.791
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,2,1.414
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,3,1.272
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,4,1.189
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,5,1.163
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,6,1.194
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,7,1.658
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,8,1.253
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,9,1.024
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,10,1.95
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,11,1.246
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,12,1.673
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,13,1.354
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,14,1.201
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,15,1.009
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,16,1.714
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,17,1.24
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,18,1.712
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,19,1.219
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,20,0.967
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,21,0.997
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,22,0.973
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,23,0.957
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,24,1.05
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,25,1.344
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,26,1.961
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,27,1.277
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,28,0.974
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,29,1.205
+full,79309386,1909,70 car parks,MongoDB,LiveStore.latest (current app),yes,30,1.179
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,1,53.911
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,2,33.101
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,3,33.041
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,4,30.467
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,5,32.734
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,6,51.687
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,7,41.041
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,8,36.579
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,9,41.959
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,10,39.876
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,11,42.035
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,12,52.625
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,13,44.925
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,14,56.58
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,15,38.389
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,16,49.672
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,17,32.107
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,18,32.419
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,19,34.651
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,20,32.336
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,21,31.813
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,22,32.654
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,23,52.704
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,24,35.186
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,25,31.915
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,26,40.024
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,27,36.861
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,28,39.861
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,29,36.912
+full,79309386,1909,70 car parks,MongoDB,"find_one per car park (app, 4 to 8 Nov)",yes,30,32.97
