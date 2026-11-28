@@ -1,3 +1,4 @@
+"""Current availability states, unknown readings and the 60-second availability refresh endpoint."""
 from datetime import datetime, timedelta
 
 import pytest

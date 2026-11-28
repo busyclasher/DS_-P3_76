@@ -1,3 +1,7 @@
+"""Core behaviour in demo mode: cost, time zones, forecasts, ranking, restrictions, ingestion and accounts.
+
+Also covers the history pipelines and window boundaries, and the schema and account invariants.
+"""
 from datetime import datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +16,7 @@ from app.accounts import ACCOUNT_SCHEMA, hash_password, verify_password, normali
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client for the test."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     with TestClient(app) as client:
         yield client
@@ -34,6 +39,7 @@ def test_timezone_and_duration():
 
 
 def reading(stamp, available=50, total=100):
+    """A car reading at this time."""
     return {'timestamp': stamp, 'available': available, 'total': total}
 
 
@@ -88,6 +94,7 @@ def test_reference_coordinate_conversion(tmp_path):
 
 
 def params(**kwargs):
+    """Search parameters for Tiong Bahru Market an hour from now, with overrides."""
     return {'destination': 'Tiong Bahru Market', 'arrival': (datetime.now(SG) + timedelta(hours=1)).isoformat(), **kwargs}
 
 

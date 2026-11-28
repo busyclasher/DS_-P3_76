@@ -1,3 +1,4 @@
+"""Administrator tariff management: validation, verification, archiving, revisions, permissions and routes."""
 from copy import deepcopy
 from types import SimpleNamespace
 
@@ -158,6 +159,7 @@ def test_archived_tariff_cannot_be_assigned():
 
 @pytest.fixture
 def admin_client(monkeypatch):
+    """Demo-mode API client with a fake live store and a signed-in administrator."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     identity = {'user': ADMIN}
 

@@ -22,6 +22,7 @@ pytestmark = pytest.mark.skipif(not PG or not MONGO, reason='Isolated schema dat
 
 @pytest.fixture
 def installed(databases):
+    """The isolated databases with the current schema applied and test car parks loaded."""
     connect, db, _, _ = databases
     assert apply(databases)['status'] == 'ready'
     with connect() as conn:
@@ -33,12 +34,14 @@ def installed(databases):
 
 
 def stored(connect, ident='A1', vehicle='C'):
+    """The stored (total, observed_at, source) of one capacity row."""
     with connect() as conn:
         return conn.execute('SELECT total_lots,observed_at,source FROM carpark_capacity '
                             'WHERE carpark_id=%s AND vehicle_category_id=%s', (ident, vehicle)).fetchone()
 
 
 def live_store(installed):
+    """A LiveStore bound to the isolated databases without reading the environment."""
     connect, db, _, _ = installed
     store = object.__new__(LiveStore)
     store.connect, store.db = connect, db

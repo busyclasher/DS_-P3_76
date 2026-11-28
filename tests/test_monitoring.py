@@ -1,3 +1,4 @@
+"""Collector monitoring: checkpoint status, attempt and job history, and failures that never stop collection."""
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -10,6 +11,7 @@ NOW = datetime(2026, 10, 24, tzinfo=timezone.utc)
 
 
 class Collection:
+    """Fake MongoDB collection holding one checkpoint row, which can be made unavailable."""
     def __init__(self, count=10):
         self.count, self.row, self.unavailable = count, None, False
 
@@ -34,6 +36,7 @@ class Collection:
 
 
 class Connection:
+    """Fake PostgreSQL connection that answers the car park count."""
     def __init__(self, count=3):
         self.count = count
 
@@ -54,6 +57,7 @@ class Connection:
 
 
 class Attempts:
+    """Fake collection of attempt or job records, which can be made unavailable."""
     def __init__(self):
         self.rows, self.unavailable, self.writes = {}, False, 0
 
@@ -87,6 +91,7 @@ class Attempts:
 
 
 class Store:
+    """Fake live store wiring the fake collections and connection together."""
     mode = 'live'
 
     def __init__(self):

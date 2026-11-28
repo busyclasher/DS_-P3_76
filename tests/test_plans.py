@@ -1,3 +1,4 @@
+"""Parking plans: validation, sign-in and CSRF checks, owner scoping, revisions and arrival time zones."""
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -33,6 +34,7 @@ def test_plan_labels_are_trimmed_and_revision_is_strict():
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client with a fake live store and a changeable signed-in user."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     identity = {'user': USER.copy()}
     monkeypatch.setattr(accounts, 'current_user', lambda *_: identity['user'])

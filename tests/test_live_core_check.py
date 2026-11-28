@@ -1,3 +1,4 @@
+"""The live core-function check script, run against canned API responses."""
 from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlparse
 

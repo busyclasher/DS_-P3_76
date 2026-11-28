@@ -1,3 +1,4 @@
+"""Administrator workspace overview and the private, uncached administrator responses."""
 from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
@@ -43,6 +44,7 @@ def test_overview_reports_read_and_write_setup_separately(missing):
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client with a fake live store and a changeable signed-in user."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     identity = {'user': USER}
     monkeypatch.setattr(accounts, 'current_user', lambda *_: identity['user'])

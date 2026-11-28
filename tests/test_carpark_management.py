@@ -1,3 +1,4 @@
+"""Administrator car park management: input validation, versions, permissions, routes and import protection."""
 from types import SimpleNamespace
 
 import pytest
@@ -51,6 +52,7 @@ def test_archived_tariff_cannot_be_used(monkeypatch):
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client with a fake live store and a signed-in administrator."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     identity = {'user': ADMIN}
     monkeypatch.setattr(accounts, 'current_user', lambda *_: identity['user'])

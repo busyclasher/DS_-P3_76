@@ -1,3 +1,4 @@
+"""Typical-day analysis: single-date exclusion, window boundaries, coverage and the history endpoint."""
 from datetime import datetime, timedelta
 
 import pytest
@@ -9,6 +10,7 @@ from app.main import app
 
 
 def empty_points():
+    """A 24-hour profile with no data."""
     return [{'hour': hour, 'available_percent': None, 'sample_days': 0} for hour in range(24)]
 
 

@@ -1,3 +1,4 @@
+"""History backfill from saved snapshots, and the validation applied to each snapshot."""
 import gzip
 import json
 import pytest
@@ -5,6 +6,7 @@ from app.ingest import load_backfill, normalize
 
 
 def snapshot(stamp, parks):
+    """A data.gov.sg availability payload with one entry per (car park, update time, lot type, total, free)."""
     return {'items': [{'timestamp': stamp, 'carpark_data': [
         {'carpark_number': ident, 'update_datetime': updated,
          'carpark_info': [{'total_lots': str(total), 'lot_type': lot, 'lots_available': str(free)}]}
@@ -28,6 +30,7 @@ def test_normalize_without_snapshot_time_keeps_previous_behaviour():
 
 
 class FakeStore:
+    """In-memory store that keeps readings by key and reports duplicates like the unique index."""
     def __init__(self):
         self.rows = {}
 

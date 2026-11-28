@@ -1,3 +1,4 @@
+"""Administrator audit trail: events written with each change, snapshots, keyset pagination and the API."""
 from copy import deepcopy
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -51,6 +52,7 @@ class Transaction:
 
 @pytest.fixture
 def operations(monkeypatch):
+    """Car park and tariff operations wired to an in-memory fake database that records audit events."""
     monkeypatch.setattr(carparks, '_ready', lambda _: None)
     monkeypatch.setattr(carparks, 'lock_changes', lambda _: None)
     monkeypatch.setattr(carparks, '_active_tariff', lambda *_: None)

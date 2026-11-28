@@ -1,3 +1,4 @@
+"""Forecast evidence: sample support, freshness rules and invalid inputs never produce an estimate."""
 from datetime import datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
@@ -9,10 +10,12 @@ ARRIVAL = '2026-10-26T17:15:00Z'  # Tuesday 01:15 in Singapore.
 
 
 def reading(age=0, available=40, total=100):
+    """A reading this many seconds old."""
     return {'available': available, 'total': total, 'timestamp': NOW - timedelta(seconds=age)}
 
 
 def evidence(summary, latest, mode='live'):
+    """The prediction and its evidence for a summary and latest reading."""
     prediction = prediction_from_summary(summary, latest, NOW)
     return prediction, forecast_evidence(prediction, latest, ARRIVAL, NOW, NOW - timedelta(days=30), NOW, 30, mode)
 

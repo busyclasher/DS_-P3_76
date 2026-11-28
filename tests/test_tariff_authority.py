@@ -15,6 +15,7 @@ from app.domain import SG, estimate_cost
 
 @pytest.fixture
 def pg():
+    """A connection to a temporary schema holding only the tariff tables and pricing functions."""
     url = os.environ.get('PARKSMART_SCHEMA_TEST_PG_URL')
     if not url:
         pytest.skip('Set PARKSMART_SCHEMA_TEST_PG_URL for isolated PostgreSQL 16 verification')

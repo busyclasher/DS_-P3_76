@@ -1,3 +1,4 @@
+"""Per-minute cost estimates: peak boundaries, overnight caps, Sunday rules and the cost endpoint."""
 from datetime import datetime, timedelta
 from decimal import Decimal
 

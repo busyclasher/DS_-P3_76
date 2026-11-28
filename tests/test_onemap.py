@@ -15,6 +15,7 @@ PLACE = {"SEARCHVAL": "CHINATOWN POINT", "ADDRESS": "133 NEW BRIDGE ROAD CHINATO
 
 
 class Response(io.BytesIO):
+    """Fake HTTP response with a status code and a JSON or raw body."""
     def __init__(self, status, body):
         super().__init__(json.dumps(body).encode() if not isinstance(body, bytes) else body)
         self.status = status
@@ -57,6 +58,7 @@ class Server:
 
 
 def client_for(server, clock=lambda: 1000.0):
+    """A OneMap client with test credentials that talks to the simulated server."""
     return onemap.OneMap(email='team@example.com', password='not-a-real-password', opener=server, clock=clock)
 
 
@@ -139,6 +141,7 @@ def test_token_refusal_and_missing_credentials():
 
 @pytest.fixture
 def api(monkeypatch):
+    """Demo-mode API client and an arrival time for searches."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     arrival = (datetime.now(SG) + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0).isoformat()
     with TestClient(main.app) as client:
@@ -146,6 +149,7 @@ def api(monkeypatch):
 
 
 def use(monkeypatch, lookup):
+    """Make the application use this OneMap client."""
     monkeypatch.setattr(onemap, '_client', lookup)
 
 

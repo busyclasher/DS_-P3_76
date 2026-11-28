@@ -15,6 +15,7 @@ STAMP = datetime(2026, 11, 9, tzinfo=timezone.utc)
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client with a fake live store and a changeable signed-in user."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     identity = {'user': USER.copy()}
     monkeypatch.setattr(accounts, 'current_user', lambda *_: identity['user'])

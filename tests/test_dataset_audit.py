@@ -1,3 +1,4 @@
+"""The read-only dataset audit: half-open windows, Singapore dates and empty coverage."""
 from datetime import datetime, timezone
 
 from scripts.audit_dataset import coverage_pipeline, destination_coverage, sample_day_pipeline, window_report

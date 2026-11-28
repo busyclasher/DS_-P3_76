@@ -1,3 +1,4 @@
+"""Destination suggestions and resolution: duplicate addresses, car park IDs, presets and coordinates."""
 from datetime import datetime, timedelta
 
 import pytest
@@ -9,11 +10,13 @@ from app.main import app, resolve_destination
 
 
 def park(ident, address="SHARED ADDRESS", lat=1.3, lon=103.8):
+    """A minimal car park record."""
     return {"id": ident, "address": address, "lat": lat, "lon": lon}
 
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client for the test."""
     monkeypatch.setenv("PARKSMART_MODE", "demo")
     with TestClient(app) as client:
         yield client

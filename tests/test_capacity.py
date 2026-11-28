@@ -13,6 +13,7 @@ NOW = datetime(2026, 11, 1, 12, tzinfo=timezone.utc)
 
 
 def snapshot(total=30, stamp=NOW, source='hdb_availability', ident='A1', vehicle='C'):
+    """A capacity snapshot with the given fields."""
     return dict(carpark_id=ident, vehicle_category_id=vehicle, total_lots=total,
                 observed_at=stamp, source=source)
 

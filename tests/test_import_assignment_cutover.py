@@ -16,6 +16,7 @@ from tests.test_vehicles_integration import ura_rows
 
 @pytest.fixture
 def installed(request):
+    """A LiveStore on the isolated databases with the current schema applied."""
     if not PG or not MONGO:
         pytest.skip('Isolated schema database URLs not configured')
     fixture = request.getfixturevalue('databases')
@@ -28,11 +29,13 @@ def installed(request):
 
 
 def hdb_park(ident, **changes):
+    """An HDB reference record with the given changes."""
     return dict(id=ident, address=ident, lat=1.3, lon=103.8, source_code=ident,
                 type='SURFACE', night_parking='YES', short_term='WHOLE DAY') | changes
 
 
 def assignments(store, vehicle='C'):
+    """Current tariff assignments for a vehicle type, as {car park: tariff}."""
     with store.connect() as conn:
         return dict(conn.execute('SELECT carpark_id,rate_id FROM carpark_tariff '
                                  'WHERE vehicle_category_id=%s', (vehicle,)).fetchall())

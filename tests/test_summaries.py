@@ -1,3 +1,4 @@
+"""Hourly summary pipelines: Singapore hours, validation, query windows and incremental refresh."""
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from app.domain import SG

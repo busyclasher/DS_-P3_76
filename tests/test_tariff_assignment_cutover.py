@@ -19,6 +19,7 @@ PARK = {'address': 'Original address', 'lat': 1.3, 'lon': 103.8,
 
 @pytest.fixture
 def connect():
+    """Connection factory for a temporary schema with the current release; dropped after the test."""
     url = os.environ.get('PARKSMART_SCHEMA_TEST_PG_URL')
     if not url:
         pytest.skip('Set PARKSMART_SCHEMA_TEST_PG_URL for isolated PostgreSQL verification')
@@ -50,6 +51,7 @@ def connect():
 
 
 def add_park(connect, ident='A', car_rate='standard'):
+    """Insert a car park with a car tariff."""
     with connect() as conn:
         conn.execute('INSERT INTO carpark (id,address,lat,lon,type,night_parking,short_term,operator_id) '
                      "VALUES (%s,%s,%s,%s,%s,%s,%s,'HDB')", (ident, *PARK.values()))
@@ -60,6 +62,7 @@ def add_park(connect, ident='A', car_rate='standard'):
 
 
 def links(connect, ident='A'):
+    """The car park's tariff links as (vehicle, tariff) pairs."""
     with connect() as conn:
         return conn.execute('SELECT vehicle_category_id,rate_id FROM carpark_tariff WHERE carpark_id=%s '
                             'ORDER BY vehicle_category_id', (ident,)).fetchall()

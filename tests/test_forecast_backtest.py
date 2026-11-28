@@ -1,3 +1,4 @@
+"""Forecast backtest: no look-ahead, equal weighting of dates, truth selection, error metrics and the CLI."""
 import json
 from datetime import datetime, timedelta
 
@@ -11,16 +12,19 @@ ORIGIN = datetime(2026, 10, 26, 10, 0, tzinfo=SG)
 
 
 def row(stamp, available=50, total=100, ident="A", lot_type="C"):
+    """A reading for the replay source."""
     return {"carpark_id": ident, "lot_type": lot_type, "timestamp": stamp,
             "available": available, "total": total}
 
 
 def run(rows, **kwargs):
+    """Evaluate car park A at ORIGIN for one hour ahead, keeping each case."""
     return evaluate(ReplaySource(rows), ["A"], ORIGIN, ORIGIN + timedelta(minutes=1),
                     horizons=(60,), include_cases=True, **kwargs)
 
 
 def training_rows():
+    """Readings on the arrival's weekday and hour on three earlier dates."""
     arrival = ORIGIN + timedelta(hours=1)
     return [row(arrival - timedelta(days=14), 20), row(arrival - timedelta(days=7), 80),
             row(ORIGIN - timedelta(minutes=1), 10), row(arrival, 60)]
@@ -216,6 +220,7 @@ def test_mongo_source_uses_only_bounded_raw_reads_and_strict_issue_cutoff():
 
 
 def cli_args(path):
+    """Command-line arguments for a JSONL backtest of car park A at ORIGIN."""
     return ["--input", str(path), "--ids", "A", "--start", ORIGIN.isoformat(),
             "--end", (ORIGIN + timedelta(minutes=1)).isoformat(), "--horizons", "60"]
 

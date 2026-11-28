@@ -1,3 +1,4 @@
+"""Ranking explanations, unknown values, tie-breaking and the priority ordering."""
 from copy import deepcopy
 from datetime import datetime, timedelta
 
@@ -9,6 +10,7 @@ from app.main import app
 
 
 def option(ident, fraction=.5, cost=2, distance=100):
+    """A search result with only the fields ranking reads."""
     return {"id": ident, "prediction": {"fraction": fraction},
             "cost": {"amount": cost}, "distance_m": distance}
 

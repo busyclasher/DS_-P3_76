@@ -1,3 +1,4 @@
+"""Account deletion: password and username confirmation, lockout, rollback and the DELETE /api/account/me route."""
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -12,6 +13,7 @@ PASSWORD = 'a correct long password'
 
 
 class Transaction:
+    """Fake PostgreSQL transaction holding one user and session, recording every statement."""
     def __init__(self):
         self.user = [USER['id'], USER['username'], 'stored-hash', 0, None]
         self.session = accounts.token_digest('csrf')
@@ -52,12 +54,14 @@ class Transaction:
 
 @pytest.fixture
 def transaction(monkeypatch):
+    """A fake transaction with password checks stubbed to compare against PASSWORD."""
     monkeypatch.setattr(accounts, 'verify_password', lambda password, _: password == PASSWORD)
     monkeypatch.setattr(accounts, '_dummy_verify', lambda _: None)
     return Transaction()
 
 
 def delete(conn, **overrides):
+    """Call delete_account on the fake transaction, overriding any of the default arguments."""
     values = dict(user_id=USER['id'], token='session', csrf='csrf', password=PASSWORD, confirmation='alice') | overrides
     return accounts.delete_account(lambda: conn, **values)
 
@@ -106,6 +110,7 @@ def test_deletion_error_rolls_back_and_can_be_retried(transaction):
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client whose signed-in user and store can be changed by each test."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     identity = {'user': USER}
     monkeypatch.setattr(accounts, 'current_user', lambda *_: identity['user'])
@@ -125,6 +130,7 @@ def client(monkeypatch):
 
 
 def request(api, **kwargs):
+    """Send the account deletion request with the default payload unless one is given."""
     return api.request('DELETE', '/api/account/me', json=kwargs.pop('payload', {'password': PASSWORD, 'confirmation': 'alice'}), **kwargs)
 
 

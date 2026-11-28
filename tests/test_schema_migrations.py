@@ -31,6 +31,7 @@ MONGO_WRITES = {'create', 'createIndexes', 'insert', 'update', 'delete', 'drop',
 
 
 class Commands(monitoring.CommandListener):
+    """MongoDB command listener that records the name of every command sent, to prove checks only read."""
     def __init__(self):
         self.names = []
 
@@ -46,6 +47,7 @@ class Commands(monitoring.CommandListener):
 
 @pytest.fixture
 def databases():
+    """A temporary PostgreSQL schema and MongoDB database, dropped after the test; skipped without test URLs."""
     pg_url = os.environ.get('PARKSMART_SCHEMA_TEST_PG_URL')
     mongo_url = os.environ.get('PARKSMART_SCHEMA_TEST_MONGO_URL')
     if not pg_url or not mongo_url:
@@ -76,6 +78,7 @@ def databases():
 
 
 def install_baseline(connect, profile):
+    """Install a pinned historical schema release in the caller's transaction."""
     # Keep the fixture inside its caller's transaction, including for rollback tests.
     content = (BASELINES / profile['sql']).read_text(encoding='utf-8')
     content = '\n'.join(line for line in content.splitlines() if line not in ('BEGIN;', 'COMMIT;'))
@@ -84,12 +87,14 @@ def install_baseline(connect, profile):
 
 
 def snapshot(connect, name):
+    """Catalogue of the schema, read in a read-only transaction."""
     with connect() as conn:
         schema.configure(conn, name, read_only=True)
         return schema.catalogue(conn, name)
 
 
 def assert_ready(connect, db, name, expected):
+    """Assert that both databases pass the schema check."""
     checks = schema.check(connect, db, expected, name)
     assert not schema.blocked(checks), checks
     assert not any(item['missing'] for item in checks.values()), checks

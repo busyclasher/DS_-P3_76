@@ -14,6 +14,7 @@ MONGO = os.environ.get('PARKSMART_SCHEMA_TEST_MONGO_URL')
 
 
 def result(ident, available, fraction, method='weekday-hour average', sample_days=4):
+    """A search result carrying only its forecast."""
     return {'id': ident, 'prediction': {'available': available, 'fraction': fraction, 'method': method,
                                         'sample_days': sample_days}}
 
@@ -39,6 +40,7 @@ def test_record_never_raises():
 
 @pytest.fixture
 def db():
+    """A temporary MongoDB database, dropped after the test; skipped without a test URL."""
     if not MONGO:
         pytest.skip('Isolated MongoDB URL not configured')
     client = MongoClient(MONGO, tz_aware=True, serverSelectionTimeoutMS=5000)

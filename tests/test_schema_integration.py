@@ -25,6 +25,7 @@ pytestmark = pytest.mark.skipif(not PG or not MONGO, reason='Isolated schema dat
 
 
 class Commands(monitoring.CommandListener):
+    """MongoDB command listener that records the name of every command sent, to prove checks only read."""
     def __init__(self):
         self.names = []
 
@@ -40,6 +41,7 @@ class Commands(monitoring.CommandListener):
 
 @pytest.fixture
 def databases():
+    """A temporary PostgreSQL schema and MongoDB database, dropped after the test."""
     name = 'parksmart_schema_test_' + uuid4().hex
     commands = Commands()
     client = MongoClient(MONGO, event_listeners=[commands], tz_aware=True, serverSelectionTimeoutMS=5000)
@@ -60,6 +62,7 @@ def databases():
 
 
 def apply(databases):
+    """Run schema apply against the temporary databases."""
     connect, db, name, _ = databases
     return schema.apply(connect, db, schema.load_contract(), name)
 
