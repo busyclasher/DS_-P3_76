@@ -13,7 +13,10 @@ USER={'id':'workspace-check','username':'fixture','display_name':'Fixture','role
 
 
 def verify(connect):
-    def modules():return {item['id']:item for item in admin.overview(connect,USER)['modules']}
+    """Check which workspace modules are available and editable as each part of the schema is installed."""
+    def modules():
+        """The workspace modules keyed by ID."""
+        return {item['id']:item for item in admin.overview(connect,USER)['modules']}
     initial=modules()
     assert initial['monitoring']['available']
     assert not any(initial[key]['available'] for key in ('carparks','tariffs','history'))
@@ -33,10 +36,13 @@ def verify(connect):
 
 
 def main():
+    """Run the check in a new temporary schema and drop it afterwards."""
     url=os.environ['DATABASE_URL'];schema='workspace_check_'+uuid4().hex
     with psycopg.connect(url,autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
-    def connect():return psycopg.connect(url,options=f'-csearch_path={schema}',connect_timeout=5)
+    def connect():
+        """Open a connection whose search path is the temporary schema."""
+        return psycopg.connect(url,options=f'-csearch_path={schema}',connect_timeout=5)
     try:verify(connect)
     finally:
         with psycopg.connect(url,autocommit=True) as conn:

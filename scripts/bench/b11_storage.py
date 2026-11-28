@@ -12,6 +12,7 @@ MB = 2 ** 20
 
 
 def run(size):
+    """Record table, index and total sizes in both engines for this dataset size."""
     readings = dataset(size)["readings"]
     with pg() as conn:
         heap, indexes, total = conn.execute(

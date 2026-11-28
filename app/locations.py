@@ -21,12 +21,15 @@ COLUMNS = 'id,name,lat,lon,revision,created_at,updated_at'
 
 
 class LocationError(Exception):
+    """A saved location failure with the HTTP status to return."""
     def __init__(self, status, detail):
+        """Keep the status code and the message shown to the user."""
         self.status, self.detail = status, detail
         super().__init__(detail)
 
 
 class LocationInput(BaseModel):
+    """A saved location: a name and a point inside Singapore."""
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     name: str = Field(min_length=1, max_length=60)
     lat: float = Field(ge=1.15, le=1.5, allow_inf_nan=False)
@@ -34,21 +37,25 @@ class LocationInput(BaseModel):
 
 
 class LocationUpdate(LocationInput):
+    """An edit to a saved location, with the revision it was loaded at."""
     revision: int = Field(strict=True, ge=1)
 
 
 def public_location(row):
+    """A saved location row as a dictionary for the API."""
     return dict(zip(('id', 'name', 'lat', 'lon', 'revision', 'created_at', 'updated_at'),
                     (str(row[0]), *row[1:])))
 
 
 def list_locations(connect, user_id):
+    """The user's saved locations in name order."""
     with connect() as conn:
         rows = conn.execute(f'SELECT {COLUMNS} FROM saved_location WHERE user_id=%s ORDER BY lower(name),id', (user_id,)).fetchall()
     return [public_location(row) for row in rows]
 
 
 def get_location(connect, user_id, ident):
+    """One of the user's saved locations; 404 for anyone else's."""
     with connect() as conn:
         row = conn.execute(f'SELECT {COLUMNS} FROM saved_location WHERE id=%s AND user_id=%s', (ident, user_id)).fetchone()
     if row is None:
@@ -57,6 +64,7 @@ def get_location(connect, user_id, ident):
 
 
 def create_location(connect, user_id, payload):
+    """Save a location; names are unique per user regardless of case."""
     try:
         with connect() as conn:
             row = conn.execute(f'INSERT INTO saved_location (id,user_id,name,lat,lon) VALUES (%s,%s,%s,%s,%s) RETURNING {COLUMNS}',
@@ -67,6 +75,7 @@ def create_location(connect, user_id, payload):
 
 
 def _missing_or_changed(conn, user_id, ident):
+    """Raise 409 if the user's location exists at another revision, otherwise 404."""
     # Only the owner can learn whether a record exists, including conflict checks.
     exists = conn.execute('SELECT EXISTS (SELECT 1 FROM saved_location WHERE id=%s AND user_id=%s)', (ident, user_id)).fetchone()[0]
     raise LocationError(409 if exists else 404,
@@ -74,6 +83,7 @@ def _missing_or_changed(conn, user_id, ident):
 
 
 def update_location(connect, user_id, ident, payload):
+    """Edit a saved location only if it is still at the expected revision."""
     try:
         with connect() as conn:
             row = conn.execute(f'UPDATE saved_location SET name=%s,lat=%s,lon=%s,revision=revision+1,updated_at=now() '
@@ -87,6 +97,7 @@ def update_location(connect, user_id, ident, payload):
 
 
 def delete_location(connect, user_id, ident, revision):
+    """Delete a saved location only if it is still at the expected revision."""
     with connect() as conn:
         row = conn.execute('DELETE FROM saved_location WHERE id=%s AND user_id=%s AND revision=%s RETURNING id',
                            (ident, user_id, revision)).fetchone()
@@ -95,6 +106,7 @@ def delete_location(connect, user_id, ident, revision):
 
 
 def install_schema(connect):
+    """Create the saved_location table if it does not exist."""
     with connect() as conn:
         conn.execute(LOCATION_SCHEMA)
 

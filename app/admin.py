@@ -5,6 +5,7 @@ TABLES = ('carpark', 'operator', 'rate_schedule', 'carpark_management', 'admin_e
 
 
 def overview(connect, user):
+    """Describe the administrator workspace: which modules are set up, and whether they can be edited."""
     with connect() as conn:
         conn.execute('SET LOCAL statement_timeout = 5000')
         ready = dict(zip(TABLES, conn.execute(
@@ -14,6 +15,7 @@ def overview(connect, user):
     rates = ready['carpark'] and ready['rate_schedule']
     audit = ready['admin_event']
     def module(ident, title, description, available, editable=False):
+        """One workspace card with its availability note."""
         note = 'Ready to open.' if available else 'Setup required. Ask the operator to complete this feature’s setup.'
         if available and ident in ('carparks','tariffs') and not editable:
             note = 'Available to view. Change-history setup is required before edits can be saved.'

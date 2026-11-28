@@ -27,12 +27,15 @@ SELECT = """SELECT c.id,c.address,c.lat,c.lon,c.type,c.night_parking,c.short_ter
 
 
 class CarparkError(Exception):
+    """A car park management failure with the HTTP status to return."""
     def __init__(self, status, detail):
+        """Keep the status code and the message shown to the administrator."""
         self.status, self.detail = status, detail
         super().__init__(detail)
 
 
 class CarparkInput(BaseModel):
+    """Fields an administrator can set on a car park, validated before any SQL runs."""
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     address: str = Field(min_length=1, max_length=200)
     lat: float = Field(ge=1.15, le=1.5, allow_inf_nan=False)
@@ -45,6 +48,7 @@ class CarparkInput(BaseModel):
     @field_validator('short_term')
     @classmethod
     def schedule(cls, value):
+        """Normalise the short-term parking hours to WHOLE DAY, NO or a valid time range."""
         compact = value.upper().replace(' ', '')
         if compact == 'WHOLEDAY': return 'WHOLE DAY'
         if compact in {'NO', 'NONE'}: return 'NO'
@@ -59,27 +63,32 @@ class CarparkInput(BaseModel):
 
 
 class CarparkCreate(CarparkInput):
+    """A new car park, with its ID."""
     id: str = Field(pattern=r'^[A-Z0-9][A-Z0-9_-]{0,31}$')
 
 
 class CarparkUpdate(CarparkInput):
+    """An edit to a car park, with the version token it was loaded at."""
     tariff_id: str | None = Field(None, min_length=1, max_length=64)
     version: str = Field(pattern=r'^[a-f0-9]{64}$')
 
 
 class StatusUpdate(BaseModel):
+    """Deactivate or reactivate a car park at a known version."""
     model_config = ConfigDict(extra='forbid')
     active: bool = Field(strict=True)
     version: str = Field(pattern=r'^[a-f0-9]{64}$')
 
 
 class ImportProtectionUpdate(BaseModel):
+    """Turn reference-import protection on or off at a known version."""
     model_config = ConfigDict(extra='forbid')
     protected: bool = Field(strict=True)
     version: str = Field(pattern=r'^[a-f0-9]{64}$')
 
 
 def management_ready(conn):
+    """Whether the carpark_management table exists."""
     return conn.execute("SELECT to_regclass('carpark_management') IS NOT NULL").fetchone()[0]
 
 
@@ -89,11 +98,13 @@ def lock_changes(conn):
 
 
 def _ready(conn):
+    """Raise a 503 that names the setup command when the management table is missing."""
     if not management_ready(conn):
         raise CarparkError(503, 'Car park management requires setup; run python -m app.carparks after a PostgreSQL backup')
 
 
 def public_carpark(row):
+    """Car park fields with a version hash over its stored values, used to detect concurrent edits."""
     result = dict(zip(FIELDS, row))
     # Includes reference fields and tariff assignment, detecting imports or other admin screens too.
     result['version'] = hashlib.sha256(json.dumps(row[:12], ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
@@ -101,6 +112,7 @@ def public_carpark(row):
 
 
 def _load(conn, ident, lock=False):
+    """Read one car park, optionally locking its row first; 404 if it does not exist."""
     if lock:
         # Read metadata in a fresh statement after waiting for the base-row lock.
         # A single joined SELECT could otherwise retain pre-wait metadata.
@@ -112,17 +124,20 @@ def _load(conn, ident, lock=False):
 
 
 def _version(record, expected):
+    """Raise a 409 when the car park changed after the administrator loaded it."""
     if record['version'] != expected:
         raise CarparkError(409, 'Car park changed since it was loaded. Reload before saving.')
 
 
 def _active_tariff(conn, ident):
+    """Lock the tariff and refuse it if it is archived."""
     record = tariffs._load(conn, ident, lock=True)
     if record[2].get('archived'):
         raise CarparkError(409, 'Choose an active tariff schedule')
 
 
 def _metadata(conn, ident, active, locked, actor):
+    """Create or update the management record, bumping its revision."""
     conn.execute('INSERT INTO carpark_management (carpark_id,active,reference_locked,created_by,updated_by) '
                  'VALUES (%s,%s,%s,%s,%s) ON CONFLICT (carpark_id) DO UPDATE SET '
                  'active=EXCLUDED.active,reference_locked=EXCLUDED.reference_locked,'
@@ -131,6 +146,7 @@ def _metadata(conn, ident, active, locked, actor):
 
 
 def list_carparks(connect):
+    """Every car park with its management fields."""
     with connect() as conn:
         _ready(conn)
         rows = conn.execute(SELECT + ' ORDER BY c.id').fetchall()
@@ -138,12 +154,14 @@ def list_carparks(connect):
 
 
 def get_carpark(connect, ident):
+    """One car park with its management fields."""
     with connect() as conn:
         _ready(conn)
         return _load(conn, ident)
 
 
 def create_carpark(connect, payload, actor):
+    """Create an HDB car park with its car tariff and audit event in one transaction."""
     try:
         with connect() as conn:
             _ready(conn)
@@ -165,6 +183,7 @@ def create_carpark(connect, payload, actor):
 
 
 def update_carpark(connect, ident, payload, actor):
+    """Edit a car park and optionally change its car tariff, recording the before and after state."""
     with connect() as conn:
         _ready(conn)
         lock_changes(conn)
@@ -195,6 +214,7 @@ def update_carpark(connect, ident, payload, actor):
 
 
 def set_active(connect, ident, payload, actor):
+    """Deactivate or reactivate a car park; reactivation needs an active tariff."""
     with connect() as conn:
         _ready(conn)
         lock_changes(conn)
@@ -211,6 +231,7 @@ def set_active(connect, ident, payload, actor):
 
 
 def set_import_protection(connect, ident, payload, actor):
+    """Turn reference-import protection on or off, with an audit event."""
     with connect() as conn:
         _ready(conn)
         lock_changes(conn)
@@ -223,6 +244,7 @@ def set_import_protection(connect, ident, payload, actor):
 
 
 def install_schema(connect):
+    """Create the carpark_management table if it does not exist."""
     with connect() as conn:
         conn.execute(MANAGEMENT_SCHEMA)
 

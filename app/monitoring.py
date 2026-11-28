@@ -20,6 +20,7 @@ JOB_COUNTS = ('inserted', 'duplicates', 'rejected', 'unreadable_files',
 class Job:
     """Best-effort administrative job metadata, independent of live checkpoints."""
     def __init__(self, store, kind):
+        """Start a job record of the given kind and save it."""
         if kind not in {'backfill', 'reference', 'reference_auto', 'summaries', 'ura', 'planning_areas', 'tariffs'}:
             raise ValueError('Unsupported ingestion job kind')
         self.store, self.ident, self.clock = store, ObjectId(), perf_counter()
@@ -28,6 +29,7 @@ class Job:
         self.persist()
 
     def persist(self):
+        """Save the job record; a failure is logged and never stops the job."""
         try:
             with timeout(5):
                 self.store.db[JOBS].update_one({'_id': self.ident}, {'$set': dict(self.values)}, upsert=True)
@@ -35,6 +37,7 @@ class Job:
             log.warning('Could not persist administrative ingestion job history')
 
     def update(self, stage, **counts):
+        """Record the current stage and any valid non-negative counts."""
         if stage not in {'load_files', 'read_reference', 'write_reference', 'summaries'}:
             raise ValueError('Unsupported ingestion job stage')
         self.values['stage'] = stage
@@ -45,6 +48,7 @@ class Job:
         self.persist()
 
     def finish(self, failed=False):
+        """Record the end time, duration and result of the job."""
         self.values.update(finished_at=datetime.now(timezone.utc),
             duration_ms=max(0, round((perf_counter()-self.clock)*1000)),
             result='failed' if failed else 'completed_with_gaps' if self.values.get('unreadable_files', 0) else 'success',
@@ -54,6 +58,7 @@ class Job:
 
 @contextmanager
 def track_job(store, kind):
+    """Context manager that records a job and marks it failed if the body raises."""
     job = Job(store, kind)
     try:
         yield job
@@ -65,6 +70,7 @@ def track_job(store, kind):
 
 
 def recent_jobs(store):
+    """The latest import and rebuild jobs, newest first."""
     fields = ('kind', 'started_at', 'finished_at', 'result', 'stage', 'duration_ms',
               'counts_complete', 'summaries_skipped') + JOB_COUNTS
     with timeout(5):
@@ -82,6 +88,7 @@ def record_attempt(store, ident, values):
 
 
 def recent_attempts(store):
+    """The latest collector polls, newest first."""
     fields = ('started_at', 'finished_at', 'result', 'failure_stage', 'duration_ms',
               'validated_rows', 'accepted_rows', 'rejected_rows', 'latest_observation')
     with timeout(5):
@@ -101,6 +108,11 @@ def checkpoint(store, values, failed=False):
 
 
 def collect_once(store, fetch, normalize, *, after_write=None):
+    """Run one collector poll: fetch, validate and store readings, recording the attempt.
+
+    The attempt and the collector checkpoint are updated whether the poll succeeds or fails, so
+    the monitoring page shows each failure and the stage it happened in.
+    """
     started = datetime.now(timezone.utc)
     clock = perf_counter()
     ident = ObjectId()
@@ -137,6 +149,7 @@ def collect_once(store, fetch, normalize, *, after_write=None):
 
 
 def collector_status(row, now):
+    """Collector health from its checkpoint: healthy, stale, failed or unknown."""
     if not row:
         return {'status': 'unknown', 'last_result': 'unknown', 'age_seconds': None}
     # Whitelist fields so neither internal Mongo identifiers nor future secrets leak.
@@ -151,6 +164,7 @@ def collector_status(row, now):
 
 
 def snapshot(store, now=None):
+    """Everything the monitoring page shows; each check that fails is reported as unavailable."""
     now = now or datetime.now(timezone.utc)
     result = {'checked_at': now, 'stale_after_seconds': STALE_SECONDS,
               'reference': {'status': 'unavailable'}, 'history': {'status': 'unavailable'},

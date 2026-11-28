@@ -17,15 +17,18 @@ CASES = [("1 car park, 365 days", 1, 365, True), ("20 car parks, 365 days", 20, 
 
 
 def keyed(rows):
+    """SQL profile rows keyed by (car park, weekday, hour)."""
     return {(r[0], r[1], r[2]): (r[3], r[4]) for r in rows}
 
 
 def mongo_raw(db, ids, start, end, indexed):
+    """Profile from MongoDB raw readings, optionally forcing a collection scan."""
     return a03._keyed(db.availability_readings.aggregate(a03.raw_pipeline(ids, start, end), allowDiskUse=True,
                                                           maxTimeMS=TIMEOUT_MS, **mongo_hint(indexed)))
 
 
 def mongo_summary(db, ids, start, end):
+    """Profile from the MongoDB hourly summaries."""
     return a03._keyed(db.hourly_summaries.aggregate(a03.summary_pipeline(ids, start, end), maxTimeMS=TIMEOUT_MS))
 
 
@@ -65,6 +68,7 @@ def precompute(size, db):
 
 
 def run(size):
+    """Time the four ways of building the profile for every case, after a parity check."""
     client, db = mongo()
     print("precompute:", precompute(size, db))
     rows, plans = [], {}

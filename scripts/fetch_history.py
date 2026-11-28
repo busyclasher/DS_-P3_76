@@ -27,6 +27,7 @@ from app.ingest import fetch_availability
 
 
 def stamps(start, end, step):
+    """Every snapshot time from start up to, but not including, end."""
     t = start
     while t < end:
         yield t
@@ -34,15 +35,21 @@ def stamps(start, end, step):
 
 
 def target(out, t):
+    """Where the snapshot for time t is saved: <out>/YYYY-MM-DD/HH/snapshot-...json.gz."""
     return out / f"{t:%Y-%m-%d}" / f"{t:%H}" / f"snapshot-{t:%Y-%m-%dT%H-%M}.json.gz"
 
 
 def fetch_one(out, t, attempts=6):
+    """Download and save one snapshot unless it is already on disk.
+
+    Rate limits and server errors are retried with a doubling delay. Returns 'saved', 'skipped',
+    'empty' or a failure reason.
+    """
     path = target(out, t)
     if path.exists():
         return "skipped"
     delay = 5
-    for attempt in range(attempts):
+    for _ in range(attempts):
         try:
             payload = fetch_availability(f"{t:%Y-%m-%dT%H:%M:%S}")
             items = payload.get("items") if isinstance(payload, dict) else None
@@ -65,6 +72,7 @@ def fetch_one(out, t, attempts=6):
 
 
 def main(argv=None):
+    """Command line: download every snapshot in the range in parallel and print the totals."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--start", required=True, help="First snapshot, Singapore time (ISO)")
     parser.add_argument("--end", required=True, help="Exclusive end, Singapore time (ISO)")

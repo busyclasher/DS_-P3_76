@@ -19,6 +19,7 @@ from scripts.schema_fixture import install_current_schema
 
 
 def verify(connect):
+    """Exercise tariff creation, edits, archiving, assignment and concurrent archive or assignment."""
     audit.install_schema(connect)
     actor = {'username': 'tariff-integration-check'}
     base = dict(label='Integration tariff', cents_per_minute=3, night_cap_cents=500,
@@ -30,6 +31,7 @@ def verify(connect):
     assert len(tariffs.list_tariffs(connect)) == 2
 
     def rejects(status, action):
+        """Assert that the action fails with this HTTP status."""
         try:
             action()
         except tariffs.TariffError as exc:
@@ -73,6 +75,7 @@ def verify(connect):
     tariffs.create_tariff(connect, tariffs.TariffCreate(id='race-rate', **base), actor)
     barrier = Barrier(2)
     def race(archive):
+        """Archive the tariff or assign it, concurrently with the other; returns the outcome."""
         barrier.wait(timeout=10)
         try:
             if archive:
@@ -90,11 +93,13 @@ def verify(connect):
 
 
 def main():
+    """Run the check in a new temporary schema and drop it afterwards."""
     schema = 'tariff_check_' + uuid4().hex
     url = os.environ['DATABASE_URL']
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
     def connect():
+        """Open a connection whose search path is the temporary schema."""
         return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)
     try:
         install_current_schema(connect)

@@ -251,6 +251,7 @@ def validate_rules(rules):
     enforce prices and completeness independently of this input check.
     """
     def integer(value, required=False, maximum=9223372036854775807):
+        """Reject a price that is not a non-negative integer within range (None is allowed unless required)."""
         if value is None and not required:
             return
         if type(value) is not int or not 0 <= value <= maximum:
@@ -374,11 +375,13 @@ def load_tariff(conn, ident, *, lock=False):
 
 
 def _has_metadata(conn):
+    """Whether rate_schedule has the metadata column of the relational release."""
     return bool(conn.execute("SELECT 1 FROM pg_attribute WHERE attrelid='rate_schedule'::regclass "
                              "AND attname='metadata' AND NOT attisdropped").fetchone())
 
 
 def _valid_metadata(value):
+    """Whether tariff metadata holds only annotations and well-formed formatting hints, never prices."""
     if not isinstance(value, dict) or set(value) & set(PRICING_FIELDS):
         return False
     if '_wire_format' not in value:
@@ -440,6 +443,7 @@ def validate_existing(conn):
 
 
 def _expected_rows(ident, rules):
+    """The typed pricing, band and band-price rows that represent a tariff's JSON rules."""
     kind = 'minute' if rules.get('kind') is None else rules['kind']
     pricing = (ident, kind, rules['cents_per_minute'] if kind == 'minute' else None,
                rules.get('peak_cents_per_minute') if kind == 'minute' else None,
@@ -460,6 +464,7 @@ def _expected_rows(ident, rules):
 
 
 def _stored_rows(conn):
+    """The typed rows stored for every tariff, keyed by tariff ID."""
     result = {}
     columns = (('tariff_pricing', 'rate_id, kind, cents_per_minute, peak_cents_per_minute, central, '
                                 'night_cap_cents, free_sunday, session_cents, system'),

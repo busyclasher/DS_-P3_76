@@ -33,12 +33,18 @@ VEHICLE_OPTIONS = {"car": ("C",), "motorcycle": ("M",), "all": ("C", "M")}
 log = logging.getLogger(__name__)
 
 def fetch_availability(at=None):
+    """Fetch the HDB availability snapshot from data.gov.sg, now or for a past time."""
     headers = {"User-Agent": "ParkSmartSG/0.1", "Accept": "application/json"}
     if os.environ.get("DATA_GOV_API_KEY"): headers["x-api-key"] = os.environ["DATA_GOV_API_KEY"]
     with urlopen(Request(API + ("?" + urlencode({"date_time": at}) if at else ""), headers=headers), timeout=25, context=ssl.create_default_context(cafile=certifi.where())) as response:
         return json.load(response)
 
 def normalize(payload, lot_types=("C", "M")):
+    """Turn an HDB availability response into readings, counting the rows it rejects.
+
+    A row is rejected when it is malformed, has more free lots than its total, is dated in the
+    future, or comes from a sensor that stopped updating more than STALE_MINUTES before the snapshot.
+    """
     if not isinstance(payload.get("items"), list) or not payload["items"]:
         raise ValueError("Availability response contains no items")
     rows, rejected = [], 0
@@ -66,6 +72,7 @@ class LiveFeed:
 
     URA API failures are optional. SQL capacity failures reach the job monitor."""
     def __init__(self, connect=None):
+        """Collect URA availability too when a URA access key is configured."""
         self.ura = None
         if ura.access_key():
             self.ura = ura.UraFeed(connect=connect)
@@ -73,6 +80,7 @@ class LiveFeed:
             log.info("URA_ACCESS_KEY not set; collecting HDB availability only")
 
     def fetch(self):
+        """Fetch HDB availability and, if configured, URA availability; a URA failure only loses the URA part."""
         payload = {"hdb": fetch_availability(), "ura": None}
         if self.ura:
             try:
@@ -88,6 +96,7 @@ class LiveFeed:
 
     @staticmethod
     def normalize(payload):
+        """Validate the HDB part of a fetched payload and add the already parsed URA readings."""
         rows, rejected = normalize(payload["hdb"])
         if payload.get("ura"):
             extra, extra_rejected = payload["ura"]
@@ -95,6 +104,7 @@ class LiveFeed:
         return rows, rejected
 
 def download_reference(dataset="d_23f946fa557947f93a8043bbef41dd09"):
+    """Download a data.gov.sg dataset file, asking for an export first if none is prepared."""
     endpoint = f"https://api-open.data.gov.sg/v1/public/api/datasets/{dataset}"
     context = ssl.create_default_context(cafile=certifi.where())
     headers = {"User-Agent": "ParkSmartSG/0.1", "Accept": "application/json"}
@@ -117,6 +127,7 @@ def download_reference(dataset="d_23f946fa557947f93a8043bbef41dd09"):
     raise RuntimeError("Reference download not ready; try again later")
 
 def load_reference(path=None, text=None):
+    """Read the HDB car park information CSV, converting SVY21 coordinates to latitude and longitude."""
     from pyproj import Transformer
     transform = Transformer.from_crs("EPSG:3414", "EPSG:4326", always_xy=True)
     parks = []
@@ -135,7 +146,7 @@ def load_reference(path=None, text=None):
     return parks
 
 def load_backfill(store, root, progress=None, lot_types=("C", "M")):
-    """Load saved API snapshots (*.json.gz, as written by backfill.py) into MongoDB.
+    """Load saved API snapshots (*.json.gz, as written by scripts/fetch_history.py) into MongoDB.
 
     Reads local files only; it makes no API requests. Each snapshot goes through
     normalize(), so the same validation applies as for live polling. Safe to
@@ -148,6 +159,7 @@ def load_backfill(store, root, progress=None, lot_types=("C", "M")):
     if progress: progress(dict(totals, files_processed=0, files_total=len(files)))
     batch, started = [], time.time()
     def flush():
+        """Insert the buffered readings and add the counts to the totals."""
         inserted, duplicates = store.insert_readings(batch)
         totals["inserted"] += inserted
         totals["duplicates"] += duplicates
@@ -173,10 +185,12 @@ def load_backfill(store, root, progress=None, lot_types=("C", "M")):
     return totals
 
 def rebuild_summaries(store, report_progress=None, lot_types=("C", "M")):
+    """Rebuild the hourly summaries for each lot type and return the number of car parks summarised."""
     total_parks = 0
     for vehicle in lot_types:
         started, name = time.time(), vehicle_tariffs.VEHICLES[vehicle].lower()
         def progress(n, total):
+            """Log progress every 100 car parks and pass it on to the job monitor."""
             if n % 100 == 0 or n == total:
                 elapsed = time.time() - started
                 log.info("Summaries (%s): %s/%s car parks | about %.0f min left", name, n, total, elapsed/n*(total-n)/60)
@@ -196,6 +210,7 @@ def apply_tariffs(store):
     return counts
 
 def place_new_carparks(store):
+    """Give newly imported car parks their planning area."""
     with store.connect() as conn:
         counts = areas.place_new_carparks(conn)
     if counts:
@@ -203,6 +218,7 @@ def place_new_carparks(store):
                  counts["carparks_placed"], counts["carparks_unplaced"])
 
 def import_ura(store, job):
+    """Import URA car parks, tariffs, motorcycle links and capacities from the URA Data Service."""
     job.update('read_reference')
     details = ura.UraClient().service("Car_Park_Details")
     fetched_at = datetime.now(timezone.utc)
@@ -218,6 +234,7 @@ def import_ura(store, job):
     place_new_carparks(store)
 
 def import_planning_areas(store, job, path=None):
+    """Load the planning area boundaries from a file or data.gov.sg and place every car park."""
     job.update('read_reference')
     if path:
         with open(path, encoding="utf-8-sig") as source:
@@ -236,6 +253,7 @@ def import_planning_areas(store, job, path=None):
 
 
 def run_managed_job(store, args):
+    """Run an import, backfill or summary rebuild as a job the monitoring page can follow."""
     with track_job(store, args.command.replace('-', '_')) as job:
         lot_types = VEHICLE_OPTIONS[getattr(args, 'vehicle', 'all')]
         if args.command == 'ura':
@@ -276,6 +294,11 @@ def run_managed_job(store, args):
             place_new_carparks(store)
 
 def main():
+    """Command line entry point for the collector and the import commands.
+
+    'once' stores one snapshot and 'poll' keeps polling, backing off after failures. The other
+    commands run as tracked jobs.
+    """
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["init", "reference", "reference-auto", "once", "poll", "backfill", "summaries",

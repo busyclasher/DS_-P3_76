@@ -30,20 +30,24 @@ def box(lat0, radius):
 
 
 def sql_nearby(conn, lat0, lon0, radius):
+    """IDs within the radius, found in SQL with a bounding box and the haversine formula."""
     dlat, dlon = box(lat0, radius)
     rows = conn.execute(SQL, {"lat0": lat0, "lon0": lon0, "dlat": dlat, "dlon": dlon, "radius": radius}).fetchall()
     return {r[0] for r in rows}
 
 
 def all_carparks(conn):
+    """Every car park's ID and coordinates."""
     return conn.execute("SELECT id, lat, lon FROM carpark_search").fetchall()
 
 
 def python_nearby(parks, lat0, lon0, radius):
+    """IDs within the radius, found with the application's Python distance."""
     return {p[0] for p in parks if distance_m(lat0, lon0, p[1], p[2]) <= radius}
 
 
 def main():
+    """Check that SQL and Python find the same car parks for every destination and radius."""
     checks = []
     with pg() as conn:
         parks = all_carparks(conn)

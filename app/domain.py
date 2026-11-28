@@ -22,12 +22,14 @@ def current_availability(reading, now):
             "available_percent": round(100 * reading["available"] / reading["total"], 1)}
 
 def parse_time(value):
+    """Parse an ISO time (or take a datetime) and return it in Singapore time; naive times are taken as Singapore time."""
     value = datetime.fromisoformat(value.replace("Z", "+00:00")) if isinstance(value, str) else value
     if value.tzinfo is None:
         value = value.replace(tzinfo=SG)
     return value.astimezone(SG)
 
 def distance_m(lat1, lon1, lat2, lon2):
+    """Great-circle (haversine) distance in metres between two points."""
     a, b = radians(lat1), radians(lat2)
     h = sin((b-a)/2)**2 + cos(a)*cos(b)*sin(radians(lon2-lon1)/2)**2
     return 6371000 * 2 * asin(min(1, sqrt(h)))
@@ -104,6 +106,7 @@ DAY_TYPES = ("weekday", "saturday", "sunday_ph")
 
 
 def clock_minutes(value):
+    """Minutes after midnight for an 'HH:MM' time."""
     hours, minutes = value.split(":")
     result = int(hours) * 60 + int(minutes)
     if not (0 <= int(hours) < 24 and 0 <= int(minutes) < 60):
@@ -112,6 +115,7 @@ def clock_minutes(value):
 
 
 def day_type(moment):
+    """The tariff day type of a moment: weekday, saturday or sunday_ph."""
     return "sunday_ph" if moment.weekday() == 6 else "saturday" if moment.weekday() == 5 else "weekday"
 
 
@@ -144,10 +148,12 @@ def unpublished_minutes_of_day(rate):
 
 
 def money_text(cents):
+    """Format cents as dollars, for example 65 -> '$0.65'."""
     return f"${cents / 100:.2f}"
 
 
 def tariff_summary(rate):
+    """Plain-language lines describing a session or time-band tariff for the cost breakdown."""
     if rate["kind"] == "session":
         price = money_text(rate["session_cents"])
         return [f"{price} per lot for each day session, 07:00–22:30",
@@ -178,6 +184,7 @@ def estimate_scheduled_cost(rate, arrival, minutes):
     unpublished = [False] * minutes     # whether no band covers the minute (rate not published)
 
     def session_key(moment):
+        """The daytime or overnight session a minute belongs to; overnight belongs to the evening it started."""
         clock = moment.time()
         night = clock >= time(22, 30) or clock < time(7)
         date = moment.date() if not night or clock >= time(22, 30) else moment.date() - timedelta(days=1)
@@ -196,6 +203,7 @@ def estimate_scheduled_cost(rate, arrival, minutes):
         run_start, run_key, run_price = None, None, None
 
         def close(end):
+            """Charge the coupon blocks for the stretch at one price that ends at this minute."""
             if run_key is not None and coupon:
                 blocks = -(-(end - run_start) // run_price[1])
                 charges[run_start] += blocks * run_price[0]
@@ -247,6 +255,11 @@ def estimate_scheduled_cost(rate, arrival, minutes):
 
 
 def forecast(readings, arrival, now=None):
+    """Weekday and hour forecast computed directly from raw readings.
+
+    The reference version of prediction_from_summary(): readings are averaged within each date,
+    then across dates. With fewer than two dates it falls back to a reading at most ten minutes old.
+    """
     arrival = parse_time(arrival)
     now = parse_time(now or datetime.now(SG))
     valid = [r for r in readings if 0 <= r["available"] <= r["total"] and r["total"] > 0 and parse_time(r["timestamp"]) <= now]
@@ -313,6 +326,12 @@ def forecast_evidence(prediction, latest, arrival, now, start, end, history_days
             'explanation':explanation, 'warnings':warnings}
 
 def rank(options, preference="balanced", ordering="recommended"):
+    """Score and sort search results by availability, cost and distance.
+
+    Each factor is scaled from 0 to 1 against the other results and weighted by the chosen
+    preference. The 'priority' ordering sorts by the preferred factor first and the score after.
+    Every result gets a ranking_evidence block that explains its points.
+    """
     weights = {"balanced": (.45, .30, .25), "availability": (.7, .15, .15), "cost": (.2, .65, .15), "distance": (.2, .15, .65)}
     if preference not in weights:
         raise ValueError("Unknown ranking preference")
@@ -349,6 +368,7 @@ def rank(options, preference="balanced", ordering="recommended"):
             "tie_break": order_rules[primary],
         }
     def sort_key(option):
+        """Sort key for the chosen primary factor, with ties broken by score, distance and ID."""
         fallback = (-option["score"], option["distance_m"], option["id"])
         if primary == "cost":
             amount = option["cost"]["amount"]

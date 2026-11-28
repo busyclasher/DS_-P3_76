@@ -25,6 +25,7 @@ DURATION_S = int(os.environ.get("BENCH_DURATION_S", "20"))
 
 
 def writer(stop, written):
+    """Write a live-sized poll of readings repeatedly until told to stop, counting what was written."""
     os.environ.update({"DATABASE_URL": c.PG_URL, "MONGO_URL": c.MONGO_URL, "MONGO_DATABASE": c.MONGO_DB})
     from app.store import LiveStore
     store = LiveStore()
@@ -43,10 +44,12 @@ def writer(stop, written):
 
 
 def load(base, users, arrival):
+    """Run this many simulated users issuing searches for DURATION_S; returns their timings and errors."""
     urls = [base + "/api/search?" + urlencode({"destination": d["name"], "arrival": arrival, "duration": 120,
                                                 "radius": 1500, "history_days": 30}) for d in DESTINATIONS]
     deadline = time.perf_counter() + DURATION_S
     def user(u):
+        """One user's loop of searches across the destinations."""
         times, errors, i = [], 0, u
         while time.perf_counter() < deadline:
             t0 = time.perf_counter()
@@ -67,6 +70,7 @@ def load(base, users, arrival):
 
 
 def run(size, at=None):
+    """Measure throughput and latency for 1 to 20 users, idle and while readings are written."""
     info = dataset(size)
     arrival = search_arrival(at)
     day = f"{datetime.now(SG):%Y-%m-%d}"

@@ -29,6 +29,7 @@ def checksum(ddl=None):
 
 
 def profiles():
+    """Yield each pinned historical release and its catalogue, after checking both checksums."""
     manifest = json.loads((BASELINES / 'manifest.json').read_text(encoding='utf-8'))
     for profile in manifest['profiles']:
         source = (BASELINES / profile['sql']).read_bytes()
@@ -57,23 +58,28 @@ def recognise(actual, expected):
 
 
 def ledger_status(conn):
+    """Classify the rows of the schema_migration table (see the registry)."""
     return registry.ledger_status(conn)
 
 
 def inspect_ledger(conn, ddl=None):
+    """Whether migrations are pending, and any ledger incompatibilities."""
     status = ledger_status(conn)
     return bool(status['pending_migrations']), status['incompatible']
 
 
 def record(conn, ddl=None):
+    """Record the bridge migration as applied."""
     registry.record(conn)
 
 
 def _legacy_rates(conn):
+    """Every tariff with its legacy JSON rules."""
     return conn.execute('SELECT id,vehicle_category_id,rules FROM rate_schedule ORDER BY id').fetchall()
 
 
 def _typed_rows(conn):
+    """All rows of the typed tariff tables, in a stable order for comparison."""
     return {
         table: conn.execute(f'SELECT * FROM {table} ORDER BY 1,2,3').fetchall()
         for table in ('tariff_pricing', 'tariff_band', 'tariff_band_price')
@@ -96,7 +102,7 @@ def _legacy_preflight(conn, actual):
             by_rate.setdefault(row[0], []).append(tuple(row))
         stored[table] = by_rate
     if 'rate_schedule' in actual['tables']:
-        for ident, category, rules in _legacy_rates(conn):
+        for ident, _, rules in _legacy_rates(conn):
             found = {table: rows.pop(ident, []) for table, rows in stored.items()}
             try:
                 tariff_pricing.validate_rules(rules)
@@ -215,6 +221,12 @@ def _cutover(conn, expected, namespace):
 
 
 def migrate(connect, db, expected, namespace='public', dry_run=False):
+    """Upgrade a recognised older schema to the current release.
+
+    A read-only preflight runs first and dry_run stops there. The upgrade then runs in one
+    PostgreSQL transaction under advisory and table locks: the frozen bridge, then the
+    relational tariff cutover, each checked against its contract before it is recorded.
+    """
     from . import schema
     results = schema.check(connect, db, expected, namespace)
     outcome = {'operation': 'migrate', 'dry_run': dry_run, 'postgres_committed': False,

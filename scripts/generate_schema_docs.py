@@ -24,10 +24,12 @@ WORDS = {10: 'Ten', 11: 'Eleven', 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 
 
 
 def columns(text):
+    """Split a comma-separated column list."""
     return [part.strip() for part in text.split(',')]
 
 
 def main():
+    """Write docs/SCHEMA_SQL.md and docs/schema.mmd from the schema contract."""
     root = Path(__file__).resolve().parents[1] / 'docs'
     contract = schema.load_contract()
     tables = contract['tables']

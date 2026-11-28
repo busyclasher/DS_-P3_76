@@ -18,17 +18,20 @@ WINDOWS = (7, 30, 90, 365)
 
 
 def get_json(base, path):
+    """GET an API path and decode its JSON."""
     with urlopen(base.rstrip("/") + path, timeout=90) as response:
         return json.load(response)
 
 
 def search_path(destination, arrival, days):
+    """The search URL for a destination, arrival and history window."""
     return "/api/search?" + urlencode({"destination": destination,
         "arrival": arrival.isoformat(), "duration": 120, "radius": 1500,
         "history_days": days})
 
 
 def summarize_search(data):
+    """How many results have a current reading, a historical forecast and a known cost."""
     results = data["results"]
     latest = sum(row["availability"]["available"] is not None for row in results)
     historical = sum(row["prediction"]["sample_days"] >= 2 for row in results)
@@ -45,6 +48,7 @@ def summarize_search(data):
 
 
 def inspect(base, now=None):
+    """Check the six core functions against a running live API and return the evidence."""
     now = now or datetime.now(timezone.utc)
     arrival = now.astimezone(SG) + timedelta(hours=1)
     health = get_json(base, "/api/health")
@@ -102,6 +106,7 @@ def inspect(base, now=None):
 
 
 def main():
+    """Print the evidence report for the given API, exiting non-zero on failure."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-base", default="http://localhost:8765")
     args = parser.parse_args()

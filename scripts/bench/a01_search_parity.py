@@ -36,6 +36,7 @@ TARIFF = {vehicle: f"JOIN carpark_tariff t ON t.carpark_id=c.id AND t.vehicle_ca
 
 
 def stable(value):
+    """Drop fields that change between requests (timestamps and the like) so responses compare."""
     if isinstance(value, dict):
         return {k: stable(v) for k, v in value.items() if k not in VOLATILE}
     if isinstance(value, list):
@@ -44,11 +45,13 @@ def stable(value):
 
 
 def get(base, path, params):
+    """GET an API path and return the comparable part of its JSON."""
     with urlopen(f"{base}{path}?{urlencode(params)}", timeout=60) as response:
         return stable(json.load(response))
 
 
 def query_parity(store):
+    """Compare the store's car park rows with the direct junction-join query for each vehicle."""
     from psycopg.rows import dict_row
     out = {}
     for vehicle in ("C", "M"):
@@ -61,6 +64,7 @@ def query_parity(store):
 
 
 def main():
+    """Compare at query level and, unless --query-only, the two servers' search responses."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--reference", default="http://127.0.0.1:8001", help="schema-compatible reference server")
     parser.add_argument("--candidate", default="http://127.0.0.1:8000", help="schema-compatible candidate server")

@@ -127,11 +127,13 @@ END $$;
 
 
 def install(conn):
+    """Create the bench schema and the SQL cost function in it."""
     conn.execute("CREATE SCHEMA IF NOT EXISTS bench")
     conn.execute(FUNCTION)
 
 
 def random_rules(rng):
+    """A random per-minute tariff, sometimes Central Area, with or without a night cap."""
     cents = rng.randint(1, 5)
     rules = {"cents_per_minute": cents, "central": rng.random() < .5, "free_sunday": rng.random() < .3,
              "night_cap_cents": rng.choice([None, 200, 300, 500, 800])}
@@ -141,6 +143,7 @@ def random_rules(rng):
 
 
 def random_price(rng):
+    """A random band price: unpublished, published as free, or cents per block."""
     roll = rng.random()
     if roll < .15:
         return None                     # no charge published for this day type: free
@@ -193,10 +196,12 @@ FIXTURES = [   # the band and session tariffs used in the application's own test
 
 
 def kind(rules):
+    """The tariff kind used to group results: minute, session or bands with its system."""
     return rules.get("kind", "minute") if rules.get("kind") != "bands" else f"bands ({rules.get('system')})"
 
 
 def cases(n=1000, seed=2003):
+    """Random and boundary test cases (tariff, arrival, minutes) covering every tariff kind."""
     rng = random.Random(seed)
     out = []
     base = datetime(2026, 1, 1, tzinfo=SG)
@@ -239,11 +244,13 @@ BATCH = ("SELECT bench.estimate_cost_cents(r, a, m) FROM unnest(%s::jsonb[], %s:
 
 
 def python_cents(rules, arrival, minutes):
+    """The application's Python estimate in cents, or None when the cost is unknown."""
     amount = estimate_cost(rules, arrival, minutes)["amount"]
     return None if amount is None else int(round(amount * 100))
 
 
 def main():
+    """Compare the SQL function with the Python estimator on every case, then check that each deliberate fault is caught."""
     sample = cases()
     with pg() as conn:
         install(conn)

@@ -39,10 +39,12 @@ PER_SIZE = (("B-06", b06_history.run), ("B-07", b07_aggregation.run), ("B-08", b
 
 
 def log(message):
+    """Print a timestamped progress line."""
     print(f"[{datetime.now():%H:%M:%S}] {message}", flush=True)
 
 
 def clear():
+    """Delete the previous run's results, keeping the ones taken on the live stack."""
     for path in [*RESULTS.glob("A-0*"), *RESULTS.glob("B-*")]:
         if path.name.startswith(("A-01", "B-01", "A-06-managed")):   # taken on the live stack, not by this run
             continue
@@ -66,6 +68,7 @@ def harness(size):
 
 
 def main():
+    """Run every benchmark task in order, timing each step, then regenerate the charts and tables."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--sizes", nargs="+", choices=tuple(c.SIZES), default=list(c.SIZES))
     parser.add_argument("--skip-app", action="store_true", help="skip B-05, B-13 and B-14")
@@ -80,6 +83,7 @@ def main():
     timings, started = {}, time.perf_counter()
 
     def step(name, fn, *a):
+        """Run one step and record how long it took."""
         log(f"{name} ...")
         t0 = time.perf_counter(); fn(*a); timings[name] = round(time.perf_counter() - t0, 1)
         log(f"{name} done in {timings[name]} s")

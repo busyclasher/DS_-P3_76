@@ -46,12 +46,14 @@ DEMO_MOTORCYCLE_RATE = {
 
 
 class DemoStore:
+    """In-memory store with labelled synthetic car parks and five weeks of hourly readings.
+
+    It offers the same methods as LiveStore, so the API runs without databases in demo mode.
+    """
     mode = "demo"
 
-    def costs(self, parks, arrival, minutes, vehicle="C"):
-        return {park["id"]: estimate_cost(park["rate"], arrival, minutes) for park in parks}
-
     def __init__(self):
+        """Generate five car parks around each preset destination, with car and some motorcycle readings."""
         self.parks, self.readings = [], []
         now = datetime.now(SG).replace(second=0, microsecond=0)
         for area, dest in enumerate(DESTINATIONS):
@@ -106,7 +108,12 @@ class DemoStore:
                         })
         self.motorcycle_ids = {p["id"] for n, p in enumerate(self.parks) if n % 5 % 2 == 0}
 
+    def costs(self, parks, arrival, minutes, vehicle="C"):
+        """Price each car park with the Python estimator and its synthetic tariff."""
+        return {park["id"]: estimate_cost(park["rate"], arrival, minutes) for park in parks}
+
     def carparks(self, vehicle="C", bbox=None):
+        """The demo car parks for a vehicle type, optionally inside a bounding box."""
         parks = (
             self.parks
             if vehicle == "C"
@@ -118,15 +125,19 @@ class DemoStore:
         return parks
 
     def has_carpark(self, ident):
+        """Whether the demo car park exists."""
         return any(p["id"] == ident for p in self.parks)
 
     def forecast_summary(self, ids, arrival, start, end, vehicle="C"):
+        """Weekday and hour summary from the synthetic readings."""
         return forecast_summary(self.readings, ids, arrival, start, end, vehicle)
 
     def history_profile(self, ident, weekday, start, end, vehicle="C"):
+        """Typical-day profile from the synthetic readings."""
         return history_profile(self.readings, ident, weekday, start, end, vehicle)
 
     def latest(self, ids, now, vehicle="C"):
+        """The latest synthetic reading at or before now for each car park."""
         result = {}
         for r in self.readings:
             if r["carpark_id"] not in ids or r["timestamp"] > now or r["lot_type"] != vehicle:
@@ -136,9 +147,11 @@ class DemoStore:
         return result
 
     def health(self):
+        """Demo mode has no databases to check."""
         return {"reference": "synthetic", "history": "synthetic"}
 
     def close(self):
+        """Nothing to close in demo mode."""
         pass
 
 
@@ -187,9 +200,14 @@ END $$;
 
 
 class LiveStore:
+    """PostgreSQL for car parks, tariffs and pricing; MongoDB for readings and summaries.
+
+    Every route and the collector reach the databases through this class.
+    """
     mode = "live"
 
     def __init__(self):
+        """Read the connection settings from the environment; connections open on first use."""
         import psycopg
         from pymongo import MongoClient
 
@@ -208,6 +226,7 @@ class LiveStore:
 
     @property
     def summary_collections(self):
+        """The hourly summary collection for each vehicle type."""
         database = self.collection.database
         return {vehicle: database[name] for vehicle, name in SUMMARY_COLLECTIONS.items()}
 
@@ -288,6 +307,7 @@ class LiveStore:
                 return cur.fetchall()
 
     def has_carpark(self, ident):
+        """Whether a car park with this ID exists."""
         with self.connect() as conn:
             return conn.execute("SELECT EXISTS (SELECT 1 FROM carpark WHERE id=%s)", (ident,)).fetchone()[0]
 
@@ -308,6 +328,7 @@ class LiveStore:
         return {quote["carpark_id"]: quote["cost"] for quote in quotes}
 
     def forecast_summary(self, ids, arrival, start, end, vehicle="C"):
+        """Average free share for the arrival's weekday and hour per car park, from the hourly summaries."""
         if not ids:
             return {}
         rows = self.summary_collections[vehicle].aggregate(
@@ -316,12 +337,14 @@ class LiveStore:
         return {row["_id"]: {"fraction": row["fraction"], "sample_days": row["sample_days"]} for row in rows}
 
     def history_profile(self, ident, weekday, start, end, vehicle="C"):
+        """Typical-day profile for one car park and weekday, from the hourly summaries."""
         rows = self.summary_collections[vehicle].aggregate(
             summary_profile_pipeline(ident, weekday, start, end), maxTimeMS=15000
         )
         return profile_points(rows)
 
     def refresh_summaries(self, rows):
+        """Recompute the hourly summaries for the hours and car parks these readings fall in."""
         hours = {}
         for row in rows:
             if row["lot_type"] in SUMMARY_COLLECTIONS:
@@ -332,6 +355,7 @@ class LiveStore:
             )
 
     def rebuild_summaries(self, ids=None, workers=4, progress=None, vehicle="C"):
+        """Rebuild every hourly summary for the given (or all) car parks in parallel; returns how many."""
         ids = (
             sorted(ids)
             if ids is not None
@@ -340,6 +364,7 @@ class LiveStore:
         start, end = datetime(2000, 1, 1, tzinfo=timezone.utc), datetime.now(timezone.utc) + timedelta(days=1)
 
         def build(ident):
+            """Rebuild one car park's summaries over its whole history."""
             self.collection.aggregate(
                 summary_build_pipeline({ident}, start, end, SUMMARY_COLLECTIONS[vehicle], vehicle),
                 allowDiskUse=True,
@@ -368,6 +393,10 @@ class LiveStore:
         return {r["_id"]: {k: v for k, v in r["row"].items() if k != "_id"} for r in rows}
 
     def upsert_parks(self, parks):
+        """Insert new HDB car parks with the default tariff and update existing ones.
+
+        Car parks an administrator has protected from imports keep their edited fields.
+        """
         from .vehicle_tariffs import lock_for_import
 
         records = sorted((park | {"source_code": park.get("source_code")} for park in parks),
@@ -397,6 +426,7 @@ class LiveStore:
                 )
 
     def insert_readings(self, rows):
+        """Insert historical readings, skipping ones already stored; returns (inserted, duplicates)."""
         from pymongo.errors import BulkWriteError
 
         if not rows:
@@ -412,6 +442,7 @@ class LiveStore:
         return inserted, duplicates
 
     def _sync_capacities(self, rows, *, stored=False):
+        """Update current lot counts in PostgreSQL from the newest stored readings."""
         from .capacities import CapacitySyncError, from_readings, upsert_capacities
 
         # Collapse before probing so historical batches do not cause a SQL write
@@ -435,6 +466,7 @@ class LiveStore:
             raise CapacitySyncError('MongoDB readings saved; current SQL capacities need reconciliation') from exc
 
     def write_readings(self, rows):
+        """Upsert live readings, refresh their hourly summaries and sync current capacities."""
         from pymongo import UpdateOne
 
         if rows:
@@ -453,9 +485,11 @@ class LiveStore:
             self._sync_capacities(rows)
 
     def motorcycle_carparks(self):
+        """IDs of car parks that have reported motorcycle lots."""
         return set(self.collection.distinct("carpark_id", {"lot_type": "M"}))
 
     def health(self):
+        """Ping both databases and report which optional parts of the schema are set up."""
         with self.connect() as conn:
             accounts_ready = (
                 conn.execute(
@@ -489,10 +523,12 @@ class LiveStore:
         }
 
     def close(self):
+        """Close the MongoDB client."""
         self.mongo.close()
 
 
 def get_store():
+    """The store for PARKSMART_MODE: demo (the default) or live."""
     mode = os.environ.get("PARKSMART_MODE", "demo")
     if mode not in {"demo", "live"}:
         raise ValueError("PARKSMART_MODE must be demo or live")

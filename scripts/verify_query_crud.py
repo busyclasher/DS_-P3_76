@@ -1,4 +1,4 @@
-"""Run the Task D CRUD examples on isolated PostgreSQL 16 and MongoDB 7 services.
+"""Run the documented CRUD examples on isolated PostgreSQL 16 and MongoDB 7 services.
 
 Set PARKSMART_SCHEMA_TEST_PG_URL and PARKSMART_SCHEMA_TEST_MONGO_URL, then run
 python -m scripts.verify_query_crud [--output evidence.json].
@@ -18,11 +18,13 @@ from app import history, locations
 
 
 def expect(actual, expected):
+    """Raise AssertionError unless the values are equal."""
     if actual != expected:
         raise AssertionError(f'Expected {expected!r}, observed {actual!r}')
 
 
 def check_postgres(url):
+    """Create, read, update and delete saved locations in PostgreSQL 16 and return what was observed."""
     owner = uuid4()
     with psycopg.connect(url, connect_timeout=5) as conn:
         version = conn.execute('SHOW server_version').fetchone()[0]
@@ -30,6 +32,7 @@ def check_postgres(url):
         # The helpers normally open connections. Here all four share a transaction
         # and can resolve only our session's temporary tables.
         def connect():
+            """Hand the helpers the shared transaction instead of a new connection."""
             return nullcontext(conn)
 
         conn.execute('CREATE TEMP TABLE app_user (id uuid PRIMARY KEY)')
@@ -44,6 +47,7 @@ def check_postgres(url):
         control_input = locations.LocationInput(name='Home', lat=1.32, lon=103.85)
 
         def read():
+            """The owner's saved locations as [name, revision] pairs."""
             return sorted(
                 [[row['name'], row['revision']] for row in locations.list_locations(connect, owner)]
             )
@@ -82,6 +86,7 @@ def check_postgres(url):
 
 
 def check_mongo(url):
+    """Create, read, update and delete readings and hourly summaries in MongoDB 7 and return what was observed."""
     suffix = uuid4().hex
     start = datetime(2026, 1, 5, 0, tzinfo=timezone.utc)
     with MongoClient(url, serverSelectionTimeoutMS=5000) as client:
@@ -98,14 +103,17 @@ def check_mongo(url):
             summaries.create_index([('carpark_id', 1), ('hour_start', 1)], unique=True)
 
             def rebuild(ids):
+                """Rebuild the summaries for these car parks for the test hour."""
                 stages = history.summary_build_pipeline(ids, start, start + timedelta(hours=1), summaries.name)
                 list(raw.aggregate(stages))
 
             def read():
+                """Every summary as [car park, fraction, readings]."""
                 return [[d['carpark_id'], d['fraction'], d['readings']]
                         for d in summaries.find().sort('carpark_id', 1)]
 
             def observation(park, minute, available):
+                """One test reading at the given minute."""
                 return {'carpark_id': park, 'lot_type': 'C', 'timestamp': start + timedelta(minutes=minute),
                         'available': available, 'total': 8}
 
@@ -145,6 +153,7 @@ def check_mongo(url):
 
 
 def main():
+    """Run both checks against the test services and print, or also save, the results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='Also write the verified results to this JSON file')
     args = parser.parse_args()

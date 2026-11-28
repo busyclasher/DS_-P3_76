@@ -14,6 +14,7 @@ from app import schema
 
 
 def main():
+    """Install the current DDL in a temporary PostgreSQL 16 schema and write the contract and schema.sql."""
     root = Path(__file__).resolve().parents[1]
     namespace = 'schema_contract_' + uuid4().hex
     with psycopg.connect(os.environ['DATABASE_URL']) as conn:

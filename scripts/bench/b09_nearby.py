@@ -19,6 +19,7 @@ SCALED_SQL = a05.SQL.replace("FROM carpark_search", "FROM bench.carpark_scaled")
 
 
 def build_scaled(conn):
+    """Create a copy of the car park table with 100 jittered points per car park; returns its row count."""
     parks = conn.execute("SELECT id, lat, lon FROM carpark ORDER BY id").fetchall()
     rng = np.random.default_rng(c.SEED)
     conn.execute("DROP TABLE IF EXISTS bench.carpark_scaled")
@@ -34,6 +35,7 @@ def build_scaled(conn):
 
 
 def run():
+    """Time nearby search in Python and in SQL, with and without the index, on both tables."""
     rows, plans = [], {}
     dest = DESTINATIONS[0]
     with pg() as conn:

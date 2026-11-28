@@ -50,11 +50,13 @@ ORDER BY GROUPING(p.region), p.region, GROUPING(p.name), carparks DESC, p.name
 
 
 def rows_of(cur):
+    """The cursor's rows as dictionaries."""
     names = [d.name for d in cur.description]
     return [dict(zip(names, row)) for row in cur.fetchall()]
 
 
 def main():
+    """Run the tariff-usage and planning-area queries and record what HAVING filters out."""
     with pg() as conn:
         usage = rows_of(conn.execute(TARIFF_USAGE))
         areas = rows_of(conn.execute(PLANNING_AREAS))

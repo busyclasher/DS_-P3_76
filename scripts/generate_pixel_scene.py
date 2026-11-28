@@ -44,17 +44,20 @@ grid = [[ASPHALT] * W for _ in range(H)]
 
 # --- Painting helpers -------------------------------------------------------------------------
 def fill(x, y, w, h, c):
+    """Paint a rectangle of the pixel grid, clipped to the canvas."""
     for j in range(max(0, y), min(H, y + h)):
         for i in range(max(0, x), min(W, x + w)):
             grid[j][i] = c
 
 
 def px(x, y, c):
+    """Paint one pixel if it is on the canvas."""
     if 0 <= x < W and 0 <= y < H:
         grid[y][x] = c
 
 
 def mix(c1, c2, t):
+    """Blend two hex colours; t = 0 gives the first and t = 1 the second."""
     a = [int(c1[k:k + 2], 16) for k in (1, 3, 5)]
     b = [int(c2[k:k + 2], 16) for k in (1, 3, 5)]
     return "#" + "".join(f"{round(p + (q - p) * t):02x}" for p, q in zip(a, b))
@@ -67,6 +70,7 @@ def shadow(x, y):
 
 
 def disc(cx, cy, r, c):
+    """Paint a filled circle."""
     for dy in range(-r, r + 1):
         half = int((r * r - dy * dy) ** 0.5 + 0.4)
         fill(cx - half, cy + dy, half * 2 + 1, 1, c)
@@ -103,6 +107,7 @@ FONT = {  # 3x5 digits and letters
 
 
 def text(s, x, y, c, target=None):
+    """Draw text in the 3x5 pixel font, on the grid or into a separate layer."""
     for k, ch in enumerate(s):
         for j, row in enumerate(FONT[ch]):
             for i, bit in enumerate(row):
@@ -180,6 +185,7 @@ CONE_SPRITE = [".c.", "cwc", "ccc"]
 
 
 def car_palette(body, highlight):
+    """The colour key for a car sprite with this body colour."""
     return {"o": INK, "b": body, "h": highlight, "w": GLASS, "d": GLASS_DARK, "y": HEADLIGHT,
             "r": TAIL, "k": "#111111", "s": YELLOW}
 
@@ -203,6 +209,7 @@ BAY_X0 = 2
 
 
 def bay_x(i):
+    """Left edge of parking bay i."""
     return BAY_X0 + i * BAY_W
 
 
@@ -275,6 +282,7 @@ for k in range(1, 4):
 
 
 def stopper(x, y):
+    """Draw a wheel stopper at the head of a bay."""
     fill(x + 4, y, 9, 2, STOPPER)
     fill(x + 4, y, 2, 2, YELLOW); fill(x + 11, y, 2, 2, YELLOW)
     fill(x + 4, y + 2, 9, 1, mix(ASPHALT, INK, 0.4))
@@ -320,6 +328,7 @@ for x in range(140, 157):
 
 # Rain trees and shrubs on the verges (canopies seen from above).
 def tree(cx, cy, r):
+    """Draw a round tree with its shadow and two lighter layers."""
     for dy in range(-r + 1, r + 2):                               # shadow
         half = int(((r) ** 2 - (dy - 1) ** 2) ** 0.5 + 0.4) if abs(dy - 1) <= r else -1
         if half >= 0:
@@ -388,6 +397,7 @@ def rects_from_grid(cells, width, height):
 
 
 def paths(rects, cls=None):
+    """SVG path elements for the rectangles, one path per colour."""
     by_colour = {}
     for x, y, w, h, c in sorted(rects, key=lambda r: (r[4], r[1], r[0])):
         by_colour.setdefault(c, []).append(f"M{x} {y}h{w}v{h}h-{w}z")
@@ -396,6 +406,7 @@ def paths(rects, cls=None):
 
 
 def layer(points, cls=None):
+    """SVG paths for a separate layer of points, such as the LED digits."""
     xs = [x for x, _ in points]; ys = [y for _, y in points]
     w, h = max(xs) + 1, max(ys) + 1
     return paths(rects_from_grid(lambda x, y: points.get((x, y)), w, h), cls)

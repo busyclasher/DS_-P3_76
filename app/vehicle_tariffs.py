@@ -1,9 +1,9 @@
 """Vehicle categories, per-vehicle tariff links and HDB's published tariffs.
 
 All vehicle categories are linked through carpark_tariff, a junction table
-between carpark and rate_schedule: one car
-park can have tariffs for several vehicle categories, and one tariff (such as
-HDB's motorcycle rate) is shared by many car parks. A composite foreign key
+between carpark and rate_schedule: one car park can have tariffs for several
+vehicle categories, and one tariff (such as HDB's motorcycle rate) is shared by
+many car parks. A composite foreign key
 guarantees that a linked tariff belongs to the same vehicle category. The
 primary key permits at most one tariff per car park and vehicle category.
 """
@@ -59,16 +59,18 @@ def hdb_tariffs(now=None):
 
 
 def links_ready(conn):
+    """Whether the carpark_tariff table exists."""
     return conn.execute("SELECT to_regclass('carpark_tariff') IS NOT NULL").fetchone()[0]
 
 
 def seed_categories(conn):
+    """Make sure the motorcycle category and the URA operator exist."""
     conn.execute("INSERT INTO vehicle_category VALUES ('M','Motorcycle') ON CONFLICT DO NOTHING")
     conn.execute("INSERT INTO operator VALUES ('URA','Urban Redevelopment Authority') ON CONFLICT DO NOTHING")
 
 
 def lock_for_import(conn, tariff_ids):
-    """Gin's lock order for assignment writers: advisory lock, then tariffs, then car parks."""
+    """Take the shared lock order for assignment writers: advisory lock, then tariffs, then car parks."""
     from .carparks import lock_changes, management_ready
     managed = management_ready(conn)
     if managed:

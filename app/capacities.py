@@ -31,6 +31,7 @@ class CapacitySyncError(RuntimeError):
 
 
 def _timestamp(value):
+    """Return the time as an aware UTC datetime; a missing or non-datetime value is invalid."""
     if not isinstance(value, datetime):
         raise ValueError('Capacity requires a timestamp')
     # PyMongo clients without tz_aware return naive UTC BSON dates.
@@ -76,6 +77,7 @@ def from_readings(readings):
 
 
 def from_ura_details(capacity, fetched_at):
+    """Capacity snapshots from URA's car park details, stamped with the time they were fetched."""
     return latest_candidates([
         {'carpark_id': ident, 'vehicle_category_id': vehicle, 'total_lots': total,
          'observed_at': fetched_at, 'source': 'ura_details'}
@@ -84,6 +86,11 @@ def from_ura_details(capacity, fetched_at):
 
 
 def decision(existing, row):
+    """Compare a stored snapshot with a new one: 'changed', 'unchanged', 'stale' or 'conflicts'.
+
+    A real source always replaces a legacy observation; otherwise only a newer snapshot from the
+    same source replaces the stored one.
+    """
     if existing is None:
         return 'changed'
     total, stamp, source = existing
@@ -99,6 +106,7 @@ def decision(existing, row):
 
 
 def _key(row):
+    """The (car park, vehicle type) key of a snapshot."""
     return row['carpark_id'], row['vehicle_category_id']
 
 
@@ -213,6 +221,7 @@ def reconcile(connect, collection, *, apply=False, carpark_ids=None, limit=None)
 
 
 def main(argv=None):
+    """Command line: preview or apply capacity reconciliation and print the counts as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('operation', choices=['reconcile'])
     parser.add_argument('--apply', action='store_true', help='Persist current capacities; default is a read-only preview')

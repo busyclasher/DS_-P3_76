@@ -29,6 +29,7 @@ EXTRA_APP_INDEXES = MONGO_INDEXES["availability_readings"] != [(KEY, True)]
 
 
 def readings(count):
+    """The first count synthetic readings, as tuples, in time order."""
     parks = data.ordered_carparks()[:29]
     stamps = data.slots()
     values, totals = data.availability(parks, stamps)
@@ -42,12 +43,14 @@ def readings(count):
 
 
 def pg_reset(conn, name, indexed):
+    """Recreate the PostgreSQL test table, with or without its primary key."""
     conn.execute(f"DROP TABLE IF EXISTS bench.{name}")
     conn.execute(PG_TABLE.format(name=name, pk=PK if indexed else ""))
     conn.commit()
 
 
 def mongo_reset(db, name, indexed):
+    """Recreate the MongoDB test collection with no index, the unique key, or the application's indexes."""
     db.drop_collection(name)
     db.create_collection(name)
     if indexed == APP_INDEXES:
@@ -58,23 +61,30 @@ def mongo_reset(db, name, indexed):
 
 
 def docs(batch):
+    """The reading tuples as MongoDB documents."""
     return [{"carpark_id": r[0], "lot_type": r[1], "timestamp": r[2], "available": r[3], "total": r[4], "source": "synthetic"} for r in batch]
 
 
 def batch_tests(conn, db, rows):
+    """Time 30 batches of 2,000 readings with each write method, index setting and engine."""
     batches = [rows[i:i + 2000] for i in range(0, 60_000, 2000)]
     out = []
     def pg_executemany(t, b):
+        """Insert a batch with executemany."""
         conn.cursor().executemany(f"INSERT INTO bench.{t} VALUES (%s, %s, %s, %s, %s)", b)
     def pg_copy(t, b):
+        """Insert a batch with COPY."""
         with conn.cursor().copy(f"COPY bench.{t} FROM STDIN") as copy:
             for r in b: copy.write_row(r)
     def pg_upsert(t, b):
+        """Upsert a batch with INSERT ... ON CONFLICT."""
         conn.cursor().executemany(f"INSERT INTO bench.{t} VALUES (%s, %s, %s, %s, %s) ON CONFLICT (carpark_id, lot_type, ts) "
                                   "DO UPDATE SET available = EXCLUDED.available, total = EXCLUDED.total", b)
     def mongo_insert(t, b):
+        """Insert a batch with insert_many."""
         db[t].insert_many(docs(b), ordered=False)
     def mongo_upsert(t, b):
+        """Upsert a batch with bulk_write, as the collector does."""
         db[t].bulk_write([UpdateOne({"carpark_id": d["carpark_id"], "lot_type": d["lot_type"], "timestamp": d["timestamp"]},
                                     {"$set": d}, upsert=True) for d in docs(b)], ordered=False)
     methods = [("PostgreSQL", "executemany INSERT", pg_executemany, (True, False)),
@@ -106,6 +116,7 @@ def batch_tests(conn, db, rows):
 
 
 def bulk_tests(conn, db, rows):
+    """Time a bulk load of all readings, building the index during or after the load."""
     out = []
     for indexed_during in (True, False):
         pg_reset(conn, "write_bulk", indexed_during)
@@ -141,6 +152,7 @@ def bulk_tests(conn, db, rows):
 
 
 def run():
+    """Run both write tests and save the results."""
     rows = readings(1_000_000)
     client, db = mongo()
     with pg() as conn:

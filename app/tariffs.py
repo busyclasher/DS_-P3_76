@@ -7,12 +7,15 @@ from . import audit, tariff_pricing
 
 
 class TariffError(Exception):
+    """A tariff management failure with the HTTP status to return."""
     def __init__(self, status, detail):
+        """Keep the status code and the message shown to the administrator."""
         self.status, self.detail = status, detail
         super().__init__(detail)
 
 
 class TariffInput(BaseModel):
+    """The fields of a per-minute car tariff an administrator can set."""
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     label: str = Field(min_length=1, max_length=120)
     cents_per_minute: int = Field(strict=True, ge=0, le=10000)
@@ -26,6 +29,7 @@ class TariffInput(BaseModel):
 
     @model_validator(mode='after')
     def check_rules(self):
+        """A Central Area tariff needs a peak rate, and a verified tariff needs a source."""
         if self.central and self.peak_cents_per_minute is None:
             raise ValueError('Central tariffs require a peak rate')
         if self.verified and not self.verification_source:
@@ -34,26 +38,31 @@ class TariffInput(BaseModel):
 
 
 class TariffCreate(TariffInput):
+    """A new tariff, with its ID."""
     id: str = Field(pattern=r'^[a-z0-9][a-z0-9_-]{0,63}$')
 
 
 class TariffUpdate(TariffInput):
+    """An edit to a tariff, with the revision it was loaded at."""
     revision: int = Field(strict=True, ge=0)
 
 
 class ArchiveUpdate(BaseModel):
+    """Archive or restore a tariff at a known revision."""
     model_config = ConfigDict(extra='forbid')
     archived: bool = Field(strict=True)
     revision: int = Field(strict=True, ge=0)
 
 
 class Assignment(BaseModel):
+    """Assign a tariff to a car park, naming the tariff the page expects it to have now."""
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     tariff_id: str = Field(min_length=1, max_length=64)
     expected_tariff_id: str | None = Field(..., max_length=64)
 
 
 def public_tariff(row, count=0):
+    """A tariff as the API returns it, with its archive state, revision and car park count."""
     ident, category, rules = row
     return {'id': ident, 'vehicle_category_id': category, 'rules': rules,
             'archived': bool(rules.get('archived')), 'revision': rules.get('revision', 0),
@@ -61,6 +70,7 @@ def public_tariff(row, count=0):
 
 
 def _load(conn, ident, lock=False):
+    """Read a car tariff, optionally locking it; 404 if missing or not a car tariff."""
     row = tariff_pricing.load_tariff(conn, ident, lock=lock)
     if row is None or row[1] != 'C':
         raise TariffError(404, 'Tariff not found')
@@ -68,17 +78,20 @@ def _load(conn, ident, lock=False):
 
 
 def _editable(row):
+    """Refuse to edit imported session or time-band tariffs, which only their import changes."""
     # Imported time-band tariffs (URA) cannot be expressed in this per-minute form.
     if row[2].get('kind') not in (None, 'minute'):
         raise TariffError(409, 'Imported tariffs are updated by re-running their import, not edited here')
 
 
 def _count(conn, ident):
+    """How many car parks use this tariff for cars."""
     return conn.execute("SELECT count(*) FROM carpark_tariff WHERE rate_id=%s AND vehicle_category_id='C'",
                         (ident,)).fetchone()[0]
 
 
 def _revision(rules, expected):
+    """Raise a 409 when the tariff changed after the administrator loaded it."""
     if rules.get('revision', 0) != expected:
         raise TariffError(409, 'Tariff changed since it was loaded. Reload before saving.')
 
@@ -99,6 +112,7 @@ def saved_rules(payload, actor, previous=None):
 
 
 def list_tariffs(connect):
+    """Every per-minute car tariff with the number of car parks using it."""
     with connect() as conn:
         rows = conn.execute('SELECT r.id,r.vehicle_category_id,tariff_rules(r.id),count(t.carpark_id) '
                             "FROM rate_schedule r JOIN tariff_pricing p ON p.rate_id=r.id "
@@ -108,11 +122,13 @@ def list_tariffs(connect):
 
 
 def get_tariff(connect, ident):
+    """One car tariff with its car park count."""
     with connect() as conn:
         return public_tariff(_load(conn, ident), _count(conn, ident))
 
 
 def create_tariff(connect, payload, actor):
+    """Create a tariff and its audit event in one transaction."""
     rules = saved_rules(payload, actor)
     try:
         with connect() as conn:
@@ -125,6 +141,7 @@ def create_tariff(connect, payload, actor):
 
 
 def update_tariff(connect, ident, payload, actor):
+    """Edit an active per-minute tariff at the expected revision, with an audit event."""
     with connect() as conn:
         row = _load(conn, ident, lock=True)
         _editable(row)
@@ -139,6 +156,7 @@ def update_tariff(connect, ident, payload, actor):
 
 
 def archive_tariff(connect, ident, payload, actor):
+    """Archive or restore a tariff; the default and any assigned tariff cannot be archived."""
     with connect() as conn:
         row = _load(conn, ident, lock=True)
         _editable(row)
@@ -155,6 +173,7 @@ def archive_tariff(connect, ident, payload, actor):
 
 
 def list_carparks(connect):
+    """Every car park with its current car tariff, for the assignment list."""
     with connect() as conn:
         rows = conn.execute('SELECT c.id,c.address,t.rate_id FROM carpark c LEFT JOIN carpark_tariff t '
                             "ON t.carpark_id=c.id AND t.vehicle_category_id='C' ORDER BY c.id").fetchall()
@@ -162,6 +181,7 @@ def list_carparks(connect):
 
 
 def assign_tariff(connect, ident, payload, actor):
+    """Assign an active tariff to a car park if its current tariff is still the one expected."""
     from .carparks import lock_changes
     with connect() as conn:
         lock_changes(conn)

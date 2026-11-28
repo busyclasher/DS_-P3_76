@@ -17,6 +17,7 @@ from scripts.schema_fixture import install_current_schema
 
 
 def verify(connect):
+    """Exercise car park creation, edits, deactivation, import protection, tariff assignment and concurrent saves."""
     audit.install_schema(connect)
     store = SimpleNamespace(connect=connect)
     actor = {'username': 'carpark-integration-check'}
@@ -30,6 +31,7 @@ def verify(connect):
     base = {key: value for key, value in imported.items() if key != 'id'} | {'tariff_id': 'standard'}
 
     def rejects(status, action):
+        """Assert that the action fails with this HTTP status."""
         try:
             action()
         except (carparks.CarparkError, tariffs.TariffError) as exc:
@@ -74,6 +76,7 @@ def verify(connect):
     barrier = Barrier(2)
     latest = carparks.get_carpark(connect, 'MANUAL-1')
     def change(_):
+        """One of two concurrent saves at the same version; returns 'saved' or the refusal status."""
         barrier.wait(timeout=10)
         try:
             carparks.set_active(connect, 'MANUAL-1', carparks.StatusUpdate(active=False, version=latest['version']), actor)
@@ -104,11 +107,13 @@ def verify(connect):
 
 
 def main():
+    """Run the check in a new temporary schema and drop it afterwards."""
     url = os.environ['DATABASE_URL']
     schema = 'carpark_check_' + uuid4().hex
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
     def connect():
+        """Open a connection whose search path is the temporary schema."""
         return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)
     try:
         install_current_schema(connect)

@@ -28,6 +28,7 @@ CREATE INDEX IF NOT EXISTS carpark_area_planning_area ON carpark_area(planning_a
 
 
 def areas_ready(conn):
+    """Whether both planning area tables exist."""
     return conn.execute("SELECT to_regclass('planning_area') IS NOT NULL AND "
                         "to_regclass('carpark_area') IS NOT NULL").fetchone()[0]
 
@@ -48,6 +49,7 @@ def polygons(geometry):
 
 
 def parse_planning_areas(text):
+    """Parse the Master Plan GeoJSON into planning areas, rejecting incomplete or out-of-Singapore features."""
     data = json.loads(text)
     areas = []
     for feature in data.get("features", []):
@@ -71,6 +73,7 @@ def parse_planning_areas(text):
 
 
 def with_bbox(area):
+    """Add the bounding box of the area's outlines, used to skip most point-in-polygon tests."""
     points = [p for shape in area["polygons"] for p in shape[0]]
     return area | {"bbox": (min(p[0] for p in points), min(p[1] for p in points),
                             max(p[0] for p in points), max(p[1] for p in points))}
@@ -112,6 +115,7 @@ def assign_areas(conn, areas):
 
 
 def load_areas(conn):
+    """Read the stored planning areas and their boundaries."""
     rows = conn.execute("SELECT id,name,region,central_area,boundary FROM planning_area ORDER BY id").fetchall()
     return [with_bbox({"id": r[0], "name": r[1], "region": r[2], "central_area": r[3],
                        "polygons": [[[tuple(p) for p in ring] for ring in shape] for shape in r[4]]}) for r in rows]
@@ -130,6 +134,7 @@ def place_new_carparks(conn):
 
 
 def place_carparks(conn, areas, ids=None):
+    """Link each car park (or only the given IDs) to the planning area that contains it. Returns counts."""
     query = "SELECT id,lat,lon FROM carpark" + (" WHERE id = ANY(%s)" if ids is not None else "")
     rows = conn.execute(query, (sorted(ids),) if ids is not None else ()).fetchall()
     placed, unplaced = [], []

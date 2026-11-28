@@ -20,16 +20,19 @@ ORDER = ["1M", "5M", "20M", "full"]
 
 
 def rows(name):
+    """Rows of a result CSV, or an empty list if it has not been produced."""
     path = RESULTS / f"{name}.csv"
     return list(csv.DictReader(path.open(newline=""))) if path.exists() else []
 
 
 def largest(table):
+    """The largest dataset size in the rows."""
     sizes = {r["size"] for r in table}
     return max(sizes, key=ORDER.index) if sizes else None
 
 
 def ms(value):
+    """Format milliseconds, switching to seconds from one second."""
     if value in (None, ""):
         return "-"
     value = float(value)
@@ -37,10 +40,12 @@ def ms(value):
 
 
 def millions(readings):
+    """Format a reading count in millions, for example 79.3M."""
     return f"{int(readings) / 1e6:.1f}M"
 
 
 def pick(found_in, **match):
+    """The last row matching every given field; stops with an error if there is none."""
     found = [r for r in found_in if all(r.get(k) == v for k, v in match.items())]
     if not found:
         raise SystemExit(f"no result for {match}")
@@ -48,6 +53,7 @@ def pick(found_in, **match):
 
 
 def table(date):
+    """The headline results table as Markdown rows, one or more per task, each starting with its date."""
     out = []
     line = lambda *cells, on=date: out.append("| " + " | ".join([on, *cells]) + " |")
     dated = lambda iso: f"{datetime.fromisoformat(iso).astimezone(SG):%-d %b %Y}" if "T" in iso else \
@@ -149,12 +155,14 @@ def table(date):
 
 
 def run_date():
+    """The date the run's manifest was written, in Singapore time."""
     path = RESULTS / "manifest.json"
     stamp = datetime.fromisoformat(json.loads(path.read_text())["written"]) if path.exists() else datetime.now(SG)
     return f"{stamp.astimezone(SG):%-d %b %Y}"
 
 
 def write_readme(lines):
+    """Replace the results table in docs/benchmarks/README.md with these rows."""
     path = ROOT / "docs" / "benchmarks" / "README.md"
     text = path.read_text().split("\n")
     start = next(i for i, l in enumerate(text) if l.startswith("| Date | Task |"))

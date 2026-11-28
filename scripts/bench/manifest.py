@@ -47,6 +47,7 @@ MEMORY_NOTE = ("Both engines get the same container (CPU and memory limit) and t
 
 
 def sh(*cmd):
+    """Run a command and return its output, or an empty string if it fails or times out."""
     try:
         return subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
@@ -67,6 +68,7 @@ def git():
 
 
 def machine():
+    """The host's model, CPU, memory, OS, Python and Docker versions."""
     return {"model": sh("sysctl", "-n", "hw.model"), "cpu": sh("sysctl", "-n", "machdep.cpu.brand_string"),
             "logical_cpus": os.cpu_count(), "memory_gb": round(int(sh("sysctl", "-n", "hw.memsize") or 0) / 2**30, 1),
             "os": platform.platform(), "python": platform.python_version(),
@@ -74,6 +76,7 @@ def machine():
 
 
 def containers():
+    """Image, command and resource limits of both benchmark containers."""
     out = {}
     for name in (c.PG_CONTAINER, c.MONGO_CONTAINER):
         raw = sh("docker", "inspect", name)
@@ -88,6 +91,7 @@ def containers():
 
 
 def server_settings():
+    """The PostgreSQL and MongoDB settings that affect timings."""
     with pg() as conn:
         settings = {name: conn.execute(f"SHOW {name}").fetchone()[0] for name in PG_SETTINGS}
         role = conn.execute("SELECT setconfig FROM pg_db_role_setting s JOIN pg_roles r ON r.oid = s.setrole "
@@ -110,6 +114,7 @@ def server_settings():
 
 
 def index_definitions():
+    """Every index in both benchmark databases."""
     with pg() as conn:
         pg_indexes = [dict(zip(("schema", "table", "name", "definition"), r)) for r in conn.execute(
             "SELECT schemaname, tablename, indexname, indexdef FROM pg_indexes "
@@ -131,6 +136,7 @@ def datasets():
 
 
 def selection():
+    """Which destinations, car parks and windows each task uses."""
     out = {"destinations": DESTINATIONS, "nearest_carparks": {n: nearest_ids(n) for n in (1, 20, 70)}}
     out["windows"] = ("Every window ends at the hour after the last reading of the dataset loaded for that step (its "
                       "observed last timestamp in datasets). B-06: 30, 90 and 365 "
@@ -142,6 +148,7 @@ def selection():
 
 
 def write(sizes, source, extra=None):
+    """Write manifest.json describing this run: code version, machine, containers, settings and parameters."""
     now = datetime.now(SG)   # Singapore time, as everywhere else in the project
     manifest = {"run_id": now.strftime("%Y%m%d-%H%M") + "-" + git()["commit"][:7], "written": now.isoformat(), "git": git(), "machine": machine(),
                 "containers": containers(), "servers": server_settings(), "memory_note": MEMORY_NOTE,
@@ -196,6 +203,7 @@ MONGO_JS = ("EJSON.stringify(db.getCollectionInfos().map(c => ({name: c.name, ty
 
 
 def mongo_catalogue(db):
+    """Collections and their indexes in a MongoDB database."""
     out = []
     for info in sorted(db.list_collections(), key=lambda i: i["name"]):
         indexes = [{"name": i["name"], "key": dict(i["key"]), "unique": bool(i.get("unique")),
@@ -206,6 +214,7 @@ def mongo_catalogue(db):
 
 
 def schema_check(env):
+    """Status reported by python -m app.schema check against the given databases."""
     result = subprocess.run([sys.executable, "-m", "app.schema", "check"], cwd=data.ROOT, env=env,
                             capture_output=True, text=True)
     try:
@@ -215,6 +224,7 @@ def schema_check(env):
 
 
 def bench_inventory():
+    """Application schema and collections in the benchmark databases."""
     with pg() as conn:
         app = conn.execute(catalogue_sql("public")).fetchone()[0]
         bench = conn.execute(catalogue_sql("bench")).fetchone()[0]
@@ -228,6 +238,7 @@ def bench_inventory():
 
 
 def live_inventory():
+    """Application schema and collections in the local live stack, if it is running."""
     running = sh("docker", "ps", "--format", "{{.Names}}").split()
     if LIVE_PG not in running or LIVE_MONGO not in running:
         return {"status": "live stack not running"}
@@ -260,6 +271,7 @@ def compare(before, after):
 
 
 def inventory(label):
+    """Record an inventory before or after a run; the after one is compared with the before one."""
     record = {"label": label, "taken": datetime.now(SG).isoformat(), "git": git(),
               "benchmark_databases": bench_inventory(), "live_stack": live_inventory()}
     path = RESULTS / f"inventory-{label}.json"

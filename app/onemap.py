@@ -36,12 +36,15 @@ SINGAPORE = (1.15, 1.5, 103.55, 104.15)   # the same bounds as typed coordinates
 
 
 class PlaceLookupError(Exception):
+    """A place lookup failure with the HTTP status and message to show."""
     def __init__(self, status, detail):
+        """Keep the status code and the message shown to the user."""
         super().__init__(detail)
         self.status, self.detail = status, detail
 
 
 def not_found(query):
+    """The error for a query with no matching places."""
     return PlaceLookupError(404, f'No places found for "{query}". Check the spelling, choose a suggestion '
                                  'or enter latitude, longitude.')
 
@@ -51,7 +54,9 @@ FAILED = (503, "Place lookup failed. Try again, or enter latitude, longitude.")
 
 
 class OneMap:
+    """OneMap client that keeps its access token on the server and caches results in memory."""
     def __init__(self, email=None, password=None, opener=None, clock=time.time):
+        """Read the credentials from the environment unless given; tests pass a fake opener and clock."""
         self.email = os.environ.get("ONEMAP_EMAIL", "") if email is None else email
         self.password = os.environ.get("ONEMAP_PASSWORD", "") if password is None else password
         context = ssl.create_default_context(cafile=certifi.where())
@@ -64,6 +69,7 @@ class OneMap:
 
     @property
     def configured(self):
+        """Whether credentials are set, so place lookup can be offered."""
         return bool(self.email and self.password)
 
     def _call(self, request):
@@ -82,6 +88,7 @@ class OneMap:
             return status, None
 
     def _new_token(self):
+        """Request a fresh access token; a refusal or rate limit becomes a PlaceLookupError."""
         request = Request(TOKEN_URL, data=json.dumps({"email": self.email, "password": self.password}).encode(),
                           headers={"Content-Type": "application/json"}, method="POST")
         status, data = self._call(request)
@@ -98,6 +105,7 @@ class OneMap:
         self.token, self.token_expires = token, expires - TOKEN_MARGIN_SECONDS
 
     def _search_once(self, query, scheme):
+        """One search request with the token in the given Authorization header form."""
         url = SEARCH_URL + "?" + urlencode({"searchVal": query, "returnGeom": "Y", "getAddrDetails": "Y", "pageNum": 1})
         header = f"Bearer {self.token}" if scheme == "bearer" else self.token
         return self._call(Request(url, headers={"Authorization": header}))
@@ -111,6 +119,10 @@ class OneMap:
         return any(word in text for word in ("unauthori", "token", "expired"))
 
     def _authorised_search(self, query):
+        """Search with the current token, learning which header form OneMap accepts.
+
+        If the token is rejected it is refreshed once; a second rejection stops with an error.
+        """
         if self.token is None or self.clock() >= self.token_expires:
             self._new_token()
         refreshed = False
@@ -133,6 +145,7 @@ class OneMap:
 
     @staticmethod
     def _places(data):
+        """Valid places inside Singapore from a search response; anything malformed is skipped."""
         if not isinstance(data, dict) or not isinstance(data.get("results"), list):
             raise PlaceLookupError(*FAILED)
         places = []
@@ -178,6 +191,7 @@ def ranked(places, query):
     """
     wanted = " ".join(query.split()).casefold()
     def rank(place):
+        """0 for an exact name, 1 for a name starting with the query, otherwise 2."""
         name = place["name"].casefold()
         return 0 if name == wanted else 1 if name.startswith(wanted) else 2
     return sorted(places, key=rank)   # stable: ties keep OneMap's order
@@ -187,6 +201,7 @@ _client = None
 
 
 def client():
+    """The shared OneMap client, created on first use."""
     global _client
     if _client is None:
         _client = OneMap()

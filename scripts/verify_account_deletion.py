@@ -14,6 +14,7 @@ PASSWORD='integration-password'
 
 
 def verify(connect):
+    """Check account deletion: confirmation, session revocation, cascades, audit retention, rollback and a login race."""
     accounts.install_schema(connect)
     # Base account deletion must also work without the optional personal-data tables.
     legacy,token,csrf=accounts.register(connect,'legacy',PASSWORD,'Legacy')
@@ -55,6 +56,7 @@ def verify(connect):
     race,race_token,race_csrf=accounts.register(connect,'race',PASSWORD,'Race')
     barrier=Barrier(2)
     def attempt(kind):
+        """Log in or delete, starting together with the other thread."""
         barrier.wait(timeout=10)
         return accounts.login(connect,'race',PASSWORD) if kind=='login' else accounts.delete_account(
             connect,race['id'],race_token,race_csrf,PASSWORD,'race')
@@ -67,10 +69,13 @@ def verify(connect):
 
 
 def main():
+    """Run the check in a new temporary schema and drop it afterwards."""
     url=os.environ['DATABASE_URL'];schema='account_delete_check_'+uuid4().hex
     with psycopg.connect(url,autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
-    def connect():return psycopg.connect(url,options=f'-csearch_path={schema}',connect_timeout=5)
+    def connect():
+        """Open a connection whose search path is the temporary schema."""
+        return psycopg.connect(url,options=f'-csearch_path={schema}',connect_timeout=5)
     try:verify(connect)
     finally:
         with psycopg.connect(url,autocommit=True) as conn:

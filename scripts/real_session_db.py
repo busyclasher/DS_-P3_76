@@ -24,6 +24,7 @@ OPERATIONS = {
 
 
 def main(argv):
+    """Apply one test-only change to e2e_ accounts, refusing to run outside the end-to-end setup."""
     if os.environ.get("PARKSMART_E2E") != "1":
         sys.exit("refusing to run: set PARKSMART_E2E=1 and point DATABASE_URL at a disposable database")
     if len(argv) < 2 or argv[0] not in OPERATIONS:

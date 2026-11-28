@@ -19,6 +19,7 @@ from app.history import forecast_pipeline
 
 
 def valid_match(ids):
+    """MongoDB filter for valid car readings of these car parks."""
     return {"carpark_id": {"$in": sorted(ids)}, "lot_type": "C",
             "total": {"$type": "number", "$gt": 0, "$lt": float("inf")},
             "available": {"$type": "number", "$gte": 0, "$lt": float("inf")},
@@ -26,11 +27,14 @@ def valid_match(ids):
 
 
 class MongoSource:
+    """Backtest source that reads raw readings from MongoDB, never the stored summaries."""
     def __init__(self, collection, max_time_ms=15000):
+        """Read from this collection with a per-query time limit."""
         self.collection = collection
         self.max_time_ms = max_time_ms
 
     def latest(self, ids, origin):
+        """The last valid reading strictly before the issue time for each car park."""
         result = {}
         for ident in ids:
             query = valid_match({ident}) | {"timestamp": {"$lt": origin}}
@@ -41,6 +45,7 @@ class MongoSource:
         return result
 
     def summary(self, ids, arrival, start, origin):
+        """Weekday and hour summary from raw readings before the issue time."""
         pipeline = forecast_pipeline(set(ids), arrival, start, origin)
         pipeline[0]["$match"].update(valid_match(ids))
         rows = self.collection.aggregate(pipeline, maxTimeMS=self.max_time_ms)
@@ -48,6 +53,7 @@ class MongoSource:
                 for row in rows}
 
     def truth(self, ids, arrival, tolerance):
+        """The first valid reading at or after arrival, within the tolerance, for each car park."""
         result = {}
         for ident in ids:
             query = valid_match({ident}) | {"timestamp": {"$gte": arrival, "$lte": arrival+tolerance}}
@@ -59,6 +65,7 @@ class MongoSource:
 
 
 def load_jsonl(path, max_rows):
+    """Read readings from a JSONL export, refusing more than max_rows."""
     with path.open(encoding="utf-8") as source:
         count = 0
         for line_number, line in enumerate(source, 1):
@@ -77,12 +84,14 @@ def load_jsonl(path, max_rows):
 
 
 def json_default(value):
+    """Encode datetimes as ISO text for the JSON report."""
     if isinstance(value, datetime):
         return value.isoformat()
     raise TypeError(f"Cannot serialize {type(value).__name__}")
 
 
 def main(argv=None):
+    """Command line: replay the forecast from MongoDB or a JSONL file and print the report."""
     parser = argparse.ArgumentParser(description=__doc__)
     sources = parser.add_mutually_exclusive_group(required=True)
     sources.add_argument("--mongo", action="store_true", help="Read MONGO_URL/MONGO_DATABASE; never initializes storage")

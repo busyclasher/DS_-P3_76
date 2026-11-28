@@ -13,6 +13,7 @@ from pymongo import MongoClient
 
 
 def main():
+    """Run the database tests and smoke scripts against the test services named in the environment."""
     pg = os.environ.get('PARKSMART_SCHEMA_TEST_PG_URL')
     mongo = os.environ.get('PARKSMART_SCHEMA_TEST_MONGO_URL')
     if not pg or not mongo:

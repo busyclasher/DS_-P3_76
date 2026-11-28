@@ -1,7 +1,5 @@
-"""
-app/audit.py - Transactional admin event history with keyset (seek) pagination.
-"""
-from datetime import datetime, timezone
+"""Append-only administrator audit trail, written in each change's own transaction and read with keyset pagination."""
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 from psycopg.types.json import Jsonb
 

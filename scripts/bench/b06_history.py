@@ -16,10 +16,12 @@ CASES = [("1 car park, 30 days", 1, 30, True), ("1 car park, 365 days", 1, 365, 
 
 
 def mongo_filter(ids, start, end):
+    """MongoDB filter for the car parks' readings in the window."""
     return {"carpark_id": {"$in": sorted(ids)}, "lot_type": "C", "timestamp": {"$gte": start, "$lt": end}}
 
 
 def mongo_find(db, ids, start, end, indexed):
+    """Fetch the readings, forcing a collection scan when indexed is False."""
     cursor = db.availability_readings.find(mongo_filter(ids, start, end), PROJECTION, max_time_ms=TIMEOUT_MS)
     if not indexed:
         cursor = cursor.hint([("$natural", 1)])
@@ -27,6 +29,7 @@ def mongo_find(db, ids, start, end, indexed):
 
 
 def mongo_find_plan(db, ids, start, end, indexed):
+    """Stage names and documents examined for the find, from explain."""
     command = {"find": "availability_readings", "filter": mongo_filter(ids, start, end), "projection": PROJECTION,
                **mongo_hint(indexed)}
     stats = db.command("explain", command, verbosity="executionStats", maxTimeMS=TIMEOUT_MS)["executionStats"]
@@ -39,6 +42,7 @@ def mongo_find_plan(db, ids, start, end, indexed):
 
 
 def run(size):
+    """Time every history case on both engines, with and without the index, after a parity check."""
     client, db = mongo()
     rows, plans = [], {}
     with pg() as conn:

@@ -12,7 +12,7 @@ import argparse
 import time
 from datetime import timedelta
 
-from .common import TIMEOUT_MS, data_end, dataset, hour_aligned_now, mongo, nearest_ids, pg, pg_plan, pg_rows, result_row, timed, write_csv, write_json
+from .common import TIMEOUT_MS, data_end, dataset, mongo, nearest_ids, pg, pg_plan, pg_rows, result_row, timed, write_csv, write_json
 from . import config as c
 
 MB = 2 ** 20
@@ -22,12 +22,14 @@ TS_SPEC = {"timeField": "timestamp", "metaField": "meta", "granularity": "hours"
 
 
 def windows():
+    """The one-hour and one-day windows starting ten days before the data ends."""
     hour = data_end() - timedelta(days=10)
     return [("all car parks, 1 hour", hour, hour + timedelta(hours=1)),
             ("all car parks, 1 day", hour, hour + timedelta(days=1))]
 
 
 def mongo_range(collection, lot_field, start, end):
+    """Count and average free share of car readings in a window."""
     pipeline = [{"$match": {lot_field: "C", "timestamp": {"$gte": start, "$lt": end}}},
                 {"$group": {"_id": None, "n": {"$sum": 1}, "avg": {"$avg": {"$divide": ["$available", "$total"]}}}}]
     rows = list(collection.aggregate(pipeline, maxTimeMS=TIMEOUT_MS))
@@ -35,12 +37,15 @@ def mongo_range(collection, lot_field, start, end):
 
 
 def same(a, b):
+    """Whether two (count, average) results agree."""
     return a[0] == b[0] and (a[1] is None and b[1] is None or abs(a[1] - b[1]) < 1e-9)
 
 
 def postgres(size, rows, plans, build):
+    """Time the window queries on the plain table and on the time-series layouts; returns the results."""
     with pg(autocommit=True) as conn:
         def timed_variant(variant):
+            """Time each window on the current layout, yielding its result for comparison."""
             for name, start, end in windows():
                 result = tuple(pg_rows(conn, SQL, (start, end))[0])
                 stats = timed(lambda: pg_rows(conn, SQL, (start, end)))
@@ -62,12 +67,14 @@ def postgres(size, rows, plans, build):
 
 
 def mongodb(size, rows, plans, build, expected):
+    """Time the window queries on the normal collection and on a native time-series collection."""
     from .common import mongo_plan_summary
     from .b06_history import mongo_find
     client, db = mongo()
     readings = db.availability_readings
 
     def timed_variant(collection, lot_field, variant):
+        """Time each window on one collection after checking it matches PostgreSQL."""
         for name, start, end in windows():
             result = mongo_range(collection, lot_field, start, end)
             if not same(result, expected[name]):
@@ -116,6 +123,7 @@ def mongodb(size, rows, plans, build, expected):
 
 
 def run(size):
+    """Run the time-series storage comparison for one dataset size and save the results."""
     rows, plans, build = [], {}, []
     expected = postgres(size, rows, plans, build)
     mongodb(size, rows, plans, build, expected)

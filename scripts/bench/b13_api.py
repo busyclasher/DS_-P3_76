@@ -19,11 +19,13 @@ from .server import api
 
 
 def get(url):
+    """GET a URL and decode its JSON."""
     with urlopen(url, timeout=60) as response:
         return json.load(response)
 
 
 def sample(url, warmups=5, runs=30):
+    """Timing statistics of a URL after warm-ups, with the last response body."""
     for _ in range(warmups):
         body = get(url)
     times = []
@@ -33,6 +35,7 @@ def sample(url, warmups=5, runs=30):
 
 
 def run(size, at=None):
+    """Time search for every destination and the history chart at each window, against the 1 s target."""
     info = dataset(size)
     arrival = search_arrival(at)
     chart_id = nearest_ids(1)[0]
