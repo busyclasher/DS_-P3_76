@@ -1,3 +1,4 @@
+// Administrator workspace page (admin.js): sign-in, role checks, escaped module links and sign-out.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

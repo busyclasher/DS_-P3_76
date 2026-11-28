@@ -1,15 +1,24 @@
+/*
+ * Administrator workspace: signs in, confirms the administrator role and lists the management
+ * pages that are set up. Access is rechecked every minute and whenever the page is shown again.
+ */
+/** Shorthand for document.getElementById. */
 const $=id=>document.getElementById(id);
+/** Escape text for safe insertion into HTML. */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ROUTES={carparks:'/admin/carparks',tariffs:'/admin/tariffs',monitoring:'/admin/monitoring',history:'/admin/history'};
 let busy=false;
+/** Disable the controls while a request is running. */
 function controls(){
   $('workspace-login-fields').disabled=busy;$('workspace-refresh').disabled=busy;$('workspace-logout').disabled=busy;
 }
+/** Hide the private workspace, keeping only the signed-in identity if given. */
 function clearWorkspace(user=null){
   $('workspace-private').hidden=true;$('workspace-modules').replaceChildren();$('workspace-checked').textContent='';
   $('workspace-identity').textContent=user?`Signed in as ${user.display_name} (${user.username})` : '';
   $('workspace-logout').hidden=!user;$('workspace-login').hidden=false;
 }
+/** Call the API with the CSRF header on writes, throwing the server's message on an error. */
 async function api(url,method='GET',body){
   const headers={Accept:'application/json'};
   if(body!==undefined)headers['Content-Type']='application/json';
@@ -20,6 +29,7 @@ async function api(url,method='GET',body){
   if(!response.ok){const error=new Error(typeof data.detail==='string'?data.detail:'Access could not be verified. Try again.');error.status=response.status;throw error;}
   return data;
 }
+/** Confirm the administrator role and draw the workspace modules. */
 async function load(){
   const user=await api('/api/account/me');
   if(user.role!=='admin'){
@@ -33,12 +43,14 @@ async function load(){
   $('workspace-login').hidden=true;$('workspace-private').hidden=false;$('workspace-logout').hidden=false;
   $('workspace-status').textContent='Administrator access confirmed. Choose a feature below.';
 }
+/** Run one request at a time, clearing the workspace if it fails. */
 async function action(callback){
   if(busy)return;busy=true;controls();
   try{await callback();}
   catch(error){clearWorkspace();$('workspace-status').textContent=error.message;}
   finally{busy=false;controls();}
 }
+/** Reload the workspace. */
 function refresh(){return action(load);}
 $('workspace-refresh').addEventListener('click',refresh);
 $('workspace-login-form').addEventListener('submit',event=>{

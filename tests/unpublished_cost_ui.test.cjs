@@ -1,3 +1,4 @@
+// Cost display in app.js when part of a stay has no published rate.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const app=fs.readFileSync('app/static/app.js','utf8');
 function environment(){

@@ -1,7 +1,9 @@
-/* Self-service account deletion; personal data is cleared through shared hooks. */
+/* Account deletion in the account dialog: asks for the password and the typed username, then signs out. The account's
+ * saved locations, plans, favourites and sessions are deleted with it on the server. */
 (() => {
   let owner=null,generation=0,busy=false;
   const details=$('account-delete-details'),form=$('account-delete-form');
+  /** Reset the form when the signed-in account changes and enable it only for a signed-in user. */
   function accountChanged(user){
     const next=user?.id??null;
     if(next!==owner){++generation;busy=false;form.reset();details.open=false;}

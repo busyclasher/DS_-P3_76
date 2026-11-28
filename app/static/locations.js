@@ -1,21 +1,26 @@
-/* Private saved destinations; account and search helpers come from app.js. */
+/* Saved locations: create, edit, filter, sort and delete private destinations, and search near one.
+ * Uses the account and search helpers defined in app.js. */
 (() => {
   let owner = null, rows = [], editing = null, selectedSearch = null, lastTarget = null;
   let generation = 0, busy = false, privateSearch = false;
   let page=0,lookupGeneration=0,looking=false,matches=[];
   const PAGE_SIZE=10;
+  /** Saved locations matching the filter, sorted by name. */
   function filtered(){
     const query=$('locations-filter').value.trim().toLowerCase();
     const direction=$('locations-sort').value==='name_desc'?-1:1;
     return rows.filter(row=>row.name.toLowerCase().includes(query)).sort((a,b)=>
       direction*(a.name.localeCompare(b.name,'en',{sensitivity:'base'})||a.id.localeCompare(b.id)));
   }
+  /** Cancel any place lookup and clear its results. */
   function clearLookup(clearQuery=true){
     ++lookupGeneration;looking=false;matches=[];
     if(clearQuery)$('location-lookup-query').value='';
     $('location-lookup-results').replaceChildren();$('location-lookup-status').textContent='';
   }
+  /** Show a status message. */
   const message = value => { $('locations-status').textContent = value; };
+  /** Enable the controls that apply to the current state. */
   function controls() {
     $('locations-open').hidden = !owner;
     $('locations-open').disabled = busy;
@@ -29,6 +34,7 @@
     $('location-new').disabled = $('locations-reload').disabled = busy;
     document.querySelectorAll('[data-location-action], [data-location-choice]').forEach(button=>{button.disabled=busy;});
   }
+  /** Open the editor on a saved location, or empty for a new one. */
   function editor(location=null) {
     clearLookup();editing=location;
     $('location-form').reset();
@@ -39,6 +45,7 @@
     $('location-submit').textContent=location?.id ? 'Save changes' : 'Save location';
     controls();
   }
+  /** Draw the current page of saved locations. */
   function render() {
     const visible=filtered();page=Math.min(page,Math.max(0,Math.ceil(visible.length/PAGE_SIZE)-1));
     $('locations-count').textContent=`${visible.length} of ${rows.length} saved location(s)`;
@@ -46,6 +53,7 @@
     $('locations-list').innerHTML=visible.length ? visible.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map(location=>`<article class="saved-location"><h3>${esc(location.name)}</h3><p>${location.lat}, ${location.lon}</p><div class="location-actions"><button type="button" data-location-action="use" data-location-id="${esc(location.id)}">Find parking</button><button type="button" data-location-action="edit" data-location-id="${esc(location.id)}">Edit</button><button type="button" data-location-action="delete" data-location-id="${esc(location.id)}">Delete</button></div></article>`).join('') : rows.length?'<p>No saved names match your filter. Try another name or clear the filter.</p>':'<p>No saved locations yet. Add a destination or save one from your search results.</p>';
     controls();
   }
+  /** Load the user's saved locations, ignoring a reply that arrives after the account changed. */
   async function reload() {
     if(!owner) return;
     const id=++generation, user=owner;
@@ -56,6 +64,7 @@
       rows=data;render();message('Your saved locations are up to date.');
     } catch(error) { if(id===generation && user===owner) message(error.message); }
   }
+  /** Reset when the signed-in account changes, clearing any search that used a private location. */
   function accountChanged(user) {
     const next=user?.id ?? null;
     if(next!==owner) {
@@ -74,14 +83,20 @@
     }
     owner=next;controls();
   }
+  /** Remember the destination of the completed search so it can be saved. */
   function searchCompleted(target) { lastTarget=target;controls(); }
+  /** Note whether the new search uses a saved location. */
   function searchStarted() { privateSearch=!!selectedSearch && selectedSearch.name===$('destination').value;lastTarget=null;controls(); }
+  /** Search near a saved location or favourite next. */
   function useDestination(target) {
     if(!owner) return;
     selectedSearch={...target};$('destination').value=target.name;
   }
+  /** Coordinates of the chosen saved location, if the destination box still shows its name. */
   function coordinates(name) { return selectedSearch && selectedSearch.name===name ? {lat:selectedSearch.lat,lon:selectedSearch.lon} : null; }
+  /** Forget the chosen saved location once the destination is edited. */
   function destinationChanged() { selectedSearch=null;lastTarget=null;latestDestination=null;controls(); }
+  /** Run one save or delete at a time, then refresh the list and any search that used the location. */
   async function write(action, removed=null) {
     if(busy || !owner) return;
     clearLookup();busy=true;const id=++generation,user=owner;controls();

@@ -1,3 +1,4 @@
+// Favourites (favourites.js): saving from results, the list, filters, paging and account changes.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

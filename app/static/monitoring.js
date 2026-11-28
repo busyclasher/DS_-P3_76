@@ -1,14 +1,26 @@
+/*
+ * Ingestion monitoring page: database checks, the collector checkpoint, recent collection attempts
+ * and import jobs. Refreshes every minute while visible and rechecks administrator access each
+ * time.
+ */
+/** Shorthand for document.getElementById. */
 const $ = id => document.getElementById(id);
+/** Escape text for safe insertion into HTML. */
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/** Format a time in Singapore time, or 'Not recorded'. */
 const stamp = value => value ? new Date(value).toLocaleString('en-SG',{timeZone:'Asia/Singapore',dateStyle:'medium',timeStyle:'medium'}) : 'Not recorded';
+/** Format a count, or 'Unavailable'. */
 const count = value => value == null ? 'Unavailable' : Number(value).toLocaleString('en-SG');
 let busy=false,generation=0,accessUser=null,resuming=null;
+/** An error marking a reply to a request that a newer one has replaced. */
 const staleRequest=()=>Object.assign(new Error('Previous monitoring request.'),{stale:true});
+/** Hide the monitoring results and forget who was signed in. */
 function clearPrivate(){
   $('monitor-workspace').hidden=true;
   ['monitor-results','monitor-attempts','monitor-jobs'].forEach(id=>{$(id).innerHTML='';});
   $('monitor-checked').textContent='';accessUser=null;
 }
+/** GET JSON for the current request generation, turning 401 and 403 into access errors. */
 async function api(url,id){
   let response,data;
   try{
@@ -23,6 +35,7 @@ async function api(url,id){
   if(id!==generation)throw staleRequest();
   return data;
 }
+/** Draw the reference, history and collector panels and the two history tables. */
 function render(data){
   const reference=data.reference,history=data.history,collector=data.collector;
   const panel=(title,rows)=>`<section class="admin-panel"><h2>${esc(title)}</h2><dl>${rows.map(([label,value])=>`<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join('')}</dl></section>`;
@@ -39,6 +52,7 @@ function render(data){
   renderAttempts(data.attempts);
   renderJobs(data.jobs);
 }
+/** Table of recent import and rebuild jobs. */
 function renderJobs(history){
   if(history?.status!=='ready'){
     $('monitor-jobs').innerHTML='<p>Job history unavailable. Refresh to retry.</p>';return;
@@ -54,6 +68,7 @@ function renderJobs(history){
     <thead><tr><th scope="col">Job</th><th scope="col">Result</th><th scope="col">Stage</th><th scope="col">Started · SGT</th><th scope="col">Finished · SGT</th><th scope="col">Duration</th><th scope="col">Recorded progress</th></tr></thead>
     <tbody>${history.items.map(item=>`<tr><th scope="row">${esc(kinds[item.kind]??item.kind??'Unknown job')}</th><td>${esc(results[item.result]??item.result??'Unknown')}</td><td>${esc(stages[item.stage]??'Not recorded')}</td><td>${esc(stamp(item.started_at))}</td><td>${esc(stamp(item.finished_at))}</td><td>${esc(item.duration_ms==null?'Not recorded':count(item.duration_ms)+' ms')}</td><td><details><summary>Counts and options</summary><p>${item.counts_complete?'Final recorded counts.':'Last recorded checkpoint counts; partial writes or interrupted jobs may have additional work.'}</p><dl>${Object.entries(counters).filter(([key])=>item[key]!=null).map(([key,label])=>`<dt>${label}</dt><dd>${esc(count(item[key]))}</dd>`).join('')}</dl><p>Summary rebuild skipped: ${item.summaries_skipped===true?'Yes':item.summaries_skipped===false?'No':'Not applicable'}</p></details></td></tr>`).join('')}</tbody></table></div>`;
 }
+/** Table of recent collector polls. */
 function renderAttempts(history){
   if(history?.status!=='ready'){
     $('monitor-attempts').innerHTML='<p>Attempt history unavailable. Refresh to retry.</p>';return;
@@ -66,6 +81,7 @@ function renderAttempts(history){
     <thead><tr><th scope="col">Started · SGT</th><th scope="col">Result</th><th scope="col">Finished · SGT</th><th scope="col">Duration</th><th scope="col">Validated rows</th><th scope="col">Accepted rows</th><th scope="col">Rejected rows</th><th scope="col">Failure stage</th><th scope="col">Latest observation · SGT</th></tr></thead>
     <tbody>${history.items.map(item=>`<tr><td>${esc(stamp(item.started_at))}</td><td>${esc(item.result??'unknown')}</td><td>${esc(stamp(item.finished_at))}</td><td>${esc(item.duration_ms==null?'Not recorded':count(item.duration_ms)+' ms')}</td><td>${esc(count(item.validated_rows))}</td><td>${esc(count(item.accepted_rows))}</td><td>${esc(count(item.rejected_rows))}</td><td>${esc(stages[item.failure_stage]??'Not recorded')}</td><td>${esc(stamp(item.latest_observation))}</td></tr>`).join('')}</tbody></table></div>`;
 }
+/** Check access, then load and draw the monitoring snapshot. */
 async function refresh(force=false){
   if(busy&&!force)return;
   const id=++generation;busy=true;$('monitor-refresh').disabled=true;
@@ -88,6 +104,7 @@ async function refresh(force=false){
 }
 $('monitor-refresh').addEventListener('click',()=>refresh());
 setInterval(()=>{if(!document.hidden)refresh();},60000);
+/** Recheck access and reload when the page becomes visible again, sharing one check between events. */
 function resume(){
   if(document.hidden)return;
   if(!resuming||resuming.generation!==generation){

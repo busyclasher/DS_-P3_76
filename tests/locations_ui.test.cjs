@@ -1,3 +1,4 @@
+// Saved locations (locations.js): saving, editing, reuse in search, deletion and failures.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
