@@ -2,6 +2,35 @@
 
 PostgreSQL 16 and MongoDB 7 compared on the same parking readings, the same machine and the same resources. Recorded on 9 November 2026, in one run of `python -m scripts.bench.run_all` (00:18 to 03:12, Singapore time) at commit `bd65b65` on the schema release branch (`codex/schema-completion`), which includes main. That code carries three changes made on 8 November: the capacity sync writes a whole poll in one statement, the two unused MongoDB reading indexes are retired, and the latest reading is one query again. Their effect is measured against the runs of 5 November (after main's query optimisations of 4 November) and 7 November (the schema release), whose figures are quoted where they are compared. B-13 and B-14 were repeated after the run with a daytime arrival, because the run reached them at 02:44, when search lists fewer car parks (see Caveats). They were then run again on the evening of 9 November at commit `2e212cb`, where search and the cost route price through PostgreSQL (`quote_carparks`) instead of the Python estimator, with main's code (`0851239`, Python pricing) run alongside as a control; the B-13 and B-14 figures reported are from that evening. The checks on the local live stack (B-01, A-01 and A-06's managed pricing) are from 8 November, plus a check of the SQL-priced routes on live data on 9 November. B-13 and B-14, and the live A-01 and A-06 checks, were rerun on 19 November after the relational tariff cutover; that section gives the effect, and the B-13 and B-14 sections below give the new figures.
 
+## Real data (measured 27 and 28 November)
+
+The whole suite was run again on the real readings: `run_all --source real --arrival 11:00`, with results in [results-real](results-real) and charts in [charts-real](charts-real). The history from 15 September 2025 to 27 November 2026 was rebuilt from data.gov.sg's historical snapshots (B-02) and copied into the benchmark archive; the full size is every car-lot reading of the same 1,909 car parks, 79,309,386 readings over 14.5 months, identical in both databases (row counts and the first and last timestamp read back from each). The run started at 21:25 on 27 November at commit `18fc0c4` with this branch's loader change (the archive is read in time order, see below). The laptop slept at 23:48, during B-07 at full size, when its battery ran out with the lid closed; the remaining steps were run from 07:34 on 28 November on mains power against the same loaded data (the full size was still in both databases, row counts checked). B-07 was timed again from the start, so every figure comes from mains power, and the [run log](results-real/B-16-run-log.json) records both parts. The application code is that of main: the later commits change only the browser theme and two standalone scripts. All parity checks pass (A-02 to A-07) and the application schema inventories before and after are unchanged.
+
+| Benchmark (full size unless stated) | Synthetic, 66.9M (9 to 19 Nov) | Real, 79.3M (27 and 28 Nov) |
+|---|---|---|
+| B-06 history, 1 car park, 365 days: PostgreSQL / MongoDB | 49 ms / 3.0 s | 57 ms / 2.9 s |
+| B-07 weekday and hour profile, 20 car parks, 365 days: `GROUP BY` on raw readings | 427 ms | 9.4 s |
+| B-07 the same: materialized view / MongoDB summaries | 135 / 252 ms | 177 / 285 ms |
+| B-07 the same: MongoDB pipeline on raw readings | 43 s | 96 s |
+| B-07 rebuilding the averages: materialized view / MongoDB summaries | 109 s / 34 min | 101 s / 41 min |
+| B-08 latest reading, 70 car parks: MongoDB / `LATERAL` / `DISTINCT ON` | 1.0 ms / 2.1 ms / 2.8 s | 1.2 ms / 2.3 ms / 18.5 s |
+| B-11 storage per reading: PostgreSQL / MongoDB | 83.7 / 51.1 bytes | 83.7 / 54.9 bytes |
+| B-12 every car park, one day: B-tree / BRIN / MongoDB timestamp index / time-series collection | 20 / 24 / 151 / 354 ms | 20 / 26 / 175 / 445 ms |
+| B-12 index size: B-tree / BRIN on time; MongoDB time-series collection | 458 / 0.125 MB; 106 MB | 862 / 0.141 MB; 229 MB |
+| B-13 slowest search (Tampines Central, 365 days), 95th percentile | 146 ms | 177 ms |
+| B-14 throughput at 20 users; 95th percentile at 20 users | 27 requests/s; 0.91 s | 21 requests/s; 1.31 s |
+| B-05 the team's harness at 5M: summaries / raw strategy | 109 ms / 10.2 s | 102 ms / 10.7 s |
+
+**Every winner is the same.** PostgreSQL is still faster for raw history, raw profiles, time slices, writes and rebuilding the averages; MongoDB still finds the latest reading fastest and stores readings in less space; and both precomputed versions answer the profile about 50 times faster than the raw readings. The one-second target for a single search (B-13) is met with a wide margin.
+
+**What changed is the layout of the readings on disk.** In the synthetic data every car park has a reading at the same 15-minute marks, so a page of the table holds the readings of neighbouring car parks for the same moment. Real car parks report at their own times, so sorting by time interleaves them: the 20 car parks' 705,324 readings for a year sit on 257,135 table pages, against 39,279 pages for 700,780 readings in the synthetic data (the `Heap Blocks` of the two [plans](results-real/plans/B-07-full.json)). Reading 6.5 times as many pages makes PostgreSQL's raw profile 22 times slower and MongoDB's raw pipeline twice as slow, and makes `DISTINCT ON`, which reads every reading of the 70 car parks (381,711 pages, almost all from disk, against 50,438 already in memory), 6.6 times slower. Queries that read the newest entry per car park or the precomputed averages barely move. The same spread doubles the B-tree on time (each reading has its own timestamp instead of sharing one of 35,040) and gives MongoDB's time-series collection more buckets (80,337 against 68,724). This is the strongest evidence for the application's design: raw readings are expensive to read on real data, and the summaries make that cost irrelevant to search.
+
+**Concurrent users.** Search medians are 89 to 169 ms across the five destinations and three windows (74 to 130 ms on synthetic data), and throughput levels off at about 21 requests per second instead of 27, so 20 simultaneous users now wait 1.31 s at the 95th percentile (0.58 s for 10 users), with 0 errors and the same result while writing. The data is larger (79.3M readings and 4.1 GB in MongoDB, against 66.9M and 3.3 GB) under the same 1 GB cache. The API runs as a single process (see Caveats), so more processes, not a different database, are the way to serve more users at once.
+
+**Loading the archive.** Reading the archive one car park at a time through its unique index read the readings in random order, about 2,000 a second (11 hours for the full size). The loader now reads them through an index on lot type, time and car park (`archive_time_order`, built once in 113 s), close to sequential, and writes each size in time order as the synthetic loader does. The full size then loaded in 23 minutes: PostgreSQL `COPY` 321 s plus 65 s for its key, MongoDB `insert_many` 605 s plus 102 s for its indexes, including the time to read the archive. B-12's BRIN index depends on that order.
+
+The sections below describe the synthetic run in detail; the same CSVs, plans and timings for the real run are in [results-real](results-real).
+
 ## How the tests were run
 
 - **Data.** Synthetic readings shaped like the real dataset: the real HDB car parks and their real capacities, one reading every 15 minutes for 365 days, with a daily cycle and noise. The one-year archive is not in Git (B-02), so it is used as soon as it is available, with `python -m scripts.bench.run_all --source real --raw-dir <folder>`. Four sizes: 1M, 5M, 20M and 66.9M readings (the real archive's size). Both databases hold exactly the same rows, checked by row count, checksum and the first and last timestamp read back from each, at every size.
@@ -225,7 +254,7 @@ Measured on 19 November, after the relational tariff cutover, with no requests f
 
 ## Caveats
 
-- **Synthetic data.** Real readings are noisier, with gaps and frozen sensors. Query plans and scaling behaviour should carry over, but compression ratios, especially the time-series collection's, are probably better here than on real data. Re-run with `--source real` once the archive is available; the real-data path was tested on a sample of real readings.
+- **Synthetic data.** The detailed sections use synthetic readings. The real-data run (above) confirms every winner, but real readings are spread across more pages, so raw reads are slower and MongoDB compresses them less (54.9 against 51.1 bytes per reading); the time-series collection is twice the size.
 - **One laptop.** Results come from one Apple M3 Pro shared with other applications, with the team's local stack running its usual five-minute collector. Sleep was blocked for the whole run (`caffeinate`) and the laptop was on mains power; an attempt on 8 November on battery stopped at B-07's full size when the battery ran out. The evening rerun of B-13 and B-14 (about 8 minutes for both versions) ran on battery with Low Power Mode off; its control run on main's code matched the morning's mains-power search medians within 2 ms (Tiong Bahru Market 71 against 73 ms). Medians are stable between runs; 95th percentiles and write rates vary more.
 - **One memory budget.** Both engines had a 1 GB cache. More memory would narrow MongoDB's per-car-park gap at full size; the comparison is fair at this budget, not universal.
 - **Application process.** The API ran as a single process, as it does in the team's Compose file.
@@ -240,5 +269,7 @@ Measured on 19 November, after the relational tariff cutover, with no requests f
 pip install -r scripts/bench/requirements.txt
 python -m scripts.bench.run_all --arrival 11:00                      # synthetic data, every benchmark
 python -m scripts.bench.run_all --source real --raw-dir <raw folder> # the real one-year archive
+BENCH_RESULTS=docs/benchmarks/results-real BENCH_CHARTS=docs/benchmarks/charts-real \
+  python -m scripts.bench.run_all --source real --arrival 11:00     # the real run, into its own folders
 python -m scripts.bench.charts                                       # redraw the charts
 ```

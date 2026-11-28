@@ -1,0 +1,1523 @@
+size,readings,carparks_in_dataset,case,database,variant,index,rows_matched,run,ms
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,1,17.113
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,2,16.708
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,3,17.017
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,4,17.228
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,5,16.984
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,6,17.031
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,7,17.315
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,8,17.156
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,9,17.167
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,10,16.434
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,11,17.085
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,12,16.701
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,13,17.152
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,14,17.233
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,15,16.68
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,16,16.919
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,17,16.63
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,18,16.863
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,19,17.022
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,20,16.615
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,21,17.309
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,22,17.127
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,23,17.019
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,24,16.841
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,25,17.142
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,26,17.273
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,27,17.11
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,28,17.045
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,29,16.918
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,116,30,16.996
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,1,17.02
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,2,17.253
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,3,16.902
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,4,16.971
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,5,17.159
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,6,17.091
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,7,16.951
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,8,16.82
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,9,17.258
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,10,16.85
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,11,16.951
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,12,16.617
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,13,16.925
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,14,17.03
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,15,16.983
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,16,17.174
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,17,16.835
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,18,16.936
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,19,17.015
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,20,16.796
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,21,17.013
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,22,17.78
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,23,16.859
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,24,18.254
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,25,17.406
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,26,17.175
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,27,17.015
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,28,17.116
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,29,17.026
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,2755,30,17.781
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,1,0.932
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,2,0.834
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,3,1.115
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,4,1.268
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,5,1.068
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,6,0.869
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,7,0.903
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,8,0.874
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,9,0.849
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,10,1.023
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,11,1.12
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,12,2.399
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,13,1.021
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,14,1.72
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,15,1.087
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,16,1.094
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,17,1.133
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,18,1.079
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,19,1.145
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,20,1.151
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,21,1.152
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,22,1.132
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,23,1.116
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,24,1.066
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,25,1.038
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,26,1.12
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,27,1.132
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,28,1.092
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,29,1.089
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,116,30,1.112
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,1,1.64
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,2,1.641
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,3,1.668
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,4,1.482
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,5,1.538
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,6,1.722
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,7,1.611
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,8,1.648
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,9,1.653
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,10,1.639
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,11,1.627
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,12,1.576
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,13,1.657
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,14,1.664
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,15,1.655
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,16,1.656
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,17,1.607
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,18,1.463
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,19,1.63
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,20,1.614
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,21,1.814
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,22,1.649
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,23,1.69
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,24,1.676
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,25,1.643
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,26,1.342
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,27,1.45
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,28,1.65
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,29,1.792
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,2755,30,1.79
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,1,2.322
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,2,2.257
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,3,3.417
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,4,2.197
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,5,2.295
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,6,2.276
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,7,2.12
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,8,2.28
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,9,2.309
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,10,2.315
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,11,2.024
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,12,1.996
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,13,2.254
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,14,2.22
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,15,2.329
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,16,2.082
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,17,2.261
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,18,2.054
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,19,2.296
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,20,2.244
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,21,3.204
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,22,3.347
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,23,2.123
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,24,2.466
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,25,2.191
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,26,2.242
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,27,2.307
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,28,2.258
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,29,2.312
+1M,1228102,29,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,116,30,1.93
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,1,2.224
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,2,2.254
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,3,2.441
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,4,2.396
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,5,2.516
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,6,2.272
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,7,2.359
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,8,2.561
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,9,2.53
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,10,2.435
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,11,2.501
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,12,2.261
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,13,2.176
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,14,2.494
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,15,2.442
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,16,2.47
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,17,2.417
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,18,2.222
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,19,2.414
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,20,2.38
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,21,2.3
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,22,2.206
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,23,2.233
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,24,2.227
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,25,2.462
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,26,2.279
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,27,2.291
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,28,2.459
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,29,2.482
+1M,1228102,29,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,2755,30,2.326
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,1,327.545
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,2,332.093
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,3,335.443
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,4,341.341
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,5,389.727
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,6,299.825
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,7,347.074
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,8,327.146
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,9,320.156
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,10,324.426
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,11,372.698
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,12,376.714
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,13,332.863
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,14,327.51
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,15,326.763
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,16,325.723
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,17,328.781
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,18,329.521
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,19,331.79
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,20,331.961
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,21,330.48
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,22,335.473
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,23,325.891
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,24,325.908
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,25,326.584
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,26,327.077
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,27,327.577
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,28,353.305
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,29,326.878
+1M,1228102,29,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,116,30,326.776
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,1,330.039
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,2,329.724
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,3,329.833
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,4,329.215
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,5,329.244
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,6,328.589
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,7,377.351
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,8,328.749
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,9,329.374
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,10,328.897
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,11,328.54
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,12,327.794
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,13,329.526
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,14,328.119
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,15,343.693
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,16,349.572
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,17,341.46
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,18,330.443
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,19,333.625
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,20,342.09
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,21,330.327
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,22,343.399
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,23,354.165
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,24,329.561
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,25,328.711
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,26,327.766
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,27,327.68
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,28,363.531
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,29,329.066
+1M,1228102,29,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,2755,30,352.859
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,1,0.579
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,2,0.64
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,3,0.631
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,4,0.66
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,5,0.68
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,6,0.654
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,7,0.633
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,8,0.658
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,9,0.661
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,10,0.556
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,11,0.533
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,12,0.578
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,13,0.55
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,14,0.588
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,15,0.688
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,16,0.649
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,17,0.669
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,18,0.659
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,19,0.56
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,20,0.535
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,21,0.598
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,22,0.584
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,23,0.561
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,24,0.538
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,25,0.481
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,26,0.512
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,27,0.536
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,28,0.636
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,29,0.58
+1M,1228102,29,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,116,30,0.554
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,1,2.565
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,2,2.47
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,3,2.448
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,4,2.455
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,5,2.52
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,6,2.505
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,7,2.452
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,8,2.463
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,9,2.475
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,10,2.486
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,11,2.451
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,12,2.518
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,13,2.824
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,14,2.632
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,15,2.427
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,16,2.299
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,17,2.268
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,18,2.489
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,19,2.511
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,20,2.515
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,21,2.482
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,22,2.498
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,23,2.541
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,24,2.467
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,25,2.487
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,26,2.58
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,27,2.539
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,28,2.5
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,29,2.503
+1M,1228102,29,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,2755,30,2.467
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,1,6.087
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,2,6.047
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,3,6.201
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,4,6.094
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,5,6.111
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,6,6.023
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,7,5.892
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,8,6.005
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,9,6.139
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,10,6.032
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,11,5.949
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,12,5.891
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,13,5.892
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,14,5.929
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,15,5.939
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,16,6.058
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,17,6.072
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,18,5.932
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,19,5.964
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,20,5.899
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,21,6.059
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,22,7.537
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,23,6.047
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,24,6.069
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,25,5.936
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,26,5.818
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,27,6.109
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,28,6.061
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,29,5.992
+1M,1228102,29,"all car parks, 1 hour",MongoDB,native time-series collection,yes,116,30,5.999
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,1,7.558
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,2,7.556
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,3,7.222
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,4,7.031
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,5,6.851
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,6,6.771
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,7,6.82
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,8,6.777
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,9,6.786
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,10,6.858
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,11,6.963
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,12,6.876
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,13,6.749
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,14,6.889
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,15,6.826
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,16,6.779
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,17,6.879
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,18,6.854
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,19,6.773
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,20,6.702
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,21,6.7
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,22,6.793
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,23,6.777
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,24,6.903
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,25,6.652
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,26,6.73
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,27,6.784
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,28,6.689
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,29,6.711
+1M,1228102,29,"all car parks, 1 day",MongoDB,native time-series collection,yes,2755,30,6.795
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,1,6.599
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,2,6.465
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,3,9.542
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,4,6.577
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,5,6.416
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,6,8.393
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,7,6.457
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,8,6.226
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,9,6.854
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,10,6.49
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,11,6.196
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,12,7.571
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,13,6.728
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,14,6.282
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,15,8.05
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,16,6.435
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,17,6.247
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,18,7.143
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,19,6.301
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,20,7.21
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,21,7.024
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,22,7.309
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,23,6.203
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,24,8.497
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,25,6.486
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,26,6.315
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,27,8.143
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,28,6.394
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,29,7.088
+1M,1228102,29,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,6.904
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,1,24.028
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,2,8.415
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,3,7.949
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,4,8.097
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,5,9.314
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,6,7.888
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,7,7.684
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,8,7.778
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,9,8.852
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,10,10.249
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,11,7.883
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,12,7.644
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,13,8.535
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,14,9.817
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,15,8.202
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,16,7.986
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,17,8.004
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,18,10.171
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,19,8.206
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,20,7.798
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,21,7.887
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,22,9.455
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,23,8.171
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,24,7.781
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,25,8.009
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,26,9.924
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,27,8.123
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,28,8.013
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,29,7.914
+1M,1228102,29,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,8.906
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,1,65.744
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,2,65.859
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,3,65.745
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,4,65.663
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,5,65.768
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,6,65.52
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,7,65.501
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,8,66.083
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,9,66.099
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,10,65.69
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,11,65.66
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,12,65.642
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,13,65.676
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,14,66.89
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,15,66.453
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,16,65.637
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,17,65.554
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,18,65.796
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,19,65.627
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,20,65.532
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,21,65.466
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,22,66.361
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,23,66.771
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,24,67.213
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,25,65.465
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,26,68.627
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,27,66.809
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,28,65.751
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,29,75.712
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,565,30,66.645
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,1,65.85
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,2,66.176
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,3,65.954
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,4,65.781
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,5,65.703
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,6,65.939
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,7,66.147
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,8,66.203
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,9,66.292
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,10,66.208
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,11,65.929
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,12,65.818
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,13,65.817
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,14,65.958
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,15,65.793
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,16,65.844
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,17,65.797
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,18,65.725
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,19,66.031
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,20,67.552
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,21,65.958
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,22,65.833
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,23,68.117
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,24,65.989
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,25,65.743
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,26,66.118
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,27,65.912
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,28,65.795
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,29,65.804
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,13338,30,65.754
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,1,0.936
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,2,0.863
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,3,0.826
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,4,0.9
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,5,1.09
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,6,0.978
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,7,1.5
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,8,1.305
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,9,1.137
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,10,1.14
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,11,1.096
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,12,1.146
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,13,1.138
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,14,1.12
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,15,1.125
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,16,1.081
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,17,1.125
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,18,1.262
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,19,1.278
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,20,1.271
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,21,1.132
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,22,1.128
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,23,1.1
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,24,1.121
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,25,1.147
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,26,1.126
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,27,1.115
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,28,1.066
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,29,1.095
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,565,30,1.32
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,1,2.732
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,2,2.792
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,3,2.8
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,4,2.942
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,5,2.828
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,6,2.808
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,7,2.772
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,8,2.771
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,9,2.859
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,10,2.71
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,11,2.862
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,12,4.034
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,13,2.787
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,14,2.863
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,15,2.75
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,16,2.728
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,17,2.775
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,18,2.786
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,19,2.75
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,20,2.672
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,21,2.699
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,22,2.706
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,23,2.785
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,24,2.829
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,25,2.77
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,26,2.708
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,27,2.737
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,28,2.808
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,29,2.896
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,13338,30,2.801
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,1,2.2
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,2,2.206
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,3,2.211
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,4,2.081
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,5,2.163
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,6,2.044
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,7,3.536
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,8,2.317
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,9,2.186
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,10,1.994
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,11,2.07
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,12,2.131
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,13,2.191
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,14,2.134
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,15,2.064
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,16,2.351
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,17,2.326
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,18,2.139
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,19,2.157
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,20,2.085
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,21,2.04
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,22,2.131
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,23,2.301
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,24,2.159
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,25,2.047
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,26,2.031
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,27,2.085
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,28,2.026
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,29,2.085
+5M,6004171,143,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,565,30,2.198
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,1,3.97
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,2,3.814
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,3,3.811
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,4,3.774
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,5,3.831
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,6,3.763
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,7,3.765
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,8,3.776
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,9,3.895
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,10,3.811
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,11,3.773
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,12,4.008
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,13,3.765
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,14,3.759
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,15,3.873
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,16,4.004
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,17,3.76
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,18,3.727
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,19,3.853
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,20,3.798
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,21,3.716
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,22,3.779
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,23,3.984
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,24,3.766
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,25,3.765
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,26,3.767
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,27,3.883
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,28,3.712
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,29,3.905
+5M,6004171,143,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,13338,30,4.522
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,1,1768.459
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,2,1777.067
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,3,1785.074
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,4,1763.534
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,5,1732.748
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,6,1795.681
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,7,1767.744
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,8,1781.138
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,9,1703.814
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,10,1815.776
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,11,1797.759
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,12,1731.367
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,13,1730.16
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,14,1722.247
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,15,1719.725
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,16,1708.718
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,17,1719.741
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,18,1733.702
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,19,1728.303
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,20,1724.705
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,21,1721.002
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,22,1751.314
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,23,1763.084
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,24,1737.399
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,25,1932.09
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,26,2073.24
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,27,1813.358
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,28,1783.389
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,29,1779.314
+5M,6004171,143,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,565,30,1733.387
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,1,1726.887
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,2,1743.148
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,3,1727.626
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,4,1779.517
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,5,1750.185
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,6,1730.397
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,7,1724.093
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,8,1711.793
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,9,1727.803
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,10,1668.79
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,11,1736.755
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,12,1749.568
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,13,1726.468
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,14,1715.06
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,15,1734.459
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,16,1725.123
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,17,1764.834
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,18,1743.807
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,19,1716.545
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,20,1699.477
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,21,1739.087
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,22,1712.899
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,23,1725.417
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,24,1735.854
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,25,1700.629
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,26,1729.62
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,27,1724.387
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,28,1754.35
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,29,1792.977
+5M,6004171,143,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,13338,30,1845.105
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,1,1.124
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,2,1.053
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,3,1.161
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,4,1.191
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,5,1.237
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,6,1.141
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,7,1.107
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,8,1.127
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,9,1.126
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,10,1.118
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,11,1.104
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,12,1.098
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,13,1.093
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,14,1.107
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,15,1.123
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,16,1.105
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,17,1.097
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,18,1.089
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,19,1.061
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,20,1.118
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,21,1.156
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,22,1.143
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,23,1.133
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,24,1.139
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,25,1.131
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,26,1.063
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,27,1.003
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,28,1.004
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,29,0.996
+5M,6004171,143,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,565,30,1.128
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,1,10.738
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,2,10.866
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,3,10.74
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,4,10.593
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,5,10.593
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,6,10.839
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,7,10.474
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,8,10.466
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,9,10.58
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,10,10.965
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,11,10.391
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,12,10.49
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,13,10.613
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,14,10.874
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,15,10.82
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,16,10.881
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,17,10.942
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,18,10.87
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,19,10.642
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,20,10.938
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,21,10.976
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,22,10.804
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,23,10.54
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,24,11.83
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,25,10.853
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,26,10.525
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,27,10.668
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,28,10.456
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,29,10.919
+5M,6004171,143,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,13338,30,10.663
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,1,28.631
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,2,29.003
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,3,28.059
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,4,29.123
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,5,30.994
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,6,28.57
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,7,58.532
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,8,29.005
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,9,28.207
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,10,28.35
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,11,29.021
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,12,28.526
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,13,28.311
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,14,28.401
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,15,28.119
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,16,28.453
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,17,28.343
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,18,28.177
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,19,27.819
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,20,28.131
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,21,28.433
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,22,28.055
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,23,28.471
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,24,28.655
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,25,28.42
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,26,28.956
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,27,28.417
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,28,28.253
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,29,28.048
+5M,6004171,143,"all car parks, 1 hour",MongoDB,native time-series collection,yes,565,30,28.681
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,1,31.333
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,2,31.709
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,3,31.311
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,4,31.429
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,5,31.862
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,6,31.381
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,7,31.375
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,8,31.281
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,9,31.646
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,10,31.019
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,11,31.218
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,12,31.323
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,13,31.412
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,14,32.102
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,15,31.04
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,16,31.198
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,17,31.415
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,18,31.6
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,19,31.475
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,20,32.176
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,21,31.456
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,22,31.163
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,23,31.195
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,24,31.909
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,25,31.202
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,26,31.162
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,27,31.286
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,28,31.931
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,29,31.377
+5M,6004171,143,"all car parks, 1 day",MongoDB,native time-series collection,yes,13338,30,31.111
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,1,8.881
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,2,6.483
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,3,6.626
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,4,8.863
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,5,6.453
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,6,6.241
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,7,7.722
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,8,6.515
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,9,6.365
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,10,6.481
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,11,9.113
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,12,7.305
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,13,6.324
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,14,7.214
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,15,8.192
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,16,6.141
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,17,8.949
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,18,6.325
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,19,6.846
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,20,8.029
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,21,6.336
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,22,7.06
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,23,7.448
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,24,6.253
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,25,6.233
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,26,6.898
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,27,7.488
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,28,6.172
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,29,6.855
+5M,6004171,143,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,6.271
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,1,9.33
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,2,9.841
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,3,9.376
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,4,8.868
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,5,8.79
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,6,10.668
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,7,9.249
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,8,8.683
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,9,9.063
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,10,10.437
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,11,9.866
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,12,9.59
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,13,14.943
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,14,10.958
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,15,9.833
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,16,8.897
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,17,8.609
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,18,9.575
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,19,9.44
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,20,8.725
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,21,8.5
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,22,8.809
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,23,11.231
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,24,9.127
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,25,8.791
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,26,8.921
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,27,9.17
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,28,11.521
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,29,9.07
+5M,6004171,143,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,9.757
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,1,282.3
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,2,271.682
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,3,279.475
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,4,301.919
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,5,278.637
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,6,271.438
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,7,271.035
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,8,277.162
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,9,287.025
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,10,275.698
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,11,268.855
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,12,287.981
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,13,310.098
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,14,286.01
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,15,272.685
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,16,272.169
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,17,271.739
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,18,268.36
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,19,269.962
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,20,270.401
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,21,274.903
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,22,268.285
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,23,284.707
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,24,282.344
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,25,323.825
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,26,275.346
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,27,297.002
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,28,283.308
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,29,271.455
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,2217,30,274.382
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,1,268.896
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,2,272.144
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,3,309.912
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,4,298.789
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,5,269.792
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,6,269.878
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,7,271.755
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,8,277.301
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,9,281.992
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,10,271.87
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,11,271.317
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,12,269.296
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,13,269.898
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,14,279.166
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,15,269.249
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,16,277.309
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,17,269.044
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,18,269.499
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,19,268.926
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,20,273.821
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,21,271.77
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,22,276.635
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,23,273.252
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,24,344.397
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,25,337.329
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,26,252.712
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,27,269.448
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,28,270.313
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,29,270.138
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,52890,30,269.402
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,1,1.494
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,2,1.355
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,3,2.084
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,4,1.45
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,5,2.803
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,6,1.495
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,7,1.512
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,8,1.691
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,9,1.511
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,10,1.651
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,11,1.588
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,12,1.675
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,13,1.641
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,14,1.472
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,15,2.803
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,16,1.61
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,17,1.306
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,18,1.45
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,19,1.431
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,20,1.67
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,21,1.643
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,22,1.604
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,23,1.599
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,24,1.602
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,25,1.623
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,26,1.597
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,27,1.571
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,28,1.684
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,29,1.616
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,2217,30,1.619
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,1,7.114
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,2,7.3
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,3,7.688
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,4,7.681
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,5,7.63
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,6,7.584
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,7,7.558
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,8,7.528
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,9,7.554
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,10,7.913
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,11,7.716
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,12,8.017
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,13,7.907
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,14,7.705
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,15,7.571
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,16,8.503
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,17,7.682
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,18,7.715
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,19,7.676
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,20,7.579
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,21,7.686
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,22,7.66
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,23,7.627
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,24,7.608
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,25,7.876
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,26,7.661
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,27,7.552
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,28,7.768
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,29,7.961
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,52890,30,7.494
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,1,3.853
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,2,5.262
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,3,2.766
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,4,2.973
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,5,2.698
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,6,2.543
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,7,2.477
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,8,2.382
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,9,2.39
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,10,2.557
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,11,2.611
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,12,2.546
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,13,2.375
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,14,2.466
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,15,2.553
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,16,2.509
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,17,2.583
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,18,2.268
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,19,2.504
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,20,2.488
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,21,2.734
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,22,2.395
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,23,3.68
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,24,2.62
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,25,2.298
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,26,2.263
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,27,2.492
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,28,2.45
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,29,2.333
+20M,23705973,571,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,2217,30,2.277
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,1,13.258
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,2,11.781
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,3,11.499
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,4,11.667
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,5,12.714
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,6,11.673
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,7,11.207
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,8,11.254
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,9,11.627
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,10,11.347
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,11,11.273
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,12,11.099
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,13,11.258
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,14,10.913
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,15,11.129
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,16,11.212
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,17,11.122
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,18,11.643
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,19,11.302
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,20,11.029
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,21,10.93
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,22,14.347
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,23,11.291
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,24,11.637
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,25,11.392
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,26,11.481
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,27,11.008
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,28,10.983
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,29,11.33
+20M,23705973,571,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,52890,30,11.322
+20M,23705973,571,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,2217,1,9281.128
+20M,23705973,571,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,2217,2,9092.957
+20M,23705973,571,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,2217,3,8651.715
+20M,23705973,571,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,2217,4,8816.972
+20M,23705973,571,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,2217,5,8747.676
+20M,23705973,571,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,52890,1,8583.26
+20M,23705973,571,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,52890,2,8652.246
+20M,23705973,571,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,52890,3,8734.372
+20M,23705973,571,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,52890,4,8638.007
+20M,23705973,571,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,52890,5,8770.424
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,1,2.708
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,2,2.451
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,3,2.334
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,4,2.239
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,5,4.961
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,6,2.523
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,7,2.323
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,8,2.541
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,9,2.509
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,10,2.234
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,11,2.174
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,12,2.21
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,13,2.187
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,14,2.076
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,15,2.294
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,16,2.269
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,17,2.14
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,18,2.179
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,19,4.19
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,20,2.522
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,21,2.57
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,22,2.481
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,23,2.416
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,24,2.527
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,25,2.374
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,26,3.265
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,27,2.294
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,28,2.27
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,29,2.441
+20M,23705973,571,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,2217,30,2.458
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,1,40.492
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,2,40.809
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,3,40.399
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,4,40.543
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,5,41.003
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,6,41.348
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,7,41.331
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,8,43.739
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,9,45.783
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,10,45.031
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,11,44.785
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,12,44.425
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,13,45.623
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,14,44.864
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,15,44.947
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,16,44.987
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,17,45.006
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,18,44.963
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,19,44.596
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,20,45.123
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,21,45.58
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,22,44.873
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,23,44.214
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,24,44.354
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,25,44.539
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,26,44.369
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,27,45.162
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,28,45.264
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,29,44.436
+20M,23705973,571,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,52890,30,44.871
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,1,110.509
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,2,110.238
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,3,111.059
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,4,111.84
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,5,110.702
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,6,111.814
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,7,110.625
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,8,110.364
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,9,111.584
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,10,110.885
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,11,110.334
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,12,110.441
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,13,111.721
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,14,111.153
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,15,113.399
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,16,120.165
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,17,115.928
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,18,111.989
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,19,111.451
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,20,110.299
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,21,112.07
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,22,110.997
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,23,111.008
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,24,113.663
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,25,113.234
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,26,115.559
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,27,108.829
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,28,111.088
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,29,111.241
+20M,23705973,571,"all car parks, 1 hour",MongoDB,native time-series collection,yes,2217,30,111.38
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,1,123.767
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,2,123.814
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,3,123.929
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,4,124.383
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,5,124.17
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,6,123.917
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,7,123.53
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,8,124.005
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,9,123.992
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,10,124.076
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,11,123.954
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,12,124.135
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,13,125.207
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,14,125.716
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,15,123.593
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,16,124.612
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,17,123.814
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,18,123.97
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,19,124.699
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,20,124.259
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,21,124.163
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,22,123.578
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,23,140.666
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,24,132.139
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,25,127.004
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,26,124.978
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,27,124.525
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,28,124.094
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,29,124.37
+20M,23705973,571,"all car parks, 1 day",MongoDB,native time-series collection,yes,52890,30,125.459
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,1,6.387
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,2,6.165
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,3,8.321
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,4,6.38
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,5,6.725
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,6,8.188
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,7,6.379
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,8,6.224
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,9,7.212
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,10,6.478
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,11,6.418
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,12,6.691
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,13,7.861
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,14,6.513
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,15,8.924
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,16,7.696
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,17,6.32
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,18,7.862
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,19,6.641
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,20,6.622
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,21,9.29
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,22,11.779
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,23,8.889
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,24,12.877
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,25,19.593
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,26,8.527
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,27,11.538
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,28,13.403
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,29,7.267
+20M,23705973,571,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,7.025
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,1,17.238
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,2,16.08
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,3,14.99
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,4,14.438
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,5,12.112
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,6,12.811
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,7,12.962
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,8,12.695
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,9,12.876
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,10,13.266
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,11,13.016
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,12,13.602
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,13,14.514
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,14,13.333
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,15,13.032
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,16,102.001
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,17,46.036
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,18,42.385
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,19,89.605
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,20,43.18
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,21,83.075
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,22,16.634
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,23,15.538
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,24,13.798
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,25,14.305
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,26,14.478
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,27,13.283
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,28,13.288
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,29,13.318
+20M,23705973,571,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,12.888
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,7425,1,5053.429
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,7425,2,4847.487
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,7425,3,4968.281
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,7425,4,4492.499
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,no time index (primary key only),yes,7425,5,4852.519
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,176850,1,4081.289
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,176850,2,4309.859
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,176850,3,4303.654
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,176850,4,4133.375
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,no time index (primary key only),yes,176850,5,4421.511
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,1,2.098
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,2,2.095
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,3,2.115
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,4,2.196
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,5,2.163
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,6,2.051
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,7,2.116
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,8,2.257
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,9,2.06
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,10,2.157
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,11,2.123
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,12,2.116
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,13,2.064
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,14,2.191
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,15,2.093
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,16,2.077
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,17,2.063
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,18,3.186
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,19,2.174
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,20,3.144
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,21,2.161
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,22,2.129
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,23,2.159
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,24,2.18
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,25,2.982
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,26,2.34
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,27,2.087
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,28,2.18
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,29,2.26
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,B-tree on ts,yes,7425,30,2.342
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,1,20.27
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,2,19.861
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,3,19.683
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,4,19.862
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,5,19.526
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,6,20.102
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,7,19.692
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,8,32.688
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,9,20.176
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,10,20.057
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,11,19.909
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,12,20.225
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,13,19.863
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,14,19.95
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,15,19.936
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,16,19.646
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,17,19.765
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,18,19.63
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,19,19.569
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,20,20.978
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,21,19.486
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,22,19.916
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,23,29.577
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,24,23.382
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,25,20.154
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,26,19.979
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,27,19.971
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,28,21.09
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,29,19.97
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,B-tree on ts,yes,176850,30,19.691
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,1,3.921
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,2,4.29
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,3,4.961
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,4,3.925
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,5,3.812
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,6,4.0
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,7,4.117
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,8,3.938
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,9,4.061
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,10,3.937
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,11,4.014
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,12,3.942
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,13,5.018
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,14,3.891
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,15,3.901
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,16,6.552
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,17,9.77
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,18,8.708
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,19,4.518
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,20,3.585
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,21,3.831
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,22,4.055
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,23,4.012
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,24,3.93
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,25,3.933
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,26,3.961
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,27,4.082
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,28,3.955
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,29,3.853
+full,79309386,1909,"all car parks, 1 hour",PostgreSQL,BRIN on ts,yes,7425,30,3.902
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,1,25.904
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,2,25.557
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,3,28.409
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,4,36.971
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,5,26.744
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,6,26.481
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,7,26.21
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,8,26.934
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,9,26.419
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,10,27.273
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,11,26.093
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,12,26.652
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,13,26.411
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,14,25.911
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,15,30.053
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,16,35.438
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,17,26.989
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,18,25.907
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,19,25.89
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,20,26.125
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,21,27.234
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,22,26.892
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,23,26.176
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,24,26.154
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,25,26.373
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,26,27.061
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,27,38.679
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,28,26.381
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,29,26.492
+full,79309386,1909,"all car parks, 1 day",PostgreSQL,BRIN on ts,yes,176850,30,26.208
+full,79309386,1909,"all car parks, 1 hour",MongoDB,"normal collection, no time index",yes,7425,1,34017.269
+full,79309386,1909,"all car parks, 1 day",MongoDB,"normal collection, no time index",yes,176850,1,33269.438
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,1,6.438
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,2,6.568
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,3,6.215
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,4,6.661
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,5,6.704
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,6,6.795
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,7,6.66
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,8,6.48
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,9,6.646
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,10,6.682
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,11,6.66
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,12,6.544
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,13,6.299
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,14,6.347
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,15,6.495
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,16,6.773
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,17,6.91
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,18,6.615
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,19,6.277
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,20,6.368
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,21,6.784
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,22,6.637
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,23,7.037
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,24,6.552
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,25,6.61
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,26,6.444
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,27,6.337
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,28,6.402
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,29,6.433
+full,79309386,1909,"all car parks, 1 hour",MongoDB,normal collection + timestamp index,yes,7425,30,6.616
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,1,165.846
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,2,176.312
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,3,169.285
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,4,183.799
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,5,164.714
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,6,187.391
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,7,164.541
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,8,176.951
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,9,168.745
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,10,192.767
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,11,163.746
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,12,177.95
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,13,175.219
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,14,165.709
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,15,179.877
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,16,191.532
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,17,184.243
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,18,163.821
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,19,176.193
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,20,167.082
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,21,180.54
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,22,166.123
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,23,176.811
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,24,164.176
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,25,177.66
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,26,166.569
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,27,175.428
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,28,176.756
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,29,165.179
+full,79309386,1909,"all car parks, 1 day",MongoDB,normal collection + timestamp index,yes,176850,30,176.65
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,1,385.401
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,2,387.178
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,3,388.075
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,4,399.948
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,5,385.722
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,6,386.238
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,7,387.369
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,8,398.158
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,9,387.584
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,10,385.596
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,11,387.674
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,12,385.724
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,13,409.425
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,14,390.401
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,15,387.778
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,16,386.963
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,17,408.383
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,18,385.743
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,19,391.102
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,20,389.111
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,21,387.164
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,22,400.736
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,23,391.564
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,24,387.063
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,25,387.879
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,26,395.371
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,27,413.971
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,28,388.8
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,29,403.296
+full,79309386,1909,"all car parks, 1 hour",MongoDB,native time-series collection,yes,7425,30,389.671
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,1,446.765
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,2,441.063
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,3,447.09
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,4,455.392
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,5,505.055
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,6,429.048
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,7,433.873
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,8,435.736
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,9,446.077
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,10,457.552
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,11,449.941
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,12,436.227
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,13,435.252
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,14,525.51
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,15,446.572
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,16,459.844
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,17,433.918
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,18,435.802
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,19,446.154
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,20,436.283
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,21,444.998
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,22,436.52
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,23,434.799
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,24,447.53
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,25,434.213
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,26,444.976
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,27,472.124
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,28,435.405
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,29,446.064
+full,79309386,1909,"all car parks, 1 day",MongoDB,native time-series collection,yes,176850,30,436.755
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,1,9.215
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,2,7.048
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,3,7.082
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,4,9.191
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,5,7.118
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,6,7.387
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,7,9.161
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,8,7.999
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,9,7.042
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,10,7.361
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,11,7.111
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,12,6.64
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,13,7.309
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,14,9.933
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,15,7.783
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,16,6.871
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,17,9.827
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,18,10.102
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,19,12.123
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,20,40.445
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,21,8.5
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,22,7.384
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,23,8.519
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,24,8.21
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,25,7.239
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,26,9.275
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,27,7.289
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,28,7.574
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,29,10.574
+full,79309386,1909,"1 car park, 30 days history",MongoDB,native time-series collection,yes,,30,7.093
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,1,17.656
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,2,16.914
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,3,33.91
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,4,16.781
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,5,17.567
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,6,16.961
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,7,19.148
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,8,15.735
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,9,15.452
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,10,83.028
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,11,33.168
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,12,33.72
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,13,34.669
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,14,59.182
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,15,71.977
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,16,56.605
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,17,20.833
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,18,19.369
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,19,17.5
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,20,18.182
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,21,17.171
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,22,19.532
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,23,16.578
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,24,14.486
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,25,19.453
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,26,27.443
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,27,15.665
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,28,16.444
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,29,14.213
+full,79309386,1909,"1 car park, 30 days history",MongoDB,normal collection,yes,,30,19.918

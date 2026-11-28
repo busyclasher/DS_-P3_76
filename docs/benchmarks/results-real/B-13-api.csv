@@ -1,0 +1,19 @@
+run_date,size,readings,endpoint,case,history_days,results,results_with_history,runs,min_ms,p50_ms,p95_ms,max_ms,mean_ms,stdev_ms,meets_1s_p95
+2026-11-28,full,79309386,/api/search,Tiong Bahru Market,30,71,55,30,118.32,125.07,141.42,142.28,127.7,7.27,True
+2026-11-28,full,79309386,/api/search,Chinatown,30,29,21,30,77.88,89.49,110.09,111.26,92.55,8.94,True
+2026-11-28,full,79309386,/api/search,Toa Payoh Central,30,94,71,30,132.01,140.34,152.74,172.27,142.86,9.21,True
+2026-11-28,full,79309386,/api/search,Tampines Central,30,104,92,30,141.18,151.69,171.7,173.31,151.8,9.42,True
+2026-11-28,full,79309386,/api/search,Jurong East,30,41,33,30,92.41,97.59,116.3,124.61,101.96,8.6,True
+2026-11-28,full,79309386,/api/carparks/{ident}/history,TE9,30,24,,30,8.92,9.94,14.63,18.77,10.79,2.09,True
+2026-11-28,full,79309386,/api/search,Tiong Bahru Market,90,71,55,30,119.53,124.63,144.87,145.73,129.92,9.49,True
+2026-11-28,full,79309386,/api/search,Chinatown,90,29,21,30,86.77,91.28,108.45,109.21,95.41,7.39,True
+2026-11-28,full,79309386,/api/search,Toa Payoh Central,90,94,71,30,134.2,139.25,157.11,168.82,143.49,8.93,True
+2026-11-28,full,79309386,/api/search,Tampines Central,90,104,92,30,142.9,153.76,166.62,167.15,153.22,8.32,True
+2026-11-28,full,79309386,/api/search,Jurong East,90,41,33,30,91.73,96.98,113.63,114.01,100.46,7.01,True
+2026-11-28,full,79309386,/api/carparks/{ident}/history,TE9,90,24,,30,9.94,10.99,15.86,20.41,11.76,2.18,True
+2026-11-28,full,79309386,/api/search,Tiong Bahru Market,365,71,55,30,122.43,131.78,149.11,152.65,133.76,9.14,True
+2026-11-28,full,79309386,/api/search,Chinatown,365,29,21,30,88.23,99.89,127.66,153.18,101.39,13.26,True
+2026-11-28,full,79309386,/api/search,Toa Payoh Central,365,94,71,30,140.36,148.5,172.47,188.63,152.68,11.33,True
+2026-11-28,full,79309386,/api/search,Tampines Central,365,104,92,30,148.58,169.01,176.87,192.75,164.94,11.49,True
+2026-11-28,full,79309386,/api/search,Jurong East,365,41,33,30,94.81,99.85,124.48,125.56,105.55,8.71,True
+2026-11-28,full,79309386,/api/carparks/{ident}/history,TE9,365,24,,30,15.14,15.97,27.01,28.8,17.04,3.18,True

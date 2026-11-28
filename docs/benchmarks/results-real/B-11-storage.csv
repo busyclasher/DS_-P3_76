@@ -1,0 +1,5 @@
+size,readings,postgres_heap_mb,postgres_index_mb,postgres_total_mb,postgres_bytes_per_reading,mongo_data_uncompressed_mb,mongo_storage_compressed_mb,mongo_index_mb,mongo_id_index_mb,mongo_total_mb,mongo_bytes_per_reading,mongo_avg_document_bytes
+1M,1228102,61.4,37.0,98.4,84.0,140.8,31.0,27.0,12.7,58.0,49.5,120
+5M,6004171,298.9,180.6,479.6,83.8,689.5,177.6,134.0,63.1,311.6,54.4,120
+20M,23705973,1179.9,713.1,1893.4,83.7,2724.5,700.2,530.1,249.4,1230.3,54.4,120
+full,79309386,3946.9,2385.7,6333.7,83.7,9116.6,2349.3,1799.8,846.9,4149.1,54.9,120

@@ -193,6 +193,11 @@ def write_both(report, stream, expected):
 
 
 ARCHIVE_DB = os.environ.get("BENCH_ARCHIVE_DB", "parksmart_archive")
+# The archive is stored roughly in time order, so one car park's readings are scattered: reading
+# a size through the unique (car park, lot type, time) index is random I/O (about 2,000 readings
+# a second). This index reads every size in time order instead, which is close to sequential and
+# also writes each size in time order, as the synthetic loader does (B-12's BRIN index needs it).
+TIME_ORDER = "archive_time_order"
 
 
 def import_archive(raw_dir):
@@ -207,7 +212,9 @@ def import_archive(raw_dir):
     if result.returncode != 0:
         sys.exit(f"backfill failed:\n{result.stdout}\n{result.stderr}")
     client = MongoClient(c.MONGO_URL, tz_aware=True)
-    print("archive readings:", client[ARCHIVE_DB].availability_readings.estimated_document_count())
+    readings = client[ARCHIVE_DB].availability_readings
+    readings.create_index([("lot_type", 1), ("timestamp", 1), ("carpark_id", 1)], name=TIME_ORDER)
+    print("archive readings:", readings.estimated_document_count())
     client.close()
 
 
@@ -228,7 +235,8 @@ def load_real(size):
     weeks = (datetime.now(timezone.utc) - newest) // timedelta(days=7)
     shift = timedelta(days=7 * weeks)
     query = {"carpark_id": {"$in": ids}, "lot_type": "C", "total": {"$gt": 0}}
-    expected = archive.count_documents(query)
+    ordered = TIME_ORDER in archive.index_information()
+    expected = archive.count_documents(query, **({"hint": TIME_ORDER} if ordered else {}))
     client.close()
     report = {"size": size, "source": "real", "carparks": len(ids), "readings": expected,
               "start": (oldest + shift).isoformat(), "end": (newest + shift).isoformat(), "shifted_days": shift.days}
@@ -237,7 +245,10 @@ def load_real(size):
     def stream():
         reader = MongoClient(c.MONGO_URL, tz_aware=True)
         try:
-            for d in reader[ARCHIVE_DB].availability_readings.find(query, {"_id": 0}, batch_size=10_000):
+            cursor = reader[ARCHIVE_DB].availability_readings.find(query, {"_id": 0}, batch_size=10_000)
+            if ordered:
+                cursor = cursor.sort([("lot_type", 1), ("timestamp", 1)]).hint(TIME_ORDER)
+            for d in cursor:
                 yield d["carpark_id"], d["timestamp"] + shift, d["available"], d["total"]
         finally:
             reader.close()
