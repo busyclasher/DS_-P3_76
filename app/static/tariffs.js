@@ -1,10 +1,21 @@
+/*
+ * Tariff management page: create, edit, archive or restore per-minute car tariffs and assign them
+ * to car parks. Writes carry the tariff's revision or the car park's expected tariff, so a change
+ * made elsewhere is refused rather than overwritten. Access is rechecked every minute and when the
+ * page is shown again.
+ */
+/** Shorthand for document.getElementById. */
 const $ = id => document.getElementById(id);
+/** Escape text for safe insertion into HTML. */
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let schedules = [], carparks = [], selected = null, selectedPark = null, busy = false, selectionId = 0;
 let formBaseline = null;
 let accessGranted = false, accessGeneration = 0, accessUser = null, accessCheck = null;
+/** An error marking a reply received after access changed. */
 const staleAccess = () => Object.assign(new Error('Previous administrator access state.'), {stale:true});
+/** Show a status message. */
 const status = message => { $('admin-status').textContent = message; };
+/** Forget all loaded data and hide the workspace, showing the message. */
 function clearAccess(message) {
   ++accessGeneration; ++selectionId;
   accessGranted=false; accessUser=null; busy=false;
@@ -20,26 +31,33 @@ function clearAccess(message) {
   $('tariff-archive').hidden=true;
   syncFields(); status(message);
 }
+/** Report a failed list refresh after a save, keeping the data already shown. */
 function refreshFailure(error, message) {
   if(error.stale)throw error;
   status(message+' Showing previously loaded data; unsaved edits are retained.');
 }
+/** The editor's current field values, serialised for comparison. */
 function tariffDraft() {
   return JSON.stringify(['tariff-id','tariff-label','tariff-standard','tariff-peak','tariff-cap','tariff-source','tariff-notes'].map(id=>String($(id).value))
     .concat(['tariff-central','tariff-sunday','tariff-verified'].map(id=>!!$(id).checked)));
 }
+/** Whether the tariff editor has changes that are not saved. */
 function unsavedTariff() { return formBaseline !== null && tariffDraft() !== formBaseline; }
+/** Whether it is fine to replace the editor's contents, asking first if there are unsaved changes. */
 function allowReplacement() {
   return !unsavedTariff() || window.confirm('Discard unsaved tariff changes and continue?');
 }
+/** Refuse archive and assignment actions while the tariff editor has unsaved changes. */
 function requireSavedTariff() {
   if (!unsavedTariff()) return true;
   status('Save or discard your tariff edits before archiving, restoring or assigning a tariff.');
   return false;
 }
+/** The CSRF token from its cookie. */
 function csrfToken() {
   return decodeURIComponent(document.cookie.split('; ').find(part=>part.startsWith('parksmart_csrf='))?.slice(15) ?? '');
 }
+/** Call the API with the CSRF header on writes; clears access on 401, and on 403 for reads. */
 async function api(path, method='GET', body) {
   const generation=accessGeneration;
   const headers = {'Accept':'application/json'};
@@ -65,6 +83,7 @@ async function api(path, method='GET', body) {
     typeof data.detail === 'string' ? data.detail : 'Check the tariff fields and verification source.');
   return data;
 }
+/** Enable the fields and buttons that apply to the current state. */
 function syncFields() {
   $('tariff-fields').disabled = !accessGranted || busy || !!selected?.archived;
   $('assignment-fields').disabled = !accessGranted || busy;
@@ -78,6 +97,7 @@ function syncFields() {
   $('tariff-draft-status').textContent = unsavedTariff() ? 'Unsaved tariff changes. Save or discard them before changing assignments or archive status.' : '';
   document.querySelectorAll('[data-tariff]').forEach(button=>{ button.disabled=!accessGranted || busy; });
 }
+/** Open the editor on a tariff, or empty for a new one. */
 function editor(tariff=null) {
   selected = tariff;
   const rules = tariff?.rules ?? {};
@@ -104,17 +124,20 @@ function editor(tariff=null) {
   formBaseline = tariffDraft();
   syncFields();
 }
+/** Draw the tariff list for the filter and archive setting. */
 function renderList() {
   const query = $('tariff-filter').value.trim().toLowerCase();
   const visible = schedules.filter(t=>(!t.archived || $('show-archived').checked) && `${t.id} ${t.rules.label}`.toLowerCase().includes(query));
   $('tariff-list').innerHTML = visible.length ? visible.map(t=>`<button type="button" data-tariff="${esc(t.id)}"><strong>${esc(t.rules.label)}</strong><span>${esc(t.id)} · ${t.archived ? 'Archived' : 'Active'} · ${t.rules.verified ? 'Verified' : 'Unverified'}</span><span>${t.assigned_carparks} assigned car park(s)</span></button>`).join('') : '<p>No matching tariff schedules.</p>';
   syncFields();
 }
+/** Show the chosen car park's current tariff and preselect it. */
 function parkSelection() {
   selectedPark = carparks.find(p=>p.id === $('assignment-park').value.trim()) ?? null;
   $('assignment-current').textContent = selectedPark ? `${selectedPark.address} · Current tariff: ${selectedPark.tariff_id ?? 'none'}` : 'Choose a valid car park ID from the suggestions.';
   if (selectedPark && schedules.some(t=>!t.archived && t.id===selectedPark.tariff_id)) $('assignment-tariff').value = selectedPark.tariff_id;
 }
+/** Load the tariffs and car parks and fill the assignment lists. */
 async function loadData() {
   const generation=accessGeneration;
   const [rates, parks] = await Promise.all([api('/api/admin/tariffs'), api('/api/admin/carparks')]);
@@ -125,6 +148,7 @@ async function loadData() {
   $('assignment-tariff').innerHTML = schedules.filter(t=>!t.archived).map(t=>`<option value="${esc(t.id)}">${esc(t.id)} · ${esc(t.rules.label)}</option>`).join('');
   parkSelection();
 }
+/** Run one write at a time, keeping loaded data and edits if it fails. */
 async function mutation(action) {
   if (busy || !accessGranted) return;
   const generation=accessGeneration;
@@ -138,6 +162,7 @@ $('tariff-verified').addEventListener('change',syncFields);
 $('show-archived').addEventListener('change',renderList);
 $('tariff-filter').addEventListener('input',renderList);
 $('assignment-park').addEventListener('input',parkSelection);
+/** Refresh the unsaved-changes state after a field changes. */
 function tariffEdited() {
   if(!accessGranted)return;
   ++selectionId; syncFields();
@@ -213,6 +238,7 @@ $('assignment-form').addEventListener('submit',event=>{
     catch (error) { refreshFailure(error,'Tariff assigned, but the list could not refresh. Use Reload data.'); }
   });
 });
+/** Confirm the administrator role, loading the workspace the first time. */
 async function checkAccess() {
   const generation=accessGeneration;
   try {
@@ -231,6 +257,7 @@ async function checkAccess() {
   } catch(error) { if(!error.stale)status(error.message+(accessGranted ? ' Access could not be rechecked. Previously loaded data and unsaved edits are retained.' : ' Use the administrator workspace to sign in, then return to retry.')); }
   finally { syncFields(); }
 }
+/** Run one access check at a time. */
 function verifyAccess() {
   if(!accessCheck)accessCheck=checkAccess().finally(()=>{accessCheck=null;});
   return accessCheck;

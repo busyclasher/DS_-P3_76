@@ -1,6 +1,6 @@
-# Evidence on the team's local live data — 26 November 2026
+# Evidence from the local live data and the rebuilt history
 
-Both reports were taken read-only from the local live stack (PostgreSQL 16 and
+The 26 November reports were taken read-only from the local live stack (PostgreSQL 16 and
 MongoDB 7, migrated to the relational tariff schema), with the collector running.
 
 ## Dataset audit (NFR-04)
@@ -18,8 +18,8 @@ MongoDB 7, migrated to the relational tariff schema), with the collector running
   readings in that window, and none has two dates for the current weekday and hour.
 - The audit's own verdict is `REVIEW REQUIRED`: a 365-day window has dates with no
   readings. The live history is enough for current availability, cost and ranking,
-  but not for weekday-and-hour forecasts; the one-year archive (66.9 million
-  readings, held outside Git) is needed for those.
+  but not for weekday-and-hour forecasts; the history rebuilt on 27 November
+  ([below](#real-accuracy-on-the-rebuilt-history--27-november-2026)) supplies them.
 
 ## Forecast backtest on the live history
 
@@ -34,8 +34,8 @@ and 30-day windows, 30, 60 and 120 minutes ahead.
 - The fallback was off by 5.3 lots on average (3.9 percentage points of capacity),
   with a bias of +0.3 lots.
 
-The baseline's accuracy can only be measured on the one-year archive; the same
-command runs on it unchanged.
+The same command was then run on the rebuilt history, where the baseline could be
+scored; see [real accuracy on the rebuilt history](#real-accuracy-on-the-rebuilt-history--27-november-2026).
 
 ## TinyTimeMixer pipeline check (synthetic)
 

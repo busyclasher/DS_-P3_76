@@ -23,6 +23,7 @@ SQUARE = [[103.80, 1.29], [103.90, 1.29], [103.90, 1.40], [103.80, 1.40], [103.8
 
 
 def ura_rows():
+    """URA details rows for a car park with car and motorcycle bands and a motorcycle-only one."""
     def row(code, vehicle, start, end, rate, capacity):
         return {'ppCode': code, 'ppName': f'STREET {code}', 'vehCat': vehicle, 'startTime': start, 'endTime': end,
                 'weekdayRate': rate, 'weekdayMin': '30 mins', 'satdayRate': rate, 'satdayMin': '30 mins',
@@ -35,6 +36,7 @@ def ura_rows():
 
 @pytest.fixture
 def installed(databases):
+    """The isolated databases with the current schema applied and test car parks and areas loaded."""
     connect, db, name, _ = databases
     assert apply(databases)['status'] == 'ready'
     with connect() as conn:
@@ -43,7 +45,7 @@ def installed(databases):
                          "VALUES (%s,%s,%s,%s,'HDB','SURFACE','YES','WHOLE DAY')",
                          (ident, f'Block {ident}', lat, lon))
             conn.execute("INSERT INTO carpark_tariff VALUES (%s,'C','standard')", (ident,))
-        write_tariff(conn, 'admin_rate', 'C', {'cents_per_minute':3})
+        write_tariff(conn, 'admin_rate', 'C', {'cents_per_minute': 3})
         conn.execute("UPDATE carpark_tariff SET rate_id='admin_rate' WHERE carpark_id='A2' AND vehicle_category_id='C'")
         conn.execute("INSERT INTO carpark_management (carpark_id,reference_locked,created_by,updated_by) "
                      "VALUES ('A3',TRUE,'fixture','fixture')")

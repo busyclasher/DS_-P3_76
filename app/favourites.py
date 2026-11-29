@@ -18,6 +18,7 @@ class FavouriteError(ValueError):
     """The supplied owner or car park no longer exists."""
 
     def __init__(self, detail, status=404):
+        """Keep the message and the HTTP status (404 unless given)."""
         super().__init__(detail)
         self.detail, self.status = detail, status
 
@@ -38,10 +39,11 @@ def favourite_details(connect, user_id):
 
 
 def list_favourites(connect, user_id):
+    """The user's favourite car park IDs, newest first."""
     with connect() as conn:
         rows = conn.execute('SELECT carpark_id,created_at FROM favourite WHERE user_id=%s '
                             'ORDER BY created_at DESC,carpark_id', (user_id,)).fetchall()
-    return [{'carpark_id':ident, 'created_at':stamp} for ident, stamp in rows]
+    return [{'carpark_id': ident, 'created_at': stamp} for ident, stamp in rows]
 
 
 def add_favourite(connect, user_id, carpark_id):
@@ -56,16 +58,18 @@ def add_favourite(connect, user_id, carpark_id):
         raise FavouriteError('Account or car park not found') from exc
     if row is None:
         raise FavouriteError('Favourite was removed concurrently; retry the addition', 409)
-    return {'carpark_id':row[0], 'created_at':row[1]}
+    return {'carpark_id': row[0], 'created_at': row[1]}
 
 
 def remove_favourite(connect, user_id, carpark_id):
+    """Remove a favourite; returns False when it was not saved."""
     with connect() as conn:
         return conn.execute('DELETE FROM favourite WHERE user_id=%s AND carpark_id=%s RETURNING carpark_id',
                             (user_id, carpark_id)).fetchone() is not None
 
 
 def is_favourite(connect, user_id, carpark_id):
+    """Whether the user has saved this car park."""
     with connect() as conn:
         return conn.execute('SELECT EXISTS (SELECT 1 FROM favourite WHERE user_id=%s AND carpark_id=%s)',
                             (user_id, carpark_id)).fetchone()[0]

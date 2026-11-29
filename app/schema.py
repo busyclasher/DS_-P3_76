@@ -12,7 +12,6 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 from psycopg.rows import dict_row
-from psycopg.types.json import Jsonb
 from pymongo import MongoClient, timeout
 
 from . import accounts, areas, audit, carparks, locations, plans, vehicle_tariffs
@@ -43,10 +42,15 @@ def seed_sql():
     metadata, pricing, bands, prices = tariff_pricing.encode_rules(DEFAULT_RATE)
     if bands or prices:
         raise ValueError('The default seed must remain a minute tariff')
+
     def literal(value):
-        if value is None: return 'NULL'
-        if isinstance(value, bool): return 'TRUE' if value else 'FALSE'
-        if isinstance(value, int): return str(value)
+        """Render a Python value as a SQL literal for the exported script."""
+        if value is None:
+            return 'NULL'
+        if isinstance(value, bool):
+            return 'TRUE' if value else 'FALSE'
+        if isinstance(value, int):
+            return str(value)
         return "'" + str(value).replace("'", "''") + "'"
     meta = literal(json.dumps(metadata, ensure_ascii=False)) + '::jsonb'
     fields = ','.join(literal(value) for value in pricing)
@@ -57,6 +61,7 @@ def seed_sql():
 
 
 def export_sql():
+    """The whole PostgreSQL schema as one reviewable SQL script, with the migration ledger rows."""
     registry.verify_payloads()
     chunks = [*DDL, seed_sql()]
     chunks += ['INSERT INTO schema_migration (id,checksum) VALUES '
@@ -66,10 +71,12 @@ def export_sql():
 
 
 def source_hash():
+    """SHA-256 of the exported schema script, which the contract file must match."""
     return hashlib.sha256(export_sql().encode('utf-8')).hexdigest()
 
 
 def load_contract():
+    """Read the expected catalogue, refusing a contract generated from older DDL."""
     expected = json.loads(CONTRACT.read_text(encoding='utf-8'))
     if expected['source_sha256'] != source_hash():
         raise ValueError('Schema contract is stale. Regenerate it on an isolated PostgreSQL 16 schema.')
@@ -77,6 +84,7 @@ def load_contract():
 
 
 def normalise(value, namespace):
+    """Drop the schema name from catalogue text so contracts compare across schemas."""
     if not isinstance(value, str):
         return value
     # pg_get_indexdef always qualifies its table; defaults may qualify sequences.
@@ -87,6 +95,7 @@ def catalogue(conn, namespace='public'):
     """SELECT-only catalogue snapshot; caller sets the search path/transaction."""
     with conn.cursor(row_factory=dict_row) as cur:
         def rows(query, args=()):
+            """Run a catalogue query and return its rows with schema names removed."""
             cur.execute(query, args)
             return [{key: normalise(value, namespace) for key, value in row.items()} for row in cur.fetchall()]
         relations = rows('SELECT c.relname AS name,c.relkind AS kind,c.relpersistence AS persistence,'
@@ -156,10 +165,12 @@ def catalogue(conn, namespace='public'):
 
 
 def report():
+    """An empty check result."""
     return {'missing': [], 'incompatible': [], 'warnings': [], 'unavailable': False}
 
 
 def compare_catalogues(actual, expected):
+    """Compare a live catalogue with the contract; list what is missing, incompatible or only a warning."""
     result = report()
     for name, wanted in expected['tables'].items():
         found = actual['tables'].get(name)
@@ -201,7 +212,11 @@ def compare_catalogues(actual, expected):
 
 
 def inspect_postgres(conn, expected, namespace='public'):
-    from . import schema_migrations, tariff_pricing
+    """Check PostgreSQL against the contract, including seeds, migrations and tariff integrity.
+
+    A database that matches a known older release is reported as needing a migration rather than
+    as incompatible.
+    """
     if not conn.execute('SELECT 1 FROM pg_namespace WHERE nspname=%s', (namespace,)).fetchone():
         return report() | {'incompatible': [f'missing target schema:{namespace}']}
     actual = catalogue(conn, namespace)
@@ -266,15 +281,18 @@ def inspect_postgres(conn, expected, namespace='public'):
 
 
 def catalogue_tables(expected, result):
+    """Tables that exist and match the contract, so their contents can be checked."""
     return [name for name in expected['tables'] if f'table:{name}' not in result['missing']
             and not any(item.startswith(f'table:{name}:') for item in result['incompatible'])]
 
 
 def index_name(keys):
+    """MongoDB's default name for an index on these keys."""
     return '_'.join(f'{key}_{direction}' for key, direction in keys)
 
 
 def inspect_mongo(db):
+    """Check each MongoDB collection's options and indexes; the forecast log is optional and only warns."""
     result = report()
     with timeout(10):
         collections = {item['name']: item for item in db.list_collections()}
@@ -324,6 +342,7 @@ def inspect_mongo(db):
 
 
 def configure(conn, namespace, read_only=False):
+    """Pin the search path and timeouts for this transaction, optionally read-only."""
     if read_only:
         conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
     conn.execute(sql.SQL('SET LOCAL search_path TO {}, pg_catalog').format(sql.Identifier(namespace)))
@@ -332,6 +351,7 @@ def configure(conn, namespace, read_only=False):
 
 
 def check(connect, db, expected, namespace='public'):
+    """Check both databases; one that cannot be reached is reported as unavailable."""
     results = {}
     for name in ('postgres', 'mongo'):
         try:
@@ -347,10 +367,12 @@ def check(connect, db, expected, namespace='public'):
 
 
 def blocked(results):
+    """Whether any database is unreachable or incompatible."""
     return any(value['unavailable'] or value['incompatible'] for value in results.values())
 
 
 def add_missing_constraints(conn, expected, namespace, keys_only=False):
+    """Add contract constraints the existing tables lack (only keys when keys_only is set)."""
     snapshot = catalogue(conn, namespace)
     for name, found in snapshot['tables'].items():
         present = {item['name'] for item in found['constraints']}
@@ -362,7 +384,6 @@ def add_missing_constraints(conn, expected, namespace, keys_only=False):
 
 def install_postgres(conn, expected, namespace):
     """Install only after a successful preflight, inside the caller's transaction."""
-    from . import schema_migrations, tariff_pricing
     add_missing_constraints(conn, expected, namespace, keys_only=True)
     for statement in DDL:
         conn.execute(statement)
@@ -377,6 +398,7 @@ def install_postgres(conn, expected, namespace):
 
 
 def install_mongo(db, outcome):
+    """Create the missing collections and indexes and drop retired indexes."""
     current = inspect_mongo(db)
     if current['incompatible']:
         raise ValueError('MongoDB schema changed during preflight')
@@ -393,6 +415,7 @@ def install_mongo(db, outcome):
 
 
 def result_status(checks, incomplete='missing'):
+    """Overall status: blocked, migration_required, the incomplete label, or ready."""
     if blocked(checks):
         return 'blocked'
     if any(item.get('migration_required') for item in checks.values()):
@@ -411,11 +434,17 @@ def require_ready(connect, db):
 
 
 def migrate(connect, db, expected, namespace='public', dry_run=False):
+    """Upgrade a recognised older schema to the current one (see schema_migrations)."""
     from .schema_migrations import migrate as run
     return run(connect, db, expected, namespace, dry_run)
 
 
 def apply(connect, db, expected, namespace='public'):
+    """Install whatever is missing in both databases after a read-only preflight.
+
+    PostgreSQL is installed in one transaction under an advisory lock, then MongoDB. A database
+    that needs a migration or is incompatible is left untouched.
+    """
     results = check(connect, db, expected, namespace)
     outcome = {'operation': 'apply', 'postgres_committed': False, 'mongo_started': False, 'checks': results}
     if blocked(results) or any(item.get('migration_required') for item in results.values()):
@@ -447,6 +476,7 @@ def apply(connect, db, expected, namespace='public'):
 
 
 def main():
+    """Command line: check, apply, migrate or export-sql; prints the result as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('operation', choices=('check', 'apply', 'migrate', 'export-sql'))
     parser.add_argument('--dry-run', action='store_true', help='Read-only migration preflight')

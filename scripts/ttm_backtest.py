@@ -72,6 +72,7 @@ class TinyTimeMixer:
     """Zero-shot TTM-R2: 512 points in, 96 out. Imported lazily so tests need no PyTorch."""
 
     def __init__(self, model=MODEL, revision=None):
+        """Load the pretrained TinyTimeMixer model in evaluation mode."""
         import torch
         from tsfm_public.toolkit.get_model import get_model
         self.torch = torch
@@ -81,6 +82,7 @@ class TinyTimeMixer:
         self.name = model
 
     def __call__(self, contexts):
+        """Forecast the next PREDICTION steps for each context series."""
         with self.torch.no_grad():
             past = self.torch.tensor(contexts, dtype=self.torch.float32).unsqueeze(-1)
             return self.model(past_values=past).prediction_outputs[..., 0].tolist()
@@ -88,6 +90,11 @@ class TinyTimeMixer:
 
 def evaluate(source, ids, start, end, forecaster, history_days=30, horizons=(30, 60, 120),
              step_minutes=60, tolerance_minutes=10, max_cases=100000):
+    """Score TinyTimeMixer, the weekday and hour baseline and persistence on the same replayed cases.
+
+    Each method sees only readings from before the issue time and is compared with the first
+    reading after arrival, as in app.backtest.
+    """
     start, end = parse_time(start), parse_time(end)
     validate_config(ids, start, end, (history_days,), horizons, step_minutes, tolerance_minutes, max_cases)
     if any(h % 15 or h // 15 > PREDICTION for h in horizons):
@@ -142,7 +149,9 @@ def evaluate(source, ids, start, end, forecaster, history_days=30, horizons=(30,
                         for method in METHODS:
                             with_persistence[group][method].add(forecasts[method], observed)
         origin += timedelta(minutes=step_minutes)
+
     def summarise(table):
+        """Error reports for every method in each group."""
         return {group: {method: errors.report() for method, errors in methods.items()} for group, methods in table.items()}
     return {
         "evaluation": "tinytimemixer_against_baseline_replay",
@@ -167,6 +176,7 @@ def evaluate(source, ids, start, end, forecaster, history_days=30, horizons=(30,
 
 
 def mongo_source(ids, start, end, history_days, horizons, tolerance_minutes):
+    """A replay source holding the readings needed for the period, read from MongoDB."""
     from pymongo import MongoClient
     first = parse_time(start) - max(timedelta(days=history_days), CONTEXT * GRID) - GAP
     last = parse_time(end) + timedelta(minutes=max(horizons) + tolerance_minutes)
@@ -189,6 +199,7 @@ def file_source(path):
 
 
 def main(argv=None):
+    """Command line: run the comparison from MongoDB or a JSONL file and print the report."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--input", help="JSON lines of readings instead of MongoDB (MONGO_URL, MONGO_DATABASE)")
     parser.add_argument("--ids", nargs="+", required=True)

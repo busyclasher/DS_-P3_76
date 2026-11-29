@@ -35,11 +35,13 @@ SQL = {
 
 
 def sql_latest(conn, variant, ids, now):
+    """Latest reading per car park with one of the SQL variants."""
     rows = conn.execute(SQL[variant], {"ids": list(ids), "now": now}).fetchall()
     return {r[0]: (r[1], r[2], r[3]) for r in rows}
 
 
 def mongo_pipeline(ids, now):
+    """The application's latest-reading pipeline."""
     return [
         {"$match": {"carpark_id": {"$in": sorted(ids)}, "lot_type": "C", "timestamp": {"$lte": now}}},
         {"$sort": {"carpark_id": 1, "lot_type": 1, "timestamp": -1}},
@@ -48,11 +50,13 @@ def mongo_pipeline(ids, now):
 
 
 def mongo_latest(db, ids, now):
+    """Latest reading per car park from MongoDB, the reference answer."""
     return {r["_id"]: (r["row"]["timestamp"], r["row"]["available"], r["row"]["total"])
             for r in db.availability_readings.aggregate(mongo_pipeline(ids, now))}
 
 
 def main():
+    """Check that every SQL variant returns MongoDB's latest readings."""
     client, db = mongo()
     now = datetime.now(timezone.utc)
     checks = []

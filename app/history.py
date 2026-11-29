@@ -1,10 +1,12 @@
-"""
-app/history.py - Bounded history calculations and optimized MongoDB aggregation pipelines.
+"""History windows, the MongoDB pipelines that build and read hourly summaries, and the typical-day analysis.
+
+The raw-reading pipelines compute the same results without summaries. The backtest uses them,
+because a stored summary may include readings from after the forecast was issued, and the
+benchmarks compare them with the summary pipelines.
 """
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
-from zoneinfo import ZoneInfo
+from typing import Any, Dict, List
 
 from .domain import SG, parse_time
 
@@ -179,7 +181,7 @@ def profile_points(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def forecast_pipeline(ids: set[str], arrival: Any, start: datetime, end: datetime) -> List[Dict[str, Any]]:
-    """Raw readings fallback pipeline for forecast calculation."""
+    """Weekday and hour forecast summary straight from raw readings (backtest and benchmarks)."""
     arr = parse_time(arrival)
     return [
         {
@@ -224,7 +226,7 @@ def forecast_pipeline(ids: set[str], arrival: Any, start: datetime, end: datetim
 
 
 def profile_pipeline(ident: str, weekday: int, start: datetime, end: datetime) -> List[Dict[str, Any]]:
-    """Raw readings pipeline for 24-hour profile calculation."""
+    """Typical-day profile straight from raw readings (benchmarks)."""
     return [
         {
             "$match": {
@@ -259,7 +261,7 @@ def profile_pipeline(ident: str, weekday: int, start: datetime, end: datetime) -
 
 
 def hourly_pipeline(ids: set[str], start: datetime, end: datetime) -> List[Dict[str, Any]]:
-    """Benchmark raw hourly pipeline."""
+    """Per-date, per-hour averages from raw readings, for the benchmark that groups in Python."""
     return [
         {
             "$match": {
@@ -285,6 +287,7 @@ def hourly_pipeline(ids: set[str], start: datetime, end: datetime) -> List[Dict[
 
 
 def summary_from_hourly(rows: List[Dict[str, Any]], arrival: Any) -> Dict[str, Any]:
+    """Forecast summary per car park from hourly_pipeline() rows, averaged in Python."""
     arr = parse_time(arrival)
     buckets: Dict[str, List[float]] = {}
     for r in rows:
@@ -300,6 +303,7 @@ def summary_from_hourly(rows: List[Dict[str, Any]], arrival: Any) -> Dict[str, A
 
 
 def profile_from_hourly(rows: List[Dict[str, Any]], weekday: int) -> List[Dict[str, Any]]:
+    """Typical-day profile from hourly_pipeline() rows, averaged in Python."""
     by_hour: Dict[int, List[float]] = {h: [] for h in range(24)}
     for r in rows:
         info = r["_id"]
@@ -448,38 +452,3 @@ def analyze_profile(
         "window_basis": "hour_start" if hour_start_window else "reading_timestamp",
         "method": "Average within each Singapore date/hour, then weight matching dates equally.",
     }
-
-
-def build_history_pipeline(
-    carpark_id: str, start_time: datetime, end_time: datetime, limit: int = 100
-) -> List[Dict[str, Any]]:
-    """Optimized aggregation pipeline leveraging the compound index before any lookup stages."""
-    return [
-        {
-            "$match": {
-                "carpark_id": carpark_id,
-                "timestamp": {"$gte": start_time, "$lte": end_time},
-            }
-        },
-        {"$sort": {"timestamp": -1}},
-        {"$limit": limit},
-        {
-            "$project": {
-                "_id": 0,
-                "carpark_id": 1,
-                "timestamp": 1,
-                "available_lots": "$available",
-                "total_lots": "$total",
-                "lot_type": 1,
-            }
-        },
-    ]
-
-
-async def fetch_carpark_history(
-    db: Any, carpark_id: str, start_time: datetime, end_time: datetime, limit: int = 100
-) -> List[Dict[str, Any]]:
-    """Executes the optimized history pipeline against MongoDB."""
-    pipeline = build_history_pipeline(carpark_id, start_time, end_time, limit)
-    cursor = db.availability_readings.aggregate(pipeline)
-    return await cursor.to_list(length=limit)

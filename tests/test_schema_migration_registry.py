@@ -73,6 +73,7 @@ def test_registry_payload_cannot_escape_its_directory():
 
 
 class LedgerConnection:
+    """Fake connection whose schema_migration table holds the given rows and records inserts."""
     def __init__(self, rows):
         self.rows = list(rows)
         self.writes = []

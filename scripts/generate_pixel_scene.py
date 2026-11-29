@@ -44,17 +44,20 @@ grid = [[ASPHALT] * W for _ in range(H)]
 
 # --- Painting helpers -------------------------------------------------------------------------
 def fill(x, y, w, h, c):
+    """Paint a rectangle of the pixel grid, clipped to the canvas."""
     for j in range(max(0, y), min(H, y + h)):
         for i in range(max(0, x), min(W, x + w)):
             grid[j][i] = c
 
 
 def px(x, y, c):
+    """Paint one pixel if it is on the canvas."""
     if 0 <= x < W and 0 <= y < H:
         grid[y][x] = c
 
 
 def mix(c1, c2, t):
+    """Blend two hex colours; t = 0 gives the first and t = 1 the second."""
     a = [int(c1[k:k + 2], 16) for k in (1, 3, 5)]
     b = [int(c2[k:k + 2], 16) for k in (1, 3, 5)]
     return "#" + "".join(f"{round(p + (q - p) * t):02x}" for p, q in zip(a, b))
@@ -67,6 +70,7 @@ def shadow(x, y):
 
 
 def disc(cx, cy, r, c):
+    """Paint a filled circle."""
     for dy in range(-r, r + 1):
         half = int((r * r - dy * dy) ** 0.5 + 0.4)
         fill(cx - half, cy + dy, half * 2 + 1, 1, c)
@@ -103,6 +107,7 @@ FONT = {  # 3x5 digits and letters
 
 
 def text(s, x, y, c, target=None):
+    """Draw text in the 3x5 pixel font, on the grid or into a separate layer."""
     for k, ch in enumerate(s):
         for j, row in enumerate(FONT[ch]):
             for i, bit in enumerate(row):
@@ -180,6 +185,7 @@ CONE_SPRITE = [".c.", "cwc", "ccc"]
 
 
 def car_palette(body, highlight):
+    """The colour key for a car sprite with this body colour."""
     return {"o": INK, "b": body, "h": highlight, "w": GLASS, "d": GLASS_DARK, "y": HEADLIGHT,
             "r": TAIL, "k": "#111111", "s": YELLOW}
 
@@ -203,6 +209,7 @@ BAY_X0 = 2
 
 
 def bay_x(i):
+    """Left edge of parking bay i."""
     return BAY_X0 + i * BAY_W
 
 
@@ -239,15 +246,19 @@ for y in (2, 7, 12):
 fill(0, 16, 122, 6, "#6e6a62")                                     # void deck (shaded)
 for x in range(2, 122, 9):
     fill(x, 16, 3, 6, "#cfc8b8")                                   # pillars
-fill(51, 16, 11, 6, "#ffffff"); text("52", 53, 16, SIGN_BLUE)       # block number plate
+fill(51, 16, 11, 6, "#ffffff")
+text("52", 53, 16, SIGN_BLUE)       # block number plate
 fill(0, 22, 122, 1, mix("#6e6a62", INK, 0.3))
 
 # Kerb stripes framing the lot.
 for x in range(0, LOT_RIGHT, 6):
-    fill(x, 28, 3, 1, INK); fill(x + 3, 28, 3, 1, KERB_WHITE)
-    fill(x, 91, 3, 1, INK); fill(x + 3, 91, 3, 1, KERB_WHITE)
+    fill(x, 28, 3, 1, INK)
+    fill(x + 3, 28, 3, 1, KERB_WHITE)
+    fill(x, 91, 3, 1, INK)
+    fill(x + 3, 91, 3, 1, KERB_WHITE)
 for y in list(range(28, AISLE[0], 6)) + list(range(AISLE[1], 92, 6)):
-    fill(LOT_RIGHT, y, 1, 3, INK); fill(LOT_RIGHT, y + 3, 1, 3, KERB_WHITE)
+    fill(LOT_RIGHT, y, 1, 3, INK)
+    fill(LOT_RIGHT, y + 3, 1, 3, KERB_WHITE)
 fill(LOT_RIGHT + 1, 28, 3, AISLE[0] - 28, GRASS)                   # island beside the lane
 fill(LOT_RIGHT + 1, AISLE[1], 3, 92 - AISLE[1], GRASS)
 
@@ -264,7 +275,8 @@ fill(bay_x(0) + 1, ROW_A[0] + 1, BAY_W - 1, 18, "#2f6fcf")          # accessible
 sprite(WHEELCHAIR, bay_x(0) + 6, ROW_A[0] + 7, {"p": "#ffffff"}, cast_shadow=False)
 
 lorry = bay_x(2)                                                   # yellow reserved bay (row B)
-fill(lorry, ROW_B[0], 1, 20, YELLOW); fill(lorry + BAY_W, ROW_B[0], 1, 20, YELLOW)
+fill(lorry, ROW_B[0], 1, 20, YELLOW)
+fill(lorry + BAY_W, ROW_B[0], 1, 20, YELLOW)
 fill(lorry, ROW_B[1] - 1, BAY_W + 1, 1, YELLOW)
 for k in range(0, 14, 3):                                          # hatching
     fill(lorry + 2 + k, ROW_B[0] + 3 + k, 2, 1, YELLOW)
@@ -275,8 +287,10 @@ for k in range(1, 4):
 
 
 def stopper(x, y):
+    """Draw a wheel stopper at the head of a bay."""
     fill(x + 4, y, 9, 2, STOPPER)
-    fill(x + 4, y, 2, 2, YELLOW); fill(x + 11, y, 2, 2, YELLOW)
+    fill(x + 4, y, 2, 2, YELLOW)
+    fill(x + 11, y, 2, 2, YELLOW)
     fill(x + 4, y + 2, 9, 1, mix(ASPHALT, INK, 0.4))
 
 
@@ -295,31 +309,39 @@ sprite([r[::-1] for r in ARROW_R], 122, 63, {"p": PAINT}, cast_shadow=False)
 
 # Entry lane: double yellow lines, arrows, EPS gantry and kiosk.
 for y in range(0, H):
-    px(187, y, YELLOW); px(189, y, YELLOW)
+    px(187, y, YELLOW)
+    px(189, y, YELLOW)
 for y in range(0, H, 8):
     fill(174, y, 1, 4, PAINT)
 ARROW_UP = ["..p..", ".ppp.", "ppppp", ".ppp.", ".ppp.", ".ppp."]
 sprite(ARROW_UP, 178, 74, {"p": PAINT}, cast_shadow=False)
 sprite(ARROW_UP[::-1], 166, 74, {"p": PAINT}, cast_shadow=False)
-fill(162, 32, 3, 4, INK); fill(184, 32, 3, 4, INK)                 # gantry posts
+fill(162, 32, 3, 4, INK)
+fill(184, 32, 3, 4, INK)                 # gantry posts
 for x in range(165, 184):
     px(x, 33, TAIL if (x // 3) % 2 == 0 else KERB_WHITE)            # barrier arm
     shadow(x + 1, 34)
-fill(152, 23, 6, 9, INK); fill(153, 24, 4, 7, "#8a94a0"); fill(154, 25, 2, 2, "#4cc9f0")   # EPS kiosk
+fill(152, 23, 6, 9, INK)
+fill(153, 24, 4, 7, "#8a94a0")
+fill(154, 25, 2, 2, "#4cc9f0")   # EPS kiosk
 
 # P sign and LED lots board (top right grass).
-fill(141, 2, 15, 15, KERB_WHITE); fill(142, 3, 13, 13, SIGN_BLUE)
+fill(141, 2, 15, 15, KERB_WHITE)
+fill(142, 3, 13, 13, SIGN_BLUE)
 sprite(["pppp.", "p...p", "p...p", "pppp.", "p....", "p....", "p...."], 146, 5,
        {"p": KERB_WHITE}, cast_shadow=False)
 sprite(["pppp.", "p...p", "p...p", "pppp.", "p....", "p....", "p...."], 147, 5,
        {"p": KERB_WHITE}, cast_shadow=False)
 fill(148, 17, 2, 4, "#5a6470")
-fill(124, 4, 15, 9, INK); fill(125, 5, 13, 7, "#101010")             # LED board (digits added later)
+fill(124, 4, 15, 9, INK)
+fill(125, 5, 13, 7, "#101010")             # LED board (digits added later)
 for x in range(140, 157):
     shadow(x, 17)
 
+
 # Rain trees and shrubs on the verges (canopies seen from above).
 def tree(cx, cy, r):
+    """Draw a round tree with its shadow and two lighter layers."""
     for dy in range(-r + 1, r + 2):                               # shadow
         half = int(((r) ** 2 - (dy - 1) ** 2) ** 0.5 + 0.4) if abs(dy - 1) <= r else -1
         if half >= 0:
@@ -333,7 +355,8 @@ def tree(cx, cy, r):
 for cx, cy, r in ((130, 22, 5), (192 - 2, 10, 4), (8, 94, 5), (60, 95, 4), (120, 95, 5)):
     tree(cx, cy, r)
 for cx in range(26, 120, 22):
-    disc(cx, 25, 2, LEAF); px(cx - 1, 24, LEAF_LIGHT)
+    disc(cx, 25, 2, LEAF)
+    px(cx - 1, 24, LEAF_LIGHT)
 
 # Parked cars. Row A: nose up into the bay. Row B: nose down into the bay.
 row_a = {1: "white", 2: "silver", 4: "red", 5: "black", 7: "white", 8: "green"}
@@ -378,7 +401,9 @@ def rects_from_grid(cells, width, height):
         for start, w, c in runs:
             key = (start, w, c)
             if key in open_runs:
-                r = open_runs.pop(key); r[3] += 1; next_open[key] = r
+                r = open_runs.pop(key)
+                r[3] += 1
+                next_open[key] = r
             else:
                 next_open[key] = [start, y, w, 1, c]
         done.extend(open_runs.values())
@@ -388,6 +413,7 @@ def rects_from_grid(cells, width, height):
 
 
 def paths(rects, cls=None):
+    """SVG path elements for the rectangles, one path per colour."""
     by_colour = {}
     for x, y, w, h, c in sorted(rects, key=lambda r: (r[4], r[1], r[0])):
         by_colour.setdefault(c, []).append(f"M{x} {y}h{w}v{h}h-{w}z")
@@ -396,7 +422,9 @@ def paths(rects, cls=None):
 
 
 def layer(points, cls=None):
-    xs = [x for x, _ in points]; ys = [y for _, y in points]
+    """SVG paths for a separate layer of points, such as the LED digits."""
+    xs = [x for x, _ in points]
+    ys = [y for _, y in points]
     w, h = max(xs) + 1, max(ys) + 1
     return paths(rects_from_grid(lambda x, y: points.get((x, y)), w, h), cls)
 

@@ -31,6 +31,7 @@ def coverage_pipeline(start, end):
 
 
 def window_report(facet, start, end, reference_ids):
+    """Coverage for one history window: span, car parks, readings and missing Singapore dates."""
     span = facet["span"][0] if facet["span"] else {}
     ids = {row["_id"] for row in facet["carparks"] if isinstance(row["_id"], str)}
     invalid_id_readings = sum(row["readings"] for row in facet["carparks"]
@@ -57,6 +58,7 @@ def window_report(facet, start, end, reference_ids):
 
 
 def postgres_inventory(store):
+    """Counts of car parks, operators, categories and tariffs, and how many car parks link to each."""
     with store.connect() as conn:
         conn.execute("SET TRANSACTION READ ONLY")
         counts = conn.execute("""SELECT
@@ -75,6 +77,7 @@ def postgres_inventory(store):
 
 
 def mongo_inventory(store, now, reference_ids, max_time_ms):
+    """Size, indexes and per-window coverage of the readings collection."""
     collection = store.collection
     if "availability_readings" not in store.db.list_collection_names(filter={"name": "availability_readings"}):
         return {"collection_exists": False, "document_count": 0, "windows": {}}, {days: set() for days in WINDOWS}
@@ -109,6 +112,7 @@ def mongo_inventory(store, now, reference_ids, max_time_ms):
 
 
 def destination_coverage(parks, ids_30_days):
+    """For each preset destination, car parks within 1.5 km and how many have 30 days of readings."""
     result = []
     for place in DESTINATIONS:
         nearby = [park for park in parks if distance_m(place["lat"], place["lon"],
@@ -120,6 +124,7 @@ def destination_coverage(parks, ids_30_days):
 
 
 def sample_day_pipeline(ids, start, end):
+    """MongoDB pipeline counting the Singapore dates each car park has readings on."""
     return [
         {"$match": {"carpark_id": {"$in": sorted(ids)}, "lot_type": "C",
                     "timestamp": {"$gte": start, "$lt": end}}},
@@ -130,6 +135,7 @@ def sample_day_pipeline(ids, start, end):
 
 
 def sample_carpark_coverage(store, parks, now, max_time_ms):
+    """Observed dates per window for the 20 car parks nearest the first destination."""
     target = DESTINATIONS[0]
     nearby = sorted((park for park in parks if distance_m(target["lat"], target["lon"],
                      park["lat"], park["lon"]) <= 1500),
@@ -154,6 +160,7 @@ def sample_carpark_coverage(store, parks, now, max_time_ms):
 
 
 def query_demonstration(store, parks, ids_30_days, now):
+    """Run one real forecast query near the first destination and report its result."""
     target = DESTINATIONS[0]
     nearby = sorted((park for park in parks if park["id"] in ids_30_days
                      and distance_m(target["lat"], target["lon"], park["lat"], park["lon"]) <= 1500),
@@ -181,6 +188,7 @@ def query_demonstration(store, parks, ids_30_days, now):
 
 
 def audit(store, now, max_time_ms=120000):
+    """The full read-only dataset audit as one report."""
     pg, reference_ids = postgres_inventory(store)
     mongo, ids_by_window = mongo_inventory(store, now, reference_ids, max_time_ms)
     parks = store.carparks()  # The same joined reference/rate path used by search.
@@ -216,6 +224,7 @@ def audit(store, now, max_time_ms=120000):
 
 
 def main():
+    """Run the audit against the live databases and print or save the report."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="Optional JSON report path")
     parser.add_argument("--max-time-ms", type=int, default=120000)

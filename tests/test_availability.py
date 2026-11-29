@@ -1,3 +1,4 @@
+"""Current availability states, unknown readings and the 60-second availability refresh endpoint."""
 from datetime import datetime, timedelta
 
 import pytest
@@ -39,6 +40,7 @@ def test_availability_refresh_batches_latest_readings_and_keeps_missing_unknown(
     with TestClient(app) as client:
         store = client.app.state.store
         calls = []
+
         def latest(ids, now):
             calls.append(ids)
             return {'DEMO-11': {'available': len(calls), 'total': 100,

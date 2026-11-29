@@ -1,11 +1,22 @@
+/*
+ * Search page: destination suggestions, the parking search and its ranked results, the 60-second
+ * availability refresh, the typical-day history dialog and the account dialog. Saved locations,
+ * plans, favourites and account deletion hook in through window.savedLocations, window.savedPlans,
+ * window.favourites and window.accountDeletion.
+ */
+/** Shorthand for document.getElementById. */
 const $ = id => document.getElementById(id);
+/** Format an amount in Singapore dollars. */
 const money = value => new Intl.NumberFormat('en-SG', {style:'currency', currency:'SGD'}).format(value);
+/** Escape text for safe insertion into HTML. */
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let searchId = 0, historyId = 0, selectedPark = null, suggestId = 0, latestDestination = null, latestParkingSearch = null;
+/** Format a date as the value of a datetime-local input, in Singapore time. */
 function sgInput(date) { return new Date(date.getTime()+8*3600000).toISOString().slice(0,16); }
 $('arrival').value = sgInput(new Date(Date.now()+30*60000));
 $('arrival').min = sgInput(new Date());
 $('arrival').max = sgInput(new Date(Date.now()+7*86400000));
+/** GET JSON from the API, throwing the server's message on an error status. */
 async function request(url) {
   const response = await fetch(url);
   const data = await response.json();
@@ -13,6 +24,7 @@ async function request(url) {
   return data;
 }
 let currentReadings = new Map(), refreshingAvailability = false;
+/** Current availability block: lots, state label, meter and reading age. */
 function renderAvailability(a, failed = false) {
   const age = a.updated_at ? Math.max(0, Math.floor((Date.now()-Date.parse(a.updated_at))/1000)) : null;
   const unknown = a.available === null || age === null;
@@ -27,10 +39,12 @@ function renderAvailability(a, failed = false) {
     ${unknown ? '' : `<div class="meter ${state}" role="meter" aria-label="Available ${lotWord()} lots${stale ? ' (stale reading)' : ''}" aria-valuemin="0" aria-valuemax="${a.total}" aria-valuenow="${a.available}"><span style="width:${percent}%"></span></div>`}
     <p class="freshness">${failed ? 'Refresh unavailable · ' : ''}${esc(timestamp)}${state === 'stale' ? '<br>Current availability is unconfirmed.' : ''}</p>`;
 }
+/** Format a time as day, month and 24-hour clock in Singapore time. */
 function costTime(value) {
   return new Intl.DateTimeFormat('en-SG', {timeZone:'Asia/Singapore', day:'2-digit',
     month:'short', hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date(value));
 }
+/** Cost breakdown: the tariff rules and a table of charging periods. */
 function renderCost(cost) {
   const tariff = cost.tariff;
   // Session and time-band tariffs (motorcycles, URA) describe themselves.
@@ -52,13 +66,16 @@ function renderCost(cost) {
     }).join('')}</tbody><tfoot><tr><th scope="row" colspan="2">Estimated total</th><td>${cost.amount == null ? 'Unknown' : money(cost.amount)}</td></tr></tfoot></table>
     <p class="fine">${esc(cost.caveat)} Starts at the selected minute.</p></details>`;
 }
+/** Short label for how a forecast was made. */
 function forecastLabel(prediction) {
   return prediction.method==='latest-reading fallback'?'recent lots · fallback':prediction.available==null?'arrival estimate unavailable':'estimated lots at arrival';
 }
+/** 'car' or 'motorcycle', for the vehicle of the current search. */
 function lotWord() {
   // Set by search(); absent before the first search, which defaults to cars.
   return globalThis.window?.parkingVehicle === 'M' ? 'motorcycle' : 'car';
 }
+/** Arrival estimate with an expandable explanation of its evidence. */
 function renderForecast(prediction) {
   const evidence=prediction.evidence;
   if(!evidence)return `<p class="freshness">${esc(prediction.method)} · ${prediction.sample_days} matching dates</p>`;
@@ -78,6 +95,7 @@ function renderForecast(prediction) {
     <ul>${evidence.warnings.map(warning=>`<li>${esc(warning)}</li>`).join('')}</ul>
     <p class="fine">No calibrated confidence interval is available. Current readings refresh separately; run a new search to recalculate this estimate.</p></details></section>`;
 }
+/** Badge for a result: what the first option is best at, or its position. */
 function resultBadge(park, index) {
   if (index > 0) return `Option ${index+1}`;
   const primary = park.ranking_evidence?.primary_sort ?? 'score';
@@ -86,6 +104,7 @@ function resultBadge(park, index) {
   if (primary === 'availability') return park.prediction.fraction == null ? 'Estimate unavailable' : 'Highest estimated availability';
   return 'Top match';
 }
+/** Expandable explanation of a result's score and position. */
 function renderRanking(park) {
   const evidence=park.ranking_evidence;
   if(!evidence)return '';
@@ -100,12 +119,14 @@ function renderRanking(park) {
     <p>Cost points = weight × (1 − estimated cost / ${esc(money(evidence.cost_scale))}) × 100. Distance points = weight × (1 − distance / ${esc(evidence.distance_scale_m)} m) × 100. Scales use this search’s largest cost and distance, with minimums of $1 and 1 m.</p>
     <p>${orderingText}</p><p class="fine">All priority scores use all three factors. Scores depend on the returned options and are not probabilities or guarantees. Points are rounded for display; the total is rounded to one decimal. Current-reading refreshes do not recalculate ranking; run a new search to update it.</p></details>`;
 }
+/** Redraw every availability block from the latest readings. */
 function updateAvailabilityDisplays(failed = false) {
   document.querySelectorAll('[data-availability]').forEach(element => {
     const reading = currentReadings.get(element.dataset.availability);
     if (reading) element.innerHTML = renderAvailability(reading, failed);
   });
 }
+/** Fetch current availability for the shown results, 100 car parks per request. */
 async function refreshAvailability() {
   if (refreshingAvailability || !currentReadings.size || document.hidden) return;
   refreshingAvailability = true;
@@ -131,6 +152,7 @@ async function refreshAvailability() {
 $('availability-refresh').addEventListener('click', refreshAvailability);
 setInterval(refreshAvailability, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAvailability(); });
+/** Show whether the page is using live or demo data. */
 function showMode(mode) {
   $('mode').textContent = mode === 'demo' ? 'DEMO EXPERIENCE' : 'LIVE DATA';
   $('notice').hidden = false;
@@ -138,9 +160,11 @@ function showMode(mode) {
   $('account-open').hidden = mode !== 'live' || !accountReady;
 }
 let accountUser = null, registering = false, accountReady = false, accountWrites = 0;
+/** The CSRF token from its cookie. */
 function csrfToken() {
   return decodeURIComponent(document.cookie.split('; ').find(part=>part.startsWith('parksmart_csrf='))?.slice(15) ?? '');
 }
+/** Call an account API with the CSRF header on writes, throwing the server's message on an error. */
 async function accountRequest(url, method='GET', body=null) {
   const headers = {'Accept':'application/json'};
   if (body) headers['Content-Type'] = 'application/json';
@@ -158,6 +182,7 @@ async function accountRequest(url, method='GET', body=null) {
     return data;
   } finally { if (accountWrite) --accountWrites; }
 }
+/** Update the account dialog and the other features for the signed-in user. */
 function renderAccount() {
   window.accountDeletion?.accountChanged(accountUser);
   window.savedLocations?.accountChanged(accountUser);
@@ -178,6 +203,7 @@ function renderAccount() {
     $('profile-name').value = accountUser.display_name;
   }
 }
+/** Load the signed-in user, if any, and redraw. */
 async function refreshAccount() {
   try { accountUser = await accountRequest('/api/account/me'); }
   catch (_) { accountUser = null; }
@@ -209,6 +235,7 @@ $('account-logout').addEventListener('click', async () => {
   try { await accountRequest('/api/account/logout', 'POST'); accountUser=null; registering=false; renderAccount(); $('account-status').textContent='Signed out.'; }
   catch(error) { $('account-status').textContent=error.message; }
 });
+/** Fill the destination suggestions for the typed text, ignoring out-of-date replies. */
 async function suggestions() {
   const id = ++suggestId;
   const query = $('destination').value;
@@ -229,6 +256,7 @@ async function suggestions() {
   }
 }
 $('destination').addEventListener('input', suggestions);
+/** Run the parking search and draw the ranked results. */
 async function search(event) {
   if (event) event.preventDefault();
   const id = ++searchId;
@@ -308,13 +336,17 @@ $('weekday').addEventListener('change',loadHistory);
 $('history-window').addEventListener('change',loadHistory);
 $('history-reload').addEventListener('click',loadHistory);
 $('history-dialog').addEventListener('close', () => { ++historyId; });
+/** Format an hour as HH:00. */
 function hourLabel(hour) { return String(hour).padStart(2,'0')+':00'; }
+/** Format a time with the date in Singapore time. */
 function historyTime(value) {
   return new Intl.DateTimeFormat('en-SG', {timeZone:'Asia/Singapore', year:'numeric', month:'short',
     day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date(value));
 }
+/** Summary of the typical-day profile: coverage and the busiest and quietest hours. */
 function renderHistorySummary(data) {
   const summary = data.summary;
+  /** Describe the hours with the highest or lowest availability. */
   function insight(hours, percent) {
     if (percent === null) return 'Needs at least two matching dates';
     const labels = hours.slice(0, 3).map(hourLabel).join(', ');
@@ -325,6 +357,7 @@ function renderHistorySummary(data) {
     <div><strong>Highest availability</strong><span>${insight(summary.most_available_hours, summary.most_available_percent)}</span></div>
     <div><strong>Lowest availability</strong><span>${insight(summary.least_available_hours, summary.least_available_percent)}</span></div>`;
 }
+/** Bars of the typical-day chart, one per hour. */
 function renderHistoryChart(points) {
   return points.map(point=> {
     const missing = point.available_percent === null;
@@ -332,6 +365,7 @@ function renderHistoryChart(points) {
     return `<div class="bar-col" tabindex="0" title="${description}" aria-label="${description}"><div class="bar-slot"><div class="bar ${missing ? 'no-data' : ''}" style="height:${missing ? 100 : point.available_percent}%"></div></div><small>${missing ? '—' : point.available_percent+'%'}</small><small>${String(point.hour).padStart(2,'0')}</small><small>${point.sample_days}d</small></div>`;
   }).join('');
 }
+/** Load and draw the typical-day history for the selected car park and weekday. */
 async function loadHistory() {
   const id=++historyId;
   $('chart').replaceChildren();

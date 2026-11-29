@@ -1,3 +1,4 @@
+// Playwright configuration for the browser suite: the demo app with fixture responses, on desktop and mobile viewports.
 const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({

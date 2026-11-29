@@ -15,6 +15,7 @@ STAMP = datetime(2026, 11, 9, tzinfo=timezone.utc)
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client with a fake live store and a changeable signed-in user."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     identity = {'user': USER.copy()}
     monkeypatch.setattr(accounts, 'current_user', lambda *_: identity['user'])
@@ -112,9 +113,14 @@ def test_failures_are_private_and_missing_setup_is_actionable(client, monkeypatc
 @pytest.mark.parametrize('managed', [False, True])
 def test_details_join_reference_without_filtering_inactive_memberships(monkeypatch, managed):
     queries = []
+
     class Connection:
-        def __enter__(self): return self
-        def __exit__(self, *_): pass
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
         def execute(self, query, params):
             queries.append((query, params))
             return SimpleNamespace(fetchall=lambda: [('A1', STAMP, 'Shared address', 1.3, 103.8, False)])

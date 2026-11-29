@@ -23,21 +23,25 @@ from app.store import DESTINATIONS, LiveStore
 
 
 def percentile(values, fraction):
+    """Nearest-rank percentile of the values."""
     return sorted(values)[math.ceil(len(values) * fraction) - 1]
 
 
 def shape(values):
+    """Median and 95th percentile, in milliseconds."""
     return {"p50_ms": round(percentile(values, .5), 2),
             "p95_ms": round(percentile(values, .95), 2)}
 
 
 def raw_query(ids, start, end):
+    """MongoDB filter for valid car readings of these car parks in the window."""
     return {"carpark_id": {"$in": sorted(ids)}, "lot_type": "C",
             "timestamp": {"$gte": start, "$lt": end},
             "total": {"$gt": 0}, "available": {"$gte": 0}}
 
 
 def rows_with_size(cursor, stats):
+    """Yield the cursor's rows while counting them and their BSON size."""
     for row in cursor:
         stats["rows"] += 1
         stats["bytes"] += len(BSON.encode(row))
@@ -45,6 +49,7 @@ def rows_with_size(cursor, stats):
 
 
 def run_candidate(store, strategy, task, ids, arrival, weekday, start, end):
+    """Compute the forecast or chart with one strategy; returns the value, time and transfer size."""
     stats = {"rows": 0, "bytes": 0}
     t0 = time.perf_counter()
     if strategy == "raw":
@@ -81,6 +86,7 @@ def run_candidate(store, strategy, task, ids, arrival, weekday, start, end):
 
 
 def same(left, right, task):
+    """Whether two strategies produced the same forecast or chart."""
     if task == "chart":
         return all(a["sample_days"] == b["sample_days"] and
                    a["available_percent"] == b["available_percent"]
@@ -91,6 +97,7 @@ def same(left, right, task):
 
 
 def explain(store, strategy, task, ids, arrival, weekday, start, end):
+    """The query plan summary for one strategy."""
     if strategy == "raw":
         command = {"find": "availability_readings", "filter": raw_query(ids, start, end),
                    "projection": {"carpark_id": 1, "lot_type": 1, "timestamp": 1,
@@ -118,6 +125,7 @@ def explain(store, strategy, task, ids, arrival, weekday, start, end):
 
 
 def benchmark_case(store, task, ids, arrival, weekday, start, end, warmups, runs):
+    """Check every strategy matches raw, then time them in rotating order."""
     strategies = ("raw", "hourly", "final", "summary")
     reference = run_candidate(store, "raw", task, ids, arrival, weekday, start, end)[0]
     for strategy in strategies[1:]:
@@ -147,6 +155,7 @@ def benchmark_case(store, task, ids, arrival, weekday, start, end, warmups, runs
 
 
 def api_benchmark(base, ident, days, warmups, runs):
+    """Time the search and chart endpoints of a running API."""
     arrival = (datetime.now(SG) + timedelta(hours=1)).isoformat()
     paths = {
         "search": "/api/search?" + urlencode({"destination": "Tiong Bahru Market", "arrival": arrival,
@@ -162,13 +171,16 @@ def api_benchmark(base, ident, days, warmups, runs):
             with urlopen(base.rstrip("/") + path, timeout=60) as response:
                 data = json.load(response)
             elapsed = (time.perf_counter() - t0) * 1000
-            if i >= warmups: samples.append(elapsed)
-            if name == "search": result_count = len(data["results"])
+            if i >= warmups:
+                samples.append(elapsed)
+            if name == "search":
+                result_count = len(data["results"])
         output[name] = {**shape(samples), "search_results": result_count}
     return output
 
 
 def main():
+    """Compare the four history strategies over every window and print the results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=int, default=30)
     parser.add_argument("--warmups", type=int, default=5)
@@ -183,7 +195,8 @@ def main():
         target = DESTINATIONS[0]
         parks.sort(key=lambda p: distance_m(target["lat"], target["lon"], p["lat"], p["lon"]))
         ids = [p["id"] for p in parks[:70]]
-        if len(ids) < 70: raise RuntimeError("At least 70 reference carparks are required")
+        if len(ids) < 70:
+            raise RuntimeError("At least 70 reference carparks are required")
         # Summaries are selected by hour start, so hour-aligned windows give raw and summary
         # strategies exactly the same readings and the parity check can be exact.
         now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
@@ -237,4 +250,5 @@ def main():
         store.close()
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    main()

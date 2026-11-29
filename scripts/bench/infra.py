@@ -24,20 +24,24 @@ MONGO = ["docker", "run", "-d", "--name", c.MONGO_CONTAINER, "--cpus", c.CPUS, "
 
 
 def run(cmd, check=True):
+    """Run a command and capture its output."""
     return subprocess.run(cmd, check=check, capture_output=True, text=True)
 
 
 def exists(name):
+    """Whether a container with exactly this name exists."""
     return bool(run(["docker", "ps", "-aq", "-f", f"name=^{name}$"]).stdout.strip())
 
 
 def ready():
+    """Whether both benchmark databases accept connections."""
     pg = run(["docker", "exec", c.PG_CONTAINER, "pg_isready", "-U", "bench", "-d", "parksmart_bench"], check=False)
     mongo = run(["docker", "exec", c.MONGO_CONTAINER, "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"], check=False)
     return pg.returncode == 0 and mongo.stdout.strip() == "1"
 
 
 def up():
+    """Start (or create) both benchmark containers and wait until they are ready."""
     for name, cmd in ((c.PG_CONTAINER, PG), (c.MONGO_CONTAINER, MONGO)):
         if exists(name):
             run(["docker", "start", name])
@@ -56,6 +60,7 @@ def up():
 
 
 def down():
+    """Stop both benchmark containers, keeping their data."""
     for name in (c.PG_CONTAINER, c.MONGO_CONTAINER):
         if exists(name):
             run(["docker", "stop", name])
@@ -63,6 +68,7 @@ def down():
 
 
 def destroy():
+    """Remove both benchmark containers and their volumes."""
     for name in (c.PG_CONTAINER, c.MONGO_CONTAINER):
         if exists(name):
             run(["docker", "rm", "-f", name])
@@ -71,6 +77,7 @@ def destroy():
 
 
 def status():
+    """Print the state of the benchmark containers."""
     out = run(["docker", "ps", "-a", "--filter", "name=pb-", "--format", "{{.Names}}\t{{.Status}}"]).stdout
     print(out.strip() or "no benchmark containers")
 

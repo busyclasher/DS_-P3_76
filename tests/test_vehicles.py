@@ -14,6 +14,7 @@ from app.vehicle_tariffs import HDB_CENTRAL_AREA, hdb_tariffs
 
 
 def hdb_payload(*lots, stamp='2026-10-30T18:00:30+08:00', updated='2026-10-30T18:00:00'):
+    """An HDB availability payload for car park A1 with the given (lot type, total, free) lots."""
     return {'items': [{'timestamp': stamp, 'carpark_data': [
         {'carpark_number': 'A1', 'update_datetime': updated,
          'carpark_info': [{'lot_type': lot, 'total_lots': '20', 'lots_available': '5'} for lot in lots]}]}]}
@@ -28,6 +29,7 @@ def test_hdb_motorcycle_lots_are_stored_as_one_category():
 
 
 def quote(rate, arrival, minutes):
+    """Estimate a cost and check that the breakdown adds up to the total."""
     cost = estimate_cost(rate, arrival + '+08:00', minutes)
     assert sum(p['amount'] for p in cost['breakdown']) == pytest.approx(cost['amount'])
     assert sum(p['minutes'] for p in cost['breakdown']) == minutes
@@ -81,16 +83,18 @@ def test_hours_outside_published_bands_are_unknown_not_free():
     sunday = quote(DAYTIME_ONLY, '2026-11-01T10:00', 120)                         # published $0.00 stays free
     assert sunday['amount'] == 0.00 and sunday['unpublished_minutes'] == 0 and sunday['breakdown'][0]['free_minutes'] == 120
     assert quote(DAYTIME_ONLY, '2026-11-02T08:00', 60)['amount'] == 1.20
-    assert 'no charge published' in DAYTIME_ONLY_SUMMARY()
+    assert 'no charge published' in daytime_only_summary()
     assert not any('Outside these hours' in line for line in quote(BANDS, '2026-11-02T10:00', 30)['tariff']['summary'])
 
 
-def DAYTIME_ONLY_SUMMARY():
+def daytime_only_summary():
+    """The tariff summary text of the daytime-only band tariff."""
     return ' '.join(estimate_cost(DAYTIME_ONLY, '2026-11-02T10:00+08:00', 30)['tariff']['summary'])
 
 
 def test_unknown_prices_earn_no_cost_points_and_do_not_set_the_scale():
     from app.domain import rank
+
     def option(ident, amount):
         return {'id': ident, 'distance_m': 100, 'cost': {'amount': amount}, 'prediction': {'fraction': .5}}
     ranked = {o['id']: o for o in rank([option('A', 2.0), option('B', None), option('C', 3.0)], 'cost')}
@@ -121,6 +125,7 @@ def test_hdb_tariffs_match_the_published_charges():
 
 
 def detail(code, start, end, rate='$0.50', vehicle='Car', system='B', capacity=69, coords='31045.6165, 31694.0055'):
+    """One URA Car_Park_Details row."""
     return {'ppCode': code, 'ppName': f'STREET {code}', 'vehCat': vehicle, 'startTime': start, 'endTime': end,
             'weekdayRate': rate, 'weekdayMin': '30 mins', 'satdayRate': rate, 'satdayMin': '30mins',
             'sunPHRate': '$0.00', 'sunPHMin': '30 mins', 'parkingSystem': system, 'parkCapacity': capacity,
@@ -158,11 +163,13 @@ def test_ura_availability_uses_capacity_and_rejects_impossible_counts():
 def test_ura_parsers():
     assert ura.clock('12.00 AM') == '00:00' and ura.clock('12.30 PM') == '12:30' and ura.clock('05.00 PM') == '17:00'
     assert ura.cents('$1.20') == 120 and ura.cents('') is None and ura.block_minutes('510 mins') == 510
-    with pytest.raises(ValueError): ura.clock('13.00 PM')
+    with pytest.raises(ValueError):
+        ura.clock('13.00 PM')
 
 
 def test_ura_token_is_reused_daily_and_renewed_once_on_rejection():
     calls, tokens = [], iter(['t1', 't2'])
+
     def opener(url, headers):
         calls.append((url.rsplit('/', 2)[-2:], headers.get('Token')))
         if 'insertNewToken' in url:
@@ -174,7 +181,8 @@ def test_ura_token_is_reused_daily_and_renewed_once_on_rejection():
     assert client.service('Car_Park_Availability') == [{'carparkNo': 'A'}]
     assert client.service('Car_Park_Availability') == [{'carparkNo': 'A'}]
     assert [token for _, token in calls] == [None, 't1', 't1', None, 't2']
-    with pytest.raises(ura.UraError): ura.UraClient('', opener)
+    with pytest.raises(ura.UraError):
+        ura.UraClient('', opener)
 
 
 def test_ura_failure_never_blocks_hdb_collection(monkeypatch):
@@ -193,6 +201,7 @@ HOLE = [[103.84, 1.34], [103.86, 1.34], [103.86, 1.36], [103.84, 1.36], [103.84,
 
 
 def feature(props, geometry):
+    """A GeoJSON feature."""
     return {'type': 'Feature', 'properties': props, 'geometry': geometry}
 
 
@@ -216,12 +225,14 @@ def test_planning_areas_parse_both_property_styles_and_respect_holes():
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client for the test."""
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
     with TestClient(app) as test_client:
         yield test_client
 
 
 def search(client, **params):
+    """Search for motorcycles at the next 11:00, with the given parameters."""
     # The next 11:00: a two-hour stay then sits inside one motorcycle day session (07:00 to 22:30),
     # so the expected price does not depend on when the tests run.
     now = datetime.now(SG).replace(second=0, microsecond=0)

@@ -20,6 +20,11 @@ BRIDGE_COMMENT_CHECKSUM = 'b761c9f952975944ab26a765370ab26050790b0f2d798d63560ca
 
 @dataclass(frozen=True)
 class Migration:
+    """One registered migration: its frozen SQL payload, checksum and position in the upgrade path.
+
+    aliases are other checksums already recorded for the same migration; from_profiles and
+    to_profiles name the schema releases it upgrades from and to.
+    """
     id: str
     payload: str
     checksum: str
@@ -29,6 +34,7 @@ class Migration:
     to_profiles: tuple[str, ...] = ()
 
     def accepts(self, value):
+        """Whether a recorded checksum belongs to this migration."""
         return value == self.checksum or value in self.aliases
 
 
@@ -51,6 +57,7 @@ MIGRATIONS = (
 
 
 def _ordered(migrations):
+    """Return the migrations after checking IDs are unique, predecessors come first and payloads are local files."""
     seen = set()
     for migration in migrations:
         if migration.id in seen:
@@ -72,6 +79,7 @@ def verify_payloads():
 
 
 def bridge_payload():
+    """The verified SQL of the bridge migration."""
     verify_payloads()
     return (PAYLOADS / MIGRATIONS[0].payload).read_text(encoding='utf-8')
 
@@ -117,6 +125,7 @@ def inspect_rows(rows, migrations=None):
 
 
 def ledger_status(conn):
+    """Classify the rows of the schema_migration table."""
     verify_payloads()
     return inspect_rows(conn.execute('SELECT id,checksum FROM schema_migration ORDER BY id').fetchall())
 
@@ -142,6 +151,7 @@ def record(conn, migration_id=BRIDGE_ID):
 
 
 def cutover_payload():
+    """The verified SQL of the relational tariff migration."""
     verify_payloads()
     migration = next(item for item in MIGRATIONS if item.id == CUTOVER_ID)
     return (PAYLOADS / migration.payload).read_text(encoding="utf-8")

@@ -14,6 +14,7 @@ ORIGIN = datetime(2026, 9, 21, 9, 0, tzinfo=SG)
 
 
 def readings(ident, days=21, total=100, skip=None, value=lambda t: 50):
+    """Readings for a car park every 15 minutes from days before ORIGIN to four hours after it."""
     rows, t = [], ORIGIN - timedelta(days=days)
     while t <= ORIGIN + timedelta(hours=4):
         if not (skip and skip[0] <= t < skip[1]):

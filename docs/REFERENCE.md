@@ -11,10 +11,9 @@ PostgreSQL (19 total), and six MongoDB collections** plus an optional forecast l
 `python -m app.schema check` inspects without writes. `apply` creates fresh or
 missing compatible objects; `migrate --dry-run` previews a recognised historical
 upgrade, and `migrate` applies it. `export-sql` prints fresh PostgreSQL setup SQL.
-Existing feature-specific setup commands remain available. Each group member
-must migrate their own local databases after pulling; Git does not synchronise
-stored data. The [verification record](SCHEMA_VERIFICATION.md) separates
-executed checks from pending checks.
+Existing feature-specific setup commands remain available. An existing local
+database must be migrated after pulling; Git does not carry stored data. The
+[verification record](SCHEMA_VERIFICATION.md) lists the checks that were run.
 
 ## Relational tariff storage
 
@@ -345,7 +344,7 @@ blocked/unavailable results require investigation. For upgrades, verify a backup
 restore and follow the [rollout procedure](SCHEMA.md#existing-database-rollout)
 before running `migrate --dry-run` and `migrate`. Stop API/ingestion writers and
 rebuild both images with `docker compose build api ingestor` so neither service
-uses stale setup code. Each member runs these steps for their own local installation. The older
+uses stale setup code. Run these steps on each local installation. The older
 account-only setup remains available:
 
 ```sh
@@ -898,7 +897,7 @@ Live history starts empty. The selected window does not imply that all its days 
 docker compose exec api python -m app.ingest once --at 2026-09-13T18:00:00
 ```
 
-Do not bulk-fetch history from the official API without rate limiting; to load the team's saved one-year snapshots, see **Load the one-year history** below. Existing installations may still have the former 90-day MongoDB TTL index. **Before starting an existing MongoDB volume**, follow the preservation and migration runbook in `docs/ARCHITECTURE.md`; the API refuses to start while an availability TTL index exists. TinyTimeMixer is explicitly deferred and is not required to run the application.
+Do not bulk-fetch history from the official API without rate limiting; **Load the one-year history** below fetches it with backoff and loads it. Existing installations may still have the former 90-day MongoDB TTL index. **Before starting an existing MongoDB volume**, follow the preservation and migration runbook in `docs/ARCHITECTURE.md`; the API refuses to start while an availability TTL index exists. TinyTimeMixer is explicitly deferred and is not required to run the application.
 
 ## Motorcycles, URA car parks and planning areas
 
@@ -923,35 +922,27 @@ URA availability has no backfill, so URA forecasts build up from live polling.
 
 ## Load the one-year history
 
-The team's backfill is a folder of saved API snapshots (`raw/YYYY-MM-DD/HH/snapshot-*.json.gz`): 34,671 snapshots at 15-minute intervals from 15 Sep 2025 to 14 Sep 2026, about 870 MB. It is not in Git because of its size. Loading reads only these local files; it makes no API requests.
+Forecasts need several past dates for the same weekday and hour. data.gov.sg serves the
+availability snapshot for any past time, so the history is rebuilt from the API into a
+folder of snapshots (`raw/YYYY-MM-DD/HH/snapshot-*.json.gz`) and then loaded:
 
-1. The API refuses to start while the legacy TTL index exists, so remove it first on an existing volume (see `docs/ARCHITECTURE.md`).
-2. Tell Docker where the folder is by adding a line like this to `.env` in the project folder, then recreate the containers:
+```sh
+uv run python -m scripts.fetch_history --start 2025-09-15T00:00 --end 2026-11-28T00:00 --out raw --workers 8
+docker compose up -d api ingestor
+docker compose exec api python -m app.ingest backfill
+```
 
-   ```sh
-   RAW_DATA_DIR=C:\Users\USER\carpark-project\raw
-   docker compose up -d --build
-   ```
+The download saves one snapshot per 15 minutes (about 31 KB each; 41,667 for that period,
+1.1 GB, not in Git). It takes about 1.5 hours, skips files it already has and backs off on
+rate limits; set `DATA_GOV_API_KEY` for higher limits. Compose mounts the folder named by
+`RAW_DATA_DIR` in `.env` (default `./raw`) read-only at `/data/raw`; recreate the containers
+with `docker compose up -d` after changing it. To check the setup first, load a single day
+with `docker compose exec api python -m app.ingest backfill /data/raw/2026-09-07`. On a
+volume from an early release, remove the legacy TTL index first (see `docs/ARCHITECTURE.md`).
 
-3. Load a single day first to check the setup, then the full year:
-
-   ```sh
-   docker compose exec api python -m app.ingest backfill /data/raw/2026-09-07
-   docker compose exec api python -m app.ingest backfill
-   ```
-
-Every snapshot passes through the same validation as live polling, plus stale-sensor rejection (no update for over 30 minutes before the snapshot, which removes sensors that have been frozen since as early as 2018). Loading inserts only; it never overwrites a stored reading, and re-running skips readings already loaded. A test at the same scale loaded three weeks (1,995 files, 3.8 million readings) in about two minutes, so a full year should take roughly 30 to 40 minutes. Budget several GB of disk for MongoDB.
-
-The backfill ends on 14 Sep 2026, so the default 30-day window will not include it. Choose the 90 or 365-day window to use it.
+Every snapshot passes through the same validation as live polling, plus stale-sensor rejection (no update for over 30 minutes before the snapshot, which removes sensors that have been frozen since as early as 2018). Loading inserts only; it never overwrites a stored reading, and re-running skips readings already loaded. The full load on 27 November inserted 87,907,669 readings, skipped 1,248,715 already stored and rejected 2,700,655 invalid ones. Budget several GB of disk for MongoDB.
 
 The backfill command rebuilds the hourly summaries when it finishes (skip with `--no-summaries`).
-
-**Without the archive.** data.gov.sg serves the snapshot for any past time, so the
-same folder can be rebuilt from the API: `python -m scripts.fetch_history --start
-2025-09-15T00:00 --end 2026-11-28T00:00 --out raw --workers 4` saves one snapshot
-per 15 minutes in the layout above (about 31 KB each, 42,000 for that period,
-about 1.5 hours with --workers 8), skips files it already has, and backs off on rate limits. Load it with
-the same `backfill` command. Set `DATA_GOV_API_KEY` for higher rate limits.
 
 ## Hourly summaries
 

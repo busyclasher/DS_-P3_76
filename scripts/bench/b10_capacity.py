@@ -36,6 +36,7 @@ START = datetime(2026, 10, 1, tzinfo=timezone.utc)
 
 
 def poll(parks, n, motorcycle_parks=MOTORCYCLE_PARKS):
+    """One synthetic live poll: a car reading for every car park and motorcycle readings for some."""
     ts = START + timedelta(minutes=5 * n)
     rows = [{"carpark_id": cid, "lot_type": "C", "timestamp": ts, "available": (n * 7 + k) % (total + 1),
              "total": total, "source": "data.gov.sg"} for k, (cid, total) in enumerate(parks)]
@@ -47,10 +48,12 @@ def poll(parks, n, motorcycle_parks=MOTORCYCLE_PARKS):
 class Timed:
     """Wrap one LiveStore method and keep the time of each call."""
     def __init__(self, store, name):
+        """Replace the store's method with this timing wrapper."""
         self.original, self.calls = getattr(store, name), []
         setattr(store, name, self)
 
     def __call__(self, *args, **kwargs):
+        """Call the original method and record how long it took."""
         t0 = time.perf_counter()
         try:
             return self.original(*args, **kwargs)
@@ -59,6 +62,7 @@ class Timed:
 
 
 def install(namespace, source_schema='public'):
+    """Create an isolated schema with the current release and copy the HDB car parks into it."""
     with pg() as conn:
         conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(namespace)))
         schema.configure(conn, namespace)
@@ -71,6 +75,7 @@ def install(namespace, source_schema='public'):
 
 
 def fresh(store, db):
+    """Empty the MongoDB database and the capacity table before a measurement."""
     for name in db.list_collection_names():
         db.drop_collection(name)
     schema.install_mongo(db, {})
@@ -79,6 +84,7 @@ def fresh(store, db):
 
 
 def summarise(path, rows_per_call, parts, extra):
+    """Result rows for each timed part, ignoring the first call as a warm-up."""
     out = []
     for part, calls in parts.items():
         st = stats(calls[1:])
@@ -91,6 +97,7 @@ def summarise(path, rows_per_call, parts, extra):
 
 def run(*, parks=None, source_schema='public', polls=POLLS, batches=BATCHES,
         motorcycle_parks=MOTORCYCLE_PARKS, batch_rows=BATCH_ROWS):
+    """Time the capacity sync on live polls and on backfill batches in an isolated schema and database."""
     if parks is None:
         from .data import ordered_carparks
         parks = ordered_carparks()

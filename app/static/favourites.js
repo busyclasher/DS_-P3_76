@@ -1,15 +1,21 @@
-/* Private memberships; current public car-park details are read on reload. */
+/* Favourite car parks: save or remove them from search results, then list, filter and search around them.
+ * Signed-in users only; current car park details are read again on each reload. */
 (() => {
   let owner=null, rows=[], generation=0, ready=false, loading=false, busy=false, page=0;
   let parks=new Map((window.parkingResults??[]).map(park=>[park.id,park])), loadFromDialog=false;
   const PAGE_SIZE=10;
+  /** Show a status message in the dialog and on the page. */
   const message=value=>{$('favourites-status').textContent=value;$('favourites-feedback').textContent=value;};
+  /** Whether the car park is a favourite. */
   const saved=ident=>rows.some(row=>row.carpark_id===ident);
+  /** Whether a favourite can be used as a search destination. */
   const usable=row=>row.active && row.lat!=null && row.lon!=null;
+  /** Favourites matching the filter text. */
   function filtered(){
     const query=$('favourites-filter').value.trim().toLowerCase();
     return rows.filter(row=>`${row.address} ${row.carpark_id}`.toLowerCase().includes(query));
   }
+  /** Enable the controls that apply and label each favourite button. */
   function controls(){
     const blocked=busy||loading||!ready;
     $('favourites-open').hidden=!owner;
@@ -30,6 +36,7 @@
       button.disabled=blocked||!owner||(button.dataset.favouriteAction==='use'&&!usable(row??{}));
     });
   }
+  /** Draw the current page of favourites. */
   function render(){
     const visible=filtered();page=Math.min(page,Math.max(0,Math.ceil(visible.length/PAGE_SIZE)-1));
     $('favourites-count').textContent=`${visible.length} of ${rows.length} favourite(s)`;
@@ -39,10 +46,12 @@
     ).join(''):!ready?'<p>Load your favourites to view saved car parks.</p>':rows.length?'<p>No favourites match this address or ID.</p>':'<p>No favourites yet. Save a car park from your search results.</p>';
     controls();
   }
+  /** Report a failed request; a 401 signs the user out. */
   function fail(error){
     if(error.status===401){accountUser=null;renderAccount();return;}
     message(`${error.message}${ready?' Showing your last loaded favourites.':''} Use Reload favourites to retry.`);
   }
+  /** Load the user's favourites, ignoring a reply that arrives after the account changed. */
   async function reload(inDialog=false){
     if(!owner||busy)return;
     const id=++generation,user=owner;loadFromDialog=inDialog===true;loading=true;controls();message('Loading your favourites…');
@@ -53,6 +62,7 @@
     }catch(error){if(id===generation&&user===owner)fail(error);}
     finally{if(id===generation&&user===owner){loading=false;controls();}}
   }
+  /** Reset when the signed-in account changes and load the new user's favourites. */
   function accountChanged(user){
     const next=user?.id??null;
     if(next===owner){controls();return;}
@@ -60,6 +70,7 @@
     $('favourites-filter').value='';$('favourites-dialog').close();message('');render();
     if(owner)reload();
   }
+  /** Save or remove a favourite. */
   async function change(ident,remove){
     if(!owner||busy||loading||!ready)return;
     const park=parks.get(ident);

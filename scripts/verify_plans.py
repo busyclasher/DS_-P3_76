@@ -14,6 +14,7 @@ from app import accounts, plans
 
 
 def verify(connect):
+    """Exercise parking-plan create, read, update and delete, owner isolation, revisions and races."""
     alice, _, _ = accounts.register(connect, 'alice', 'integration-password', 'Alice')
     bob, _, _ = accounts.register(connect, 'bob', 'integration-password', 'Bob')
     base = dict(name='Office', destination='Office destination', lat=1.2847, lon=103.8324,
@@ -27,6 +28,7 @@ def verify(connect):
     assert plans.list_plans(connect, bob['id']) == []
 
     def rejects(status, action):
+        """Assert that the action fails with this HTTP status."""
         try:
             action()
         except plans.PlanError as exc:
@@ -34,10 +36,10 @@ def verify(connect):
         else:
             raise AssertionError('Expected operation rejection')
 
-    rejects(409, lambda: plans.create_plan(connect, alice['id'], plans.PlanInput(**(base | {'name':'office'}))))
+    rejects(409, lambda: plans.create_plan(connect, alice['id'], plans.PlanInput(**(base | {'name': 'office'}))))
     # Different owners can use the same name, but cannot read/change/delete each other's record.
     plans.create_plan(connect, bob['id'], payload)
-    updated_payload = plans.PlanUpdate(**(base | {'name':'Home', 'lat':1.31, 'lon':103.85}), revision=1)
+    updated_payload = plans.PlanUpdate(**(base | {'name': 'Home', 'lat': 1.31, 'lon': 103.85}), revision=1)
     rejects(404, lambda: plans.get_plan(connect, bob['id'], ident))
     rejects(404, lambda: plans.update_plan(connect, bob['id'], ident, updated_payload))
     rejects(404, lambda: plans.delete_plan(connect, bob['id'], ident, 1))
@@ -45,7 +47,7 @@ def verify(connect):
     assert edited['name'] == 'Home' and edited['revision'] == 2
     assert edited['created_at'] == created['created_at']
     assert plans.get_plan(connect, alice['id'], ident)['lat'] == 1.31
-    assert (edited['duration'],edited['radius'],edited['preference'],edited['history_days']) == (90,2000,'cost',90)
+    assert (edited['duration'], edited['radius'], edited['preference'], edited['history_days']) == (90, 2000, 'cost', 90)
     assert 'amount' not in edited and 'availability' not in edited
     rejects(409, lambda: plans.update_plan(connect, alice['id'], ident, updated_payload))
     rejects(409, lambda: plans.delete_plan(connect, alice['id'], ident, 1))
@@ -55,7 +57,9 @@ def verify(connect):
 
     # Concurrent same-name creates must serialize through the unique owner/name index.
     barrier = Barrier(2)
+
     def create_race(_):
+        """One of two concurrent creates with the same name; returns 'saved' or the refusal status."""
         barrier.wait(timeout=10)
         try:
             plans.create_plan(connect, alice['id'], payload)
@@ -72,11 +76,14 @@ def verify(connect):
 
 
 def main():
+    """Run the check in a new temporary schema and drop it afterwards."""
     schema = 'plans_check_' + uuid4().hex
     url = os.environ['DATABASE_URL']
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
+
     def connect():
+        """Open a connection whose search path is the temporary schema."""
         return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)
     try:
         accounts.install_schema(connect)

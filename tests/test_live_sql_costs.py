@@ -14,6 +14,7 @@ from app.store import LiveStore
 
 @pytest.fixture
 def pricing_client(monkeypatch):
+    """API client whose store records each pricing call and returns canned quotes."""
     monkeypatch.setenv("PARKSMART_MODE", "demo")
     with TestClient(app, raise_server_exceptions=False) as client:
         store = client.app.state.store
@@ -36,6 +37,7 @@ def pricing_client(monkeypatch):
 
 
 def params(**extra):
+    """Cost or search parameters for an arrival an hour from now, with extras."""
     return {"arrival": (datetime.now(SG) + timedelta(hours=1)).isoformat(),
             "duration": 61, **extra}
 

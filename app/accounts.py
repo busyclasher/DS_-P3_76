@@ -31,6 +31,7 @@ _DUMMY_HASH = None
 
 
 def normalize_username(value):
+    """Lower-case and trim a username, rejecting anything but 3 to 32 letters, digits or underscores."""
     value = value.strip().lower()
     if not USERNAME.fullmatch(value):
         raise ValueError("Username must be 3–32 letters, digits or underscores")
@@ -38,18 +39,21 @@ def normalize_username(value):
 
 
 def validate_password(value):
+    """Reject passwords outside 12 to 128 characters (and over 512 bytes of UTF-8)."""
     if not 12 <= len(value) <= 128 or len(value.encode("utf-8")) > 512:
         raise ValueError("Password must be 12–128 characters")
     return value
 
 
 def hash_password(value):
+    """Hash a password with scrypt and a random salt, in a self-describing encoded form."""
     salt = secrets.token_bytes(16)
     digest = hashlib.scrypt(value.encode("utf-8"), salt=salt, n=16384, r=8, p=1, dklen=32)
     return "scrypt$16384$8$1$" + base64.b64encode(salt).decode() + "$" + base64.b64encode(digest).decode()
 
 
 def verify_password(value, encoded):
+    """Check a password against its encoded scrypt hash in constant time."""
     try:
         algorithm, n, r, p, salt, expected = encoded.split("$")
         if (algorithm, n, r, p) != ("scrypt", "16384", "8", "1"):
@@ -61,6 +65,7 @@ def verify_password(value, encoded):
 
 
 def _dummy_verify(value):
+    """Spend the same scrypt work on a failed lookup so timing does not reveal which usernames exist."""
     global _DUMMY_HASH
     if _DUMMY_HASH is None:
         _DUMMY_HASH = hash_password("unregistered-placeholder")
@@ -68,10 +73,12 @@ def _dummy_verify(value):
 
 
 def token_digest(token):
+    """SHA-256 of a session or CSRF token; only the digest is stored."""
     return hashlib.sha256(token.encode("utf-8")).digest()
 
 
 def _new_session(conn, user_id):
+    """Create a session for the user and return its raw session and CSRF tokens."""
     token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     expires = datetime.now(timezone.utc) + timedelta(seconds=SESSION_SECONDS)
     # Passive cleanup of expired sessions prevents index and table bloat
@@ -84,10 +91,12 @@ def _new_session(conn, user_id):
 
 
 def public_user(row):
+    """The user fields that are safe to send to the browser."""
     return {"id": str(row[0]), "username": row[1], "display_name": row[2], "role": row[3]}
 
 
 def register(connect, username, password, display_name):
+    """Create an ordinary user and a first session; raises ValueError for bad input or a taken username."""
     username = normalize_username(username)
     validate_password(password)
     display_name = display_name.strip()
@@ -108,6 +117,11 @@ def register(connect, username, password, display_name):
 
 
 def login(connect, username, password):
+    """Check the credentials and start a session, or return None.
+
+    Five failed attempts lock the account for 15 minutes. Unknown and locked accounts still run a
+    dummy password check so the response time is the same.
+    """
     try:
         username = normalize_username(username)
     except ValueError:
@@ -139,6 +153,7 @@ def login(connect, username, password):
 
 
 def current_user(connect, token):
+    """Return the user behind an unexpired session token, or None."""
     if not token:
         return None
     with connect() as conn:
@@ -152,6 +167,7 @@ def current_user(connect, token):
 
 
 def valid_csrf(connect, token, csrf):
+    """Whether the CSRF token belongs to the unexpired session."""
     if not token or not csrf:
         return False
     with connect() as conn:
@@ -163,11 +179,13 @@ def valid_csrf(connect, token, csrf):
 
 
 def logout(connect, token):
+    """Delete the session."""
     with connect() as conn:
         conn.execute("DELETE FROM auth_session WHERE token_hash=%s", (token_digest(token),))
 
 
 def update_profile(connect, user_id, display_name):
+    """Change the user's display name and return the updated profile."""
     display_name = display_name.strip()
     if not 1 <= len(display_name) <= 60:
         raise ValueError("Display name must be 1–60 characters")

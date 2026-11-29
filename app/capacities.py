@@ -31,6 +31,7 @@ class CapacitySyncError(RuntimeError):
 
 
 def _timestamp(value):
+    """Return the time as an aware UTC datetime; a missing or non-datetime value is invalid."""
     if not isinstance(value, datetime):
         raise ValueError('Capacity requires a timestamp')
     # PyMongo clients without tz_aware return naive UTC BSON dates.
@@ -76,6 +77,7 @@ def from_readings(readings):
 
 
 def from_ura_details(capacity, fetched_at):
+    """Capacity snapshots from URA's car park details, stamped with the time they were fetched."""
     return latest_candidates([
         {'carpark_id': ident, 'vehicle_category_id': vehicle, 'total_lots': total,
          'observed_at': fetched_at, 'source': 'ura_details'}
@@ -84,6 +86,11 @@ def from_ura_details(capacity, fetched_at):
 
 
 def decision(existing, row):
+    """Compare a stored snapshot with a new one: 'changed', 'unchanged', 'stale' or 'conflicts'.
+
+    A real source always replaces a legacy observation; otherwise only a newer snapshot from the
+    same source replaces the stored one.
+    """
     if existing is None:
         return 'changed'
     total, stamp, source = existing
@@ -99,6 +106,7 @@ def decision(existing, row):
 
 
 def _key(row):
+    """The (car park, vehicle type) key of a snapshot."""
     return row['carpark_id'], row['vehicle_category_id']
 
 
@@ -139,7 +147,7 @@ def upsert_capacities(conn, rows, *, preview=False):
         if vehicle not in vehicles:
             counts['unknown_categories'] += 1
             continue
-        wanted_operator = {'hdb_availability':'HDB', 'ura_details':'URA'}.get(row['source'])
+        wanted_operator = {'hdb_availability': 'HDB', 'ura_details': 'URA'}.get(row['source'])
         if wanted_operator and parks[ident] != wanted_operator:
             counts['operator_mismatch'] += 1
             continue
@@ -196,23 +204,24 @@ def reconcile(connect, collection, *, apply=False, carpark_ids=None, limit=None)
         for ident, operator in parks:
             for vehicle in ('C', 'M'):
                 row = collection.find_one(
-                    {'carpark_id':ident, 'lot_type':vehicle, 'timestamp':{'$lte':latest_allowed},
-                     'total':{'$type':['int','long'], '$gte':0, '$lte':2147483647}},
-                    {'total':1,'timestamp':1}, sort=[('timestamp', -1)], max_time_ms=5000)
+                    {'carpark_id': ident, 'lot_type': vehicle, 'timestamp': {'$lte': latest_allowed},
+                     'total': {'$type': ['int', 'long'], '$gte': 0, '$lte': 2147483647}},
+                    {'total': 1, 'timestamp': 1}, sort=[('timestamp', -1)], max_time_ms=5000)
                 if row is None:
                     missing += 1
                     continue
-                rows.append({'carpark_id':ident, 'vehicle_category_id':vehicle, 'total_lots':row['total'],
-                             'observed_at':row['timestamp'],
-                             'source':'hdb_availability' if operator == 'HDB' else 'legacy_observation'})
+                rows.append({'carpark_id': ident, 'vehicle_category_id': vehicle, 'total_lots': row['total'],
+                             'observed_at': row['timestamp'],
+                             'source': 'hdb_availability' if operator == 'HDB' else 'legacy_observation'})
         result = upsert_capacities(conn, rows, preview=not apply)
     if not apply:
         result['would_change'] = result.pop('changed')
-    return {'operation':'reconcile', 'mode':'apply' if apply else 'preview',
-            'carparks_checked':len(parks), 'missing_readings':missing, **result}
+    return {'operation': 'reconcile', 'mode': 'apply' if apply else 'preview',
+            'carparks_checked': len(parks), 'missing_readings': missing, **result}
 
 
 def main(argv=None):
+    """Command line: preview or apply capacity reconciliation and print the counts as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('operation', choices=['reconcile'])
     parser.add_argument('--apply', action='store_true', help='Persist current capacities; default is a read-only preview')
@@ -232,7 +241,7 @@ def main(argv=None):
         print(json.dumps(result, indent=2))
         return 0
     except Exception as exc:
-        print(json.dumps({'status':'failed', 'error':type(exc).__name__}))
+        print(json.dumps({'status': 'failed', 'error': type(exc).__name__}))
         return 1
 
 

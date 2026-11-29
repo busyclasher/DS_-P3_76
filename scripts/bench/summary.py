@@ -20,16 +20,19 @@ ORDER = ["1M", "5M", "20M", "full"]
 
 
 def rows(name):
+    """Rows of a result CSV, or an empty list if it has not been produced."""
     path = RESULTS / f"{name}.csv"
     return list(csv.DictReader(path.open(newline=""))) if path.exists() else []
 
 
 def largest(table):
+    """The largest dataset size in the rows."""
     sizes = {r["size"] for r in table}
     return max(sizes, key=ORDER.index) if sizes else None
 
 
 def ms(value):
+    """Format milliseconds, switching to seconds from one second."""
     if value in (None, ""):
         return "-"
     value = float(value)
@@ -37,10 +40,12 @@ def ms(value):
 
 
 def millions(readings):
+    """Format a reading count in millions, for example 79.3M."""
     return f"{int(readings) / 1e6:.1f}M"
 
 
 def pick(found_in, **match):
+    """The last row matching every given field; stops with an error if there is none."""
     found = [r for r in found_in if all(r.get(k) == v for k, v in match.items())]
     if not found:
         raise SystemExit(f"no result for {match}")
@@ -48,6 +53,7 @@ def pick(found_in, **match):
 
 
 def table(date):
+    """The headline results table as Markdown rows, one or more per task, each starting with its date."""
     out = []
     line = lambda *cells, on=date: out.append("| " + " | ".join([on, *cells]) + " |")
     dated = lambda iso: f"{datetime.fromisoformat(iso).astimezone(SG):%-d %b %Y}" if "T" in iso else \
@@ -71,19 +77,22 @@ def table(date):
         line("B-05", "MongoDB", b05["size"], "yes", ms(forecast["summary"]["p50_ms"]), ms(forecast["summary"]["p95_ms"]),
              f"Summaries, {most} car parks, 365-day forecast; raw strategy {ms(forecast['raw']['p50_ms'])}")
 
-    t = rows("B-06-history"); size = largest(t)
+    t = rows("B-06-history")
+    size = largest(t)
     for database in ("PostgreSQL", "MongoDB"):
         r = pick(t, size=size, case="1 car park, 365 days", database=database, index="yes")
         line("B-06", database, millions(r["readings"]), "yes", ms(r["p50_ms"]), ms(r["p95_ms"]), "History, 1 car park, 365 days")
 
-    t = rows("B-07-aggregation"); size = largest(t)
+    t = rows("B-07-aggregation")
+    size = largest(t)
     for database, variant in (("PostgreSQL", "GROUP BY on raw readings"), ("PostgreSQL", "materialized view"),
                               ("MongoDB", "pipeline on raw readings"), ("MongoDB", "pipeline on hourly summaries")):
         r = pick(t, size=size, case="20 car parks, 365 days", database=database, variant=variant, index="yes")
         line("B-07", database, millions(r["readings"]), "yes", ms(r["p50_ms"]), ms(r["p95_ms"]),
              f"Weekday and hour profile, 20 car parks, 365 days: {variant}")
 
-    t = rows("B-08-latest"); size = largest(t)
+    t = rows("B-08-latest")
+    size = largest(t)
     # 70 car parks, or the most a small dataset has.
     case = max({r["case"] for r in t if r["size"] == size}, key=lambda c: int(c.split()[0]))
     for database, variant in (("PostgreSQL", "distinct_on"), ("PostgreSQL", "lateral"), ("MongoDB", "LiveStore.latest (current app)"),
@@ -115,14 +124,16 @@ def table(date):
                  f"Capacity sync in a {path.split(' (')[0]}; whole call {ms(whole['p50_ms'])}, {write} {ms(mongo_part['p50_ms'])}",
                  on=dated(sync["run_date"]))
 
-    t = rows("B-11-storage"); size = largest(t)
+    t = rows("B-11-storage")
+    size = largest(t)
     if size:
         r = pick(t, size=size)
         line("B-11", "Both", millions(r["readings"]), "yes", "-", "-",
              f"Storage: PostgreSQL {r['postgres_bytes_per_reading']} bytes per reading ({r['postgres_total_mb']} MB), "
              f"MongoDB {r['mongo_bytes_per_reading']} ({r['mongo_total_mb']} MB)")
 
-    t = rows("B-12-timeseries"); size = largest(t)
+    t = rows("B-12-timeseries")
+    size = largest(t)
     for database, variant in (("PostgreSQL", "B-tree on ts"), ("PostgreSQL", "BRIN on ts"),
                               ("MongoDB", "normal collection + timestamp index"), ("MongoDB", "native time-series collection")):
         r = pick(t, size=size, case="all car parks, 1 day", database=database, variant=variant)
@@ -149,12 +160,14 @@ def table(date):
 
 
 def run_date():
+    """The date the run's manifest was written, in Singapore time."""
     path = RESULTS / "manifest.json"
     stamp = datetime.fromisoformat(json.loads(path.read_text())["written"]) if path.exists() else datetime.now(SG)
     return f"{stamp.astimezone(SG):%-d %b %Y}"
 
 
 def write_readme(lines):
+    """Replace the results table in docs/benchmarks/README.md with these rows."""
     path = ROOT / "docs" / "benchmarks" / "README.md"
     text = path.read_text().split("\n")
     start = next(i for i, l in enumerate(text) if l.startswith("| Date | Task |"))

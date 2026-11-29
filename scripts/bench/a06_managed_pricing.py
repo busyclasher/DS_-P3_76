@@ -35,17 +35,21 @@ STAYS = [("weekday 08:30, 2 h", datetime(2026, 11, 16, 8, 30, tzinfo=SG), 120),
 
 
 def timed(fn, *, warmups=WARMUPS, runs=RUNS):
+    """Median and 95th percentile of a function's run time in milliseconds, after warm-ups."""
     for _ in range(warmups):
         fn()
     samples = []
     for _ in range(runs):
-        t0 = time.perf_counter(); fn(); samples.append((time.perf_counter() - t0) * 1000)
+        t0 = time.perf_counter()
+        fn()
+        samples.append((time.perf_counter() - t0) * 1000)
     ordered = sorted(samples)
     return {"p50_ms": round(statistics.median(ordered), 3),
             "p95_ms": round(ordered[math.ceil(len(ordered) * .95) - 1], 3)}
 
 
 def benchmark(store, *, warmups=WARMUPS, runs=RUNS):
+    """Price each destination's candidates with SQL and Python, check they match, and time both."""
     if runs < 1 or warmups < 0:
         raise ValueError('Require positive timed runs and non-negative warm-ups')
     out = {"run": datetime.now(timezone.utc).isoformat(), "radius_m": RADIUS, "runs": runs,
@@ -83,6 +87,7 @@ def benchmark(store, *, warmups=WARMUPS, runs=RUNS):
 
 
 def main():
+    """Run the benchmark on the live stack and print the result; exits 1 if any quote differs."""
     store = LiveStore()
     try:
         out = benchmark(store)

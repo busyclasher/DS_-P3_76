@@ -1,3 +1,4 @@
+// Ingestion monitoring page (monitoring.js): rendering, failures, access changes and background refresh.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

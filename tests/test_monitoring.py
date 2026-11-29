@@ -1,3 +1,4 @@
+"""Collector monitoring: checkpoint status, attempt and job history, and failures that never stop collection."""
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -10,84 +11,121 @@ NOW = datetime(2026, 10, 24, tzinfo=timezone.utc)
 
 
 class Collection:
+    """Fake MongoDB collection holding one checkpoint row, which can be made unavailable."""
     def __init__(self, count=10):
         self.count, self.row, self.unavailable = count, None, False
 
     def update_one(self, query, update, upsert):
         assert query == {'_id': 'live_collector'} and upsert
-        if self.unavailable: raise RuntimeError('private database password')
+        if self.unavailable:
+            raise RuntimeError('private database password')
         self.row = (self.row or {}) | update['$set']
         for key, value in update.get('$inc', {}).items():
             self.row[key] = self.row.get(key, 0) + value
 
     def find_one(self, query, **kwargs):
-        if self.unavailable: raise RuntimeError('private database password')
+        if self.unavailable:
+            raise RuntimeError('private database password')
         return self.row
 
     def estimated_document_count(self, **kwargs):
-        if self.unavailable: raise RuntimeError('private database password')
+        if self.unavailable:
+            raise RuntimeError('private database password')
         assert kwargs['maxTimeMS'] == 5000
         return self.count
 
 
 class Connection:
-    def __init__(self, count=3): self.count = count
-    def __enter__(self): return self
-    def __exit__(self, *_): pass
-    def cursor(self): return self
-    def execute(self, query): pass
-    def fetchone(self): return (self.count,)
+    """Fake PostgreSQL connection that answers the car park count."""
+    def __init__(self, count=3):
+        self.count = count
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        pass
+
+    def cursor(self):
+        return self
+
+    def execute(self, query):
+        pass
+
+    def fetchone(self):
+        return (self.count,)
 
 
 class Attempts:
+    """Fake collection of attempt or job records, which can be made unavailable."""
     def __init__(self):
         self.rows, self.unavailable, self.writes = {}, False, 0
+
     def update_one(self, query, update, upsert):
-        if self.unavailable: raise RuntimeError('private history secret')
+        if self.unavailable:
+            raise RuntimeError('private history secret')
         self.writes += 1
         ident = query['_id']
         self.rows[ident] = self.rows.get(ident, {'_id': ident}) | update['$set']
+
     def find(self, query, projection):
-        if self.unavailable: raise RuntimeError('private history secret')
+        if self.unavailable:
+            raise RuntimeError('private history secret')
         assert query == {} and 'started_at' in projection and 'secret' not in projection
         self.selected = list(self.rows.values())
         return self
+
     def sort(self, key, direction):
         assert (key, direction) == ('_id', -1)
         self.selected.sort(key=lambda row: row['_id'], reverse=True)
         return self
+
     def limit(self, size):
         assert size == 25
         self.selected = self.selected[:size]
         return self
+
     def max_time_ms(self, milliseconds):
         assert milliseconds == 5000
         return self.selected
 
 
 class Store:
+    """Fake live store wiring the fake collections and connection together."""
     mode = 'live'
+
     def __init__(self):
         self.checkpoints, self.collection, self.summaries = Collection(), Collection(), Collection()
         self.attempts = Attempts()
         self.jobs = Attempts()
         self.db = self
         self.rows = []
+
     def __getitem__(self, key):
-        if key == monitoring.ATTEMPTS: return self.attempts
-        if key == monitoring.JOBS: return self.jobs
+        if key == monitoring.ATTEMPTS:
+            return self.attempts
+        if key == monitoring.JOBS:
+            return self.jobs
         assert key == 'ingestion_status'
         return self.checkpoints
-    def command(self, command): assert command == 'ping'
-    def connect(self): return Connection()
-    def write_readings(self, rows): self.rows.extend(rows)
-    def close(self): pass
+
+    def command(self, command):
+        assert command == 'ping'
+
+    def connect(self):
+        return Connection()
+
+    def write_readings(self, rows):
+        self.rows.extend(rows)
+
+    def close(self):
+        pass
 
 
-@pytest.mark.parametrize('age,result,expected', [(0,'success','healthy'),(600,'success','healthy'),
-    (601,'success','stale'), (10,'failed','failed'),(601,'running','stale')])
+@pytest.mark.parametrize('age,result,expected', [(0, 'success', 'healthy'), (600, 'success', 'healthy'),
+    (601, 'success', 'stale'), (10, 'failed', 'failed'), (601, 'running', 'stale')])
 def test_freshness_and_failure_status(age, result, expected):
-    row = {'last_success': NOW-timedelta(seconds=age), 'last_result': result, '_id': 'private', 'secret': 'never return'}
+    row = {'last_success': NOW - timedelta(seconds=age), 'last_result': result, '_id': 'private', 'secret': 'never return'}
     actual = monitoring.collector_status(row, NOW)
     assert actual['status'] == expected and actual['age_seconds'] == age
     assert '_id' not in actual and 'secret' not in actual
@@ -95,20 +133,23 @@ def test_freshness_and_failure_status(age, result, expected):
 
 def test_missing_checkpoint_and_first_attempt_are_unknown():
     assert monitoring.collector_status(None, NOW)['status'] == 'unknown'
-    assert monitoring.collector_status({'last_result':'running'}, NOW)['status'] == 'unknown'
+    assert monitoring.collector_status({'last_result': 'running'}, NOW)['status'] == 'unknown'
 
 
 def test_success_failure_and_recovery_preserve_last_success():
     store = Store()
-    rows = [{'timestamp': NOW}, {'timestamp': NOW-timedelta(minutes=1)}]
+    rows = [{'timestamp': NOW}, {'timestamp': NOW - timedelta(minutes=1)}]
     assert monitoring.collect_once(store, lambda: 'payload', lambda _: (rows, 4)) == (rows, 4)
     previous = dict(store.checkpoints.row)
     assert store.rows == rows
     assert previous['latest_observation'] == NOW
     assert previous['accepted_rows'] == 2 and previous['rejected_rows'] == 4
-    def fail(): raise ValueError('sensitive upstream error')
+
+    def fail():
+        raise ValueError('sensitive upstream error')
     for n in (1, 2):
-        with pytest.raises(ValueError): monitoring.collect_once(store, fail, lambda _: None)
+        with pytest.raises(ValueError):
+            monitoring.collect_once(store, fail, lambda _: None)
         assert store.checkpoints.row['consecutive_failures'] == n
         assert store.checkpoints.row['last_success'] == previous['last_success']
         assert store.checkpoints.row['last_result'] == 'failed'
@@ -119,7 +160,9 @@ def test_success_failure_and_recovery_preserve_last_success():
 
 def test_summary_write_failure_is_not_success():
     store = Store()
-    def fail(_): raise RuntimeError('summary failure')
+
+    def fail(_):
+        raise RuntimeError('summary failure')
     store.write_readings = fail
     with pytest.raises(RuntimeError):
         monitoring.collect_once(store, lambda: None, lambda _: ([{'timestamp': NOW}], 0))
@@ -128,7 +171,8 @@ def test_summary_write_failure_is_not_success():
 
 
 def test_checkpoint_failure_does_not_stop_ingestion(caplog):
-    store = Store(); store.checkpoints.unavailable = True
+    store = Store()
+    store.checkpoints.unavailable = True
     monitoring.collect_once(store, lambda: None, lambda _: ([{'timestamp': NOW}], 0))
     assert len(store.rows) == 1
     assert 'password' not in caplog.text
@@ -138,11 +182,12 @@ def test_attempt_success_records_running_then_finished_metadata(monkeypatch):
     store = Store()
     ticks = iter([10.0, 12.0])
     monkeypatch.setattr(monitoring, 'perf_counter', lambda: next(ticks))
+
     def fetch():
         assert len(store.attempts.rows) == 1
         assert next(iter(store.attempts.rows.values()))['result'] == 'running'
         return 'sensitive raw payload'
-    rows = [{'timestamp': NOW}, {'timestamp': NOW-timedelta(minutes=1)}]
+    rows = [{'timestamp': NOW}, {'timestamp': NOW - timedelta(minutes=1)}]
     monitoring.collect_once(store, fetch, lambda _: (rows, 3))
     attempt = next(iter(store.attempts.rows.values()))
     assert attempt['result'] == 'success' and attempt['failure_stage'] is None
@@ -158,7 +203,9 @@ def test_attempt_success_records_running_then_finished_metadata(monkeypatch):
 def test_attempt_failures_record_only_sanitized_stage_and_known_counts(stage, caplog):
     store = Store()
     rows = [{'timestamp': NOW}, {'timestamp': NOW}]
-    def fail(*args): raise ValueError('credentials: private secret')
+
+    def fail(*args):
+        raise ValueError('credentials: private secret')
     fetch = fail if stage == 'fetch' else lambda: 'raw'
     normalize = fail if stage == 'normalize' else lambda _: (rows, 4)
     if stage == 'write':
@@ -166,7 +213,8 @@ def test_attempt_failures_record_only_sanitized_stage_and_known_counts(stage, ca
             store.rows.append(values[0])
             fail()
         store.write_readings = partial_write
-    with pytest.raises(ValueError): monitoring.collect_once(store, fetch, normalize)
+    with pytest.raises(ValueError):
+        monitoring.collect_once(store, fetch, normalize)
     attempt = next(iter(store.attempts.rows.values()))
     assert attempt['result'] == 'failed' and attempt['failure_stage'] == stage
     assert attempt['accepted_rows'] is None
@@ -177,7 +225,8 @@ def test_attempt_failures_record_only_sanitized_stage_and_known_counts(stage, ca
 
 
 def test_history_outage_does_not_change_ingestion_outcome_or_hide_other_diagnostics(caplog):
-    store = Store(); store.attempts.unavailable = True
+    store = Store()
+    store.attempts.unavailable = True
     rows = [{'timestamp': NOW}]
     assert monitoring.collect_once(store, lambda: None, lambda _: (rows, 0)) == (rows, 0)
     assert store.rows == rows and store.checkpoints.row['last_result'] == 'success'
@@ -192,15 +241,19 @@ def test_history_outage_does_not_change_ingestion_outcome_or_hide_other_diagnost
 def test_lost_start_write_recovers_terminal_metadata_and_lost_finish_remains_running():
     store = Store()
     original = store.attempts.update_one
+
     def fail_start(query, update, upsert):
-        if update['$set']['result'] == 'running': raise RuntimeError('unavailable')
+        if update['$set']['result'] == 'running':
+            raise RuntimeError('unavailable')
         original(query, update, upsert)
     store.attempts.update_one = fail_start
     monitoring.collect_once(store, lambda: None, lambda _: ([{'timestamp': NOW}], 0))
     first = next(iter(store.attempts.rows.values()))
     assert first['result'] == 'success' and first['started_at'] and first['finished_at']
+
     def fail_finish(query, update, upsert):
-        if update['$set']['result'] != 'running': raise RuntimeError('unavailable')
+        if update['$set']['result'] != 'running':
+            raise RuntimeError('unavailable')
         original(query, update, upsert)
     store.attempts.update_one = fail_finish
     monitoring.collect_once(store, lambda: None, lambda _: ([{'timestamp': NOW}], 0))
@@ -213,7 +266,7 @@ def test_history_is_bounded_sorted_and_whitelisted_without_changing_rows():
     from bson import ObjectId
     store = Store()
     for number in range(30):
-        ident = ObjectId.from_datetime(NOW+timedelta(seconds=number))
+        ident = ObjectId.from_datetime(NOW + timedelta(seconds=number))
         store.attempts.rows[ident] = {'_id': ident, 'started_at': NOW,
             'result': 'failed', 'secret': 'do not expose', 'raw_exception': 'never return'}
     before = dict(store.attempts.rows)
@@ -265,7 +318,8 @@ def test_jobs_with_skipped_files_are_explicit_and_failed_jobs_keep_checkpoint_co
 
 
 def test_job_metadata_outages_preserve_actions_and_original_failures(caplog):
-    store = Store(); store.jobs.unavailable = True
+    store = Store()
+    store.jobs.unavailable = True
     actions = []
     with monitoring.track_job(store, 'reference') as job:
         job.update('write_reference', reference_rows=10)
@@ -285,7 +339,7 @@ def test_job_history_is_bounded_whitelisted_and_does_not_remove_older_jobs():
     from bson import ObjectId
     store = Store()
     for number in range(30):
-        ident = ObjectId.from_datetime(NOW+timedelta(seconds=number))
+        ident = ObjectId.from_datetime(NOW + timedelta(seconds=number))
         store.jobs.rows[ident] = {'_id': ident, 'kind': 'reference', 'result': 'success',
                                  'secret': 'hidden', 'file_path': '/private/input.csv'}
     rows = monitoring.recent_jobs(store)
@@ -297,7 +351,8 @@ def test_job_history_is_bounded_whitelisted_and_does_not_remove_older_jobs():
 @pytest.mark.parametrize('command', ['reference', 'reference-auto'])
 def test_managed_reference_commands_record_counts_without_paths_or_live_checkpoint(monkeypatch, command):
     from app import ingest
-    store = Store(); received = []
+    store = Store()
+    received = []
     store.upsert_parks = received.extend
     monkeypatch.setattr(ingest, 'download_reference', lambda: 'secret download payload')
     monkeypatch.setattr(ingest, 'load_reference', lambda *args, **kwargs: [{'id': 'A'}])
@@ -317,13 +372,18 @@ def test_managed_reference_commands_record_counts_without_paths_or_live_checkpoi
 @pytest.mark.parametrize('skip', [True, False])
 def test_managed_backfill_combines_load_and_optional_summary_rebuild(monkeypatch, skip):
     from app import ingest
-    store = Store(); rebuilt = []
+    store = Store()
+    rebuilt = []
     totals = dict(inserted=10, duplicates=4, rejected=2, unreadable_files=1)
+
     def backfill(store, root, progress):
         progress(dict(totals, files_processed=5, files_total=5))
         return totals
+
     def summaries(store, report_progress):
-        rebuilt.append(True); report_progress(3, 3); return 3
+        rebuilt.append(True)
+        report_progress(3, 3)
+        return 3
     monkeypatch.setattr(ingest, 'load_backfill', backfill)
     monkeypatch.setattr(ingest, 'rebuild_summaries', summaries)
     monkeypatch.setattr(ingest, 'apply_tariffs', lambda store: None)   # Motorcycle links; see test_vehicles.py.
@@ -339,6 +399,7 @@ def test_managed_backfill_combines_load_and_optional_summary_rebuild(monkeypatch
 def test_standalone_summary_job_failure_is_recorded_and_propagated(monkeypatch):
     from app import ingest
     store = Store()
+
     def summaries(store, report_progress):
         report_progress(100, 200)
         raise RuntimeError('secret MongoDB exception')
@@ -354,7 +415,8 @@ def test_standalone_summary_job_failure_is_recorded_and_propagated(monkeypatch):
 def test_cli_routes_managed_jobs_and_closes_store(monkeypatch):
     from app import ingest
     import sys
-    store = Store(); calls = []
+    store = Store()
+    calls = []
     store.initialize = lambda: calls.append('initialize')
     store.close = lambda: calls.append('close')
     monkeypatch.setattr(ingest, 'LiveStore', lambda: store)
@@ -368,9 +430,12 @@ def test_snapshot_degraded_components_are_independent():
     store = Store()
     store.checkpoints.row = {'last_success': NOW, 'last_result': 'success'}
     assert monitoring.snapshot(store, NOW)['status'] == 'healthy'
-    store.collection.count = 100; store.summaries.count = 0
+    store.collection.count = 100
+    store.summaries.count = 0
     assert monitoring.snapshot(store, NOW)['history']['status'] == 'build required'
-    def fail(): raise RuntimeError('postgresql://password')
+
+    def fail():
+        raise RuntimeError('postgresql://password')
     store.connect = fail
     result = monitoring.snapshot(store, NOW)
     assert result['reference']['status'] == 'unavailable'
@@ -386,7 +451,8 @@ def test_snapshot_degraded_components_are_independent():
 
 
 def test_empty_data_is_explicit():
-    store = Store(); store.connect = lambda: Connection(0)
+    store = Store()
+    store.connect = lambda: Connection(0)
     store.collection.count = store.summaries.count = 0
     result = monitoring.snapshot(store, NOW)
     assert result['reference']['status'] == 'empty'

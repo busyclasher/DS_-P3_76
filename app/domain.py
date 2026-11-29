@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 SG = ZoneInfo("Asia/Singapore")
 
+
 def current_availability(reading, now):
     """Describe a current reading without treating missing data as a full car park."""
     valid = reading and all(isinstance(reading.get(key), (int, float)) and not isinstance(reading.get(key), bool)
@@ -21,16 +22,21 @@ def current_availability(reading, now):
             "status": "stale" if stale else "full" if reading["available"] == 0 else "available",
             "available_percent": round(100 * reading["available"] / reading["total"], 1)}
 
+
 def parse_time(value):
+    """Parse an ISO time (or take a datetime) and return it in Singapore time; naive times are taken as Singapore time."""
     value = datetime.fromisoformat(value.replace("Z", "+00:00")) if isinstance(value, str) else value
     if value.tzinfo is None:
         value = value.replace(tzinfo=SG)
     return value.astimezone(SG)
 
+
 def distance_m(lat1, lon1, lat2, lon2):
+    """Great-circle (haversine) distance in metres between two points."""
     a, b = radians(lat1), radians(lat2)
-    h = sin((b-a)/2)**2 + cos(a)*cos(b)*sin(radians(lon2-lon1)/2)**2
+    h = sin((b - a) / 2)**2 + cos(a) * cos(b) * sin(radians(lon2 - lon1) / 2)**2
     return 6371000 * 2 * asin(min(1, sqrt(h)))
+
 
 def estimate_cost(rate, arrival, minutes):
     """Minute-based EPS-style estimate, capped separately for each overnight period.
@@ -53,7 +59,7 @@ def estimate_cost(rate, arrival, minutes):
         peak = rate.get("central") and moment.weekday() < 6 and time(7) <= clock < time(17)
         if peak:
             cents = rate.get("peak_cents_per_minute", cents)
-        date = moment.date() if not night or clock >= time(22, 30) else moment.date()-timedelta(days=1)
+        date = moment.date() if not night or clock >= time(22, 30) else moment.date() - timedelta(days=1)
         key = ("overnight" if night else "daytime", date.isoformat())
         period = periods.setdefault(key, {"period": key[0], "start": moment,
             "end": moment, "minutes": 0, "standard_minutes": 0,
@@ -72,7 +78,7 @@ def estimate_cost(rate, arrival, minutes):
         breakdown.append(period | {"amount_before_cap": subtotal / 100, "amount": charged / 100,
             "cap_amount": applicable_cap / 100 if applicable_cap is not None else None,
             "cap_applied": charged < subtotal, "cap_savings": (subtotal - charged) / 100})
-    return {"amount": round(total/100, 2), "currency": "SGD", "verified": bool(rate.get("verified")),
+    return {"amount": round(total / 100, 2), "currency": "SGD", "verified": bool(rate.get("verified")),
             "basis": rate.get("label", "Configured minute-based tariff"),
             "arrival": arrival, "departure": arrival + timedelta(minutes=minutes),
             "duration_minutes": minutes, "breakdown": breakdown,
@@ -81,6 +87,7 @@ def estimate_cost(rate, arrival, minutes):
                        "night_cap_amount": cap / 100 if cap is not None else None,
                        "free_sunday_daytime": bool(rate.get("free_sunday"))},
             "caveat": "Estimate only; excludes grace periods and unconfigured holiday or special tariffs."}
+
 
 # ---------------------------------------------------------------------------
 # Scheduled tariffs: per-session (HDB motorcycles) and time bands (URA).
@@ -104,6 +111,7 @@ DAY_TYPES = ("weekday", "saturday", "sunday_ph")
 
 
 def clock_minutes(value):
+    """Minutes after midnight for an 'HH:MM' time."""
     hours, minutes = value.split(":")
     result = int(hours) * 60 + int(minutes)
     if not (0 <= int(hours) < 24 and 0 <= int(minutes) < 60):
@@ -112,6 +120,7 @@ def clock_minutes(value):
 
 
 def day_type(moment):
+    """The tariff day type of a moment: weekday, saturday or sunday_ph."""
     return "sunday_ph" if moment.weekday() == 6 else "saturday" if moment.weekday() == 5 else "weekday"
 
 
@@ -144,10 +153,12 @@ def unpublished_minutes_of_day(rate):
 
 
 def money_text(cents):
+    """Format cents as dollars, for example 65 -> '$0.65'."""
     return f"${cents / 100:.2f}"
 
 
 def tariff_summary(rate):
+    """Plain-language lines describing a session or time-band tariff for the cost breakdown."""
     if rate["kind"] == "session":
         price = money_text(rate["session_cents"])
         return [f"{price} per lot for each day session, 07:00–22:30",
@@ -178,6 +189,7 @@ def estimate_scheduled_cost(rate, arrival, minutes):
     unpublished = [False] * minutes     # whether no band covers the minute (rate not published)
 
     def session_key(moment):
+        """The daytime or overnight session a minute belongs to; overnight belongs to the evening it started."""
         clock = moment.time()
         night = clock >= time(22, 30) or clock < time(7)
         date = moment.date() if not night or clock >= time(22, 30) else moment.date() - timedelta(days=1)
@@ -196,6 +208,7 @@ def estimate_scheduled_cost(rate, arrival, minutes):
         run_start, run_key, run_price = None, None, None
 
         def close(end):
+            """Charge the coupon blocks for the stretch at one price that ends at this minute."""
             if run_key is not None and coupon:
                 blocks = -(-(end - run_start) // run_price[1])
                 charges[run_start] += blocks * run_price[0]
@@ -247,6 +260,11 @@ def estimate_scheduled_cost(rate, arrival, minutes):
 
 
 def forecast(readings, arrival, now=None):
+    """Weekday and hour forecast computed directly from raw readings.
+
+    The reference version of prediction_from_summary(): readings are averaged within each date,
+    then across dates. With fewer than two dates it falls back to a reading at most ten minutes old.
+    """
     arrival = parse_time(arrival)
     now = parse_time(now or datetime.now(SG))
     valid = [r for r in readings if 0 <= r["available"] <= r["total"] and r["total"] > 0 and parse_time(r["timestamp"]) <= now]
@@ -256,15 +274,16 @@ def forecast(readings, arrival, now=None):
     for r in valid:
         when = parse_time(r["timestamp"])
         if when.weekday() == arrival.weekday() and when.hour == arrival.hour:
-            buckets.setdefault(when.date().isoformat(), []).append(r["available"]/r["total"])
+            buckets.setdefault(when.date().isoformat(), []).append(r["available"] / r["total"])
     if latest and len(buckets) >= 2:
         fraction = mean(mean(values) for values in buckets.values())
         return {"available": round(fraction * latest["total"]), "fraction": fraction,
                 "method": "weekday-hour average", "sample_days": len(buckets), "confidence": "baseline"}
-    if latest and timedelta(0) <= now-parse_time(latest["timestamp"]) <= timedelta(minutes=10):
-        return {"available": latest["available"], "fraction": latest["available"]/latest["total"],
+    if latest and timedelta(0) <= now - parse_time(latest["timestamp"]) <= timedelta(minutes=10):
+        return {"available": latest["available"], "fraction": latest["available"] / latest["total"],
                 "method": "latest-reading fallback", "sample_days": len(buckets), "confidence": "low"}
     return {"available": None, "fraction": None, "method": "insufficient history", "sample_days": len(buckets), "confidence": "unknown"}
+
 
 def prediction_from_summary(summary, latest, now):
     """Turn day-weighted historical fractions and valid latest capacity into a baseline."""
@@ -288,31 +307,43 @@ def forecast_evidence(prediction, latest, arrival, now, start, end, history_days
     """Explain observed support without inventing calibrated statistical confidence."""
     arrival, now = parse_time(arrival), parse_time(now)
     reading = current_availability(latest, now)
-    source = {'weekday-hour average':'historical', 'latest-reading fallback':'latest'}.get(prediction['method'], 'unavailable')
+    source = {'weekday-hour average': 'historical', 'latest-reading fallback': 'latest'}.get(prediction['method'], 'unavailable')
     warnings = ['Sample support is not measured forecast accuracy or a probability of finding a space.']
-    if mode == 'demo': warnings.append('This estimate uses synthetic demonstration data.')
+    if mode == 'demo':
+        warnings.append('This estimate uses synthetic demonstration data.')
     if source == 'historical':
         explanation = 'Availability fractions are averaged within each matching date, then equally across dates for this weekday and hour. The fraction is scaled to the latest known capacity.'
-        if reading['stale']: warnings.append('The capacity reading is stale; the historical baseline still uses that last known total.')
+        if reading['stale']:
+            warnings.append('The capacity reading is stale; the historical baseline still uses that last known total.')
     elif source == 'latest':
         explanation = 'There is not enough usable history for the historical baseline. This repeats a reading no more than 10 minutes old; it does not predict changes before arrival.'
         warnings.append('A recent-reading fallback is low-support guidance, especially for an arrival far in the future.')
     else:
         explanation = 'No arrival estimate can be supported by the available history and capacity reading.'
-        if prediction['sample_days'] < 2: warnings.append('At least two matching dates are required for a historical baseline.')
-        if reading['total'] is None: warnings.append('No valid capacity reading is available; unknown does not mean the car park is full.')
-        elif reading['stale']: warnings.append('The latest reading is older than 10 minutes and cannot be used as a recent-reading fallback.')
-    return {'source':source, 'sample_days':prediction['sample_days'], 'minimum_sample_days':2,
-            'matching_weekday':arrival.weekday(), 'matching_hour':arrival.hour,
-            'history_days':history_days, 'window_start':start, 'window_end':end,
-            'window_basis':'hour_start' if mode == 'live' else 'reading_timestamp',
-            'arrival':arrival, 'generated_at':now,
-            'lead_minutes':max(0, round((arrival-now).total_seconds()/60)),
-            'capacity_total':reading['total'], 'capacity_updated_at':reading['updated_at'],
-            'capacity_stale':reading['stale'], 'synthetic':mode == 'demo',
-            'explanation':explanation, 'warnings':warnings}
+        if prediction['sample_days'] < 2:
+            warnings.append('At least two matching dates are required for a historical baseline.')
+        if reading['total'] is None:
+            warnings.append('No valid capacity reading is available; unknown does not mean the car park is full.')
+        elif reading['stale']:
+            warnings.append('The latest reading is older than 10 minutes and cannot be used as a recent-reading fallback.')
+    return {'source': source, 'sample_days': prediction['sample_days'], 'minimum_sample_days': 2,
+            'matching_weekday': arrival.weekday(), 'matching_hour': arrival.hour,
+            'history_days': history_days, 'window_start': start, 'window_end': end,
+            'window_basis': 'hour_start' if mode == 'live' else 'reading_timestamp',
+            'arrival': arrival, 'generated_at': now,
+            'lead_minutes': max(0, round((arrival - now).total_seconds() / 60)),
+            'capacity_total': reading['total'], 'capacity_updated_at': reading['updated_at'],
+            'capacity_stale': reading['stale'], 'synthetic': mode == 'demo',
+            'explanation': explanation, 'warnings': warnings}
+
 
 def rank(options, preference="balanced", ordering="recommended"):
+    """Score and sort search results by availability, cost and distance.
+
+    Each factor is scaled from 0 to 1 against the other results and weighted by the chosen
+    preference. The 'priority' ordering sorts by the preferred factor first and the score after.
+    Every result gets a ranking_evidence block that explains its points.
+    """
     weights = {"balanced": (.45, .30, .25), "availability": (.7, .15, .15), "cost": (.2, .65, .15), "distance": (.2, .15, .65)}
     if preference not in weights:
         raise ValueError("Unknown ranking preference")
@@ -333,22 +364,24 @@ def rank(options, preference="balanced", ordering="recommended"):
     for o in options:
         fraction = o["prediction"]["fraction"]
         amount = o["cost"]["amount"]
-        cost_factor = 0 if amount is None else 1-amount/max_cost
-        o["score"] = round(100*(wa*(fraction if fraction is not None else 0) + wc*cost_factor + wd*(1-o["distance_m"]/max_dist)), 1)
+        cost_factor = 0 if amount is None else 1 - amount / max_cost
+        o["score"] = round(100 * (wa * (fraction if fraction is not None else 0) + wc * cost_factor + wd * (1 - o["distance_m"] / max_dist)), 1)
         factors = {"availability": fraction if fraction is not None else 0,
                    "cost": cost_factor,
-                   "distance": 1-o["distance_m"]/max_dist}
+                   "distance": 1 - o["distance_m"] / max_dist}
         selected_weights = dict(zip(("availability", "cost", "distance"), (wa, wc, wd)))
         o["ranking_evidence"] = {
             "preference": preference, "weights": selected_weights, "factors": factors,
-            "points": {key: 100*selected_weights[key]*value for key, value in factors.items()},
+            "points": {key: 100 * selected_weights[key] * value for key, value in factors.items()},
             "cost_scale": max_cost, "distance_scale_m": max_dist,
             "availability_missing": fraction is None,
             "cost_missing": amount is None,
             "ordering": ordering, "primary_sort": primary,
             "tie_break": order_rules[primary],
         }
+
     def sort_key(option):
+        """Sort key for the chosen primary factor, with ties broken by score, distance and ID."""
         fallback = (-option["score"], option["distance_m"], option["id"])
         if primary == "cost":
             amount = option["cost"]["amount"]

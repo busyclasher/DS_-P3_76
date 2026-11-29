@@ -34,15 +34,18 @@ log = logging.getLogger(__name__)
 
 
 class UraError(RuntimeError):
-    pass
+    """The URA Data Service refused a request or returned an unexpected response."""
 
 
 def access_key():
+    """The configured URA access key, or an empty string."""
     return os.environ.get("URA_ACCESS_KEY", "").strip()
 
 
 class UraClient:
+    """URA Data Service client that keeps the daily token."""
     def __init__(self, key=None, opener=None):
+        """Use the given key or URA_ACCESS_KEY; tests pass a fake opener."""
         self.key = key or access_key()
         if not self.key:
             raise UraError("Set URA_ACCESS_KEY in .env to use URA data")
@@ -50,17 +53,20 @@ class UraClient:
         self.token, self.token_date = None, None
 
     def _open(self, url, headers):
+        """GET a URL and decode its JSON body."""
         with urlopen(Request(url, headers=headers), timeout=30,
                      context=ssl.create_default_context(cafile=certifi.where())) as response:
             return json.load(response)
 
     def _headers(self):
+        """Request headers with the access key and, once issued, the token."""
         headers = {"AccessKey": self.key, "Accept": "application/json", "User-Agent": "Mozilla/5.0 (ParkSmartSG)"}
         if self.token:
             headers["Token"] = self.token
         return headers
 
     def refresh_token(self):
+        """Request a new daily token."""
         self.token = None
         payload = self.opener(f"{BASE}/insertNewToken/v1", self._headers())
         if str(payload.get("Status", "")).lower() != "success" or not payload.get("Result"):
@@ -69,7 +75,7 @@ class UraClient:
 
     def service(self, name):
         """Rows from one URA data service, renewing the daily token when needed."""
-        for attempt in range(2):
+        for _ in range(2):
             if self.token is None or self.token_date != datetime.now(SG).date():
                 self.refresh_token()
             payload = self.opener(f"{BASE}/invokeUraDS/v1?service={name}", self._headers())
@@ -108,11 +114,13 @@ def clock(value):
 
 
 def price(row, rate_key, minutes_key):
+    """A band's [cents, block minutes] for one day type, or None when it is free or blank."""
     amount, minutes = cents(row.get(rate_key)), block_minutes(row.get(minutes_key))
     return [amount, minutes] if amount and minutes else None
 
 
 def centroid(geometries):
+    """Average of a car park's SVY21 points, or None when it has none."""
     points = []
     for item in geometries or []:
         parts = str(item.get("coordinates", "")).split(",")
@@ -124,6 +132,7 @@ def centroid(geometries):
 
 
 def tariff_id(vehicle, rules):
+    """A stable ID derived from the tariff's content, so car parks with the same rates share it."""
     digest = hashlib.sha256(json.dumps({"system": rules["system"], "bands": rules["bands"]},
                                        sort_keys=True).encode()).hexdigest()[:12]
     return f"ura-{vehicle.lower()}-{digest}"
@@ -271,6 +280,7 @@ def import_details(conn, parks, tariffs, links, *, capacity=None, fetched_at=Non
 class UraFeed:
     """Live availability for the collector, with capacity refreshed once a day."""
     def __init__(self, client=None, connect=None):
+        """Start with no capacities; they are fetched with the first readings."""
         self.client = client or UraClient()
         self.connect = connect
         self.capacity, self.capacity_date = {}, None
@@ -278,6 +288,7 @@ class UraFeed:
         self.capacity_pending = False
 
     def readings(self, now=None):
+        """Fetch current URA availability, refreshing capacities from Car_Park_Details once a day."""
         fetched_at = now or datetime.now(timezone.utc)
         today = fetched_at.astimezone(SG).date()
         if not self.capacity or self.capacity_date != today:

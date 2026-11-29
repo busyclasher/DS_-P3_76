@@ -38,6 +38,7 @@ SLOT = timedelta(minutes=15)
 
 
 def bench_env():
+    """Environment that points the application code at the benchmark databases."""
     return os.environ | {"DATABASE_URL": c.PG_URL, "MONGO_URL": c.MONGO_URL, "MONGO_DATABASE": c.MONGO_DB,
                          "PARKSMART_MODE": "live", "PYTHONPATH": str(ROOT)}
 
@@ -78,6 +79,7 @@ def ordered_carparks():
 
 
 def slots():
+    """A year of 15-minute reading times ending now."""
     end = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     end -= timedelta(minutes=end.minute % 15)
     start = end - timedelta(days=365)
@@ -93,7 +95,8 @@ def availability(parks, stamps):
     weekend = np.array([t.weekday() >= 5 for t in local])
     base, amp = rng.uniform(.25, .75, n), rng.uniform(.10, .30, n)
     phase, shift = rng.uniform(-2, 2, n), rng.uniform(-.15, .15, n)
-    kernel = np.exp(-np.arange(12) / 4); kernel /= kernel.sum()
+    kernel = np.exp(-np.arange(12) / 4)
+    kernel /= kernel.sum()
     totals = np.array([cap for _, cap in parks])
     out = np.empty((n, len(stamps)), dtype=np.int32)
     for k in range(n):
@@ -104,6 +107,7 @@ def availability(parks, stamps):
 
 
 def load(size, source="synthetic"):
+    """Load one dataset size into both databases, synthetic by default or from the real readings."""
     if source == "real":
         return load_real(size)
     count = c.SIZES[size]
@@ -119,6 +123,7 @@ def load(size, source="synthetic"):
               "start": stamps[0].isoformat(), "end": stamps[-1].isoformat()}
 
     def stream():
+        """Yield (car park, time, free lots, total) for every synthetic reading, day by day."""
         for day in range(0, len(stamps), 96):
             block = values[:, day:day + 96].T.tolist()
             for j, row in enumerate(block):
@@ -243,6 +248,7 @@ def load_real(size):
     print(f"{size} (real): {len(ids)} car parks, {expected:,} readings, shifted {shift.days} days")
 
     def stream():
+        """Yield every selected real reading, shifted forward by whole weeks to end near today."""
         reader = MongoClient(c.MONGO_URL, tz_aware=True)
         try:
             cursor = reader[ARCHIVE_DB].availability_readings.find(query, {"_id": 0}, batch_size=10_000)
@@ -254,6 +260,7 @@ def load_real(size):
             reader.close()
     write_both(report, stream, expected)
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("setup", "load", "import-archive"))
@@ -261,6 +268,9 @@ if __name__ == "__main__":
     parser.add_argument("--source", choices=("synthetic", "real"), default="synthetic")
     parser.add_argument("--raw-dir", help="import-archive: folder of saved snapshot files")
     args = parser.parse_args()
-    if args.command == "setup": setup()
-    elif args.command == "import-archive": import_archive(args.raw_dir or sys.exit("--raw-dir is required"))
-    else: load(args.size, args.source)
+    if args.command == "setup":
+        setup()
+    elif args.command == "import-archive":
+        import_archive(args.raw_dir or sys.exit("--raw-dir is required"))
+    else:
+        load(args.size, args.source)

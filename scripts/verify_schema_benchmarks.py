@@ -25,6 +25,7 @@ from scripts.schema_fixture import install_current_schema
 
 
 def main():
+    """Run the benchmark compatibility checks on disposable data and write their results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output-dir', required=True, type=Path)
     args = parser.parse_args()
@@ -46,6 +47,7 @@ def main():
     store.collection, store.summaries = store.db.availability_readings, store.db.hourly_summaries
 
     def save(name, value):
+        """Write one result as JSON in the output folder."""
         (output / name).write_text(json.dumps(value, indent=2, default=str) + '\n', encoding='utf-8')
 
     try:
@@ -60,7 +62,7 @@ def main():
         with store.connect() as conn:
             apply_hdb_tariffs(conn, {park['id'] for park in parks[::2]})
         now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
-        store.write_readings([dict(carpark_id=park['id'], lot_type='C', timestamp=now-timedelta(days=day),
+        store.write_readings([dict(carpark_id=park['id'], lot_type='C', timestamp=now - timedelta(days=day),
                                   available=30, total=60, source='synthetic verifier')
                               for park in parks for day in (0, 7, 14, 21)])
         store.initialize()

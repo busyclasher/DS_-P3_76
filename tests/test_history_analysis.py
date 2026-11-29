@@ -1,3 +1,4 @@
+"""Typical-day analysis: single-date exclusion, window boundaries, coverage and the history endpoint."""
 from datetime import datetime, timedelta
 
 import pytest
@@ -9,6 +10,7 @@ from app.main import app
 
 
 def empty_points():
+    """A 24-hour profile with no data."""
     return [{'hour': hour, 'available_percent': None, 'sample_days': 0} for hour in range(24)]
 
 
@@ -112,11 +114,18 @@ def test_stored_summary_coverage_excludes_first_partial_hour():
 
 def test_live_history_endpoint_selects_stored_summary_coverage(monkeypatch):
     monkeypatch.setenv('PARKSMART_MODE', 'demo')
+
     class FakeLive:
         mode = 'live'
-        def has_carpark(self, ident): return ident == 'A'
-        def history_profile(self, ident, weekday, start, end): return empty_points()
-        def close(self): pass
+
+        def has_carpark(self, ident):
+            return ident == 'A'
+
+        def history_profile(self, ident, weekday, start, end):
+            return empty_points()
+
+        def close(self):
+            pass
     with TestClient(app) as client:
         client.app.state.store = FakeLive()
         data = client.get('/api/carparks/A/history', params={

@@ -4,7 +4,8 @@ This release delivers database structures, storage helpers, import integration
 and SQL pricing. Live cost/search routes now use the managed SQL adapter through
 `LiveStore.costs`; favourites routes/UI are implemented. Typed SQL now owns tariff
 prices, and `carpark_tariff` holds both car and motorcycle assignments. API JSON
-and endpoint paths are unchanged. Each member must upgrade their own database.
+and endpoint paths are unchanged. An existing database must be upgraded with the
+[migration procedure](SCHEMA.md#existing-database-rollout).
 
 ## Favourites: implemented API and frontend integration
 
@@ -127,7 +128,7 @@ semantics. If older data needs reconciliation, preview
 source codes remain null until a verified official reference import supplies
 them.
 
-Each group member must run the [local migration procedure](SCHEMA.md#existing-database-rollout)
-on their own database after pulling and rebuilding both images. Schema readiness
+Run the [migration procedure](SCHEMA.md#existing-database-rollout) on an existing database
+after pulling and rebuilding both images. Schema readiness
 does not establish data coverage or completed API/UI integration. Use the
 [verification record](SCHEMA_VERIFICATION.md) for actual test evidence.

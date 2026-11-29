@@ -1,3 +1,4 @@
+// Arrival estimate explanations in app.js: historical, fallback and unavailable estimates.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const app=fs.readFileSync('app/static/app.js','utf8');
 function environment(){

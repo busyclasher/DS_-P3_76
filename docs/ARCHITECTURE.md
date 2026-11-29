@@ -125,9 +125,9 @@ under the current vehicle and eligibility rules; it does not guarantee inclusion
 Browser records are in memory only, and list reload refreshes current membership
 and reference details. The membership persists no quotes, predictions or coordinates.
 
-The existing table and cascades are reused without a schema change. Fresh
-PostgreSQL persistence and visual browser verification of this API/UI increment
-remain pending. See the [integration notes](SCHEMA_HANDOFF.md).
+The existing table and cascades are reused without a schema change. The
+real-session browser suite (26 November) checks favourites against PostgreSQL.
+See the [integration notes](SCHEMA_HANDOFF.md).
 
 ## Accounts (FR-09 / PG-01)
 
@@ -282,8 +282,8 @@ Existing admin module pages retain their own access checks and now link back to
 the workspace; workspace polling does not extend to those other pages.
 
 `scripts/verify_admin_workspace.py` verifies table-presence combinations using
-only its own temporary PostgreSQL schema. Live sign-in, cookie behavior and
-visual browser verification remain pending.
+only its own temporary PostgreSQL schema. The real-session browser suite
+(26 November) checks live sign-in, cookies and role changes.
 
 ## Car park administration (FR-13)
 
@@ -457,7 +457,7 @@ The exact volume contents and current counts are **unknown** until this procedur
 
 `python -m app.ingest backfill [DIR]` loads saved snapshots of the official availability feed from local `*.json.gz` files (default `/data/raw`, mounted read-only from `RAW_DATA_DIR`). It makes no API requests.
 
-Source coverage was audited before loading: 34,671 of 35,040 expected 15-minute snapshots from 15 Sep 2025 to 14 Sep 2026 (98.95%). Missing snapshots are the 00:00 slot on every day, where the archive returns no data, plus four consecutive slots on 20 Sep 2025 (21:15 to 22:00). A random sample of 100 files found no corrupt files, 1,981 to 2,111 car parks per snapshot and about 4% of readings from sensors that had stopped updating.
+The snapshots come from `scripts/fetch_history.py`, which asks data.gov.sg for the snapshot at every 15-minute mark. The loaded history has 41,667 snapshots from 15 September 2025 to 27 November 2026; six snapshots on 20 September 2025 had no valid record and were skipped. The [load record](benchmarks/results-real/B-02-history-load.md) gives the counts.
 
 Safety: each snapshot goes through `normalize()`, the same validation as live polling. Readings whose `update_datetime` is more than 30 minutes before the snapshot time are rejected as stale sensors; live polling uses the same rule. Loading uses `insert_readings`, which only inserts: existing readings are never overwritten, and duplicates are skipped by the unique index, so the load is safe to re-run. It does not change indexes and requires the TTL migration above to have been completed, like any other `LiveStore` start.
 

@@ -6,7 +6,6 @@ from uuid import uuid4
 
 import psycopg
 from psycopg import sql
-from psycopg.types.json import Jsonb
 import pytest
 
 from app import sql_pricing, tariff_pricing
@@ -16,6 +15,7 @@ from scripts.bench.a06_cost import cases
 
 @pytest.fixture
 def pg():
+    """A connection to a temporary schema holding only the tariff tables and pricing functions."""
     url = os.environ.get('PARKSMART_SCHEMA_TEST_PG_URL')
     if not url:
         pytest.skip('Set PARKSMART_SCHEMA_TEST_PG_URL for isolated PostgreSQL 16 verification')
@@ -35,6 +35,7 @@ def pg():
 
 
 def put(conn, ident, rules):
+    """Write a car tariff."""
     tariff_pricing.write_tariff(conn, ident, 'C', rules)
 
 

@@ -1,10 +1,21 @@
+/*
+ * Car park management page: list, filter and page through car parks, then create, edit, deactivate
+ * or protect one from reference imports. Every write carries the record's version, so an edit made
+ * elsewhere is refused rather than overwritten. Access is rechecked every minute and when the page
+ * is shown again.
+ */
+/** Shorthand for document.getElementById. */
 const $ = id => document.getElementById(id);
+/** Escape text for safe insertion into HTML. */
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let parks=[],rates=[],selected=null,busy=false,page=0,selectionId=0,formBaseline=null;
 let accessGranted=false,accessGeneration=0,accessUser=null,accessCheck=null;
+/** An error marking a reply received after access changed. */
 const staleAccess=()=>Object.assign(new Error('Previous administrator access state.'),{stale:true});
 const PAGE_SIZE=25;
+/** Show a status message. */
 const status=message=>{$('park-status').textContent=message;};
+/** Forget all loaded data and hide the workspace, showing the message. */
 function clearAccess(message){
   ++accessGeneration;++selectionId;
   accessGranted=false;accessUser=null;busy=false;
@@ -19,11 +30,14 @@ function clearAccess(message){
   ['park-toggle','park-protection','park-discard'].forEach(id=>{$(id).hidden=true;});
   controls();status(message);
 }
+/** Report a failed list refresh after a save, keeping the data already shown. */
 function refreshFailure(error,message){
   if(error.stale)throw error;
   status(message+' Showing previously loaded data; unsaved edits are retained.');
 }
+/** The CSRF token from its cookie. */
 function csrfToken(){return decodeURIComponent(document.cookie.split('; ').find(part=>part.startsWith('parksmart_csrf='))?.slice(15)??'');}
+/** Call the API with the CSRF header on writes; clears access on 401, and on 403 for reads. */
 async function api(path,method='GET',body){
   const generation=accessGeneration;
   const headers={'Accept':'application/json'};
@@ -48,14 +62,18 @@ async function api(path,method='GET',body){
   if(!response.ok) throw new Error(response.status===401?'Sign in from parking search, then return here.':typeof data.detail==='string'?data.detail:'Check the address, Singapore coordinates, parking hours and tariff.');
   return data;
 }
+/** Car parks matching the text, status and protection filters. */
 function filtered(){
   const query=$('park-filter').value.trim().toLowerCase(),protection=$('park-protection-filter').value;
   return parks.filter(p=>(p.active||$('park-show-inactive').checked)&&`${p.id} ${p.address}`.toLowerCase().includes(query)&&
     (protection==='protected'?p.reference_locked:protection==='imported'?!p.reference_locked:true));
 }
+/** The editor's current field values. */
 function draft(){return{address:$('park-address').value,lat:Number($('park-lat').value),lon:Number($('park-lon').value),type:$('park-type').value,
   short_term:$('park-short-term').value,night_parking:$('park-night').value,tariff_id:$('park-tariff').value};}
+/** Whether the selected car park has edits that are not saved. */
 function unsavedFields(){return selected&&formBaseline&&Object.entries(draft()).some(([key,value])=>value!==formBaseline[key]);}
+/** Enable the controls that apply to the current state. */
 function controls(){
   const blocked=!accessGranted||busy;
   $('park-fields').disabled=blocked;
@@ -65,6 +83,7 @@ function controls(){
   $('park-next').disabled=blocked||(page+1)*PAGE_SIZE>=filtered().length;
   document.querySelectorAll('[data-park-id]').forEach(button=>{button.disabled=blocked;});
 }
+/** Draw the current page of the filtered list. */
 function renderList(){
   const visible=filtered();page=Math.min(page,Math.max(0,Math.ceil(visible.length/PAGE_SIZE)-1));
   $('park-count').textContent=`${visible.length} matching car park(s)`;
@@ -72,6 +91,7 @@ function renderList(){
   $('park-list').innerHTML=visible.length?visible.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map(p=>`<button type="button" data-park-id="${esc(p.id)}"><strong>${esc(p.address)}</strong><span>${esc(p.id)} · ${p.active?'Active':'Inactive'} · ${esc(p.tariff_id??'No tariff')}</span><span>${p.reference_locked?'Protected administrator details':'Follows reference imports'}</span></button>`).join(''):'<p>No car parks match these filters.</p>';
   controls();
 }
+/** Open the editor on a car park, or empty for a new one. */
 function editor(record=null){
   selected=record;$('park-form').reset();
   $('park-id').value=record?.id??'';$('park-id').readOnly=!!record;
@@ -94,12 +114,14 @@ function editor(record=null){
   $('park-provenance').textContent=record?`${record.reference_locked?'Administrator-protected details':'Reference-imported details'}${record.updated_by?' · Last changed by '+record.updated_by:''}. Saving changes affects subsequent searches.`:'New entries use operator HDB and start active. Availability is unknown until readings are available.';
   controls();
 }
+/** Load the car parks and tariffs. */
 async function load(){
   const generation=accessGeneration;
   const [records,tariffs]=await Promise.all([api('/api/admin/carparks?full=true'),api('/api/admin/tariffs')]);
   if(generation!==accessGeneration)throw staleAccess();
   parks=records;rates=tariffs;renderList();
 }
+/** Run one write at a time, keeping loaded data and edits if it fails. */
 async function mutation(action){
   if(busy||!accessGranted)return;
   const generation=accessGeneration;busy=true;++selectionId;controls();
@@ -161,6 +183,7 @@ $('park-toggle').addEventListener('click',()=>{
     try{await load();}catch(error){refreshFailure(error,'Status saved, but the list could not refresh. Use Reload records.');}
   });
 });
+/** Confirm the administrator role, loading the workspace the first time. */
 async function checkAccess(){
   const generation=accessGeneration;
   try{
@@ -175,6 +198,7 @@ async function checkAccess(){
   }catch(error){if(!error.stale)status(error.message+(accessGranted?' Access could not be rechecked. Previously loaded data and unsaved edits are retained.':' Use the administrator workspace to sign in, then return to retry.'));}
   finally{controls();}
 }
+/** Run one access check at a time. */
 function verifyAccess(){
   if(!accessCheck)accessCheck=checkAccess().finally(()=>{accessCheck=null;});
   return accessCheck;

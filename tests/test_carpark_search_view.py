@@ -21,16 +21,32 @@ def test_schema_creates_view_only_when_missing():
 @pytest.mark.parametrize('managed', [False, True])
 def test_search_reads_the_view(managed):
     reads = []
+
     class Cursor:
-        def __enter__(self): return self
-        def __exit__(self, *_): pass
-        def execute(self, query, params=None): reads.append((query, params))
-        def fetchall(self): return []
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def execute(self, query, params=None):
+            reads.append((query, params))
+
+        def fetchall(self):
+            return []
+
     class Connection:
-        def __enter__(self): return self
-        def __exit__(self, *_): pass
-        def execute(self, *_): return SimpleNamespace(fetchone=lambda: (managed,))
-        def cursor(self, **_): return Cursor()
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def execute(self, *_):
+            return SimpleNamespace(fetchone=lambda: (managed,))
+
+        def cursor(self, **_):
+            return Cursor()
     LiveStore.carparks(SimpleNamespace(connect=Connection))
     LiveStore.carparks(SimpleNamespace(connect=Connection), bbox=(1.2, 1.3, 103.7, 103.9))
     query, _ = reads[0]
@@ -52,7 +68,7 @@ def test_view_matches_the_explicit_join_on_postgres():
                 conn.execute(statement)
             conn.execute(SEARCH_SCHEMA)  # Explicit repeated view setup is a no-op.
             tariff_pricing.write_tariff(conn, 'standard', 'C', DEFAULT_RATE)
-            tariff_pricing.write_tariff(conn, 'motorcycle', 'M', {'kind':'session', 'session_cents':65})
+            tariff_pricing.write_tariff(conn, 'motorcycle', 'M', {'kind': 'session', 'session_cents': 65})
             conn.execute("INSERT INTO carpark(id,address,lat,lon,operator_id,type,night_parking,short_term) VALUES "
                          "('A1','Block 1',1.30,103.80,'HDB','SURFACE','YES','WHOLE DAY'),"
                          "('B2','Block 2',1.31,103.81,'HDB','MULTI','NO','7AM-10.30PM'),"

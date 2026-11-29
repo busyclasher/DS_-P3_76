@@ -22,6 +22,7 @@ MONGO_WRITES = {'create', 'createIndexes', 'insert', 'update', 'delete', 'drop',
 
 
 class Commands(monitoring.CommandListener):
+    """MongoDB command listener that records the name of every command sent, to prove checks only read."""
     def __init__(self):
         self.names = []
 
@@ -37,6 +38,7 @@ class Commands(monitoring.CommandListener):
 
 @pytest.fixture
 def databases():
+    """A temporary PostgreSQL schema and MongoDB database, dropped after the test; skipped without test URLs."""
     url, mongo = os.environ.get('PARKSMART_SCHEMA_TEST_PG_URL'), os.environ.get('PARKSMART_SCHEMA_TEST_MONGO_URL')
     if not url or not mongo:
         pytest.skip('Set isolated PostgreSQL 16 and MongoDB 7 test URLs')
@@ -62,12 +64,14 @@ def databases():
 
 
 def install(connect, profile):
+    """Install a pinned historical schema release."""
     content = (BASELINES / profile['sql']).read_text(encoding='utf-8')
     with connect() as conn:
         conn.execute('\n'.join(line for line in content.splitlines() if line not in ('BEGIN;', 'COMMIT;')))
 
 
 def snapshot(connect, name):
+    """Catalogue of the schema, read in a read-only transaction."""
     with connect() as conn:
         schema.configure(conn, name, read_only=True)
         return schema.catalogue(conn, name)

@@ -67,7 +67,7 @@ def ensure_indexes(collection):
     existing = list(collection.list_indexes())
     for keys, unique in (MONGO_INDEXES | OPTIONAL_MONGO_INDEXES).get(collection.name, []):
         if any(list(item['key'].items()) == keys and bool(item.get('unique', False)) == unique
-               and not any(item.get(option) for option in ('sparse','partialFilterExpression','hidden','collation'))
+               and not any(item.get(option) for option in ('sparse', 'partialFilterExpression', 'hidden', 'collation'))
                and 'expireAfterSeconds' not in item for item in existing):
             continue
         collection.create_index(keys, unique=unique)

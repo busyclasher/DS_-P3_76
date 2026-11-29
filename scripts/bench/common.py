@@ -17,6 +17,7 @@ RESULTS, CHARTS = Path(c.RESULTS).resolve(), Path(c.CHARTS).resolve()
 
 
 def pg(**kwargs):
+    """Connect to the benchmark PostgreSQL with automatic prepared statements turned off."""
     # prepare_threshold=None turns off psycopg's automatic server-side prepared statements.
     # A prepared statement keeps its cached plan when planner settings change, so with it on,
     # "index forced off" runs would silently reuse the indexed plan. Every run is planned fresh.
@@ -24,11 +25,13 @@ def pg(**kwargs):
 
 
 def mongo():
+    """Connect to the benchmark MongoDB; returns (client, database)."""
     client = MongoClient(c.MONGO_URL, tz_aware=True)
     return client, client[c.MONGO_DB]
 
 
 def hour_aligned_now():
+    """The current UTC time rounded down to the hour."""
     now = datetime.now(timezone.utc)
     return now.replace(minute=0, second=0, microsecond=0)
 
@@ -56,6 +59,7 @@ def search_arrival(at=None):
 
 
 def window(days, end=None):
+    """(start, end) of a window of this many days ending at the data's end."""
     end = end or data_end()
     return end - timedelta(days=days), end
 
@@ -82,7 +86,9 @@ def measure(fn, warmups=5, runs=30, slow_s=2.0):
 
     Normal cases: 5 warm-ups, 30 timed runs. Slower than slow_s: 1 warm-up, 5 timed runs.
     Slower than 30 s: the single run is recorded. Every rule is reported through the "runs" column."""
-    t0 = time.perf_counter(); fn(); first = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    fn()
+    first = time.perf_counter() - t0
     if first > 30:
         return stats([first * 1000])  # very slow cases: the single run is the measurement
     if first > slow_s:
@@ -91,7 +97,9 @@ def measure(fn, warmups=5, runs=30, slow_s=2.0):
         fn()
     samples = []
     for _ in range(runs):
-        t0 = time.perf_counter(); fn(); samples.append((time.perf_counter() - t0) * 1000)
+        t0 = time.perf_counter()
+        fn()
+        samples.append((time.perf_counter() - t0) * 1000)
     return stats(samples)
 
 
@@ -129,6 +137,7 @@ def write_csv(name, rows):
 
 
 def write_json(name, data):
+    """Write a result file as JSON under the results folder and return its path."""
     path = RESULTS / f"{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, default=str) + "\n")
@@ -187,6 +196,7 @@ def dataset(size):
 
 
 def result_row(size, case, database, variant, indexed, stats, **extra):
+    """One CSV result row: the case, engine, variant and index setting with its timing statistics."""
     info = dataset(size)
     row = {"size": size, "readings": info["readings"], "carparks_in_dataset": info["carparks"], "case": case,
            "database": database, "variant": variant, "index": "yes" if indexed else "forced off"}
@@ -203,16 +213,21 @@ def mongo_plan_summary(db, collection, pipeline, indexed):
     explained = db.command("explain", command, verbosity="executionStats", maxTimeMS=TIMEOUT_MS)
     text = json.dumps(explained, default=str)
     stages = [s for s in ("COLLSCAN", "IXSCAN", "DISTINCT_SCAN", "FETCH", "GROUP", "SORT", "CLUSTERED_IXSCAN") if f'"{s}"' in text]
+
     def find(obj, key):
+        """First value for this key anywhere in a nested explain result, or None."""
         if isinstance(obj, dict):
-            if key in obj: return obj[key]
+            if key in obj:
+                return obj[key]
             for v in obj.values():
                 r = find(v, key)
-                if r is not None: return r
+                if r is not None:
+                    return r
         if isinstance(obj, list):
             for v in obj:
                 r = find(v, key)
-                if r is not None: return r
+                if r is not None:
+                    return r
         return None
     # Whether any stage spilled to disk because it outgrew its memory limit (usedDisk or a spill count).
     spilled = '"usedDisk": true' in text or any(int(n) > 0 for n in re.findall(r'"(?:spills|spilledRecords)": (\d+)', text))

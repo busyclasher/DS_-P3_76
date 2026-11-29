@@ -12,7 +12,7 @@ import argparse
 import time
 from datetime import timedelta
 
-from .common import TIMEOUT_MS, data_end, dataset, hour_aligned_now, mongo, nearest_ids, pg, pg_plan, pg_rows, result_row, timed, write_csv, write_json
+from .common import TIMEOUT_MS, data_end, dataset, mongo, nearest_ids, pg, pg_plan, pg_rows, result_row, timed, write_csv, write_json
 from . import config as c
 
 MB = 2 ** 20
@@ -22,12 +22,14 @@ TS_SPEC = {"timeField": "timestamp", "metaField": "meta", "granularity": "hours"
 
 
 def windows():
+    """The one-hour and one-day windows starting ten days before the data ends."""
     hour = data_end() - timedelta(days=10)
     return [("all car parks, 1 hour", hour, hour + timedelta(hours=1)),
             ("all car parks, 1 day", hour, hour + timedelta(days=1))]
 
 
 def mongo_range(collection, lot_field, start, end):
+    """Count and average free share of car readings in a window."""
     pipeline = [{"$match": {lot_field: "C", "timestamp": {"$gte": start, "$lt": end}}},
                 {"$group": {"_id": None, "n": {"$sum": 1}, "avg": {"$avg": {"$divide": ["$available", "$total"]}}}}]
     rows = list(collection.aggregate(pipeline, maxTimeMS=TIMEOUT_MS))
@@ -35,12 +37,15 @@ def mongo_range(collection, lot_field, start, end):
 
 
 def same(a, b):
+    """Whether two (count, average) results agree."""
     return a[0] == b[0] and (a[1] is None and b[1] is None or abs(a[1] - b[1]) < 1e-9)
 
 
 def postgres(size, rows, plans, build):
+    """Time the window queries on the plain table and on the time-series layouts; returns the results."""
     with pg(autocommit=True) as conn:
         def timed_variant(variant):
+            """Time each window on the current layout, yielding its result for comparison."""
             for name, start, end in windows():
                 result = tuple(pg_rows(conn, SQL, (start, end))[0])
                 stats = timed(lambda: pg_rows(conn, SQL, (start, end)))
@@ -51,7 +56,10 @@ def postgres(size, rows, plans, build):
         for variant, ddl in (("B-tree on ts", "CREATE INDEX bench_readings_ts_btree ON bench.readings (ts)"),
                              ("BRIN on ts", "CREATE INDEX bench_readings_ts_brin ON bench.readings USING brin (ts)")):
             index = ddl.split()[2]
-            t0 = time.perf_counter(); conn.execute(ddl); conn.execute("ANALYZE bench.readings"); built = time.perf_counter() - t0
+            t0 = time.perf_counter()
+            conn.execute(ddl)
+            conn.execute("ANALYZE bench.readings")
+            built = time.perf_counter() - t0
             mb = conn.execute("SELECT pg_relation_size(%s)", ("bench." + index,)).fetchone()[0] / MB
             build.append({"size": size, "database": "PostgreSQL", "structure": variant, "build_s": round(built, 2), "mb": round(mb, 3)})
             for name, result in timed_variant(variant):
@@ -62,12 +70,14 @@ def postgres(size, rows, plans, build):
 
 
 def mongodb(size, rows, plans, build, expected):
+    """Time the window queries on the normal collection and on a native time-series collection."""
     from .common import mongo_plan_summary
     from .b06_history import mongo_find
     client, db = mongo()
     readings = db.availability_readings
 
     def timed_variant(collection, lot_field, variant):
+        """Time each window on one collection after checking it matches PostgreSQL."""
         for name, start, end in windows():
             result = mongo_range(collection, lot_field, start, end)
             if not same(result, expected[name]):
@@ -79,7 +89,9 @@ def mongodb(size, rows, plans, build, expected):
             plans[f"MongoDB | {variant} | {name}"] = mongo_plan_summary(db, collection.name, pipeline, True)
 
     timed_variant(readings, "lot_type", "normal collection, no time index")
-    t0 = time.perf_counter(); readings.create_index([("timestamp", 1)], name="bench_ts"); built = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    readings.create_index([("timestamp", 1)], name="bench_ts")
+    built = time.perf_counter() - t0
     stats = db.command("collStats", "availability_readings")
     build.append({"size": size, "database": "MongoDB", "structure": "timestamp index on normal collection",
                   "build_s": round(built, 2), "mb": round(stats["indexSizes"]["bench_ts"] / MB, 3)})
@@ -103,7 +115,8 @@ def mongodb(size, rows, plans, build, expected):
 
     # Per-car-park history: the time-series collection against the normal collection (the B-06 query).
     ids = nearest_ids(1)
-    end = data_end(); start = end - timedelta(days=30)
+    end = data_end()
+    start = end - timedelta(days=30)
     flt = {"meta.carpark_id": {"$in": ids}, "timestamp": {"$gte": start, "$lt": end}}
     ts_find = lambda: list(db.readings_ts.find(flt, {"_id": 0}, max_time_ms=TIMEOUT_MS))
     if len(ts_find()) != len(mongo_find(db, ids, start, end, True)):
@@ -116,6 +129,7 @@ def mongodb(size, rows, plans, build, expected):
 
 
 def run(size):
+    """Run the time-series storage comparison for one dataset size and save the results."""
     rows, plans, build = [], {}, []
     expected = postgres(size, rows, plans, build)
     mongodb(size, rows, plans, build, expected)

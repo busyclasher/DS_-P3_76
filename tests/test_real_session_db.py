@@ -7,6 +7,7 @@ import pytest
 
 
 def run(*args, e2e='1'):
+    """Run the helper script with the opt-in variable set (or unset) and return the result."""
     env = {k: v for k, v in os.environ.items() if k != 'PARKSMART_E2E'}
     if e2e is not None:
         env['PARKSMART_E2E'] = e2e

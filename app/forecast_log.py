@@ -73,6 +73,7 @@ def record(db, docs):
 
 
 def horizon_bucket():
+    """MongoDB $switch expression that labels a forecast by how far ahead it was made."""
     branches = [{"case": {"$lte": ["$horizon_minutes", limit]}, "then": label} for limit, label in HORIZONS]
     return {"$switch": {"branches": branches, "default": "over 12 hours"}}
 

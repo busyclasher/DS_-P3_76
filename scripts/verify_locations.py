@@ -14,6 +14,7 @@ from app import accounts, locations
 
 
 def verify(connect):
+    """Exercise saved-location create, read, update and delete, owner isolation, revisions and races."""
     alice, _, _ = accounts.register(connect, 'alice', 'integration-password', 'Alice')
     bob, _, _ = accounts.register(connect, 'bob', 'integration-password', 'Bob')
     payload = locations.LocationInput(name='Office', lat=1.2847, lon=103.8324)
@@ -25,6 +26,7 @@ def verify(connect):
     assert locations.list_locations(connect, bob['id']) == []
 
     def rejects(status, action):
+        """Assert that the action fails with this HTTP status."""
         try:
             action()
         except locations.LocationError as exc:
@@ -51,7 +53,9 @@ def verify(connect):
 
     # Concurrent same-name creates must serialize through the unique owner/name index.
     barrier = Barrier(2)
+
     def create_race(_):
+        """One of two concurrent creates with the same name; returns 'saved' or the refusal status."""
         barrier.wait(timeout=10)
         try:
             locations.create_location(connect, alice['id'], payload)
@@ -68,11 +72,14 @@ def verify(connect):
 
 
 def main():
+    """Run the check in a new temporary schema and drop it afterwards."""
     schema = 'locations_check_' + uuid4().hex
     url = os.environ['DATABASE_URL']
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(schema)))
+
     def connect():
+        """Open a connection whose search path is the temporary schema."""
         return psycopg.connect(url, options=f'-csearch_path={schema}', connect_timeout=5)
     try:
         accounts.install_schema(connect)

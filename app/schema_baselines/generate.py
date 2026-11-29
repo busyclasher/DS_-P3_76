@@ -18,6 +18,7 @@ from app import schema
 
 
 def main():
+    """Rebuild each historical contract from its pinned SQL in a rolled-back temporary schema."""
     root = Path(__file__).resolve().parent
     manifest_path = root / 'manifest.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))

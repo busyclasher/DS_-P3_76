@@ -50,12 +50,14 @@ def build(conn):
 
 
 def refresh(conn, concurrently):
+    """Refresh the view, optionally CONCURRENTLY; returns seconds taken."""
     t0 = time.perf_counter()
     conn.execute("REFRESH MATERIALIZED VIEW " + ("CONCURRENTLY " if concurrently else "") + "bench.hourly_occupancy")
     return time.perf_counter() - t0
 
 
 def view_profile(conn, ids, start, end):
+    """Weekday and hour profile per car park from the materialized view."""
     return {(r[0], r[1], r[2]): (r[3], r[4]) for r in conn.execute(PROFILE, (list(ids), start, end)).fetchall()}
 
 
@@ -73,6 +75,7 @@ def mongo_rebuild_seconds():
 
 
 def main():
+    """Build and refresh the view, then check it matches the MongoDB summaries and profiles."""
     client, db = mongo()
     with pg(autocommit=True) as conn:
         build_s = build(conn)

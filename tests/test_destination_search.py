@@ -1,3 +1,4 @@
+"""Destination suggestions and resolution: duplicate addresses, car park IDs, presets and coordinates."""
 from datetime import datetime, timedelta
 
 import pytest
@@ -9,11 +10,13 @@ from app.main import app, resolve_destination
 
 
 def park(ident, address="SHARED ADDRESS", lat=1.3, lon=103.8):
+    """A minimal car park record."""
     return {"id": ident, "address": address, "lat": lat, "lon": lon}
 
 
 @pytest.fixture
 def client(monkeypatch):
+    """Demo-mode API client for the test."""
     monkeypatch.setenv("PARKSMART_MODE", "demo")
     with TestClient(app) as client:
         yield client
@@ -32,7 +35,7 @@ def test_duplicate_addresses_offer_distinct_values_and_coordinates(client, monke
 
 
 def test_exact_id_wins_over_address_collision_and_suggestion_limit(client, monkeypatch):
-    rows = [park(f"X-{n:02d}", "TARGET") for n in range(30)]+[park("TARGET", "ZZZ PARK", lat=1.34)]
+    rows = [park(f"X-{n:02d}", "TARGET") for n in range(30)] + [park("TARGET", "ZZZ PARK", lat=1.34)]
     monkeypatch.setattr(client.app.state.store, "carparks", lambda: rows)
     result = client.get("/api/destinations", params={"q": " target "}).json()
     assert len(result) == 15 and result[0]["carpark_id"] == "TARGET"
@@ -64,12 +67,13 @@ def test_ambiguous_address_is_rejected_before_reading_history(client, monkeypatc
     for entry in rows:
         entry["address"] = "SHARED ADDRESS"
     monkeypatch.setattr(store, "carparks", lambda: rows)
+
     def unexpected(*args):
         raise AssertionError("Ambiguous search must not read history or availability")
     monkeypatch.setattr(store, "latest", unexpected)
     monkeypatch.setattr(store, "forecast_summary", unexpected)
     response = client.get("/api/search", params={"destination": " shared address ",
-        "arrival": (datetime.now(SG)+timedelta(hours=1)).isoformat()})
+        "arrival": (datetime.now(SG) + timedelta(hours=1)).isoformat()})
     assert response.status_code == 409
     assert "specific car park ID" in response.json()["detail"]
 
@@ -79,6 +83,7 @@ def test_id_search_returns_the_selected_coordinates_and_identity(client, monkeyp
     rows = [dict(store.carparks()[0]), dict(store.carparks()[1])]
     for entry in rows:
         entry["address"] = "SHARED ADDRESS"
+
     def carparks(*, bbox=None):
         if bbox is None:
             return rows
@@ -88,7 +93,7 @@ def test_id_search_returns_the_selected_coordinates_and_identity(client, monkeyp
     monkeypatch.setattr(store, "carparks", carparks)
     selected = rows[1]
     response = client.get("/api/search", params={"destination": selected["id"].lower(),
-        "arrival": (datetime.now(SG)+timedelta(hours=1)).isoformat()})
+        "arrival": (datetime.now(SG) + timedelta(hours=1)).isoformat()})
     assert response.status_code == 200
     target = response.json()["destination"]
     assert target["lat"] == selected["lat"] and target["lon"] == selected["lon"]
@@ -101,7 +106,7 @@ def test_unique_address_presets_and_explicit_saved_coordinates_still_resolve():
     assert resolve_destination(rows, "SHARED ADDRESS", None, None)["carpark_id"] == "A"
     assert resolve_destination(rows, " Chinatown ", None, None)["name"] == "Chinatown"
     assert resolve_destination(rows, "1.31, 103.81", None, None)["lat"] == 1.31
-    duplicates = rows+[park("B")]
+    duplicates = rows + [park("B")]
     assert resolve_destination(duplicates, "SHARED ADDRESS", 1.35, 103.85)["lat"] == 1.35
     with pytest.raises(HTTPException) as exc:
         resolve_destination(duplicates, "SHARED ADDRESS", None, None)
@@ -110,4 +115,4 @@ def test_unique_address_presets_and_explicit_saved_coordinates_still_resolve():
 
 def test_missing_and_oversized_queries_have_existing_empty_validation_behavior(client):
     assert client.get("/api/destinations", params={"q": "No such destination 98495"}).json() == []
-    assert client.get("/api/destinations", params={"q": "a"*151}).status_code == 422
+    assert client.get("/api/destinations", params={"q": "a" * 151}).status_code == 422

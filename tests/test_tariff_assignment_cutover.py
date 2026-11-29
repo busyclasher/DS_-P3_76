@@ -19,12 +19,14 @@ PARK = {'address': 'Original address', 'lat': 1.3, 'lon': 103.8,
 
 @pytest.fixture
 def connect():
+    """Connection factory for a temporary schema with the current release; dropped after the test."""
     url = os.environ.get('PARKSMART_SCHEMA_TEST_PG_URL')
     if not url:
         pytest.skip('Set PARKSMART_SCHEMA_TEST_PG_URL for isolated PostgreSQL verification')
     namespace = 'assignment_test_' + uuid4().hex
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute(sql.SQL('CREATE SCHEMA {}').format(sql.Identifier(namespace)))
+
     def open_connection():
         return psycopg.connect(url, options=f'-csearch_path={namespace} -clock_timeout=5000 -cstatement_timeout=15000')
     try:
@@ -49,6 +51,7 @@ def connect():
 
 
 def add_park(connect, ident='A', car_rate='standard'):
+    """Insert a car park with a car tariff."""
     with connect() as conn:
         conn.execute('INSERT INTO carpark (id,address,lat,lon,type,night_parking,short_term,operator_id) '
                      "VALUES (%s,%s,%s,%s,%s,%s,%s,'HDB')", (ident, *PARK.values()))
@@ -59,6 +62,7 @@ def add_park(connect, ident='A', car_rate='standard'):
 
 
 def links(connect, ident='A'):
+    """The car park's tariff links as (vehicle, tariff) pairs."""
     with connect() as conn:
         return conn.execute('SELECT vehicle_category_id,rate_id FROM carpark_tariff WHERE carpark_id=%s '
                             'ORDER BY vehicle_category_id', (ident,)).fetchall()
@@ -111,6 +115,7 @@ def test_explicit_full_body_update_changes_only_the_car_assignment(connect):
 def test_concurrent_first_assignments_use_parent_lock_and_optimistic_conflict(connect):
     before = add_park(connect, car_rate=None)
     barrier = Barrier(2)
+
     def assign(rate):
         barrier.wait(timeout=10)
         try:
@@ -131,6 +136,7 @@ def test_concurrent_first_assignments_use_parent_lock_and_optimistic_conflict(co
 def test_archive_racing_assignment_cannot_leave_an_archived_assigned_tariff(connect):
     add_park(connect, car_rate=None)
     barrier = Barrier(2)
+
     def assign():
         barrier.wait(timeout=10)
         try:
@@ -138,6 +144,7 @@ def test_archive_racing_assignment_cannot_leave_an_archived_assigned_tariff(conn
             return 'assigned'
         except tariffs.TariffError as exc:
             return exc.status
+
     def archive():
         barrier.wait(timeout=10)
         try:
@@ -216,6 +223,7 @@ def test_non_minute_car_tariffs_remain_excluded_and_read_only(connect, kind):
 def test_assignment_and_relational_tariff_mutation_roll_back_with_failed_audit(connect, monkeypatch):
     before = add_park(connect)
     before_tariff = tariffs.get_tariff(connect, 'other')
+
     def fail(*args, **kwargs):
         raise RuntimeError('Audit insert failed')
     monkeypatch.setattr(audit, 'record', fail)

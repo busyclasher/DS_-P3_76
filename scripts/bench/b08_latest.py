@@ -8,7 +8,6 @@ methods have no forced-off-index variant, because the application gives them no 
 Run: python -m scripts.bench.b08_latest --size 1M
 """
 import argparse
-from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from app.store import LiveStore
@@ -19,6 +18,7 @@ from . import a04_latest as a04
 
 
 def mongo_latest(db, ids, now, indexed):
+    """Latest reading per car park with the MongoDB pipeline, optionally forcing a collection scan."""
     rows = db.availability_readings.aggregate(a04.mongo_pipeline(ids, now), maxTimeMS=TIMEOUT_MS, **mongo_hint(indexed))
     return {r["_id"]: (r["row"]["timestamp"], r["row"]["available"], r["row"]["total"]) for r in rows}
 
@@ -41,15 +41,17 @@ def find_one_latest(db, ids, now):
 
 
 def sql_latest(conn, variant, ids, now, indexed=True):
+    """Latest reading per car park with one of the SQL variants."""
     rows = pg_rows(conn, a04.SQL[variant], {"ids": list(ids), "now": now}, indexed)
     return {r[0]: (r[1], r[2], r[3]) for r in rows}
 
 
 def run(size):
+    """Time every latest-reading method on both engines after a parity check."""
     client, db = mongo()
     now = data_end()
     largest = min(70, dataset(size)["carparks"])
-    cases = [(f"20 car parks", 20, True), (f"{largest} car parks", largest, False)]
+    cases = [("20 car parks", 20, True), (f"{largest} car parks", largest, False)]
     rows, plans = [], {}
     with pg() as conn:
         for name, n, unindexed in cases:

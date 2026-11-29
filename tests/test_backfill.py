@@ -1,3 +1,4 @@
+"""History backfill from saved snapshots, and the validation applied to each snapshot."""
 import gzip
 import json
 import pytest
@@ -5,6 +6,7 @@ from app.ingest import load_backfill, normalize
 
 
 def snapshot(stamp, parks):
+    """A data.gov.sg availability payload with one entry per (car park, update time, lot type, total, free)."""
     return {'items': [{'timestamp': stamp, 'carpark_data': [
         {'carpark_number': ident, 'update_datetime': updated,
          'carpark_info': [{'total_lots': str(total), 'lot_type': lot, 'lots_available': str(free)}]}
@@ -28,10 +30,14 @@ def test_normalize_without_snapshot_time_keeps_previous_behaviour():
 
 
 class FakeStore:
-    def __init__(self): self.rows = {}
+    """In-memory store that keeps readings by key and reports duplicates like the unique index."""
+    def __init__(self):
+        self.rows = {}
+
     def insert_readings(self, rows):
         before = len(self.rows)
-        for r in rows: self.rows.setdefault((r['carpark_id'], r['lot_type'], r['timestamp']), r)
+        for r in rows:
+            self.rows.setdefault((r['carpark_id'], r['lot_type'], r['timestamp']), r)
         inserted = len(self.rows) - before
         return inserted, len(rows) - inserted
 
@@ -66,4 +72,5 @@ def test_backfill_loads_files_and_is_safe_to_rerun(tmp_path):
 
 
 def test_backfill_requires_snapshot_files(tmp_path):
-    with pytest.raises(ValueError): load_backfill(FakeStore(), tmp_path)
+    with pytest.raises(ValueError):
+        load_backfill(FakeStore(), tmp_path)

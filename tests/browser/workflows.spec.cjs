@@ -1,3 +1,4 @@
+// Browser workflows in demo mode with fixture responses: search, ordering, history dialog, favourites, locations and plans.
 const { test, expect } = require('@playwright/test');
 const { accountFixture, signIn, assertNoOverflow, capture } = require('./fixture.cjs');
 

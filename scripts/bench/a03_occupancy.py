@@ -30,11 +30,13 @@ GROUP BY carpark_id, weekday, hour
 
 
 def sql_profile(conn, ids, start, end):
+    """Weekday and hour profile per car park from the SQL readings table."""
     rows = conn.execute(SQL, (list(ids), start, end)).fetchall()
     return {(r[0], r[1], r[2]): (r[3], r[4]) for r in rows}
 
 
 def raw_pipeline(ids, start, end):
+    """MongoDB pipeline for the same profile from raw readings, averaging each hour first."""
     hour = {"$dateTrunc": {"date": "$timestamp", "unit": "hour", "timezone": TZ}}
     return [
         {"$match": {"carpark_id": {"$in": sorted(ids)}, "lot_type": "C", "timestamp": {"$gte": start, "$lt": end},
@@ -50,6 +52,7 @@ def raw_pipeline(ids, start, end):
 
 
 def summary_pipeline(ids, start, end):
+    """MongoDB pipeline for the same profile from the hourly summaries."""
     return [
         {"$match": {"carpark_id": {"$in": sorted(ids)}, "hour_start": {"$gte": start, "$lt": end}}},
         {"$group": {"_id": {"carpark_id": "$carpark_id", "weekday": "$weekday", "hour": "$hour"},
@@ -58,14 +61,17 @@ def summary_pipeline(ids, start, end):
 
 
 def _keyed(rows):
+    """Profile rows keyed by (car park, weekday, hour)."""
     return {(r["_id"]["carpark_id"], r["_id"]["weekday"], r["_id"]["hour"]): (r["fraction"], r["sample_days"]) for r in rows}
 
 
 def raw_profile(db, ids, start, end):
+    """Profile from MongoDB raw readings."""
     return _keyed(db.availability_readings.aggregate(raw_pipeline(ids, start, end), allowDiskUse=True))
 
 
 def summary_profile(db, ids, start, end):
+    """Profile from MongoDB hourly summaries."""
     return _keyed(db.hourly_summaries.aggregate(summary_pipeline(ids, start, end)))
 
 
@@ -78,6 +84,7 @@ def compare(left, right):
 
 
 def main():
+    """Check that all three profiles agree for 1 and 20 car parks over 30 and 365 days."""
     client, db = mongo()
     checks = []
     with pg() as conn:
